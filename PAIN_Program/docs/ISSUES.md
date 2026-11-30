@@ -407,6 +407,8 @@ If inputs are found, the rule for each case's verdict is written and committed b
 
 **Closed 2026-11-24.** The paper was not read. Nothing changed.
 
+**A link the author sent, checked 2026-11-30.** NTRS 19800014822 is NASA CR-159667 (Brooks, Metzger, 1980), *Acoustic test and analysis of three advanced turboprop models*, not SAE 830733. It is about three 0.62 m prop-fan models (SR-1, SR-2, SR-3) in a wind tunnel, run with two or four blades, Mach 0.2–0.32. It has no Commander 695, no cabin and no structure. It does not print the blade geometry either: it refers to Hamilton Standard's design reports (its Refs. 2-1 to 2-3) for that. It is not a source for this ticket or for the turboprop gap (ISSUE-046), and it was not saved to `references/`.
+
 **Another route, checked and not taken.** The cabin cases could start from CR-178004's measured exterior tones (App. A) instead of the computed propeller field. That removes the blade input, but the cabin width and stiffener sections are still not printed, so the cases would still carry no verdict.
 
 ---
