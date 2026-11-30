@@ -60,3 +60,12 @@ Downloaded 2026-11-09 from the NASA Technical Reports Server. Read notes: `docs/
 | `NASA_CR_159668.pdf` | Magliozzi, Brooks: *Advanced turbo-prop airplane interior noise reduction: source definition*, NASA CR-159668, October 1979 (pressures on a rigid semicylinder beside a model prop-fan; pressure doubling against incidence angle, Table VI and Fig. 21) | https://ntrs.nasa.gov/citations/19800005626 |
 - `NASA_CR_165869.pdf`: SHA-256 `0c44d4eae35035c322dbd6249d3b5bfdbfdfaca269096dd99aaf454749dd1cb7`
 - `NASA_CR_159668.pdf`: SHA-256 `f31b2c3ff42a73a2bc07348e0ad5ddcdbe2ffeed6ea4a6cc6802d920efe75371`
+
+## Moved from Cabin_Noise 2026-11-30 (Cabin_Noise removed at the author's request)
+
+Downloaded 2026-11-02 from the NASA Technical Reports Server (public use permitted) for Cabin_Noise; TM-85722 was read for the 695A structure in the ISSUE-046 search.
+
+| File | Report | NTRS | SHA-256 |
+|------|--------|------|---------|
+| `NASA_CR_132602.pdf` | Wilby, Scharton: *Acoustic transmission through a fuselage sidewall*, NASA CR-132602, 1975 (BBN Report 2742) | https://ntrs.nasa.gov/citations/19750010899 | `153677205699f2a6badec401b9e9fa828880a31bb34a8548d2b6c2ddde0ce4ff` |
+| `NASA_TM_85722.pdf` | Mixson, O'Neal, Grosveld: *Investigation of fuselage acoustic treatment for a twin-engine turboprop aircraft in flight and laboratory tests*, NASA TM-85722, 1984 | https://ntrs.nasa.gov/citations/19840008879 | `d4d6ac13ec6db822ec35992fad199861d63c02ecab18383dd559a0a1355b0d40` |

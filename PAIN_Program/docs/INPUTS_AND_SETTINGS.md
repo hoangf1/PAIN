@@ -14,7 +14,7 @@ set, and what stays fixed and why. PAIN_Program and Cabin_Noise are not connecte
   file: it writes the fields to a temporary project and runs it.
 - **Built-in project (Phase 128, 2026-11-04).** Author: "much of the current defaults like blade number rpm speed arent
   matched with cabin_noise". The GUI opens on the generic twin turboprop of Cabin_Noise's default project
-  (`Cabin_Noise/cabin_noise/data/default_project.json`), its values copied by hand; the programs share no code or file.
+  (`Cabin_Noise/cabin_noise/data/default_project.json`), its values copied by hand; the programs share no code or file. Cabin_Noise was removed from the repository on 2026-11-30 (it is in the git history); the values below stay as copied.
   The table below gives each value and where it comes from. The scale Hartzell project
   (`examples/aircraft_scale_hartzell.json`) stays, unchanged, for the tests and the scripts, and opens with Open.
 - **Defaults are the code's.** A field is written to the project only when its value differs from what was loaded, and a

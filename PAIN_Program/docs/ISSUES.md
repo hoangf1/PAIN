@@ -582,7 +582,7 @@ Two files match; the others are off by 1–14 % in thickness and up to 30 % in c
 | Source | What it holds | Why it is not the input |
 |---|---|---|
 | NASA CR-178389 (Wilby, Wilby, 1988; scan, read as page images) | A second analysis of the Commander 695A flights. Dowty Rotol three-blade propeller with supercritical sections, 2.69 m. Skin 1.6 mm; "longitudinal stiffeners consist mainly of longerons at three vertical stations" (p. 3) | No blade geometry. Its predictions (p. 22) use the SAE AIR-1407 method, which needs only diameter, blade count, tip Mach and power, and the power was estimated |
-| NASA TM-85722 (in `Cabin_Noise/references/`) | The same 695A: rectangular cross-section, cabin height 4.76 ft, length 17.5 ft, skin 0.064 in, stiffener depth 2 in, frame doublers near the propeller plane | No cabin width, no stiffener section properties, no blade |
+| NASA TM-85722 (in `references/`; moved from `Cabin_Noise/references/` 2026-11-30) | The same 695A: rectangular cross-section, cabin height 4.76 ft, length 17.5 ft, skin 0.064 in, stiffener depth 2 in, frame doublers near the propeller plane | No cabin width, no stiffener section properties, no blade |
 | SAE 830733, *Acoustic evaluation of three turbo propellers* (a Commander 695, near and far field) | Abstract only | Behind a paywall. Whether it prints a blade is not known |
 | NASA TM-102285 (OV-10A, scan, read as page images) | Hamilton Standard 1027A-0, three blades, 2.59 m. 12 fuselage microphones at about 1.75 m from the axis (Table I). Engine torque and rpm recorded; blade angle filmed | No blade geometry. Levels are plotted only, not tabulated |
 | NACA TN 4068 | — | Superseded by Report 1377 (same data) |

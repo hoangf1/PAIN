@@ -1,18 +1,6 @@
-## Current focus: Cabin_Noise (low-fidelity cabin noise tool)
+## The project: PAIN_Program (the PAIN recreation, formerly rea-work)
 
-Work happens in Cabin_Noise\ unless the task names PAIN_Program. PAIN_Program (the PAIN recreation, formerly rea-work) is paused; leave it untouched.
-
-For every Cabin_Noise code change update:
-Cabin_Noise\README.md
-Cabin_Noise\projectPlan.md (the "Implementation notes" section: milestone status and every deviation from the plan text)
-Cabin_Noise\cabin_noise\data\validation\cases.yaml when a case, quantity or criterion is added (criteria are dated and fixed before any comparison)
-Cabin_Noise\docs\latex after any Cabin_Noise .md change (`python scripts/md_to_latex.py`, `--mmdc` when a Mermaid diagram changed)
-
-A Cabin_Noise validation case may carry a met / not-met verdict only if it compares with experimental data (V4-V7: NASA TM-85722, CR-178004), run from a project file built only from the report's stated inputs. Analytic limits, laws and internal consistency (V0a-V3) are verification: "check ok / failed", never a verdict.
-
-Checks for Cabin_Noise (step 3 below), from Cabin_Noise\ with its .venv:
-- Core or tests: `.venv/Scripts/python -m pytest -q`
-- GUI: `.venv/Scripts/python scripts/smoke_gui.py`, plus a look at the window
+Cabin_Noise (the low-fidelity cabin noise tool) was removed on 2026-11-30 at the author's request; it is in the git history before that date. Its two reference reports were moved to PAIN_Program\references.
 
 ## Rules for all code in this repo
 
@@ -23,8 +11,8 @@ Add a test or a validation case only if it helps (author 2026-11-10): it must an
 Before a code change is accepted or built on, whoever made it (any agent or session):
 1. Diff: review every changed file; revert any edit outside the files the task names.
 2. Rules: confirm no criterion, tolerance, reference/digitized data file, recorded result or fitted parameter changed unless the task named it, and that any re-stated check carries a dated post-hoc label (rule above).
-3. Run: run the affected checks (listed per project) and read the output.
-4. Numbers: spot-check reported numbers against the recorded results (Cabin_Noise: the README / projectPlan notes; PAIN: PAIN_Program\docs\validation_reports).
+3. Run: run the affected checks (listed below) and read the output.
+4. Numbers: spot-check reported numbers against the recorded results (PAIN_Program\docs\validation_reports).
 5. Docs: confirm the project's documents listed here were updated for the change.
 6. Substance: for every new or changed test, confirm it would fail if the behaviour were wrong (no test that compares a function with itself or passes by construction); for physics changes, confirm the change has the intended physical effect.
 7. Labels: check that every user-facing label, unit and verdict text says what the number is (criterion vs no criterion, units from the case's own definition).
@@ -37,7 +25,7 @@ Continue through the open phases and issues without asking for permission until 
 
 Compact the context after every phase or issue: close it, update the documents, commit and push first, so nothing is lost. Claude cannot run /compact itself; automatic compaction does it, so each closing must stand on its own (what was done, what is open, the next item).
 
-## PAIN_Program (paused)
+## PAIN_Program
 
 For every PAIN code change update all documents:
 PAIN_Program\README.md
