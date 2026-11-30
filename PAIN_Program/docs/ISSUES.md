@@ -407,6 +407,19 @@ If inputs are found, the rule for each case's verdict is written and committed b
 
 **Closed 2026-11-24.** The paper was not read. Nothing changed.
 
+**Read 2026-11-30 (the author found a copy; it is not in the repository, SAE copyright).** Gregorek, Woan, Korkan, SAE 830733, 1983, 13 pages. It does not change the closure.
+- **It is a different flight program from CR-178004.** Ohio State and NASA Lewis flew a prototype Commander 695 with no interior soundproofing. Three experimental 2.69 m three-blade propellers were fitted in turn to the left engine: 101/16 (NACA 16 sections), 96/GAW (GA(W)-2) and 83/ARA (ARA-D). None is named as CR-178004's Dowty Rotol production propeller.
+- **No cabin width and no stiffener sections.** There are two cabin microphones only; Fig. 3 gives their places.
+- **The blades are only partly printed.**
+  - Printed: blade angle and thickness ratio against radius (Fig. 5, plotted), activity factor, and airfoil family.
+  - Not printed: the chord along the radius (Fig. 5 is an unscaled sketch) and the camber along the radius.
+  - NASA TM-81745 (Jeracki, Mitchell, 1981) tested half-scale models of the same three blades. It adds one integrated design lift coefficient and t/c at 0.75 R per blade (Table I), not the distributions.
+  - The blade angle in flight was estimated from torque and rpm; there was no blade-angle instrument (p. 2).
+- **Levels.** The tables give overall dB(L) and dB(A) at the boom microphone (2.03 m from the axis, 0.28 m behind the disk, under the wing). Harmonic levels are only plotted (Figs. 10–14).
+- **The full tables** ("Acoustic Measurements of Three Turbo-Propellers – Data Report", NASA CR, "to be published 1983") were not found on NTRS on 2026-11-30.
+
+So it is not a source for the AC_C695A cases. A near-field comparison of its own propellers would need the chord and camber assumed, so it would carry no verdict (rule of 2026-11-14, Phase 156b). It is not opened as a case.
+
 **A link the author sent, checked 2026-11-30.** NTRS 19800014822 is NASA CR-159667 (Brooks, Metzger, 1980), *Acoustic test and analysis of three advanced turboprop models*, not SAE 830733. It is about three 0.62 m prop-fan models (SR-1, SR-2, SR-3) in a wind tunnel, run with two or four blades, Mach 0.2–0.32. It has no Commander 695, no cabin and no structure. It does not print the blade geometry either: it refers to Hamilton Standard's design reports (its Refs. 2-1 to 2-3) for that. It is not a source for this ticket or for the turboprop gap (ISSUE-046), and it was not saved to `references/`.
 
 **Another route, checked and not taken.** The cabin cases could start from CR-178004's measured exterior tones (App. A) instead of the computed propeller field. That removes the blade input, but the cabin width and stiffener sections are still not printed, so the cases would still carry no verdict.
@@ -600,7 +613,7 @@ Two files match; the others are off by 1–14 % in thickness and up to 30 % in c
 
 They stay as they are. The partial 695A structure above (skin, height, stiffener depth) is not enough for the cabin model, which needs the stiffener section properties. Nothing was downloaded into the repository: the two scans were read from the fetched copies.
 
-**SAE 830733, 2026-11-23.** The author's first answer was "Leave it" (not bought or requested by Claude). The author then said "i can get it myself bring it as an issue": ISSUE-050, closed 2026-11-24 because the author cannot get it.
+**SAE 830733, 2026-11-23.** The author's first answer was "Leave it" (not bought or requested by Claude). The author then said "i can get it myself bring it as an issue": ISSUE-050, closed 2026-11-24 because the author could not get it. The author found a copy on 2026-11-30; it was read and holds none of the missing inputs (ISSUE-050).
 
 ---
 
