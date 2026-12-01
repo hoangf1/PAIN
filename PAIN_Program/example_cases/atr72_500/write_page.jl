@@ -105,6 +105,122 @@ function dot_chart(rows, key, unit, band, avgs, title)
     return String(take!(io))
 end
 
+"""
+Tone comparison: one row per harmonic. Grey bar = measured cabin range (lower bound read from the paper's Fig. 1,
+upper bound from the measured overall dB(C)); orange dot = level outside the fuselage at the propeller plane (one
+propeller); blue dot = predicted cabin average (both propellers).
+"""
+function tone_chart(tones, title)
+    W, rowh, left, right, top = 640, 60, 120, 24, 58
+    H = top + rowh * length(tones) + 52
+    vals = vcat([[t.exterior_dB, t.cabin_dB, t.meas_high, something(t.meas_low, t.meas_high)] for t in tones]...)
+    lo = floor((minimum(vals) - 5) / 10) * 10
+    hi = ceil((maximum(vals) + 3) / 10) * 10
+    x(v) = left + (v - lo) / (hi - lo) * (W - left - right)
+    io = IOBuffer()
+    print(io, "<figure class=\"chart\"><figcaption>$(esc(title))</figcaption>")
+    print(io, "<div class=\"legend\"><span><i class=\"sw sw-ext\"></i>Outside the fuselage, propeller plane (one propeller)</span>",
+          "<span><i class=\"sw sw-cab\"></i>Predicted cabin average (both propellers)</span>",
+          "<span><i class=\"sw sw-meas\"></i>Measured cabin, possible range</span></div>")
+    print(io, "<svg viewBox=\"0 0 $W $H\" role=\"img\" aria-label=\"$(esc(title))\">")
+    for t in lo:10:hi
+        print(io, "<line class=\"grid\" x1=\"$(x(t))\" x2=\"$(x(t))\" y1=\"$(top - 12)\" y2=\"$(H - 44)\"/>")
+        print(io, "<text class=\"tick\" x=\"$(x(t))\" y=\"$(H - 28)\" text-anchor=\"middle\">$(Int(t))</text>")
+    end
+    for (i, t) in enumerate(tones)
+        y = top + rowh * (i - 0.5)
+        print(io, "<text class=\"rowlabel\" x=\"$(left - 12)\" y=\"$(y + 4)\" text-anchor=\"end\">Tone $(t.H), $(round(Int, t.f_Hz)) Hz</text>")
+        mlo = t.meas_low === nothing ? t.meas_high - 0.01 : t.meas_low
+        if t.meas_low === nothing
+            print(io, "<g class=\"pt\"><line class=\"cap\" x1=\"$(x(t.meas_high))\" x2=\"$(x(t.meas_high))\" y1=\"$(y - 9)\" y2=\"$(y + 9)\"/>",
+                  "<title>Tone $(t.H) measured: at most $(fmt(t.meas_high)) dB (the measured total); no lower bound readable</title></g>")
+            print(io, "<text class=\"val\" x=\"$(x(t.meas_high))\" y=\"$(y - 13)\" text-anchor=\"middle\">≤ $(fmt(t.meas_high))</text>")
+        else
+            print(io, "<g class=\"pt\"><rect class=\"meas\" x=\"$(x(mlo))\" y=\"$(y - 7)\" width=\"$(x(t.meas_high) - x(mlo))\" height=\"14\" rx=\"3\"/>",
+                  "<title>Tone $(t.H) measured: between about $(fmt(mlo)) and $(fmt(t.meas_high)) dB</title></g>")
+            print(io, "<text class=\"val\" x=\"$((x(mlo) + x(t.meas_high)) / 2)\" y=\"$(y - 13)\" text-anchor=\"middle\">$(fmt(mlo))–$(fmt(t.meas_high))</text>")
+        end
+        for (cls, v, what) in (("dot-ext", t.exterior_dB, "outside the fuselage"), ("dot", t.cabin_dB, "predicted cabin average"))
+            print(io, "<g class=\"pt\"><circle class=\"hit\" cx=\"$(x(v))\" cy=\"$y\" r=\"12\"/><circle class=\"$cls\" cx=\"$(x(v))\" cy=\"$y\" r=\"5\"/>",
+                  "<title>Tone $(t.H), $what: $(fmt(v)) dB</title></g>")
+            print(io, "<text class=\"val\" x=\"$(x(v))\" y=\"$(y + 22)\" text-anchor=\"middle\">$(fmt(v))</text>")
+        end
+    end
+    print(io, "<text class=\"tick\" x=\"$((left + W - right) / 2)\" y=\"$(H - 6)\" text-anchor=\"middle\">dB re 20 µPa (unweighted)</text>")
+    print(io, "</svg></figure>")
+    return String(take!(io))
+end
+
+"""Lining transmission against frequency (log axis), two panel masses; dashed lines at the propeller tones."""
+function trim_chart(T, bpf, title)
+    W, H, left, right, top, bot = 640, 300, 56, 24, 40, 50
+    fs = Float64.(T.f_Hz)
+    series = (("2.7 kg/m² panel (the example)", Float64.(T.panel_2p7_dB), "line1"), ("8.1 kg/m² panel (what-if)", Float64.(T.panel_8p1_dB), "line2"))
+    ys = vcat(series[1][2], series[2][2])
+    lo, hi = floor(minimum(ys) / 10) * 10, ceil(maximum(ys) / 10) * 10
+    x(f) = left + (log10(f) - log10(fs[1])) / (log10(fs[end]) - log10(fs[1])) * (W - left - right)
+    y(v) = top + (hi - v) / (hi - lo) * (H - top - bot)
+    io = IOBuffer()
+    print(io, "<figure class=\"chart\"><figcaption>$(esc(title))</figcaption>")
+    print(io, "<div class=\"legend\"><span><i class=\"sw sw-cab\"></i>$(esc(series[1][1]))</span><span><i class=\"sw sw-ext\"></i>$(esc(series[2][1]))</span></div>")
+    print(io, "<svg viewBox=\"0 0 $W $H\" role=\"img\" aria-label=\"$(esc(title))\">")
+    for v in lo:10:hi
+        print(io, "<line class=\"grid\" x1=\"$left\" x2=\"$(W - right)\" y1=\"$(y(v))\" y2=\"$(y(v))\"/>")
+        print(io, "<text class=\"tick\" x=\"$(left - 6)\" y=\"$(y(v) + 4)\" text-anchor=\"end\">$(v > 0 ? "+" : "")$(Int(v))</text>")
+    end
+    print(io, "<line class=\"zero\" x1=\"$left\" x2=\"$(W - right)\" y1=\"$(y(0))\" y2=\"$(y(0))\"/>")
+    for f in (50, 100, 200, 400)
+        print(io, "<text class=\"tick\" x=\"$(x(f))\" y=\"$(H - bot + 18)\" text-anchor=\"middle\">$f</text>")
+    end
+    for k in 1:3
+        f = k * bpf
+        print(io, "<line class=\"avg\" x1=\"$(x(f))\" x2=\"$(x(f))\" y1=\"$top\" y2=\"$(H - bot)\"/>")
+        print(io, "<text class=\"bandlabel\" x=\"$(x(f) + 4)\" y=\"$(top + 12)\">tone $k</text>")
+    end
+    for (name, v, cls) in series
+        pts = join(("$(x(f)),$(y(d))" for (f, d) in zip(fs, v)), " ")
+        print(io, "<polyline class=\"$cls\" points=\"$pts\"/>")
+        for (f, d) in zip(fs, v)
+            print(io, "<g class=\"pt\"><circle class=\"hit\" cx=\"$(x(f))\" cy=\"$(y(d))\" r=\"10\"/><circle class=\"$(cls)pt\" cx=\"$(x(f))\" cy=\"$(y(d))\" r=\"4\"/><title>$(esc(name)), $(fmt(f)) Hz: $(d > 0 ? "+" : "")$(fmt(d)) dB</title></g>")
+        end
+    end
+    print(io, "<text class=\"tick\" x=\"$((left + W - right) / 2)\" y=\"$(H - 8)\" text-anchor=\"middle\">Frequency (Hz)</text>")
+    print(io, "<text class=\"tick\" x=\"14\" y=\"$((top + H - bot) / 2)\" text-anchor=\"middle\" transform=\"rotate(-90 14 $((top + H - bot) / 2))\">dB through the lining (+ = amplifies)</text>")
+    print(io, "</svg></figure>")
+    return String(take!(io))
+end
+
+"""The 'why so high' section, from diagnostic_gap.json (empty string when the file is absent)."""
+function gap_section(diag_path, base)
+    isfile(diag_path) || return ""
+    D = JSON3.read(read(diag_path, String))
+    b = D.rows[1]
+    tones = [(; H=k, f_Hz=k * base.bpf_Hz, exterior_dB=b.ext_pp[k], cabin_dB=base.both_engines_harmonic_SPL_dB[k],
+              meas_low=(k <= length(D.measured_tone_low) ? D.measured_tone_low[k] : nothing),
+              meas_high=D.measured_tone_high[k]) for k in 1:length(b.ext_pp)]
+    ref = D.c695a_reference
+    io = IOBuffer()
+    print(io, "<h2>Why the prediction is so high</h2>")
+    print(io, "<p>A diagnostic run ($(esc(D.written)); nothing in the example was changed) splits the prediction into the noise outside the fuselage and the loss through the wall into the cabin.</p>")
+    print(io, tone_chart(tones, "Tone levels: outside, predicted inside, measured inside"))
+    print(io, "<p>The measured range comes from the paper <a href=\"#src1\">[1]</a>. Its cabin spectrum (Fig. 1, cruise segment 17) shows the strongest tones at about 98 and 197 Hz, the propeller's first two tones at 984 rpm; their peaks reach the top of the plot, 70 dB(C), so each is at least about 70 dB (the plot's bandwidth is not given, so this is a reading, not a measurement). No tone can be louder than the measured total of that segment, 89.4 dB(C), which sets the upper end. For tone 3 only that upper end is known.</p>")
+    print(io, "<div class=\"scroll\"><table><thead><tr><th>Run (one propeller)</th><th class=\"num\">Outside, tone 1/2/3 (dB)</th><th class=\"num\">Cabin, tone 1/2/3 (dB)</th><th class=\"num\">Wall loss, tone 1/2/3 (dB)</th></tr></thead><tbody>\n")
+    j3(v) = join((fmt(x) for x in v), " / ")
+    for r in D.rows
+        print(io, "<tr><td>$(esc(r.label))</td><td class=\"num\">$(j3(r.ext_pp))</td><td class=\"num\">$(j3(r.cabin))</td><td class=\"num\">$(j3(r.loss))</td></tr>\n")
+    end
+    print(io, "<tr><td>Commander 695A, bare cabin, measured (NASA CR-178004, condition 1 port; smaller propeller)</td><td class=\"num\">$(fmt(ref.exterior_H1)) / – / –</td><td class=\"num\">$(fmt(ref.cabin_H1)) / – / –</td><td class=\"num\">$(fmt(ref.loss_H1)) / – / –</td></tr>\n")
+    print(io, "</tbody></table></div>\n")
+    print(io, trim_chart(D.trim_tau, base.bpf_Hz, "The assumed lining resonates at the first tone"))
+    print(io, "<p class=\"small\">$(esc(D.trim_tau.stack)).</p>")
+    print(io, "<ul class=\"how\">")
+    for line in D.findings
+        print(io, "<li>$(esc(line))</li>")
+    end
+    print(io, "</ul>")
+    return String(take!(io))
+end
+
 function write_page(results_path, out_path)
     R = JSON3.read(read(results_path, String))
     rows = R.rows
@@ -125,11 +241,11 @@ function write_page(results_path, out_path)
 <title>ATR 72-500 Example</title>
 <style>
 :root{color-scheme:light;--bg:#fcfcfb;--card:#ffffff;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--line:#e4e3df;
---series:#2a78d6;--band:#e9e8e4;--avg:#8a8984;--chip-a:#fdecd9;--chip-a-ink:#8a4500;--chip-p:#e2efe4;--chip-p-ink:#1d5e2a;--chip-o:#e6eefb;--chip-o-ink:#1f4f8f}
+--series:#2a78d6;--series2:#eb6834;--band:#e9e8e4;--avg:#8a8984;--chip-a:#fdecd9;--chip-a-ink:#8a4500;--chip-p:#e2efe4;--chip-p-ink:#1d5e2a;--chip-o:#e6eefb;--chip-o-ink:#1f4f8f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1a1a19;--card:#222220;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--line:#383835;
---series:#3987e5;--band:#33332f;--avg:#8f8e86;--chip-a:#4a3012;--chip-a-ink:#f6c99a;--chip-p:#1f3a25;--chip-p-ink:#a9dcb3;--chip-o:#1d2f4a;--chip-o-ink:#a9c6f0}}
+--series:#3987e5;--series2:#d95926;--band:#33332f;--avg:#8f8e86;--chip-a:#4a3012;--chip-a-ink:#f6c99a;--chip-p:#1f3a25;--chip-p-ink:#a9dcb3;--chip-o:#1d2f4a;--chip-o-ink:#a9c6f0}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#1a1a19;--card:#222220;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--line:#383835;
---series:#3987e5;--band:#33332f;--avg:#8f8e86;--chip-a:#4a3012;--chip-a-ink:#f6c99a;--chip-p:#1f3a25;--chip-p-ink:#a9dcb3;--chip-o:#1d2f4a;--chip-o-ink:#a9c6f0}
+--series:#3987e5;--series2:#d95926;--band:#33332f;--avg:#8f8e86;--chip-a:#4a3012;--chip-a-ink:#f6c99a;--chip-p:#1f3a25;--chip-p-ink:#a9dcb3;--chip-o:#1d2f4a;--chip-o-ink:#a9c6f0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:920px;margin:0 auto;padding:28px 16px 60px}
@@ -154,6 +270,13 @@ svg{width:100%;height:auto;display:block}
 .avg{stroke:var(--avg);stroke-width:1.5;stroke-dasharray:4 3}
 .rowlabel{fill:var(--ink2);font-size:13px}.val{fill:var(--ink);font-size:12px}
 .dot{fill:var(--series);stroke:var(--card);stroke-width:2}.hit{fill:transparent}
+.dot-ext{fill:var(--series2);stroke:var(--card);stroke-width:2}.meas{fill:var(--avg);opacity:.45}.cap{stroke:var(--avg);stroke-width:3}
+.line1{fill:none;stroke:var(--series);stroke-width:2}.line2{fill:none;stroke:var(--series2);stroke-width:2}
+.line1pt{fill:var(--series);stroke:var(--card);stroke-width:2}.line2pt{fill:var(--series2);stroke:var(--card);stroke-width:2}
+.zero{stroke:var(--ink2);stroke-width:1}.small{font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{display:inline-block;width:10px;height:10px;border-radius:50%}
+.sw-ext{background:var(--series2)}.sw-cab{background:var(--series)}.sw-meas{background:var(--avg);opacity:.6;border-radius:2px;width:16px}
 .pt:hover .dot{r:7}
 code{font-size:13px} h3{font-size:15px;margin:20px 0 6px} .how li{color:var(--ink2);margin:4px 0}
 .sources li{color:var(--ink2);margin:6px 0;overflow-wrap:anywhere} .muted{color:var(--muted)} a{color:var(--series)}
@@ -183,10 +306,11 @@ code{font-size:13px} h3{font-size:15px;margin:20px 0 6px} .how li{color:var(--in
 
     print(io, "<h2>Outputs</h2><p>Propeller tones of both engines, averaged over the cabin. Each row changes one assumed input from the baseline. The grey band is the range of the measured cruise segments; the dashed lines are the two flights' cruise averages.</p>")
     gapA = lowest - maximum(avgA)
-    print(io, "<div class=\"note\"><strong>What the numbers show.</strong> In every row the predicted propeller tones alone are $(fmt(gapA))–$(fmt(highest - minimum(avgA))) dB(A) above the measured cruise level of all noise sources together. A part cannot be louder than the whole, so with these inputs the run over-predicts this cabin by at least $(fmt(gapA)) dB(A). The inputs that are only stand-ins are the likely place for most of it: the blade and its airfoils (changing only the airfoil family moved a tone by up to 11.5 dB on NACA Report 1377's propellers in flight), the structure of a smaller NASA fuselage, and a light sidewall trim. On Report 1377 in flight the code also ran a median 6 dB above the measured exterior levels (ISSUE-048). This is not a verdict: too many inputs are assumed to say which part is wrong.</div>")
+    print(io, "<div class=\"note\"><strong>What the numbers show.</strong> In every row the predicted propeller tones alone are $(fmt(gapA))–$(fmt(highest - minimum(avgA))) dB(A) above the measured cruise level of all noise sources together. A part cannot be louder than the whole, so with these inputs the run over-predicts this cabin by at least $(fmt(gapA)) dB(A). Most of it is the first tone (98 Hz), and the diagnostic below traces it to the assumed sidewall lining, which resonates at that frequency and amplifies the tone instead of blocking it. This is not a verdict: too many inputs are assumed to say which part is wrong.</div>")
     print(io, dot_chart(rows, "tones_dBA", "dB(A)", bandA, avgA, "Predicted propeller tones, dB(A)"))
     print(io, dot_chart(rows, "tones_dBC", "dB(C)", bandC, avgC, "Predicted propeller tones, dB(C)"))
 
+    print(io, gap_section(joinpath(dirname(results_path), "diagnostic_gap.json"), base))
     print(io, "<h2>Study table</h2><div class=\"scroll\"><table><thead><tr><th>Case</th><th class=\"num\">rpm</th><th class=\"num\">Power (hp)</th><th class=\"num\">Altitude (ft)</th><th class=\"num\">Plane (m)</th><th class=\"num\">Hub (m)</th><th class=\"num\">Pitch (deg)</th><th class=\"num\">Thrust (kN)</th><th class=\"num\">Tip Mach</th><th class=\"num\">Tones dB</th><th class=\"num\">dB(A)</th><th class=\"num\">dB(C)</th></tr></thead><tbody>\n")
     for r in rows
         i, p = r.inputs, r.propeller

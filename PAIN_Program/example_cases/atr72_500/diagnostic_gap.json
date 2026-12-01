@@ -1,0 +1,30 @@
+{
+  "written": "2026-12-01",
+  "note": "Diagnostic, no verdict, nothing adopted. Baseline port engine of atr72_500_cruise.json (pitch 14.061 deg), 3 harmonics, blocking R2. ext_pp: blocked level on the fuselage at the propeller plane on the line nearest the propeller (grid k_p, line 1). cabin: cabin-average tone, one propeller. loss = ext_pp - cabin. The runner was a one-off script (removed); the what-ifs change one cabin input each and are not inputs of the example.",
+  "rows": [
+    {"label": "Baseline (as in the example)", "ext_pp": [129.7, 119.4, 109.7], "ext_avg": [117.6, 105.6, 94.9], "cabin": [110.4, 84.0, 76.5], "loss": [19.3, 35.4, 33.2]},
+    {"label": "What-if: trim panel 2.7 → 8.1 kg/m²", "ext_pp": [129.7, 119.4, 109.7], "ext_avg": [117.6, 105.6, 94.9], "cabin": [89.8, 83.2, 78.8], "loss": [39.9, 36.2, 31.0]},
+    {"label": "What-if: no lining (bare wall)", "ext_pp": [129.7, 119.4, 109.7], "ext_avg": [117.6, 105.6, 94.9], "cabin": [102.8, 90.4, 78.9], "loss": [26.8, 29.0, 30.9]},
+    {"label": "What-if: shell mass and stiffeners ×2", "ext_pp": [129.7, 119.4, 109.7], "ext_avg": [117.6, 105.6, 94.9], "cabin": [103.3, 83.1, 74.6], "loss": [26.4, 36.3, 35.1]},
+    {"label": "What-if: cabin damping 0.05 → 0.20", "ext_pp": [129.7, 119.4, 109.7], "ext_avg": [117.6, 105.6, 94.9], "cabin": [110.4, 84.0, 76.5], "loss": [19.3, 35.4, 33.2]}
+  ],
+  "measured_tone_low": [70.0, 70.0],
+  "measured_tone_high": [89.7, 89.4, 89.4],
+  "measured_note": "Lee et al. 2023 Fig. 1(b), flight 1 cruise segment 17: the peaks at about 98 and 197 Hz reach the top of the plot (70 dB(C)); the segment's LCeq is 89.4 dB(C) (Table 1). Upper bound per tone = 89.4 dB(C) minus the C weighting at the tone (-0.31 dB at 98.4 Hz, about 0 at 197 and 295 Hz).",
+  "trim_tau": {
+    "stack": "0.09 m PF-105 blanket + limp panel (loss factor 0.05), insulation path, Eq. (A.14); PF-105 data start at 100 Hz, so values below are extrapolated",
+    "f_Hz": [50, 63, 80, 98.4, 125, 160, 196.8, 250, 295.2, 400],
+    "panel_2p7_dB": [1.9, 3.3, 6.1, 12.2, 12.2, 0.4, -5.3, -10.2, -12.9, -16.8],
+    "panel_8p1_dB": [6.6, 15.4, 8.0, -0.7, -7.3, -12.6, -16.5, -20.3, -22.7, -26.2]
+  },
+  "c695a_reference": {"exterior_H1": 130.0, "cabin_H1": 106.6, "loss_H1": 23.4, "source": "NASA CR-178004 flight 3, condition 1, port propeller, bare cabin (docs/validation_reports/phase123_c695a_exterior.md)"},
+  "findings": [
+    "Outside the fuselage the first tone is 129.7 dB at the propeller plane, close to the 130.0 dB NASA measured on the Commander 695A. The outside level is still uncertain (the blade and airfoils alone can move it by about 10 dB), but it is not where most of the excess is.",
+    "The wall is. The predicted loss through the wall at the first tone (98 Hz) is only 19.3 dB, less than the 23.4 dB the bare 695A wall gave in NASA's measurement. With both propellers, the cabin would stay under the measured 89.7 dB only if the wall cut about 43 dB or more.",
+    "The cause is the assumed lining. A 9 cm blanket behind a 2.7 kg/m² panel is a mass–spring–mass system that resonates between about 98 and 125 Hz. At 98.4 Hz it passes 16.5 times the sound energy (+12.2 dB), so it amplifies the first tone instead of blocking it: 110.4 dB with the lining against 102.8 dB with a bare wall.",
+    "With a panel three times heavier (8.1 kg/m²) the resonance moves down to about 63 Hz, and the first tone drops by 20.6 dB, to 89.8 dB for one propeller. That would put it inside the measured range. This is a what-if, not a fix: the ATR's real lining is not published, and choosing the panel mass to match the measurement would be tuning.",
+    "The second tone (85.8 dB, both propellers) already falls inside the measured range, and the third (80.3 dB) is under the measured total. The excess is almost all in the first tone.",
+    "Doubling the shell mass and stiffeners lowers the first tone by 7 dB. Raising the cabin damping changes nothing, because with a lining the cabin's damping comes from the lining's absorption.",
+    "The blanket data (NASA's PF-105) start at 100 Hz; below that they are extrapolated, so the exact place of the resonance is uncertain. A lining would normally be designed to keep this resonance away from the propeller's first tone; the ATR's lining is not published."
+  ]
+}
