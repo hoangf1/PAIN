@@ -558,6 +558,10 @@ const INFORMATION_ONLY_CASES = Dict(
                   "compared loss factor moves with them by up to 8.5 % and 43 % (tolerance 25 %; ISSUE-037, 2026-11-12)",
     "R172428_ETA" => "post-hoc: met 32/32 only after the ISSUE-032 fix (2026-11-12), whose place was found by comparing " *
                      "with App. B, this case's own data; first run not met 17/32",
+    # ISSUE-052 (author 2026-12-01: "do whats logical to mrp appd"): calibrated by one option selected with its own data
+    "MRP_APPD" => "post-hoc: calibrated: met 32/32 only with the diagonal floor form (floor_cross_terms=false), selected " *
+                  "by matching Table D-1, this case's own data (13/32 with the cross terms App. D prints); FLIGHT_MODES " *
+                  "tests the form held out (ISSUE-052, 2026-12-01)",
     "NR_PROP_TP2444" => "inputs incomplete: run on CR-172428's trim, whose fiberglass weight does not match the lining TP-2444 prints (Phase 137a′)",
 )
 

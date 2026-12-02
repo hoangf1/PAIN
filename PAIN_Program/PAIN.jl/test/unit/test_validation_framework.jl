@@ -70,7 +70,7 @@ end
     # underlying_verdict: the recorded outcome of an information case, else the verdict
     @test PAIN.underlying_verdict(r) === :not_met && PAIN.underlying_verdict(mk("R172428_EXP", :met)) === :met
     # Phase 85: the met cases that keep a verdict compare with measurement (E) or reproduce a PAIN printout (P)
-    keep = ["R996_FIG14", "R996_FIG12", "R996_FIG13A", "PER_FIG7", "MRP_APPD", "CYL2D_C1"]
+    keep = ["R996_FIG14", "R996_FIG12", "R996_FIG13A", "PER_FIG7", "CYL2D_C1", "FLIGHT_MODES"]   # MRP_APPD left 2026-12-01 (ISSUE-052)
     @test !any(id -> haskey(PAIN.INFORMATION_ONLY_CASES, id), keep)
     @test all(id -> haskey(PAIN.INFORMATION_ONLY_CASES, id), ["UT_GRID", "MRP_INPUT_QA", "BPM_RP1218", "F1A_GUTIN", "ISO_SIL"])
     # Phase 118a: the 14 cases (18 since Phases 121-125) whose compared quantity rests on an input that is not printed or measured carry no verdict,
@@ -90,6 +90,10 @@ end
     # 2026-11-12: a result reached after a change located with the case's own data names the independence rule
     @test PAIN.independence_rule("R172428_ETA") && !PAIN.independence_rule("UT_GRID") && !PAIN.input_incomplete("R172428_ETA")
     @test occursin("the 2026-11-09 independence rule", PAIN._as_information_case(mk("R172428_ETA", :met)).reason)
+    # ISSUE-052 (2026-12-01): MRP_APPD's floor form was selected by matching Table D-1, so its 32/32 is no pass;
+    # FLIGHT_MODES, run on the same form with a criterion fixed first, keeps its verdict
+    @test PAIN.independence_rule("MRP_APPD") && !PAIN.no_verdict_by_rule("FLIGHT_MODES")
+    @test PAIN._as_information_case(mk("MRP_APPD", :met)).verdict === :no_verdict
     # Phase 86: diagnostic re-runs carry no verdict; the case each re-runs keeps its verdict
     @test all(id -> haskey(PAIN.VALIDATION_CASES, id), keys(PAIN.DIAGNOSTIC_CASES))
     @test isempty(intersect(keys(PAIN.DIAGNOSTIC_CASES), keys(PAIN.INFORMATION_ONLY_CASES)))

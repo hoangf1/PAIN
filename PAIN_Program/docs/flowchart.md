@@ -14,6 +14,7 @@ Colour key in diagrams: green = check exists and passes as stated; orange = plan
 
 - **2026-11-15 (Phase 155 closed):** run 10 field H1–H5 and the upsweep side (field mirrored about the propeller line, CR-172428 App. A item 5) in the CR-172428 flight case; flow unchanged.
 - **2026-11-14 (turboprop scan):** Phases 155–156 planned; flow unchanged.
+- **2026-12-01 (ISSUE-052 closed):** MRP_APPD carries no verdict (calibrated: the diagonal floor form was selected by matching Table D-1); the structural block keeps its verdict through FLIGHT_MODES; flow unchanged.
 - **2026-11-23 (ISSUE-048 ground diagnostic; ISSUE-048 and 049 closed):** Report 1377 ground rows compared once at rest; no case, no code change in the chain (the XFOIL runner gained a ground mode); both tickets closed, inputs could not be found; flow unchanged.
 - **2026-11-22 (ISSUE-047 closed):** Report 996 sections from the published NACA 16-series definitions, polars and cases re-run; flow unchanged.
 - **2026-11-14 (Phase 154 closed):** Report 996 blade angle from its own Fig. 3(c); flow unchanged.
@@ -386,7 +387,7 @@ flowchart LR
 | Free-field grid | Upper quarter; ℓ = 1 at φ_p | UT_GRID; 12b |
 | Blocking F(γ) | ≤ 0.06 dB on p.68 | BLK_P68 |
 | Fig E-12 | 29/31; 2 H3 aft fail | E12_BLOCK |
-| Structural modes | App. D 2/32 by shape (floor stiffener model undocumented); D-1 seed and calibrated Ritz off the map | MRP_APPD |
+| Structural modes | App. D solver on NASA's decks: Merlin IVC list met (FLIGHT_MODES, held out); Table D-1 32/32 shown without a verdict (calibrated: floor form selected by matching it, ISSUE-052); D-1 seed and calibrated Ritz off the map | FLIGHT_MODES, MRP_APPD |
 | CYL2D | Ratios / Φ_G / symmetry | CYL2D_C1 |
 | Trim / loss | App. A; E-14 / E-15 | UT_TRIM, E14_LOSS, E15_STRUCT_LOSS |
 | Coupling / Ψ_G / Eq. 8 | Default tone path | UT_EQ8; 17a–17f |

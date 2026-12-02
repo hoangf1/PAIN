@@ -2,7 +2,7 @@
 id,run_date,source_date,verdict,n_within,n_rows,max_abs,median_abs,unit,text
 BLK_P68,2026-11-12,2026-11-12,no_verdict,6,6,0.056,0.0049,"dB","no verdict · max |err| 0.056 dB · med 0.0049 dB"
 E12_BLOCK,2026-11-12,2026-11-12,no_verdict,29,31,4.3,1.1,"dB","no verdict · max |err| 4.3 dB · med 1.1 dB"
-MRP_APPD,2026-11-12,2026-11-12,met,32,32,0.012,0.0029,"%","32/32 in tol (needs ≥ 75 %) (+ 33 shown, not judged) · max |err| 0.012 % · med 0.0029 %"
+MRP_APPD,2026-12-01,2026-12-01,no_verdict,32,32,0.012,0.0029,"%","no verdict · max |err| 0.012 % · med 0.0029 %"
 CYL2D_C1,2026-11-12,2026-11-12,met,59,59,0.0013,0.0001,"%","59/59 in tol · max |err| 0.0013 % · med 0.0001 %"
 CYL2D_PRINTED,2026-11-12,2026-11-12,not_met,63,116,0.31,0.0088,"%","63/116 in tol (+ 52 shown, not judged) · max |err| 0.31 % · med 0.0088 %"
 CABIN_FREQ_PRINTED,2026-11-12,2026-11-12,met,47,47,0.014,0.0033,"%","47/47 in tol (+ 81 shown, not judged) · max |err| 0.014 % · med 0.0033 %"

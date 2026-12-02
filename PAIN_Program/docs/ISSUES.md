@@ -10,7 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
-| 052 | MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1, the data it is compared with | Verdict, decision | open 2026-12-01: waiting for the author's decision |
+| 052 | MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1, the data it is compared with | Verdict, decision | closed 2026-12-01: MRP_APPD carries no verdict (calibrated); FLIGHT_MODES keeps the structural verdict |
 | 051 | "Post-hoc" is used for two things: a re-run after the result was known (timing) and a calibrated result; several labels say the wrong one | Labels, decision | open 2026-12-01: waiting for the author's decision |
 | 050 | SAE 830733 (a Commander 695 turboprop in flight, three propellers) is not read: it may print the blade or structure the four AC_C695A cases lack | Data | closed 2026-11-24: the author cannot get the paper; inputs could not be found |
 | 049 | NACA Report 1377 ground rows: computed static thrust 1.6–1.8 times the printed thrust at part power, and the higher harmonics behind the disk fall off much faster than measured | Investigation | closed 2026-11-23: cannot be tested on these data (printed power is a power-curve setting, no thrust instrument is listed, the report flags extraneous noise); a stated limit |
@@ -390,7 +390,7 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 
 ## ISSUE-052: MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1
 
-**Status:** open, waiting for the author's decision. Recorded 2026-12-01 by Claude during the label check of ISSUE-051 (author: "check for any wrongfully labeled cases"; then "ensure you are writing issue cases not enforcing changes"). Nothing changed.
+**Status:** closed 2026-12-01 by option 1 (author: "ok now do whats logical to mrp appd"). `MRP_APPD` is in `INFORMATION_ONLY_CASES` under the independence rule, reason "calibrated: … selected by matching Table D-1 …"; its snapshot row was re-run (no verdict, 32/32 shown) and the status pages and coverage chart regenerated: 19 cases with a verdict, 14 met, 5 not met. The floor form stays the default. Record: `COMPLETED_PHASES.md` §8cx. Recorded 2026-12-01 by Claude during the label check of ISSUE-051 (author: "check for any wrongfully labeled cases"; then "ensure you are writing issue cases not enforcing changes").
 
 **What is wrong.** `MRP_APPD` (fuselage modes against CR-3813 Table D-1) is on the chart, met 32/32. It reaches that only with the floor stiffness and mass kept diagonal per spanwise term (`floor_cross_terms=false`). The only evidence that NASA's program used that form is that it reproduces Table D-1, the data the case is compared with.
 
