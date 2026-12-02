@@ -398,12 +398,14 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 - App. D prints the stiffness as the full integral K = ∫[GN]ᵀ[D][GN] dS (Eq. D.14) and the mass as M = ∫ρ[N]ᵀ[N] dS. Both include the cross terms between floor functions of different parity, which are not orthogonal on the floor width. No page read says NASA kept only the diagonal.
 - Phase 80a found the diagonal form as a defect against the plate closed form and added the cross terms. Phase 80c then found that "Table D-1 is reproduced only with" the diagonal form, and production went back to it (author 2026-10-29: "the same function as PAIN"; `COMPLETED_PHASES.md` §8x).
 - CLAUDE.md: never "select any … option … using the data a test case is compared against".
+- Run once on 2026-12-01 (NASA's deck, the case's own pairing): diagonal form 32/32 within 5 % (32 shape partners, largest error 0.01 %); with the cross terms as App. D prints them 13/32 (19 shape partners, median error 1.7 %, largest 10.3 %), not met.
 - Against it: one two-way choice reproduces 32 frequencies within 0.012 % and the shapes in Table D-1's order, which is hard to get by chance. The choice is very likely right; the issue is what the case can claim.
+- **Class (added 2026-12-01, author asked "is mrp appd calibrated").** Calibrated under ISSUE-051's labels: an option selected by the compared data, with no page that states it. `R172428_ETA` differs: its fix rests on the User Manual (§5.4.3, a card η_r is η_r^struc only) and App. B only showed where to look, so it is "fixed using its own data". The diagonal form is a limitation of PAIN's method that the code copies on purpose (METHODOLOGY, `MRP_COUPLED_LIMITS`), not a defect of this code.
 
 **A held-out test exists.** `FLIGHT_MODES` runs the same solver and the same diagonal form (the default) on NASA's Merlin IVC deck against PAIN's printed mode list (CR-172428 App. C). Its criterion was fixed on 2026-10-30, after the form was chosen, and it is met 200/221 (frequencies 220/221 within 2 %). So the form already has a verdict on data it was not chosen from.
 
 **Proposed action (author's choice).**
-1. Take `MRP_APPD` off the chart with the reason "fixed using its own data: the diagonal floor form was chosen by matching Table D-1; `FLIGHT_MODES` tests it held out". The same rule took `R172428_ETA` off on 2026-11-12. The chart would read 14 met, 5 not met. Or:
+1. Take `MRP_APPD` off the chart with the reason "calibrated: the diagonal floor form was selected by matching Table D-1; `FLIGHT_MODES` tests it held out". The setting stays the default either way. The same rule took `R172428_ETA` off on 2026-11-12. The chart would read 14 met, 5 not met. Or:
 2. Keep the verdict and state the choice in the case record, if the author judges a one-bit choice matching 32 frequencies to 0.012 % to be reproduction rather than calibration.
 
 **Checked in the same pass and found clean (no change proposed).**
@@ -440,7 +442,7 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 | `CYL2D_WEYL` (information) | "2026-10-28, post-hoc" | criteria set after results | The surface-term criterion was written after the counts were known |
 | `CYL2D_C1` (chart, met) | "ratio form 2026-10-21, post-hoc" | criterion restated after the first run to remove a fitted value; tolerance unchanged | 341 m/s was back-solved from Table C-1; the ratio form does not depend on it |
 | `BBN_CIRC` (information) | "post-hoc: pair convention … found after … FAIL" | no label | The convention is from CR-158919 §3.4 / Table 8 |
-| `MRP_APPD` | "re-run post-hoc … nothing chosen or fitted" | see ISSUE-052 | The floor form was chosen by matching Table D-1 |
+| `MRP_APPD` (chart, met) | "re-run post-hoc … nothing chosen or fitted" | calibrated (ISSUE-052) | The floor form was selected by matching Table D-1 |
 
 **Where the change would go.** The CLAUDE.md rule and checklist step 2, the rule text in `VALIDATION_GUIDELINE.md` and `METHODOLOGY.md` (§ on read-only cases), the case records (`CASE_RECORDS.md`), the labels and reasons in `PAIN.jl/src` (shown in the GUI), the tests that check those strings (`runtests.jl` BBN_CIRC label, `test_validation_framework.jl` independence rule), and the generated status pages. The dated history (`COMPLETED_PHASES.md`, this file, `VALIDATION_HISTORY.md`, phase reports, test comments) keeps its wording, with one note that there "post-hoc" means timing unless it says calibrated.
 
