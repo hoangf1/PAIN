@@ -10,6 +10,8 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 052 | MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1, the data it is compared with | Verdict, decision | open 2026-12-01: waiting for the author's decision |
+| 051 | "Post-hoc" is used for two things: a re-run after the result was known (timing) and a calibrated result; several labels say the wrong one | Labels, decision | open 2026-12-01: waiting for the author's decision |
 | 050 | SAE 830733 (a Commander 695 turboprop in flight, three propellers) is not read: it may print the blade or structure the four AC_C695A cases lack | Data | closed 2026-11-24: the author cannot get the paper; inputs could not be found |
 | 049 | NACA Report 1377 ground rows: computed static thrust 1.6–1.8 times the printed thrust at part power, and the higher harmonics behind the disk fall off much faster than measured | Investigation | closed 2026-11-23: cannot be tested on these data (printed power is a power-curve setting, no thrust instrument is listed, the report flags extraneous noise); a stated limit |
 | 047 | The Report 996 section files differ from the published NACA 16-series sections (eight of ten, by up to 14 % in thickness and 30 % in camber) | Input, decision | closed 2026-11-22: sections regenerated from the published definitions, polars and Report 996 cases re-run post-hoc (author: re-run); no verdict changed |
@@ -383,6 +385,66 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 - PER_FIG8: the CFD misses are taken from the case text; the rule of step 3 needs them computed from the digitized file and set against the same ±1.7 dB and ±3 dB gates.
 
 **Not done yet.** Nothing changed.
+
+---
+
+## ISSUE-052: MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1
+
+**Status:** open, waiting for the author's decision. Recorded 2026-12-01 by Claude during the label check of ISSUE-051 (author: "check for any wrongfully labeled cases"; then "ensure you are writing issue cases not enforcing changes"). Nothing changed.
+
+**What is wrong.** `MRP_APPD` (fuselage modes against CR-3813 Table D-1) is on the chart, met 32/32. It reaches that only with the floor stiffness and mass kept diagonal per spanwise term (`floor_cross_terms=false`). The only evidence that NASA's program used that form is that it reproduces Table D-1, the data the case is compared with.
+
+**Evidence.**
+- App. D prints the stiffness as the full integral K = ∫[GN]ᵀ[D][GN] dS (Eq. D.14) and the mass as M = ∫ρ[N]ᵀ[N] dS. Both include the cross terms between floor functions of different parity, which are not orthogonal on the floor width. No page read says NASA kept only the diagonal.
+- Phase 80a found the diagonal form as a defect against the plate closed form and added the cross terms. Phase 80c then found that "Table D-1 is reproduced only with" the diagonal form, and production went back to it (author 2026-10-29: "the same function as PAIN"; `COMPLETED_PHASES.md` §8x).
+- CLAUDE.md: never "select any … option … using the data a test case is compared against".
+- Against it: one two-way choice reproduces 32 frequencies within 0.012 % and the shapes in Table D-1's order, which is hard to get by chance. The choice is very likely right; the issue is what the case can claim.
+
+**A held-out test exists.** `FLIGHT_MODES` runs the same solver and the same diagonal form (the default) on NASA's Merlin IVC deck against PAIN's printed mode list (CR-172428 App. C). Its criterion was fixed on 2026-10-30, after the form was chosen, and it is met 200/221 (frequencies 220/221 within 2 %). So the form already has a verdict on data it was not chosen from.
+
+**Proposed action (author's choice).**
+1. Take `MRP_APPD` off the chart with the reason "fixed using its own data: the diagonal floor form was chosen by matching Table D-1; `FLIGHT_MODES` tests it held out". The same rule took `R172428_ETA` off on 2026-11-12. The chart would read 14 met, 5 not met. Or:
+2. Keep the verdict and state the choice in the case record, if the author judges a one-bit choice matching 32 frequencies to 0.012 % to be reproduction rather than calibration.
+
+**Checked in the same pass and found clean (no change proposed).**
+- `R996_FIG12`, `R996_FIG13A`, `R996_FIG14`, `PER_FIG7`: met after Phases 69 (code defects found in an audit; N_crit fitted to TN 1546, not to these figures), 72 (observer sign from AcousticAnalogies, Pereira Fig. 2b and Report 996 p. 6; it made Fig. 14 worse, 20 → 14) and 76 (thickness term on, author's physics decision; area from the section coordinates).
+- `APPB_ETA_RPP`: deck table selected by NASA's printed trim admittances (other data), 341 m/s from CR-3813 Table C-1 (another report), floor-term sign from CR-172428 App. A item 2 (NASA's own note of the sign misread). The App. B 4000 rpm pairs that confirmed that sign are also among this case's compared pairs, but the sign itself is documented.
+- `FLIGHT_MODES`: met after three transcription misreads were corrected against the page (third reading blind).
+
+---
+
+## ISSUE-051: "Post-hoc" means two things in the record, and several labels say the wrong one
+
+**Status:** open, waiting for the author's decision. Recorded 2026-12-01 by Claude at the author's request. Nothing changed. Author, 2026-12-01: "i think calibrated should be separate than post hoc and i assumed post hoc meant it was calibrated the whole time".
+
+**What is wrong.** CLAUDE.md says a value chosen after seeing a result makes the result "post-hoc (calibrated), not a pass", so the word reads as calibrated. The records use it mostly for timing: the earlier result was known when a fix was made, even when the fix came from a source page or a code defect and nothing was chosen from the compared data. A reader cannot tell a calibrated result from an honest re-run.
+
+**Proposed labels.**
+
+| Label | Meaning | Verdict |
+|---|---|---|
+| (none) | met after a fix that rests on the sources or a code defect; the first result stays on record | yes |
+| fixed using its own data | a real fix, but found or chosen by comparing with this case's data; a held-out case must carry the verdict | no |
+| calibrated | a value fitted to, or selected by, the compared data | no |
+| criteria set after results | the criterion was written after the result was seen | case by case |
+
+**Labels that say the wrong thing today.**
+
+| Case | Label now | Proposed | Why |
+|---|---|---|---|
+| `R996_FIG12`, `R996_FIG13A`, `R996_FIG14` (chart, met) | "calibrated loads" | measured loads | The loads are set to the measured thrust and torque (RM L51C27, Report 996), a measured input; nothing is fitted to the compared noise levels |
+| the same three, and `PER_FIG8`, `PER_FIG9`, T1, T2 and others | "amplitude convention fixed 2026-10-21, post-hoc" | amplitude convention fixed 2026-10-21 (I-17) | The convention comes from CR-3813 Eqs. (28)–(31) and User Manual card 38 |
+| `R172428_ETA` (off the chart) | reason starts "post-hoc:" (`independence_rule` keys on it) | "fixed using its own data:" | The ISSUE-032 fix is a real defect, found by comparing with App. B; `FLIGHT_ETA` tests it held out |
+| `APPB_ETA_N_BAND`, `R172428_CODE_DEFAULT` (diagnostic) | "post-hoc" | calibrated | The η_n rule was read from the App. B values it is compared with |
+| `R996_LOADS` (chart, not met) | "post-hoc (criteria registered after the loads were computed)" | criteria set after results | The criterion was written after the loads were seen; the case is not met, so no pass rests on it |
+| `CYL2D_WEYL` (information) | "2026-10-28, post-hoc" | criteria set after results | The surface-term criterion was written after the counts were known |
+| `CYL2D_C1` (chart, met) | "ratio form 2026-10-21, post-hoc" | criterion restated after the first run to remove a fitted value; tolerance unchanged | 341 m/s was back-solved from Table C-1; the ratio form does not depend on it |
+| `BBN_CIRC` (information) | "post-hoc: pair convention … found after … FAIL" | no label | The convention is from CR-158919 §3.4 / Table 8 |
+| `MRP_APPD` | "re-run post-hoc … nothing chosen or fitted" | see ISSUE-052 | The floor form was chosen by matching Table D-1 |
+
+**Where the change would go.** The CLAUDE.md rule and checklist step 2, the rule text in `VALIDATION_GUIDELINE.md` and `METHODOLOGY.md` (§ on read-only cases), the case records (`CASE_RECORDS.md`), the labels and reasons in `PAIN.jl/src` (shown in the GUI), the tests that check those strings (`runtests.jl` BBN_CIRC label, `test_validation_framework.jl` independence rule), and the generated status pages. The dated history (`COMPLETED_PHASES.md`, this file, `VALIDATION_HISTORY.md`, phase reports, test comments) keeps its wording, with one note that there "post-hoc" means timing unless it says calibrated.
+
+**Not changed by this issue.** No verdict changes, except through ISSUE-052.
 
 ---
 
