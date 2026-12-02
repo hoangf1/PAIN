@@ -1,6 +1,6 @@
 # Phase 106 — cabin-mode frequencies with CYL2D's 2-D part at 341 m/s and the axial part at the deck's c, against the
 # cabin modes PAIN printed (COMPLETED_PHASES.md §8av; criterion fixed 2026-10-30). Held out: CR-172428 App. B p. 185
-# (48 modes; two rows were seen in Phase 103). Recorded alongside, seen (post-hoc): the Merlin list (App. C p. 212) and
+# (48 modes; two rows were seen in Phase 103). Recorded alongside, seen, not judged: the Merlin list (App. C p. 212) and
 # run 10's printed cabin frequencies (App. D pp. 235–236).
 
 const _P106_REPORT = "phase106_cabin_freq_printed.md"
@@ -35,7 +35,7 @@ function _run_cabin_freq_printed()
             ours = cabin_frequency_3d(only(m for m in ac50.modes if m.index == I), 0.84, Lc, q; c0=343.0)
             tol = lab == "run 10 printed pairs" ? 0.051 : max(0.02, 2e-4 * f)         # run 10 prints 0.1 Hz
             g = abs(ours - f) ≤ tol; m_ok += g; m_n += 1
-            push!(table, ValidationTableRow("$lab (Q=$q, I=$I) (Hz)", I, f, ours, ours - f, g, "$lab (seen, post-hoc)";
+            push!(table, ValidationTableRow("$lab (Q=$q, I=$I) (Hz)", I, f, ours, ours - f, g, "$lab (seen, not judged)";
                                           in_verdict=false))   # Phase 145a: seen rows are shown, not judged
         end
     end
@@ -46,7 +46,7 @@ function _run_cabin_freq_printed()
            date="2026-10-30", n_ok, n, n_old, m_ok, m_n),
         table, series, n > 0 && n_ok == n ? :met : :not_met,
         "App. B: $n_ok/$n printed cabin frequencies reproduced (2-D part at 341 m/s; $n_old/$n with both parts at 343 m/s, " *
-        "the form before Phase 106); seen, post-hoc: Merlin list and run 10 $m_ok/$m_n",
+        "the form before Phase 106); seen, not judged: Merlin list and run 10 $m_ok/$m_n",
         "V-CODE", joinpath(_VAL_REPORT_DIR, _P106_REPORT))
 end
 

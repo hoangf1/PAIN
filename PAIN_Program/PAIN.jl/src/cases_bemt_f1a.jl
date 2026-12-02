@@ -272,7 +272,7 @@ function _run_f1a_gutin_angles()
               PlotSeries("F1A", :computed, θs, [20log10(a / 2e-5) for a in src.amplitude[:, 1]]; panel=1)]
     return _p66_result("F1A_GUTIN_ANGLES", table, series, n_bad == 0,
         "$(length(θs) - n_bad)/$(length(θs)) angles with H1 within 0.5 dB and 5° of Gutin (static, 100 R_tip). " *
-        "Post-hoc: at θ = 60° the thrust and torque terms cancel to $(round(canc[60.0]; digits=3)) of their sum; the 60° phase re 90° is " *
+        "Diagnostic after the first run: at θ = 60° the thrust and torque terms cancel to $(round(canc[60.0]; digits=3)) of their sum; the 60° phase re 90° is " *
         "$(round(φ60_far; digits=1))° at 400 R_tip",
         (; criterion="0.5 dB and 5° at five angles", θs, posthoc_cancellation=canc, posthoc_phase60_400R=φ60_far))
 end

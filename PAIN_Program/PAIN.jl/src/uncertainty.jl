@@ -785,7 +785,7 @@ function uncertainty_report_md(; title::AbstractString,
         end
         println(io)
         if coverage.verdict !== :met
-            println(io, "Failure recorded: the budget is missing a contributor or the ranges are too narrow. Nothing was widened in this run; any later revised ranges are post-hoc and must be labelled so.")
+            println(io, "Failure recorded: the budget is missing a contributor or the ranges are too narrow. Nothing was widened in this run; any later revised ranges are chosen after results and must be labelled so.")
             println(io)
         end
     end

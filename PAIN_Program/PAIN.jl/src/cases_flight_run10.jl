@@ -53,7 +53,7 @@ a = 0.84 m, L_c = 7.89 m, θ₀ = 50°; bare η_r = 2/f per band; acoustic loss 
 Merlin deck (lowest 400; NASA kept 20 per axial order and symmetry, which differs only near the top of the list).
 Acoustic modes: CYL2D at θ₀ = 50°, 20 two-dimensional modes, on NASA's printed Merlin grid: NY = 11 with the node rule
 0.45h, which reproduces CR-172428 App. C p. 212 (ε(0,0) and all printed types; Phase 103). Chosen from that print for this
-diagnostic run only (Phase 105, post-hoc; the default node rule 0.4h is unchanged). Shell mass 4.54 kg/m² (the deck).
+diagnostic run only (Phase 105; the default node rule 0.4h is unchanged). Shell mass 4.54 kg/m² (the deck).
 The Eq. (52) floor term enters with the pre-correction sign (`floor_sign = −1`): run 10's printed η_r″ follow it
 (Phase 103; held-out H1/H5 pairs 8/10 against 5/10, Phase 108), so NASA computed run 10 before CR-172428 App. A item 2.
 """
@@ -111,7 +111,7 @@ _dB_sum(a, b) = 10log10(10^(a / 10) + 10^(b / 10))
 """
 Run 10, H1–H5, from PAIN's printed deck and field against PAIN's printed space-average levels (Phase 155; criterion fixed
 2026-11-15 before any H1, H5 or upsweep run): downsweep vs App. D p. 237, upsweep and both sides vs Table 23; ±3 dB per
-row, met if at least 4 of 5 rows are within it in each form. Downsweep H2–H4 are post-hoc (seen since Phase 102).
+row, met if at least 4 of 5 rows are within it in each form. Downsweep H2–H4 were seen before the run (since Phase 102).
 """
 function _run_flight10_repro()
     spl(inp) = interior_spl(inp; bpf_Hz=FLIGHT10_BPF_Hz, n_harmonics=5, broadband=false).harmonic_SPL_dB[1:5]
@@ -140,7 +140,7 @@ function _run_flight10_repro()
          date="2026-11-15", down=r2(down), up=r2(up), both=r2(both), counts=Dict(counts)),
         table, series, met ? :met : :not_met,
         "downsweep $(counts["downsweep"])/5, upsweep $(counts["upsweep"])/5, both sides $(counts["both sides"])/5 within ±3 dB " *
-        "of PAIN's printed levels (criterion: ≥ 4 of 5 in each); downsweep H2–H4 post-hoc, the other rows held out",
+        "of PAIN's printed levels (criterion: ≥ 4 of 5 in each); downsweep H2–H4 seen before the run, the other rows held out",
         "V-CODE", joinpath(_VAL_REPORT_DIR, "phase155_merlin_flight.md"))
 end
 

@@ -20,7 +20,7 @@ function _eta_n_nasa_admittance(inp::PainInputs, ac, q::Integer, tr; V::Real=cab
     return N / ωn^2
 end
 
-"""96a (diagnostic, post-hoc): η_n of the App. B cabin modes ≥ 100 Hz by the default rule against p. 195."""
+"""96a (diagnostic, calibrated): η_n of the App. B cabin modes ≥ 100 Hz by the default rule against p. 195."""
 function _run_appb_eta_n_band()
     inp = r172428_inputs(4000); V = cabin_volume(inp)
     ac_tab = _read_csv_numeric_nan(_r172428_csv("appB_acoustic_modes.csv"))
@@ -40,10 +40,10 @@ function _run_appb_eta_n_band()
     series = [PlotSeries("NASA App. B p. 195", :reference_points, xs, ref; panel=1),
               PlotSeries("this code, default rule (nominal band centre)", :computed_points, xs, got; panel=1)]
     return ValidationCaseResult("APPB_ETA_N_BAND", _today_iso(),
-        (; criterion="none (diagnostic, post-hoc: the rule was read from these values)", date="2026-10-30",
+        (; criterion="none (diagnostic, calibrated: the rule was read from these values)", date="2026-10-30",
            n, n_2pct=n2, n_10pct=n10, n_2pct_nasa_admittance=nn),
         table, series, :no_verdict,
-        "diagnostic, post-hoc (no criterion): $n10/$n modes within ±10 % and $n2/$n within ±2 % with this code's trim " *
+        "diagnostic, calibrated (no criterion): $n10/$n modes within ±10 % and $n2/$n within ±2 % with this code's trim " *
         "admittance; $nn/$n within ±2 % with NASA's printed admittance (App. B p. 197)",
         "V-CODE (diagnostic)", joinpath(_VAL_REPORT_DIR, _P96_REPORT))
 end
@@ -72,7 +72,7 @@ function _run_appb_eta_n_t2_band()
         "$n_ok/$(length(xs)) within ±10 %: ours $(r4(got)) vs NASA $(ref)", "V-CODE", joinpath(_VAL_REPORT_DIR, _P96_REPORT))
 end
 
-"""96d (diagnostic, post-hoc): R172428_CODE's nine points with the code as it ships."""
+"""96d (diagnostic, calibrated): R172428_CODE's nine points with the code as it ships."""
 function _run_r172428_code_default()
     lv = _r172428_levels(; q0_coupled=false, η_n_per_mode=true, η_n_band_omega=true)
     table = [ValidationTableRow("$(r.rpm) rpm H$(r.H)", r.f_Hz, r.nasa, r.ours, r.ours - r.nasa, abs(r.ours - r.nasa) ≤ 3.0) for r in lv]
@@ -81,10 +81,10 @@ function _run_r172428_code_default()
               PlotSeries("this code as it ships (Phase 96 default)", :computed_points, xs, [r.ours for r in lv]; panel=1)]
     n3 = count(r -> r.within_tolerance, table)
     return ValidationCaseResult("R172428_CODE_DEFAULT", _today_iso(),
-        (; criterion="none (diagnostic, post-hoc: the default form was inferred from these points)", date="2026-10-30",
+        (; criterion="none (diagnostic, calibrated: the default form was inferred from these points)", date="2026-10-30",
            ours=[r.ours for r in lv], nasa=[r.nasa for r in lv]),
         table, series, :no_verdict,
-        "diagnostic, post-hoc (no criterion): $n3/9 within ±3 dB, largest |Δ| $(round(maximum(abs(r.ours - r.nasa) for r in lv); digits=2)) dB; " *
+        "diagnostic, calibrated (no criterion): $n3/9 within ±3 dB, largest |Δ| $(round(maximum(abs(r.ours - r.nasa) for r in lv); digits=2)) dB; " *
         join(["$(r.rpm):H$(r.H) $(round(r.ours; digits=2))" for r in lv], ", "),
         "V-CODE (diagnostic)", joinpath(_VAL_REPORT_DIR, _P96_REPORT))
 end
@@ -95,15 +95,15 @@ function _iso96_validation_cases()
     mk(id, title, files, fig, crit, run, xlab, ylab, mode, tol) = ValidationCase(id, title, "96", files, fig, crit, "2026-10-30",
         "V-CODE", run, PlotSpec(; xlabel=xlab, ylabel=ylab, panel_titles=[id], error_mode=mode, error_tol=tol), "")
     return [
-        mk("APPB_ETA_N_BAND", "Cabin-mode η_n by the band-centre rule vs App. B (96a, post-hoc)", [ac, _r172428_csv("appB_trim.csv")],
-           FigureRef("NASA CR-172428", "App. B pp. 195, 197", 195), "None (diagnostic, post-hoc).", _run_appb_eta_n_band,
+        mk("APPB_ETA_N_BAND", "Cabin-mode η_n by the band-centre rule vs App. B (96a)", [ac, _r172428_csv("appB_trim.csv")],
+           FigureRef("NASA CR-172428", "App. B pp. 195, 197", 195), "None (diagnostic, calibrated).", _run_appb_eta_n_band,
            "App. B cabin mode number", "η_n (loss factor)", :absolute, nothing),
         mk("APPB_ETA_N_T2_BAND", "Cabin-mode η_n at η_T = 2.0 by the band-centre rule vs CR-172428 p. 85 (96b)", [t12, ac],
            FigureRef("NASA CR-172428", "p. 85", 85),
            "|η_n/NASA − 1| ≤ 10 % at App. B modes 6, 7 and 8 (fixed 2026-10-30, before the run).", _run_appb_eta_n_t2_band,
            "App. B cabin mode number", "η_n (loss factor)", :absolute, nothing),
-        mk("R172428_CODE_DEFAULT", "CR-172428 reproduction with the code as it ships (96d, post-hoc)",
+        mk("R172428_CODE_DEFAULT", "CR-172428 reproduction with the code as it ships (96d)",
            [_r172428_csv("appB_predictions.csv"), ac], FigureRef("NASA CR-172428", "App. B pp. 196–212 / Table 10", 206),
-           "None (diagnostic, post-hoc).", _run_r172428_code_default, "tone frequency (Hz)", "SPL (dB)", :absolute, 3.0),
+           "None (diagnostic, calibrated).", _run_r172428_code_default, "tone frequency (Hz)", "SPL (dB)", :absolute, 3.0),
     ]
 end

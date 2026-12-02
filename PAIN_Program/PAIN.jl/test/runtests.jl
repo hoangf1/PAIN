@@ -479,7 +479,7 @@ _run_if("E-11 pipeline: T1/T2 recorded, not asserted (Eq. 8 chain, no tuning)") 
     @test length(r.spectrum.harmonic_SPL_dB) == 3
     @test all(isfinite, r.spectrum.harmonic_SPL_dB)
     # Since phase 17a no parameter of the tone path is fitted to T1 or T2, so the outcome is a result, not a gate.
-    i17_header = "Re-recorded 2026-10-21 after the amplitude-convention fix (I-17; sources cited); result known in advance in direction, therefore post-hoc."
+    i17_header = "Re-recorded 2026-10-21 after the amplitude-convention fix (I-17; sources cited); the earlier result was known."
     t1 = evaluate_T1(r.spectrum)
     write_validation_record(joinpath(TEST_OUT, "t1_tonal.md"), t1; header=i17_header)
     @test length(t1) == 3
@@ -2668,7 +2668,7 @@ _run_if("Validation case registry (34d)") do
     # Post-hoc pair convention (I-19, 2026-10-22); pre-registered FAIL was 26/168
     @test bbn.inputs_echo.n_ok == 134
     @test bbn.inputs_echo.n_tot == 168
-    @test occursin("post-hoc", VALIDATION_CASES["BBN_CIRC"].label)
+    @test occursin("CR-158919 §3.4/Table 8, adopted 2026-10-22 after", VALIDATION_CASES["BBN_CIRC"].label)   # ISSUE-051: no post-hoc label
     # Pereira H1/H2 counts after peak_Pa_to_spl_dB (I-17 / F4 2026-10-21, post-hoc)
     per9 = results_by_id["PER_FIG9"]
     @test per9.inputs_echo.n1ok == 9 && per9.inputs_echo.n1 == 9   # Phase 74a (2026-10-28): Fig. 9 re-read from the PDF vectors (Phase 72: 0, before: 3)

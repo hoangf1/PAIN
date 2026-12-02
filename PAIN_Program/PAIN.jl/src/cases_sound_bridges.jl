@@ -30,7 +30,7 @@ function _run_sharp_panel_d()
            n_ok, n, frac, dTL_M_from_figure_posthoc=r2(dTL_fig), max_dev_with_figure_dTL_posthoc=r2(maximum(abs, diag))),
         table, series, frac ≥ 0.9 ? :met : :not_met,
         "$n_ok/$n within 1 dB with ΔTL_M = 12 dB as stated; f₀ = $(round(sharp_f0(m, m, d); digits=1)) Hz (stated 142). " *
-        "Post-hoc: the figure implies ΔTL_M = $(round(dTL_fig; digits=1)) dB, with which the construction is within $(round(maximum(abs, diag); digits=2)) dB",
+        "Read from the compared figure (no criterion): the figure implies ΔTL_M = $(round(dTL_fig; digits=1)) dB, with which the construction is within $(round(maximum(abs, diag); digits=2)) dB",
         "V-UNIT", joinpath(_VAL_REPORT_DIR, _P59_REPORT))
 end
 

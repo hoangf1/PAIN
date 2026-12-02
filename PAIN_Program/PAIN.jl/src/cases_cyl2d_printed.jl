@@ -1,6 +1,6 @@
 # Phase 105 — CYL2D's grid rule at any floor angle, against the acoustic-mode lists PAIN printed for CR-172428's
 # small-diameter (θ₀ = 62.6°) and narrow-body (θ₀ = 73.7°) aircraft (COMPLETED_PHASES.md §8au; criterion fixed
-# 2026-10-30 before these lists were transcribed). The Merlin list (50°, Phase 103) is recorded alongside, post-hoc.
+# 2026-10-30 before these lists were transcribed). The Merlin list (50°, Phase 103) is recorded alongside (seen, not judged).
 
 const _P105_REPORT = "phase105_cyl2d_printed.md"
 const _CYL2D_C_PRINTED = 341.0   # CYL2D's own sound speed (Table C-1; Phase 103 D3)
@@ -25,7 +25,7 @@ end
 function _run_cyl2d_printed()
     lists = (("small diameter", "appC_smalldia_acoustic_modes.csv", 62.6, 1.145, true),
              ("narrow body", "appC_narrowbody_acoustic_modes.csv", 73.7, 1.875, true),
-             ("Merlin IVC (seen, post-hoc)", "appC_merlin_acoustic_modes.csv", 50.0, 0.84, false))
+             ("Merlin IVC (seen, not judged)", "appC_merlin_acoustic_modes.csv", 50.0, 0.84, false))
     table = ValidationTableRow[]; series = PlotSeries[]; met = true; notes = String[]
     for (k, (name, file, θ0, a, held)) in enumerate(lists)
         p = _printed_2d_list(file)

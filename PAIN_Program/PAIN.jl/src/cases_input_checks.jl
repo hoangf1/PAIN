@@ -220,10 +220,10 @@ function _run_cyl2d_weyl()
     ok = all(t.within_tolerance for t in table if !occursin("(info", t.quantity))
     r10 = round.(N10 ./ W2; digits=2); r40 = round.(N40 ./ W2; digits=2)
     return _p62_result("CYL2D_WEYL", table, series, ok,
-        "mode count N / (Weyl + surface term) at 500–1500 Hz (criterion ±25 %, dated 2026-10-28, post-hoc): NY 10 " *
+        "mode count N / (Weyl + surface term) at 500–1500 Hz (criterion ±25 %, dated 2026-10-28, criteria set after results): NY 10 " *
         join(string.(r10), ", ") * "; NY 40 (information) " * join(string.(r40), ", ") *
         "; first-run leading-term ratios (NY 10) " * join(string.(round.(N10 ./ W1; digits=2)), ", "),
-        (; criterion="±25 % of Weyl + rigid-wall surface term (2026-10-28, post-hoc; first run 2026-10-23: ±25 % of the leading term, 0/5)",
+        (; criterion="±25 % of Weyl + rigid-wall surface term (2026-10-28, criteria set after results; first run 2026-10-23: ±25 % of the leading term, 0/5)",
          ratio_NY10=r10, ratio_NY40=r40))
 end
 
@@ -309,7 +309,7 @@ function _iso62_validation_cases()
         mk("CABIN_GEOM_HAND", "Cabin geometry by hand (62)", String[], FigureRef("CR-3813", "Fig. D-1", nothing),
            "V, coupling area, absorbing area and floor width within 1e-12 of the hand formulas.", _run_cabin_geom_hand; xlab="x (m)", ylab="y (m)", errlab="code − hand (m³ | m² | m)"),
         mk("CYL2D_WEYL", "Cabin mode count vs Weyl's law (62)", String[], FigureRef("CR-3813", "App. C", nothing),
-           "Cumulative 3-D mode count (production NY = 10) within 25 % of Weyl's law with the rigid-wall surface term, 4πVf³/(3c³) + πSf²/(4c²), at 500–1500 Hz (Phase 79d, 2026-10-28, post-hoc; first run: leading term only).", _run_cyl2d_weyl; xlab="f (Hz)", ylab="N(f) (modes)", errlab="N − W (modes)", date="2026-10-28"),
+           "Cumulative 3-D mode count (production NY = 10) within 25 % of Weyl's law with the rigid-wall surface term, 4πVf³/(3c³) + πSf²/(4c²), at 500–1500 Hz (Phase 79d, 2026-10-28, criteria set after results; first run: leading term only).", _run_cyl2d_weyl; xlab="f (Hz)", ylab="N(f) (modes)", errlab="N − W (modes)", date="2026-10-28"),
         mk("TRIM_INPUT_QA", "Phase III trim vs CR-3813 p. E-9 (62)", appE, FigureRef("CR-3813", "p. E-9", 125),
            "Every code value equal to the printed value to its printed digits.", _run_trim_input_qa; xlab="quantity", ylab="code / printed"),
         mk("TRIM_PASSIVITY", "Phase III trim is passive: ξ ≥ 0, η_n ≥ 0 (62)", String[], FigureRef("CR-3813", "App. A", nothing),

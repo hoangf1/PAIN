@@ -195,7 +195,7 @@ _pre_correction_form(inp::PainInputs) = _with_fields(_cr3813_tone_form(inp); flo
 LOUDEST_PT (Phase 42, V-UNIT; criteria fixed 2026-10-23): (a) the interior-node volume average of
 the point ⟨p²⟩ equals the space-average Eq. (8) within 1 % for H1–H3; (b) the loudest-point dB(A)
 is ≥ the space-average dB(A); (c) one acoustic mode alone (q = 0) gives ⟨p²⟩ ∝ φ_i² at every node.
-Supplementary (added 2026-10-23 after (a), labelled post-hoc): the same average with all CYL2D
+Supplementary (added 2026-10-23 after (a) was seen, no criterion): the same average with all CYL2D
 nodes and the Eq. (C.10) weights. Test article (T1 inputs) and the aircraft example are reported.
 """
 function _run_loudest_pt()
@@ -242,7 +242,7 @@ function _run_loudest_pt()
            n_points=length(pts.nodes) * length(pts.z), all_node_ratio_posthoc=rat_all),
         table, series, verdict,
         "(a) $(ok_a ? "met" : "not met") (interior/Eq.8 = $(join(round.([t.computed for t in table[1:3]]; digits=3), ", ")); " *
-        "all-node Φ_G $(join(round.(rat_all; digits=3), ", ")), post-hoc); (b) $(ok_b ? "met" : "not met"); " *
+        "all-node Φ_G $(join(round.(rat_all; digits=3), ", ")), added after (a), no criterion); (b) $(ok_b ? "met" : "not met"); " *
         "(c) $(ok_c ? "met" : "not met"). Test article: space average $(round(lp.dBA_avg; digits=1)) dB(A), " *
         "loudest point $(round(lp.dBA_max; digits=1)) dB(A) at X=$(round(lp.X; digits=2)) m, Y=$(round(lp.Y; digits=2)) m, " *
         "z=$(round(lp.z; digits=2)) m", "V-UNIT", "")

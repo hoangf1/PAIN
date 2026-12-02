@@ -37,7 +37,7 @@ const CASE_CAUSES = Dict{String,CaseCause}(
         "Pereira's own CFD misses at the same angles by similar amounts (VALIDATION_GUIDELINE §2.14), and the loads are within 1 % of the measured thrust.",
         "Phases 69, 72, 74, 76", "nothing: Pereira's CFD misses the same gate", "pereira_forward_flight.md"),
     "R172428_EXP" => CaseCause("PAIN's method misses the measurement",
-        "The code matches NASA's printout (9/9 within 1.19 dB, post-hoc), and NASA's printout misses the measurement the same way (5/9).",
+        "The code matches NASA's printout (9/9 within 1.19 dB; calibrated: the shipped η_n rule was read from App. B), and NASA's printout misses the measurement the same way (5/9).",
         "Phases 54, 84, 88, 137c", "nothing: NASA's PAIN misses the same gate", "phase106_cabin_freq_printed.md"),
     "NR_TP1964_XOVER" => CaseCause("PAIN's method misses the measurement",
         "The misses are the Eq. (18) bands, where a negative noise reduction is a property of the equation (CR-159363 p. 138); the Eq. (19) bands agree within 2.5 dB.",
@@ -46,7 +46,7 @@ const CASE_CAUSES = Dict{String,CaseCause}(
         "The narrow body (61/61) and the Merlin (51/51) are reproduced. At 62.6°, on NASA's own grid (solved on the real parts since 2026-11-12, ISSUE-033), ε(0,0) and all 53 mode types equal NASA's and every frequency is 0.30–0.31 % low: one common factor, which a cabin radius or sound speed that is not printed for this aircraft would give.",
         "Phases 103, 105, 140; ISSUE-033", "the common factor 1.00305 (no printed input gives it; none is chosen from the result)", "issue033_cyl2d_small_diameter.md"),
     # Phase 139d (2026-11-10): the band-centre hypothesis was not supported (15/32), so both are unexplained
-    # R172428_ETA: no verdict since 2026-11-12 (ISSUE-032: 32/32 after the fix, post-hoc), so no cause record
+    # R172428_ETA: no verdict since 2026-11-12 (ISSUE-032: 32/32 after the fix, fixed using its own data), so no cause record
     # E14_LOSS: no verdict since 2026-11-12 (ISSUE-037, inputs incomplete), so no cause record
 )
 

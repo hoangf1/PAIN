@@ -299,8 +299,8 @@ function _run_t1()
         "T1", _today_iso(),
         (; source=:e11, bpf_Hz=200.0, blocking=:R2, n_harmonics=3, η_T=0.5, csv=targets),
         table, series, all_ok ? :met : :not_met,
-        reason * " (amplitude convention fixed 2026-10-21, post-hoc)",
-        "calibrated (in-sample; amplitude convention fixed 2026-10-21, post-hoc)",
+        reason * " (amplitude convention fixed 2026-10-21, I-17)",
+        "calibrated (in-sample; amplitude convention fixed 2026-10-21, I-17)",
         joinpath(_VAL_REPORT_DIR, "phase20_baseline.md"),
     )
 end
@@ -343,8 +343,8 @@ function _run_repro_18b()
          criterion="|Δ|≤4 dB vs NASA PAIN pred", date="2026-10-20", csv=targets),
         table, series, all_ok ? :met : :not_met,
         "$n_ok/$(length(got)) within ±4 dB of NASA PAIN prediction; " * join(margins, "; ") *
-        " (amplitude convention fixed 2026-10-21, post-hoc)",
-        "post-hoc (η_T = 0.5 input correction; result known from 19f; amplitude convention fixed 2026-10-21, post-hoc)",
+        " (amplitude convention fixed 2026-10-21, I-17)",
+        "η_T = 0.5 input correction, result known from 19f (amplitude convention fixed 2026-10-21, I-17)",
         joinpath(_VAL_REPORT_DIR, "pain_reproduction_e16.md"),
     )
 end
@@ -384,10 +384,10 @@ function _run_t2()
         (; source=:e11, bpf_Hz=200.0, bands="1.25–2 kHz (targets CSV)", bb_j2_scale=0.5,
          csv=targets),
         table, series, all_ok ? :met : :not_met,
-        "$n_ok/$(length(fcs)) PASS; T2 carries stale bb_j2_scale (no claim) (amplitude convention fixed 2026-10-21, post-hoc). " *
+        "$n_ok/$(length(fcs)) PASS; T2 carries stale bb_j2_scale (no claim) (amplitude convention fixed 2026-10-21, I-17). " *
         "Phase 47/55 (2026-10-23): fed the measured TP-2444 exterior, this surrogate cabin path gives 38.6 dB at 1250 Hz " *
         "and the printed Eqs. (19)–(23) 21.6 dB, against E-9's 51.0; the modelled exterior is 17 dB above the measured one",
-        "calibrated (in-sample; amplitude convention fixed 2026-10-21, post-hoc)",
+        "calibrated (in-sample; amplitude convention fixed 2026-10-21, I-17)",
         joinpath(_VAL_REPORT_DIR, "phase20_baseline.md"),
     )
 end
@@ -411,7 +411,7 @@ function _make_registry()
         String[],
         FigureRef("CR-3813", "Table C-1 / Fig. C-3", nothing),
         "Frequency ratios f_i/f_1 of modes 2–19 within 0.1 % of Table C-1 (independent of sound speed c0; c0 = 341 m/s is back-solved from the table, so absolute frequencies are not a test); rigid mode < 0.01 Hz; generalized mass Φ_G within 0.1 %; symmetry equal. Fig. C-3 node values are checked in Pkg.test. Ratio form re-stated 2026-10-21 after the result was known.",
-        "2026-10-20 (ratio form 2026-10-21, post-hoc)", "V-CODE", _run_cyl2d_c1,
+        "2026-10-20 (criteria set after results: restated 2026-10-21 as frequency ratios, which do not depend on the sound speed fitted to this table; tolerance unchanged)", "V-CODE", _run_cyl2d_c1,
         PlotSpec(; xlabel="mode number", ylabel="frequency (Hz) / Φ_G",
                  panel_titles=["frequency vs mode", "Φ_G vs mode"],
                  tolerance_band=nothing,
@@ -435,8 +435,8 @@ function _make_registry()
         "T1", "Tonal interior sound-pressure level vs Fig. E-16 / E-17", "18",
         [_data_path("cr3813", "t1_interior_targets.csv")],
         FigureRef("CR-3813", "Fig. E-16 / E-17", 142),
-        "Harmonics H1–H3: |computed − measured mean| ≤ 4 dB (gate A), or inside the measured envelope and |computed − NASA PAIN prediction| ≤ 4 dB (gate B). Label: calibrated (in-sample); T1 not claimable after the grid-extension (GEXT) importance bound (phase 32). (amplitude convention fixed 2026-10-21, post-hoc)",
-        "2026-10-20", "calibrated (in-sample; amplitude convention fixed 2026-10-21, post-hoc)", _run_t1,
+        "Harmonics H1–H3: |computed − measured mean| ≤ 4 dB (gate A), or inside the measured envelope and |computed − NASA PAIN prediction| ≤ 4 dB (gate B). Label: calibrated (in-sample); T1 not claimable after the grid-extension (GEXT) importance bound (phase 32). (amplitude convention fixed 2026-10-21, I-17)",
+        "2026-10-20", "calibrated (in-sample; amplitude convention fixed 2026-10-21, I-17)", _run_t1,
         PlotSpec(; xlabel="1/3-octave band (Hz)", ylabel="SPL (dB)",
                  xscale=:log10, xlim=(160.0, 2000.0),
                  panel_titles=["Fig. E-16 interior SPL"], tolerance_band=4.0,
@@ -448,8 +448,8 @@ function _make_registry()
         "T2", "1/3-octave interior sound-pressure level vs Fig. E-9 / E-10 (surrogate)", "18",
         filter(isfile, [_data_path("cr3813", "t2_third_octave_targets.csv"), _data_path("cr3813", "t2_third_octave_targets_B.csv")]),
         FigureRef("CR-3813", "Fig. E-9 / E-10", 132),
-        "Bands listed in the targets CSV: |computed − measured mean| ≤ tol_dB from that CSV. Uses stale broadband scale bb_j2_scale = 0.5; no claim. (amplitude convention fixed 2026-10-21, post-hoc)",
-        "2026-10-20", "calibrated (in-sample; amplitude convention fixed 2026-10-21, post-hoc)", _run_t2,
+        "Bands listed in the targets CSV: |computed − measured mean| ≤ tol_dB from that CSV. Uses stale broadband scale bb_j2_scale = 0.5; no claim. (amplitude convention fixed 2026-10-21, I-17)",
+        "2026-10-20", "calibrated (in-sample; amplitude convention fixed 2026-10-21, I-17)", _run_t2,
         PlotSpec(; xlabel="1/3-octave band (Hz)", ylabel="SPL (dB)",
                  xscale=:log10, xlim=(1000.0, 2600.0),
                  panel_titles=["Fig. E-9"],
@@ -461,8 +461,8 @@ function _make_registry()
         "REPRO_18b", "Cabin-chain reproduction vs NASA PAIN predictions (18b-r)", "18",
         [_data_path("cr3813", "t1_interior_targets.csv")],
         FigureRef("CR-3813", "Fig. E-16 NASA PAIN pred", 142),
-        "|computed − NASA PAIN prediction| ≤ 4 dB at harmonics H1–H3 (registered 2026-10-20). (amplitude convention fixed 2026-10-21, post-hoc)",
-        "2026-10-20", "post-hoc (η_T = 0.5 input correction; result known from 19f; amplitude convention fixed 2026-10-21, post-hoc)", _run_repro_18b,
+        "|computed − NASA PAIN prediction| ≤ 4 dB at harmonics H1–H3 (registered 2026-10-20). (amplitude convention fixed 2026-10-21, I-17)",
+        "2026-10-20", "η_T = 0.5 input correction, result known from 19f (amplitude convention fixed 2026-10-21, I-17)", _run_repro_18b,
         PlotSpec(; xlabel="harmonic band (Hz)", ylabel="SPL (dB)",
                  xscale=:log10, panel_titles=["vs NASA PAIN"], tolerance_band=4.0,
                  error_tol=4.0),
@@ -556,10 +556,10 @@ const INFORMATION_ONLY_CASES = Dict(
                               "damping and excluded (1,1) mode were chosen against the measurement and are not printed (Phase 138b)",
     "E14_LOSS" => "inputs incomplete: the side the facing sits on and the end-plate backing are not printed, and the " *
                   "compared loss factor moves with them by up to 8.5 % and 43 % (tolerance 25 %; ISSUE-037, 2026-11-12)",
-    "R172428_ETA" => "post-hoc: met 32/32 only after the ISSUE-032 fix (2026-11-12), whose place was found by comparing " *
+    "R172428_ETA" => "fixed using its own data: met 32/32 only after the ISSUE-032 fix (2026-11-12; User Manual §5.4.3), whose place was found by comparing " *
                      "with App. B, this case's own data; first run not met 17/32",
     # ISSUE-052 (author 2026-12-01: "do whats logical to mrp appd"): calibrated by one option selected with its own data
-    "MRP_APPD" => "post-hoc: calibrated: met 32/32 only with the diagonal floor form (floor_cross_terms=false), selected " *
+    "MRP_APPD" => "calibrated: met 32/32 only with the diagonal floor form (floor_cross_terms=false), selected " *
                   "by matching Table D-1, this case's own data (13/32 with the cross terms App. D prints); FLIGHT_MODES " *
                   "tests the form held out (ISSUE-052, 2026-12-01)",
     "NR_PROP_TP2444" => "inputs incomplete: run on CR-172428's trim, whose fiberglass weight does not match the lining TP-2444 prints (Phase 137a′)",
@@ -586,9 +586,9 @@ const RETIRED_CASES = Dict{String,Tuple{String,String}}(
     "Q0_E21" => ("re-runs E21_PRE with the q = 0 cabin modes uncoupled (Phase 88c)", "phase88_q0_held_out.md"),
     "R172428_CODE_ETAN" => ("re-runs R172428_CODE with η_n per cabin mode, trim per 1/3-octave band (Phase 89b)", "phase87_appb_per_mode.md"),
     "APPB_PAIRS" => ("sets this code's Eq. (8) pair terms against NASA's printed largest contributors (Phase 92a)", "phase92_appb_pairs.md"),
-    "APPB_PAIRS_Q0_ETAN" => ("re-runs APPB_PAIRS with q = 0 off and η_n per cabin mode, post-hoc (Phase 92c)", "phase92_appb_pairs.md"),
+    "APPB_PAIRS_Q0_ETAN" => ("re-runs APPB_PAIRS with q = 0 off and η_n per cabin mode, calibrated: both inferred from NASA's output (Phase 92c)", "phase92_appb_pairs.md"),
     "R172428_CODE_Q0" => ("re-runs R172428_CODE with the q = 0 cabin modes uncoupled; 3000 rpm held out (Phase 92b)", "phase92_appb_pairs.md"),
-    "R172428_CODE_Q0_ETAN" => ("re-runs R172428_CODE with q = 0 off and η_n per cabin mode, post-hoc (Phase 92c)", "phase92_appb_pairs.md"),
+    "R172428_CODE_Q0_ETAN" => ("re-runs R172428_CODE with q = 0 off and η_n per cabin mode, calibrated: both inferred from NASA's output (Phase 92c)", "phase92_appb_pairs.md"),
     "BAND_REPRO_18b" => ("re-runs REPRO_18b_PRE with the band-centre η_n of Phase 95 (Phase 99a)", "phase99_band_rule_cr3813.md"),
     "BAND_E18" => ("re-runs E18_TONES in the pre-correction form with the band-centre η_n (Phase 99b)", "phase99_band_rule_cr3813.md"),
     "FLIGHT10_FLOOR_SIGN" => ("tests on the printed H1/H5 pairs whether run 10 used the pre-correction floor-term sign (Phase 108)", "phase108_run10_floor_sign.md"),
@@ -683,8 +683,8 @@ to every such re-run whatever its outcome.
 """
 const DIAGNOSTIC_CASES = Dict(
     # Phase 96 (2026-10-30): the band-centre η_n rule read from App. B (post-hoc on those values)
-    "APPB_ETA_N_BAND" => "sets the default η_n rule against the App. B values it was read from, post-hoc (Phase 96a)",
-    "R172428_CODE_DEFAULT" => "re-runs R172428_CODE with the code as it ships, post-hoc (Phase 96d)",
+    "APPB_ETA_N_BAND" => "sets the default η_n rule against the App. B values it was read from: calibrated (Phase 96a)",
+    "R172428_CODE_DEFAULT" => "re-runs R172428_CODE with the code as it ships: calibrated, its default form was inferred from these points (Phase 96d)",
     # Phase 100 (2026-10-30): NASA's per-band PF-105 table against the App. B admittances (selects the insulation input)
     "R172428_TRIM_DECK" => "sets NASA's App. D PF-105 deck table against App. B's trim admittances; selects the input (Phase 100a)",
     # Phase 102 (2026-10-30): flight run 10, H2–H4; no criterion was fixed for it (FLIGHT_MODES was not met then; met since
@@ -694,13 +694,13 @@ const DIAGNOSTIC_CASES = Dict(
     # Phase 135f / 136a (2026-11-10; the author's sorting of 2026-11-09): runs a program form or option that is not the
     # shipped default, or repeats another case's measurement. By kind, whatever the outcome.
     "R172428_CODE" => "runs CR-3813's printed program form, not the shipped default; R172428_CODE_DEFAULT runs the shipped form on the " *
-                      "same printout (post-hoc), R172428_ETAT2 tests it held out (Phase 136a, 136b)",
+                      "same printout (calibrated), R172428_ETAT2 tests it held out (Phase 136a, 136b)",
     "R172428_DB_CODE" => "runs CR-3813's printed program form, not the shipped default; the shipped form on the same " *
                          "tones is R172428_CODE_DEFAULT; no separate test of the total (ISSUE-034; Phase 136a, 136b)",
     "R172428_DBA_CODE" => "runs CR-3813's printed program form, not the shipped default; the shipped form on the same " *
                           "tones is R172428_CODE_DEFAULT; no separate test of the total (ISSUE-034; Phase 136a, 136b)",
     "APPB_ETA_N" => "runs CR-3813's printed damping form, not the shipped default; APPB_ETA_N_BAND sets the shipped rule against " *
-                    "the same printout (post-hoc), APPB_ETA_N_T2_BAND tests it held out (Phase 136a, 136b)",
+                    "the same printout (calibrated), APPB_ETA_N_T2_BAND tests it held out (Phase 136a, 136b)",
     "APPB_ETA_N_T2" => "η_n with the trim at the mode frequency (the Phase 93 form); APPB_ETA_N_T2_BAND carries the shipped rule",
     "NR_TP1964" => "runs without the Eq. (18)/(19) changeover the tool uses; NR_TP1964_XOVER carries the verdict",
     "E21_E22_NR" => "compared with NASA's program before its corrections, and with measurement above the trim model's stated range",
@@ -716,8 +716,8 @@ const DIAGNOSTIC_CASES = Dict(
 input_incomplete(id::AbstractString) = startswith(get(INFORMATION_ONLY_CASES, id, ""), "inputs incomplete")
 
 """True for a case whose result was reached after a change located with its own compared data (the author's independence
-rule of 2026-11-09, ISSUE-021): its `INFORMATION_ONLY_CASES` reason starts with "post-hoc:" (2026-11-12)."""
-independence_rule(id::AbstractString) = startswith(get(INFORMATION_ONLY_CASES, id, ""), "post-hoc:")
+rule of 2026-11-09, ISSUE-021): its `INFORMATION_ONLY_CASES` reason starts with "fixed using its own data:" or "calibrated:" (labels of 2026-12-01, ISSUE-051)."""
+independence_rule(id::AbstractString) = (r = get(INFORMATION_ONLY_CASES, id, ""); startswith(r, "fixed using its own data:") || startswith(r, "calibrated:"))
 
 """True for a case that carries no verdict by rule: an information case or a diagnostic run."""
 no_verdict_by_rule(id::AbstractString) = haskey(INFORMATION_ONLY_CASES, id) || haskey(DIAGNOSTIC_CASES, id)

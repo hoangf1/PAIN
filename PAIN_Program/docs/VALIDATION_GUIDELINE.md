@@ -38,6 +38,18 @@ Everything **downstream** of the free-field grid (blocking, structural/acoustic 
 | **V-ASSUMED** | Physics not uniquely fixed by the papers (e.g. off-line grid extension) | Must be labeled assumed; unit tests only verify code, not physics |
 | **X-EXTRAP** | Aircraft application, or the CCBlade/F1A path outside the cases it is checked against | Report as extrapolation; do not claim NASA validation |
 
+
+**How a result was reached (author 2026-12-01, ISSUE-051; `CLAUDE.md`).** These labels sit beside the class above and say whether the compared data shaped the result:
+
+| Label | Meaning | Verdict |
+|---|---|---|
+| (none) | met or not met after a fix that rests on the sources or a code defect; the first result stays on record | yes |
+| **fixed using its own data** | a real fix, found by comparing with this case's data | no; a held-out case must carry it |
+| **calibrated** | a value fitted to, or selected by, the compared data | no |
+| **criteria set after results** | the criterion was written after the result was seen | case by case, stated in the record |
+
+"Post-hoc" is not a label. In records written before 2026-12-01 it means a re-run after the result was known (timing), unless the text says calibrated.
+
 ### 1.1 External reference sources: why each one, and what it can test
 
 Each external source is used for one part of the chain. This table says why it is in the project, which coverage it meets, and what it cannot test. A source does not give a verdict on the whole chain. The verdicts are on the cases in §2.13; the "Cases" column lists the ones that use the source. Verdicts and the class (V-EXP, V-CODE, …) are as recorded in §2.13 and `docs/validation_reports/case_error_summary.csv`.

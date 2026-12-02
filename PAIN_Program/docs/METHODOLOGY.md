@@ -8,6 +8,8 @@ The layout each pipeline chunk follows (name, function, inputs and outputs, sour
 
 ## Grades used for every claim
 
+**Labels (2026-12-01, ISSUE-051):** a result is marked **calibrated** (a value fitted to or selected by the compared data; no verdict), **fixed using its own data** (no verdict; a held-out case carries it) or **criteria set after results**; a fix from the sources needs no label. Older text that says "post-hoc" means a re-run after the result was known, unless it says calibrated. Table: `VALIDATION_GUIDELINE.md` §1.
+
 | Grade | Meaning | What it allows you to say |
 |-------|---------|---------------------------|
 | **V-EXP** | Compared with measurement the parameters were not fitted to | "Agrees with the measured data within the stated tolerance" |
@@ -945,7 +947,7 @@ default project (6 blades, 1181 rpm, 22.7 m cabin), values copied by hand. The i
 - The App. A multilayer transfer matrix against laboratory material coupons: the masses come from the App. E text and the insulation
   data from Fig. A-2 digitized at six frequencies (±1 % of full scale); the Phase III facing/septum loss factor, the G-10 wavespeed, the mechanical connections and the end-plate backing are V-ASSUMED (register f).
 - Inheritance of NASA validation by the aircraft CCBlade path without a source check that supports it.
-- That the GUI Validation tab is a place to tune cases. Cases are registered and read-only; changing inputs after a result exists makes that result post-hoc (CLAUDE.md / plan R2–R3).
+- That the GUI Validation tab is a place to tune cases. Cases are registered and read-only; changing inputs after a result exists is labelled by how the change was made: calibrated, fixed using its own data, or (for a fix from the sources) no label (CLAUDE.md, ISSUE-051).
 
 ## 11. Conditions that apply to every claim
 

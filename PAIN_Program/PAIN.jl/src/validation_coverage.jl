@@ -71,7 +71,7 @@ removed."""
 function case_plain_title(id::AbstractString)
     haskey(PLAIN_TITLES, id) && return PLAIN_TITLES[id]
     t = haskey(CASE_INFO, id) ? CASE_INFO[id].title : haskey(VALIDATION_CASES, id) ? VALIDATION_CASES[id].title : String(id)
-    return strip(replace(t, r"\s*\((?:\d+[a-z]?(?:[/,–-]\s*\d*[a-z]?)*)(?:,\s*post-hoc)?\)\s*$" => ""))
+    return strip(replace(t, r"\s*\((?:\d+[a-z]?(?:[/,–-]\s*\d*[a-z]?)*)(?:,\s*(?:post-hoc|calibrated))?\)\s*$" => ""))
 end
 
 """Family and parent of `id` (Phase 145d): `(family, derived_from)`, both `""` for a case in no family."""

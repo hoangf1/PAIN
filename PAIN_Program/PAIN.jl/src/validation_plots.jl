@@ -332,7 +332,7 @@ end
 const _NO_VERDICT_KIND_ORDER = ("Diagnostic re-runs", "Information and verification under the meaningfulness rule",
                                 "Inputs not printed or measured (input-completeness rule, Phase 118)",
                                 "No criterion (displays and records)", "Not in the snapshot",
-                                "Reached after a change located with the case's own data (independence rule, 2026-11-09)")
+                                "Fixed using their own data, or calibrated (independence rule, 2026-11-09; labels 2026-12-01)")
 
 """Why a case is off the map, as (kind, reason): the diagnostic and information lists first, then the snapshot."""
 function _no_verdict_kind(id::AbstractString, r)

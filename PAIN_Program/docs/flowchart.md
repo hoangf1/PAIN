@@ -14,6 +14,7 @@ Colour key in diagrams: green = check exists and passes as stated; orange = plan
 
 - **2026-11-15 (Phase 155 closed):** run 10 field H1–H5 and the upsweep side (field mirrored about the propeller line, CR-172428 App. A item 5) in the CR-172428 flight case; flow unchanged.
 - **2026-11-14 (turboprop scan):** Phases 155–156 planned; flow unchanged.
+- **2026-12-01 (ISSUE-051 closed):** "post-hoc" replaced by the labels calibrated, fixed using its own data, and criteria set after results, in case labels and status pages; no verdict changed; flow unchanged.
 - **2026-12-01 (ISSUE-052 closed):** MRP_APPD carries no verdict (calibrated: the diagonal floor form was selected by matching Table D-1); the structural block keeps its verdict through FLIGHT_MODES; flow unchanged.
 - **2026-11-23 (ISSUE-048 ground diagnostic; ISSUE-048 and 049 closed):** Report 1377 ground rows compared once at rest; no case, no code change in the chain (the XFOIL runner gained a ground mode); both tickets closed, inputs could not be found; flow unchanged.
 - **2026-11-22 (ISSUE-047 closed):** Report 996 sections from the published NACA 16-series definitions, polars and cases re-run; flow unchanged.
