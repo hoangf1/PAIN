@@ -425,6 +425,18 @@ that Eq. 42 uses and coarsen the sampling, so it is not the fix.
    on its outer stations against its peak, and warn when that edge level is not well below the peak.
 3. Either way, re-run the ATR 72-500 example once with the check and record whether 40 × 19 holds there.
 
+**Test tied to this issue (author 2026-12-10: "ensure that a test case is tied to that").** Written with the fix, in
+`PAIN.jl/test/unit/` (a unit test, not a validation case: a grid-convergence check compares the code with itself, which
+is verification and carries no verdict under the rule of 2026-10-29). It must fail if the behaviour is wrong:
+- On a long, wide cabin whose skin pressure still matters past the 16 × 10 patch (a synthetic free field that falls off
+  slowly along the fuselage), the option extends the grid beyond 16 × 10, at the spacing πa/18 and 10°, and stops
+  only when one more step changes every tone and the dB(A) by less than the stated amount; it fails if the grid stays
+  at 16 × 10 or if the spacing changes.
+- The same option on NASA's test article leaves the 16 × 10 grid and every tone unchanged (bit for bit), so NASA's
+  cases are not moved.
+- For option 2 (the check only): the warning appears on the long cabin above and not on NASA's test article.
+The issue closes only when this test exists and passes.
+
 ---
 
 ## ISSUE-052: MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1
