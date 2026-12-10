@@ -8,9 +8,9 @@ Other docs: [validation status](docs/VALIDATION.md), [validation criteria](docs/
 
 **Labels (2026-12-01, ISSUE-051):** a result is marked **calibrated** (a value fitted to or selected by the compared data; no verdict), **fixed using its own data** (no verdict; a held-out case carries it) or **criteria set after results**; a fix from the sources needs no label. Older text that says "post-hoc" means a re-run after the result was known, unless it says calibrated. Table: `VALIDATION_GUIDELINE.md` §1.
 
-**The read-through:** [site/out/index.html](site/out/index.html), the methodology website, built and kept in the
-repository: the pipeline stage by stage, each stage paired with the validation cases that carry a verdict on it. Open
-it from a clone or a download of the `site/out` folder (GitHub shows an HTML file as source, not as a page). After the
+**The read-through:** **[hoangf1.github.io/PAIN](https://hoangf1.github.io/PAIN/)**, the methodology website: the
+pipeline stage by stage, each stage paired with the validation cases that carry a verdict on it. It is the built page
+in [site/out](site/out/index.html), published by GitHub Pages on every push that changes that folder. After the
 documents change, rebuild it with `julia --project=PAIN_Program/PAIN.jl PAIN_Program/site/build_site.jl` and commit
 `site/out`. See [the website README](site/README.md), or
 ["Open the methodology website"](#step-6---open-the-methodology-website-optional) below.

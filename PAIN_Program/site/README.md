@@ -17,6 +17,10 @@ again whenever you like, or hand the `out/` folder to someone else. The built pa
 it lifts from change. Its links to the documents point at their GitHub copies (read from the git remote), so a reader
 with only the folder can still open them.
 
+**Online:** <https://hoangf1.github.io/PAIN/>. The workflow `.github/workflows/pages.yml` publishes `site/out` to GitHub
+Pages on every push to `main` that changes it (Pages source: GitHub Actions, set 2026-12-10). It uploads the folder
+as committed and builds nothing, so the online page is always the last committed build.
+
 | Flag | What it does |
 |---|---|
 | *(none)* | Build, then open `index.html` in the default browser |
