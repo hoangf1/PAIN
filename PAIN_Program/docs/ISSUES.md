@@ -12,7 +12,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 |---|---|---|---|
 | 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | open 2026-12-10 |
 | 054 | Case IDs do not say which report they come from or what they are compared with | Code, docs | open 2026-12-10 |
-| 055 | The user guide starts with the method, not with how to use the program window | Docs, site | open 2026-12-10 |
+| 055 | The user guide starts with the method, not with how to use the program window | Docs, site | closed 2026-12-10 |
 | 052 | MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1, the data it is compared with | Verdict, decision | closed 2026-12-01: MRP_APPD carries no verdict (calibrated); FLIGHT_MODES keeps the structural verdict |
 | 051 | "Post-hoc" is used for two things: a re-run after the result was known (timing) and a calibrated result; several labels say the wrong one | Labels, decision | closed 2026-12-01: new labels applied (calibrated, fixed using its own data, criteria set after results); no verdict changed by it |
 | 050 | SAE 830733 (a Commander 695 turboprop in flight, three propellers) is not read: it may print the blade or structure the four AC_C695A cases lack | Data | closed 2026-11-24: the author cannot get the paper; inputs could not be found |
@@ -396,7 +396,10 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 **Status:** open 2026-12-10 (author: "for user guide page i think sections 1.1-6 are all methodology oriented not really
 showing the user how to use the program i think step by stpes of using the gui should come first with figures like Every
 input and its source etc should be prioritized on how to input hsow pics and the sources of each as well and go down the
-pipeline"). Not assigned to a phase. No changes made yet (author: "i only want to flag issues").
+pipeline"). Not assigned to a phase. **Closed 2026-12-10** (author: "step 4 should either be yes combine to methodology if
+not in methodology or just ocmplete removal can you complete this issue"); what was done is in `COMPLETED_PHASES.md`
+§8da. Step 4: the run on NASA's test article was not on the methodology page (it had no figures), so it moved there,
+under the stages it shows; its "Things to try" (edits to a script) was dropped from the site.
 
 **What is wrong.** The user guide page (`site/build_site.jl`, `page_user_guide`) opens with "Running NASA's test
 article", sections 1.1 to 1.6, lifted from Part 1 of `docs/WALKTHROUGH.md`. Those sections explain the method stage by

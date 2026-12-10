@@ -25,7 +25,10 @@ set, and what stays fixed and why. PAIN_Program and Cabin_Noise are not connecte
   settings)` or the project's `"settings"` object (only the fields that differ) applies them to one run through a scoped
   value. Validation cases and tests use `PainSettings()`, the old literals.
 
-## Built-in project: Cabin_Noise's generic twin turboprop
+## Built-in project: a generic twin turboprop
+
+Its values were taken from Cabin_Noise, the low-fidelity cabin noise tool removed on 2026-11-30 (it is in the git
+history before that date); the third column says which.
 
 | PAIN field | Value | From Cabin_Noise |
 |---|---|---|

@@ -272,10 +272,13 @@ main()
 `smoke_ms > 0` auto-quits after that many milliseconds (for smoke tests).
 `smoke_case` non-empty: after load, QML calls `run_validation_from_qml` (same as the Run
 button), waits until Done, then quits (for button-path smoke tests).
+`guide_dir` non-empty: the window saves a picture of every input tab and of every page after a run into that folder,
+then quits (ISSUE-055; `scripts/run/capture_gui_guide.jl` makes the user guide's pictures with it).
 """
 function main(args=ARGS; smoke_ms::Real=0, smoke_case::AbstractString="",
               smoke_runbox_png::AbstractString="", smoke_inputs_png::AbstractString="",
-              smoke_coverage_png::AbstractString="", smoke_cabin_png::AbstractString="")
+              smoke_coverage_png::AbstractString="", smoke_cabin_png::AbstractString="",
+              guide_dir::AbstractString="")
     ENV["QT_QUICK_CONTROLS_STYLE"] = get(ENV, "QT_QUICK_CONTROLS_STYLE", "Fusion")
     # Offscreen Qt often has no bundled fonts; point at the OS font dir so titles render.
     if lowercase(get(ENV, "QT_QPA_PLATFORM", "")) == "offscreen" && !haskey(ENV, "QT_QPA_FONTDIR")
@@ -305,6 +308,11 @@ function main(args=ARGS; smoke_ms::Real=0, smoke_case::AbstractString="",
     if !isempty(smoke_cabin_png)
         obs["smoke_cabin_png"][] = abspath(String(smoke_cabin_png))
         smoke_ms > 0 || (obs["smoke_ms"][] = 180000.0)   # the QML timer quits once both animation shots are written
+    end
+    if !isempty(guide_dir)
+        mkpath(guide_dir)
+        obs["guide_dir"][] = abspath(String(guide_dir))
+        smoke_ms > 0 || (obs["smoke_ms"][] = 1200000.0)  # the QML timer quits once every shot is written
     end
     _GUI_OBS[] = obs
     _GUI_CLOSED[] = false

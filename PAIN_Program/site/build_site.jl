@@ -4,8 +4,10 @@
 # Six linked pages, each lifting named sections from the repository's Markdown, so no text is written twice:
 #   index.html            Introduction: start here (site/content/introduction.md), the table of contents
 #   getting-started.html  README steps, docs/GLOSSARY.md + CASE_ID_GLOSSARY.md, references/SOURCES.md
-#   user-guide.html       docs/WALKTHROUGH.md, the README's window section, the ATR 72-500 example
-#   methodology.html      the pipeline stage by stage (docs/METHODOLOGY.md, flowchart.md, stage diagrams)
+#   user-guide.html       the window step by step (site/content/user_guide.md, pictures in docs/figures/gui, each
+#                         tab's rows of docs/INPUTS_AND_SETTINGS.md), the ATR 72-500 example, WALKTHROUGH.md part 2
+#   methodology.html      the pipeline stage by stage (docs/METHODOLOGY.md, flowchart.md, stage diagrams), with
+#                         WALKTHROUGH.md part 1's run on NASA's test article under the stages it shows
 #   validation.html       the cases with a verdict, split into against NASA's PAIN and against measurement; the
 #                         three-way view (docs/validation_reports/three_way_comparison.csv); docs/VALIDATION.md
 #   roadmap.html          docs/ROADMAP.md
@@ -250,6 +252,7 @@ function fix_refs(state, html::AbstractString; base::AbstractString=DOCS)
             return "href=\"$(esc(href))\" data-internal=\"1\""   # resolved or unwrapped at the end
         end
         file = first(split(href, '#'))
+        any(p -> p.file == file, PAGES) && return "href=\"$(esc(href))\""   # another page of the site (ISSUE-055)
         abs = normpath(joinpath(base, String(file)))
         if isfile(abs)
             return "href=\"$(esc(file_href(state, abs)))\" class=\"filelink\" target=\"_blank\" rel=\"noopener\""
@@ -522,7 +525,7 @@ end
 const PAGES = Page[
     Page("intro", "index.html", "Introduction", "What PAIN is, what this recreation is, and where it stands."),
     Page("start", "getting-started.html", "Getting started", "Install it, run it for the first time, the words it uses, and every source."),
-    Page("guide", "user-guide.html", "User guide", "Example runs, step by step, and what each one produces."),
+    Page("guide", "user-guide.html", "User guide", "The program window step by step, every input with its source, and example runs."),
     Page("method", "methodology.html", "Methodology", "The pipeline stage by stage: what each stage does, its equations and what it claims."),
     Page("valid", "validation.html", "Validation", "How close the tool is to NASA's PAIN, and how close both are to measurement."),
     Page("roadmap", "roadmap.html", "Roadmap", "Where the tool is headed, what was decided against, and why."),
@@ -666,25 +669,107 @@ function atr_summary(state; full::Bool)
     return lead * tiles * why * (full ? run : "") * open_link
 end
 
+# ISSUE-055 (2026-12-10): the guide opens with the window, step by step in pipeline order. Each step of
+# site/content/user_guide.md gets the window's pictures (docs/figures/gui, made by
+# PAIN.jl/scripts/run/capture_gui_guide.jl) and the rows of its input tabs from INPUTS_AND_SETTINGS.md's table.
+const GUI_FIGS = joinpath(DOCS, "figures", "gui")
+const GUIDE_STEPS = Dict(   # step number => (input tabs whose picture and rows it shows, other pictures)
+    1 => (String[], ["window"]),
+    2 => (["Run"], String[]),
+    3 => (["Propeller", "Flight", "Placement", "Numerics: Source"], String[]),
+    4 => (["Numerics: Grid", "Numerics: Blocking"], String[]),
+    5 => (["Cabin", "Numerics: Cabin modes"], String[]),
+    6 => (["Structure", "Numerics: Structural modes"], String[]),
+    7 => (["Damping and trim", "Bands"], String[]),
+    8 => (["Numerics: Coupling", "Numerics: Tones"], String[]),
+    9 => (["Broadband (not a window field)"], String[]),
+    10 => (String[], ["run"]),
+    11 => (String[], ["validation", "printed_outputs", "cabin_modes", "coverage"]),
+)
+const GUI_CAPTIONS = Dict(
+    "window" => "The window as it opens: the Run tab, the inputs on the left, the results on the right.",
+    "run" => "After Run on the built-in project.",
+    "validation" => "The Validation tab after running R172428_ETAT2.",
+    "printed_outputs" => "The Printed outputs tab: NASA's printed tables beside this code's numbers.",
+    "cabin_modes" => "The Cabin modes tab.",
+    "coverage" => "The Coverage tab: the cases with a verdict.",
+)
+gui_slug(s) = strip(replace(lowercase(String(s)), r"[^a-z0-9]+" => "_"), '_')
+
+function gui_fig(state, name, caption; small=false)
+    rel = asset!(state, joinpath(GUI_FIGS, name * ".png"))
+    isempty(rel) && (@warn "window picture missing; run PAIN.jl/scripts/run/capture_gui_guide.jl" name; return "")
+    return "<figure class=\"case-fig gui-fig$(small ? " small" : "")\"><img loading=\"lazy\" src=\"$(esc(rel))\" " *
+           "alt=\"$(esc(caption))\"><figcaption>$(esc(caption))</figcaption></figure>"
+end
+
+"""The rows of INPUTS_AND_SETTINGS.md's table of every input, by group (the first column dropped)."""
+function input_rows_by_group(inp)
+    rows = Dict{String,Vector{String}}()
+    for l in split(md_block(inp, "Every input and its source (2026-12-10)"), '\n')
+        m = match(r"^\|\s*([^|]+?)\s*(\|.*)$", l)
+        (m === nothing || m.captures[1] == "Group" || startswith(m.captures[1], "---")) && continue
+        push!(get!(rows, String(m.captures[1]), String[]), String(m.captures[2]))
+    end
+    return rows
+end
+
+function guide_step_extras(state, n, rows)
+    groups, pics = get(GUIDE_STEPS, n, (String[], String[]))
+    out = IOBuffer()
+    for g in groups
+        haskey(rows, g) || (@warn "no input rows for group" g; continue)
+        pic = startswith(g, "Broadband") ? "" : gui_fig(state, "inputs_" * gui_slug(g), "The $(g) tab"; small=true)
+        tbl = "| Input | Unit | Default | Source of the default |\n|---|---|---|---|\n" * join(rows[g], "\n")
+        write(out, "<div class=\"gui-step\">", pic, "<div class=\"gui-table\">", render_md(state, tbl), "</div></div>")
+    end
+    for p in pics
+        write(out, gui_fig(state, p, get(GUI_CAPTIONS, p, p)))
+    end
+    return String(take!(out))
+end
+
 function page_user_guide(state)
-    wt = read(joinpath(DOCS, "WALKTHROUGH.md"), String)
+    guide = read(joinpath(SITE_DIR, "content", "user_guide.md"), String)
     readme = read(joinpath(REA, "README.md"), String)
-    secs = []
-    push!(secs, section("test-article", "Running NASA's test article",
-        render_md(state, md_block(wt, "Part 1 — the program, stage by stage")),
-        lead="One run of the program, stage by stage, with what each stage produces."))
-    push!(secs, section("window", "The program window",
-        render_md(state, md_block(readme, "The program window"); base=REA),
-        lead="Every input as a field, the validation cases, NASA's printed tables and the coverage chart."))
     inp = read(joinpath(DOCS, "INPUTS_AND_SETTINGS.md"), String)
-    push!(secs, section("inputs", "Every input and its source",
-        render_md(state, md_block(inp, "Every input and its source (2026-12-10)")) *
-        "<h3>The built-in project the window opens with</h3>" *
-        render_md(state, md_block(inp, "Built-in project: Cabin_Noise's generic twin turboprop")) *
-        "<p>All the inputs, the settings and what stays fixed: $(doc_link(state, "docs/INPUTS_AND_SETTINGS.md")).</p>",
-        lead="Each input of the program, its default, and where that value comes from."))
+    rows = input_rows_by_group(inp)
+    used = Set{String}()
+    secs = []
+    ids = ["open" => "Open the window", "inputs" => "Enter the inputs, stage by stage", "results" => "Run and read the results"]
+    leads = Dict("open" => "Open the program window and choose what to run.",
+                 "inputs" => "Every input tab in pipeline order, with each input's unit, default and source.",
+                 "results" => "Run the project and read what each tab shows.")
+    gs = Dict(h2_sections(guide).sections)
+    for (id, title) in ids
+        body = get(gs, title, "")
+        isempty(body) && (@warn "user guide section not found" title; continue)
+        chunks = split(body, r"\n(?=### )")
+        html = IOBuffer()
+        for ch in chunks
+            write(html, render_md(state, ch))
+            m = match(r"^### Step (\d+)\b", ch)
+            m === nothing && continue
+            n = parse(Int, m.captures[1])
+            foreach(g -> push!(used, g), first(get(GUIDE_STEPS, n, (String[], String[]))))
+            write(html, guide_step_extras(state, n, rows))
+        end
+        if id == "results"
+            win = md_block(readme, "The program window")   # its pill table, lifted as it is
+            i = first(findfirst("| Pill |", win))
+            write(html, "<h3>The run-status box</h3>", render_md(state, win[i:prevind(win, first(findnext("\n\n", win, i)))]; base=REA))
+        end
+        push!(secs, section(id, title, "<div class=\"prose\">" * String(take!(html)) * "</div>"; lead=leads[id]))
+    end
+    missing_groups = setdiff(keys(rows), used)
+    isempty(missing_groups) || @warn "input groups not shown in the user guide" missing_groups
+    push!(secs, section("project", "The built-in project the window opens with",
+        render_md(state, md_block(inp, "Built-in project: a generic twin turboprop")) *
+        "<p>All the inputs in one table, the settings and what stays fixed: $(doc_link(state, "docs/INPUTS_AND_SETTINGS.md")).</p>",
+        lead="Where each of its values comes from."))
     push!(secs, section("atr", "Example: ATR 72-500 in cruise", atr_summary(state; full=true),
         lead="A real aircraft run end to end, with every input's source."))
+    wt = read(joinpath(DOCS, "WALKTHROUGH.md"), String)
     push!(secs, section("reading-a-case", "Reading a validation case",
         render_md(state, md_block(wt, "Part 2 — reading a validation case")),
         lead="How a registered check is run, and how to read its table."))
@@ -692,7 +777,29 @@ function page_user_guide(state)
 end
 
 # ---- Methodology -----------------------------------------------------------------------------------------------------
-function render_stage(state, st::Stage, rec, method)
+# ISSUE-055 (2026-12-10): WALKTHROUGH.md part 1 (the run on NASA's test article, stage by stage) is shown under the
+# stages it illustrates, not on the user guide; its "Things to try" (script edits) is not shown.
+const WORKED = Dict(
+    "source" => ["", "1.1 The grid (User Manual Fig. 3)"],   # "" = the run itself, before the first subsection
+    "blocking" => ["1.2 Blocking, Eq. (43)", "1.3 Blocked pressure on the grid"],
+    "mrp" => ["1.4 Modes"],
+    "painmain" => ["1.5 Tones inside the cabin, Eq. (8)"],
+)
+
+function worked_example(state, id, wt)
+    haskey(WORKED, id) || return ""
+    part1 = md_block(wt, "Part 1 — the program, stage by stage")
+    out = IOBuffer()
+    for h in WORKED[id]
+        md = isempty(h) ? first(split(part1, r"\n(?=### )")) : md_block(part1, h)
+        md = replace(md, "Part 2 reads one." => "the user guide reads one ([Reading a validation case](user-guide.html#reading-a-case)).")
+        title = isempty(h) ? "The run" : replace(h, r"^\d+\.\d+\s+" => "")
+        write(out, "<h3>On NASA's test article: $(esc(title))</h3>", render_md(state, md))
+    end
+    return String(take!(out))
+end
+
+function render_stage(state, st::Stage, rec, method, wt)
     cases = stage_cases(st, rec)
     prose = IOBuffer()
     for (heading, markers) in st.prose
@@ -719,7 +826,7 @@ function render_stage(state, st::Stage, rec, method)
     met = count(c -> rec[c[1]].verdict == "met", cases)
     score = isempty(cases) ? "" : """<p class="scoreline"><b>$(length(cases))</b> case$(length(cases) == 1 ? "" : "s") with a verdict ·
            <span class="ok">$(met) met</span> · <span class="miss">$(length(cases) - met) not met</span></p>"""
-    return section(st.id, st.title, diag * "<div class=\"prose\">$(String(take!(prose)))</div>" * evidence;
+    return section(st.id, st.title, diag * "<div class=\"prose\">$(String(take!(prose)))$(worked_example(state, st.id, wt))</div>" * evidence;
                    lead=esc(st.lead) * score)
 end
 
@@ -729,8 +836,9 @@ function page_methodology(state, rec, method, flow)
     push!(secs, section("pipeline", "The pipeline at a glance",
         diagram_html(mermaid_block(flow, 1), "the whole program (flowchart.md §1)") * "<div class=\"prose\">$(glance)</div>",
         lead="Propeller noise at the skin → blocking → cabin and structural modes → interior SPL."))
+    wt = read(joinpath(DOCS, "WALKTHROUGH.md"), String)
     for st in STAGES
-        push!(secs, render_stage(state, st, rec, method))
+        push!(secs, render_stage(state, st, rec, method, wt))
     end
     closing = fix_refs(state, md2html(get(method, "10. What this recreation does not claim", "")))
     conditions = fix_refs(state, md2html(get(method, "11. Conditions that apply to every claim", "")))
@@ -1069,6 +1177,11 @@ p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--sof
 ul.howto li{margin:.3rem 0}
 table.refs{display:table}
 .case-fig.wide img{max-width:100%}
+#content .gui-fig img{width:auto;max-width:100%}
+#content .gui-fig.small img{max-width:min(100%,520px)}
+.gui-step{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start;margin:.75rem 0 1.25rem}
+.gui-step>.gui-fig{flex:0 1 520px;margin:0}
+.gui-step>.gui-table{flex:1 1 420px;min-width:0;overflow-x:auto}
 .prose.wide{max-width:none}
 .foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
 .case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}

@@ -276,7 +276,10 @@ julia --project=. scripts/run/run_pain.jl
 julia --project=. scripts/run/run_f1a_smoke.jl
 julia --project=. scripts/run/mrp_ritz_vs_d1.jl
 julia --project=. scripts/run/write_walkthrough.jl
+julia --project=. scripts/run/capture_gui_guide.jl
 ```
+
+`capture_gui_guide.jl` takes the website's pictures of the window (offscreen, about 15 minutes; ISSUE-055).
 
 The methodology website is built from the repository root, not from `PAIN.jl` (it reads every document):
 ```powershell

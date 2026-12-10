@@ -411,6 +411,80 @@ ApplicationWindow {
         }
     }
 
+    // ISSUE-055: the user guide's pictures. Every input tab in turn, then the window after a run of the open project,
+    // then the Validation (one case run), Printed outputs, Cabin modes and Coverage pages; each is saved to guide_dir.
+    Timer {
+        property int step: 0
+        property int group: 0
+        property real waitMs: 0
+        interval: 600
+        running: String(pain.guide_dir || "").length > 0
+        repeat: true
+        function shot(item, name, next) {
+            step = -1
+            item.grabToImage(function (result) {
+                var out = String(pain.guide_dir) + "/" + name + ".png"
+                result.saveToFile(out)
+                console.log("GUIDE saved:", out)
+                step = next
+                waitMs = 0
+            })
+        }
+        function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") }
+        function settled(state) { return !pain.busy && (state === "done" || state === "error") }
+        onTriggered: {
+            waitMs += interval
+            if (step === 0) {
+                tabs.currentIndex = 0
+                inputsFrame.groupIndex = 0
+                step = 1
+            } else if (step === 1) {
+                shot(mainColumn, "window", 2)
+            } else if (step === 2) {
+                if (group >= inputsFrame.groups.length) { step = 4; return }
+                inputsFrame.groupIndex = group
+                step = 3
+            } else if (step === 3) {
+                var g = inputsFrame.groups[group]
+                group += 1
+                shot(inputsFrame, "inputs_" + slug(g.name), 2)
+            } else if (step === 4) {
+                inputsFrame.groupIndex = 0
+                Julia.run_pain_from_qml()
+                step = 5
+            } else if (step === 5) {
+                if (settled(pain.run_state) || waitMs >= 900000) shot(mainColumn, "run", 6)
+            } else if (step === 6) {
+                tabs.currentIndex = 1
+                Julia.select_validation_case_from_qml("R172428_ETAT2")
+                Julia.run_validation_from_qml("R172428_ETAT2")
+                step = 7
+            } else if (step === 7) {
+                if (settled(pain.val_state) || waitMs >= 300000) shot(mainColumn, "validation", 8)
+            } else if (step === 8) {
+                tabs.currentIndex = 2
+                Julia.run_printed_outputs_from_qml()
+                step = 9
+            } else if (step === 9) {
+                if (settled(pain.po_state) || waitMs >= 300000) shot(mainColumn, "printed_outputs", 10)
+            } else if (step === 10) {
+                tabs.currentIndex = 3
+                step = 11
+            } else if (step === 11) {
+                if ((pain.cm_frame_path.length > 0 && !pain.busy) || waitMs >= 300000) shot(mainColumn, "cabin_modes", 12)
+            } else if (step === 12) {
+                tabs.currentIndex = 4
+                step = 13
+            } else if (step === 13) {
+                shot(mainColumn, "coverage", 14)
+            } else if (step === 14) {
+                running = false
+                Julia.mark_gui_closed_from_qml()
+                Qt.quit()
+            }
+        }
+    }
+
     ColumnLayout {
         id: mainColumn
         anchors.fill: parent

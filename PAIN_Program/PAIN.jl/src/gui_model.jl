@@ -165,6 +165,7 @@ function make_gui_observables(; default_project::AbstractString=gui_default_proj
         "smoke_runbox_png" => Observable(""),   # Phase 114: offscreen shot of the Validation tab run-status box
         "smoke_inputs_png" => Observable(""),   # Phase 127: offscreen shots of the Run tab's input tabs
         "smoke_coverage_png" => Observable(""), # Phase 134: offscreen shot of the Coverage tab
+        "guide_dir" => Observable(""),          # ISSUE-055: folder for the user guide's shots of every tab
         # Phase 134 — Coverage tab: every case's chain span, reference and recorded verdict (display only)
         "coverage_json" => Observable(coverage_json()),
         # Phase 38h — Manual §5.4.3 printed outputs (read-only)
