@@ -74,7 +74,9 @@ h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
 .stage-lead{color:var(--dim);margin:.1rem 0 .5rem;max-width:62ch}
 .scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
 .scoreline .ok{color:var(--met);font-weight:600} .scoreline .miss{color:var(--miss);font-weight:600}
-.prose{max-width:74ch}
+.prose{max-width:880px}
+.prose p,.prose ul,.prose ol{max-width:74ch}
+.prose p:has(> span.math:only-child){max-width:none}   /* a display equation may use the full width */
 .prose p{margin:.75rem 0}
 .prose ul{margin:.6rem 0;padding-left:1.3rem}
 .prose h1,.prose h2,.prose h3{font-size:1.05rem;margin:1.4rem 0 .4rem}

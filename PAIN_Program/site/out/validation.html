@@ -74,7 +74,9 @@ h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
 .stage-lead{color:var(--dim);margin:.1rem 0 .5rem;max-width:62ch}
 .scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
 .scoreline .ok{color:var(--met);font-weight:600} .scoreline .miss{color:var(--miss);font-weight:600}
-.prose{max-width:74ch}
+.prose{max-width:880px}
+.prose p,.prose ul,.prose ol{max-width:74ch}
+.prose p:has(> span.math:only-child){max-width:none}   /* a display equation may use the full width */
 .prose p{margin:.75rem 0}
 .prose ul{margin:.6rem 0;padding-left:1.3rem}
 .prose h1,.prose h2,.prose h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
@@ -205,6 +207,15 @@ pass), <b>fixed using its own data</b> (no verdict; a held-out case carries it) 
 results</b>. Definitions are in the <a href="getting-started.html#glossary">glossary</a>.</p>
 <table><tr><th align="right">Grade</th><th align="right">Meaning</th><th align="right">What it allows you to say</th></tr><tr><td align="right"><strong>V-EXP</strong></td><td align="right">Compared with measurement the parameters were not fitted to</td><td align="right">&quot;Agrees with the measured data within the stated tolerance&quot;</td></tr><tr><td align="right"><strong>calibrated &#40;in-sample&#41;</strong></td><td align="right">Parameters were set against the same figures the result is compared to, and no held-out subset is documented</td><td align="right">&quot;Consistent with these figures.&quot; A goodness-of-fit, not a validation</td></tr><tr><td align="right"><strong>V-EXP, calibrated</strong></td><td align="right">Inputs were scaled to measurement, but the compared quantity was held out &#40;the Report 996 scaled-load runs&#41;</td><td align="right">&quot;Agrees within X dB given the scaled inputs&quot;</td></tr><tr><td align="right"><strong>V-CODE</strong></td><td align="right">Reproduces a NASA code table &#40;C-1, D-1&#41;</td><td align="right">&quot;Matches the reference table.&quot; Not experimental proof</td></tr><tr><td align="right"><strong>V-UNIT</strong></td><td align="right">Matches a written equation</td><td align="right">&quot;Implements the equation&quot;</td></tr><tr><td align="right"><strong>V-ASSUMED</strong></td><td align="right">Physics the papers do not fix</td><td align="right">Must be labelled assumed; unit tests verify code, not physics</td></tr><tr><td align="right"><strong>X-EXTRAP</strong></td><td align="right">The aircraft application, or CCBlade/F1A outside the cases it is checked against</td><td align="right">An extrapolation, with no NASA validation inherited</td></tr></table>
 
+<h3 id="proof-how-a-comparison-is-scored">How a comparison is scored</h3>
+<div class="prose"><p><strong>Steps.</strong> The equations in the order the code applies them &#40;2026-12-10&#41;. The symbols are those of CR-3813; the scoring is that of every validation case.</p>
+<p><strong>Step 1 — run the chain</strong> on the case&#39;s printed or measured inputs: stages 1 &#40;or a printed free field&#41; to 6.</p>
+<p><strong>Step 2 — the difference at each compared point</strong> <span class="math">\(k\)</span>, in dB or in per cent as the case defines it:</p>
+<p><span class="math">\[\Delta_k \;=\; L_k^{\mathrm{tool}} - L_k^{\mathrm{ref}} \qquad \text{or} \qquad \Delta_k \;=\; 100\,\frac{X_k^{\mathrm{tool}} - X_k^{\mathrm{ref}}}{X_k^{\mathrm{ref}}}\]</span></p>
+<p>the reference being NASA&#39;s printed prediction or the measurement.</p>
+<p><strong>Step 3 — the verdict</strong>: the count of points within the case&#39;s tolerance <span class="math">\(t\)</span> against the count its criterion needs, both fixed and dated before the first run:</p>
+<p><span class="math">\[n_{\mathrm{in}} \;=\; \#\{k : |\Delta_k| \le t\}, \qquad \text{met} \iff n_{\mathrm{in}} \ge n_{\mathrm{needed}}\]</span></p>
+</div>
 
 </section>
 
@@ -682,7 +693,7 @@ and the diagnostic.</p><p><a class="button" href="examples/atr72_500.html">Open 
   <nav id="outline" aria-label="On this page">
     <p class="side-title">On this page</p>
     <ul id="navlist">
-<li><a href="#proof">What counts as proof</a></li>
+<li><details><summary><a href="#proof">What counts as proof</a></summary><ul class="sub"><li><a href="#proof-how-a-comparison-is-scored">How a comparison is scored</a></li></ul></details></li>
 <li><a href="#status">Where it stands</a></li>
 <li><details><summary><a href="#nasa">Against NASA's PAIN</a></summary><ul class="sub"><li><a href="#nasa-stage-3-cabin-acoustic-modes-cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</a></li><li><a href="#nasa-stage-4-structural-modes-mrp">Stage 4 — Structural modes (MRP)</a></li><li><a href="#nasa-stage-5-trim-and-loss">Stage 5 — Trim and loss</a></li><li><a href="#nasa-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</a></li></ul></details></li>
 <li><details><summary><a href="#measured">Against measurement</a></summary><ul class="sub"><li><a href="#measured-stage-1-the-free-field-source">Stage 1 — The free-field source</a></li><li><a href="#measured-stage-2-blocking-eq-43">Stage 2 — Blocking, Eq. (43)</a></li><li><a href="#measured-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</a></li></ul></details></li>

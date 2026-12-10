@@ -149,6 +149,38 @@ one piece and the cases are grouped by the map check block they belong to.
 - AcousticAnalogies (Farassat F1A) computes the free-field pressure time history at each observer; a DC-removed FFT gives the
   harmonic amplitudes and phases.
 
+**Steps.** The equations in the order the code applies them (2026-12-10). The symbols are those of CR-3813; the code that evaluates each is named.
+
+**Step 1 — the tones.** The blade-passage frequency and its harmonics, for $B$ blades at a shaft speed of $N$ rpm:
+
+$$f_H \;=\; H\,\frac{B\,N}{60}, \qquad \omega_H = 2\pi f_H, \qquad H = 1, 2, \ldots$$
+
+**Step 2 — the blade loads (BEMT).** CCBlade splits each blade into stations and, at each one, solves the blade-element
+momentum balance for the inflow angle $\phi$ (Ning, *A simple solution method for the blade element momentum equations
+with guaranteed convergence*, Wind Energy 17, 2014), with Prandtl's tip and hub loss. The section's angle of attack is
+the blade angle less $\phi$; the polar gives $c_l(\alpha)$ and $c_d(\alpha)$; the load per unit span is
+$\tfrac12 \rho W^2 c\,(c_l, c_d)$ resolved along and across the disk, $W$ being the section's relative speed
+(`_ccblade_setup`, `propeller_ccblade.jl`). Summed over the stations these give the thrust and the torque.
+
+**Step 3 — the sound at each skin point (F1A).** Each station is a moving source element; AcousticAnalogies evaluates
+Farassat's formulation 1A at each of the 160 skin points (Farassat, NASA/TM-2007-214853, 2007), the loading term with
+$\ell_r$ the load on the medium in the observer direction, the thickness term only when a thickness is given:
+
+$$p' = p'_T + p'_L, \qquad 4\pi\,p'_T(\mathbf{x},t) \;=\; \int_{f=0}\!\left[\frac{\rho_0(\dot U_n + U_{\dot n})}{r(1-M_r)^2} + \frac{\rho_0 U_n\big(r\dot M_r + c_0(M_r - M^2)\big)}{r^2(1-M_r)^3}\right]_{\mathrm{ret}}\!dS$$
+
+$$4\pi\,p'_L(\mathbf{x},t) \;=\; \int_{f=0}\!\left[\frac{\dot\ell_r}{c_0\,r(1-M_r)^2} + \frac{\ell_r - \ell_M}{r^2(1-M_r)^2} + \frac{\ell_r\big(r\dot M_r + c_0(M_r - M^2)\big)}{c_0\,r^2(1-M_r)^3}\right]_{\mathrm{ret}}\!dS$$
+
+($r$ the distance from the source to the observer, $M_r$ the source's Mach number towards the observer, $U_n$ the
+surface's normal velocity, all at the retarded time).
+
+**Step 4 — amplitude and phase of each tone.** Over one blade passage $T = 1/f_1$, with the mean removed, the pressure is
+written as a sum of tones and each tone's amplitude and phase is read from the Fourier transform (`evaluate_propeller_source`):
+
+$$p'(t) \;=\; \sum_H A_H \cos(\omega_H t + \varphi_H), \qquad A_H = \frac{2\,|P_H|}{n}, \qquad \varphi_H = \arg P_H - \omega_H t_0$$
+
+with $P_H$ the discrete Fourier coefficient at $f_H$ of the $n$ samples starting at $t_0$. The level is
+$L_H = 20\log_{10}\!\big(A_H/(\sqrt2\,p_{\mathrm{ref}})\big)$, $p_{\mathrm{ref}} = 20\ \mu\mathrm{Pa}$.
+
 **Chain.** `Aircraft inputs (XFOIL polars, dimensions) -> CCBlade (BEMT) -> AcousticAnalogies (F1A) -> free-field p at the 160 points`
 
 | Block (map id) | Inputs | Outputs |
@@ -343,6 +375,20 @@ applied on the 160 skin points of the User Manual grid (pp. 8–9), with $k = 1\
 
 $$x_3 = \frac{\pi a}{18}\,(k_p - k), \qquad z_k = z_p - x_3, \qquad \theta_\ell = \varphi_p + (\ell - 1)\frac{\pi}{18}$$
 
+**Steps.** The equations in the order the code applies them (2026-12-10). The symbols are those of CR-3813; the code that evaluates each is named.
+
+**Step 1 — the incidence angle.** At each skin point, $\gamma$ is the angle between the outward normal $\hat{\mathbf n}$
+and the direction to the propeller hub $\hat{\mathbf d}$ (CR-3813 §3.4, Fig. 2; `incidence_angle_deg`):
+
+$$\cos\gamma \;=\; \hat{\mathbf n}\cdot\hat{\mathbf d}, \qquad \gamma = 0 \text{ at normal incidence}$$
+
+**Step 2 — the blocked field.** Each tone's amplitude is multiplied by the key equation above at that point's
+$\gamma$; the phase is kept (`apply_blocking`, `blocked_amplitude`):
+
+$$A^{\mathrm{bl}}_H(k,\ell) \;=\; F\big(\gamma(k,\ell)\big)\,A_H(k,\ell), \qquad \varphi^{\mathrm{bl}}_H = \varphi_H$$
+
+The grid cell area used by every later sum is $\Delta A = \Delta^2 = (\pi a/18)^2$ (User Manual §3).
+
 **Chain.** `160-point free field + γ -> Blocking Eq. 43 -> Blocked pressures -> PAIN main`
 
 | Block (map id) | Inputs | Outputs |
@@ -396,6 +442,23 @@ chunk is checked against those, against an independent exact solution (the circl
 eigenvalue $\lambda_i$ of the two-dimensional solve, with $q$ axial half-waves over the cavity length $L_c$:
 
 $$f_n \;=\; \frac{c_0}{2\pi}\sqrt{\;\frac{\lambda_i}{a^{2}} \;+\; \left(\frac{q\pi}{L_c}\right)^{\!2}}$$
+
+**Steps.** The equations in the order the code applies them (2026-12-10). The symbols are those of CR-3813; the code that evaluates each is named.
+
+**Step 1 — the cross-section.** CYL2D solves the two-dimensional Helmholtz problem in the cabin's cross-section above the
+floor, with rigid walls, by finite differences on an $NY$ grid (CR-3813 App. C; grid rule CR-165869 pp. 60–62; `cyl2d.jl`):
+
+$$\nabla^2\phi_i + \frac{\lambda_i}{a^2}\,\phi_i = 0, \qquad \frac{\partial\phi_i}{\partial n} = 0 \text{ on the wall and the floor}$$
+
+**Step 2 — the three-dimensional modes.** Each cross-section mode $i$ with $q$ axial half-waves over the cavity length
+(Eq. C.9), its frequency with the 2-D part at CYL2D's own sound speed $c_{2D}$ (341 m/s by default, Phase 106;
+`cabin_frequency_3d`):
+
+$$\phi_n = \phi_i(y,z)\cos\frac{q\pi x}{L_c}, \qquad f_n \;=\; \sqrt{\Big(\frac{c_{2D}}{2\pi}\Big)^{2}\frac{\lambda_i}{a^{2}} \;+\; \Big(\frac{q\,c_0}{2L_c}\Big)^{2}}$$
+
+**Step 3 — normalization and volume.** Eq. (C.11) and the cabin volume (`cabin_eps_3d`, `cabin_volume`):
+
+$$\varepsilon_n \;=\; \frac{V}{\int_V \phi_n^{2}\,dV}\quad(\text{twice the } q = 0 \text{ value for } q > 0), \qquad V \;=\; a^{2}L_c\,\big(\pi - \theta_0 + \cos\theta_0\sin\theta_0\big)$$
 
 **Chain.** `Cabin geometry -> CYL2D -> Modes (ω_n, φ_n, Φ_G, ε_n)`
 
@@ -504,6 +567,23 @@ Table D-1 in its own way, and none against a measured modal survey.
 - `structural_solver=:appd` (`mrp_appd.jl`): the printed App. D equations with physical geometry and material, no fitted scale.
 - Raw Ritz solver (`mrp.jl`): Rayleigh-Ritz with Fourier shapes and three fitted scales.
 
+**Steps.** The equations in the order the code applies them (2026-12-10). The symbols are those of CR-3813; the code that evaluates each is named.
+
+**Step 1 — the mode shapes.** Each structural mode $r$ has $M$ axial half-waves over the length $L$, a shell part as a
+Fourier series around the circumference and a floor part across its width $L_p = 2a\sin\theta_0$ (CR-3813 Eqs. 46–49;
+`StructuralMode`), symmetric modes with cosines and antisymmetric ones with sines:
+
+$$\psi_r = \sin\frac{M\pi x}{L}\times\begin{cases}\psi_s(\theta) = \sum_n C_n(-1)^n \cos n\theta \ \ (\text{or } \sin n\theta) & \text{shell}\\[2pt] \psi_p(y) = \sum_n D_n \cos\dfrac{n\pi y}{L_p}\ \ (\text{or } \sin) & \text{floor}\end{cases}$$
+
+**Step 2 — the frequencies.** App. D writes the shell (with the stringers and frames smeared, Eqs. D.24–D.25) and the
+floor in these series, joins them at $\theta = \pm\theta_0$ with the constraints $\mathbf C\,\mathbf c = 0$ (Eq. D.17),
+and solves the reduced eigenproblem (Eqs. D.20–D.26; `mrp_appd.jl`):
+
+$$\big(\mathbf K - \omega_r^{2}\,\mathbf M\big)\,\mathbf c_r = 0, \qquad \mathbf c_r = \mathbf E\,\mathbf c_r^{\,\mathrm{ind}}$$
+
+giving $f_r = \omega_r/2\pi$, the coefficients $C_n, D_n$ and the generalized mass $M_r$. On NASA's test article the
+code can instead take Table D-1, NASA's printed output of the same solver.
+
 **Chain.** `Structure inputs -> Structural modes -> Modes (f_r, ψ_r, generalized mass)`
 
 | Block (map id) | Inputs | Outputs |
@@ -568,6 +648,35 @@ added:
 
 $$\tau_t \;=\; |a_{11}|^{-2} \;+\; \tau_t^{\,m}$$
 
+**Steps.** The equations in the order the code applies them (2026-12-10). The symbols are those of CR-3813; the code that evaluates each is named.
+
+**Step 1 — trim transmission.** The key equation above: $a_{11}$ is the first element of the product of the stack's
+layer matrices, outside to inside (Eqs. A.10–A.12), and $\tau_t^{\,m}$ the mechanical path when it is switched on
+(Eqs. A.23–A.26; `trim_tau`).
+
+**Step 2 — trim conductances.** The real parts $\xi$ (sidewall) and $\xi_e$ (end plates) of the trim's normal
+admittance seen from the cabin, from the same matrices (App. A; `trim_conductance`).
+
+**Step 3 — cabin-mode loss factor**, Eq. (77), for the cabin mode $n = (q, i)$, with $\varepsilon_q = 2$ for $q = 0$ and
+1 otherwise (`acoustic_loss_modal`; a bare cabin uses the input $\eta_n$):
+
+$$\eta_n \;=\; \frac{\omega\,c_0\,\varepsilon_n}{\omega_n^{2}\,V}\left\{\xi\,\frac{L}{2}\,\varepsilon_q\,a\sum_j \phi_i^{2}(j)\,(\theta_{2j} - \theta_{1j}) \;+\; 2\,\xi_e\,a^{2}\,\Phi_G(i)\right\}$$
+
+**Step 4 — structural loss factor**, Eqs. (79)–(81): the structure's own loss (Eq. 80, $C$ between 2 and 4) plus the
+radiation into the outside air (Eq. 81), $j_r^2$ being the mode's joint acceptance (`structural_loss_total`):
+
+$$\eta_r \;=\; \frac{C}{f_r} \;+\; \frac{2\rho_0\,\omega\,\bar A}{\pi\,m\,c_0}\,j_r^{2}(\omega)$$
+
+**Step 5 — with the trim attached**, Eq. (82), $C_w$ from Eq. (A.8) at $\omega_r$, $m$ the wall mass per area
+(`structural_loss_with_trim`):
+
+$$\eta_r' \;=\; \left\{\frac{|C_w|^{2}}{m^{2}\omega_r^{4}} \;-\; \frac{2\,C_w^{I}\,\eta_r}{m\,\omega_r^{2}} \;+\; \eta_r^{2}\right\}^{1/2}$$
+
+**Step 6 — loss into the cabin**, Eq. (83), for each pair of a structural mode $r$ and a cabin mode $n$, with
+$N = \eta_n\omega_n^2$ so that it stays finite for the uniform mode and the bare coupling $f'$ (`structural_loss_coupled`):
+
+$$\eta_r'' \;=\; \frac{\rho_0\,c_0^{2}\,A^{2}\,\varepsilon_n\,f'^{\,2}}{M_r\,V}\;\frac{N}{(\omega_n^{2} - \omega_r^{2})^{2} + N^{2}}$$
+
 **Chain.** `Trim stack -> Trim and loss -> τ, η`
 
 | Block (map id) | Inputs | Outputs |
@@ -618,6 +727,31 @@ transmitting area, and the generalized force of Eq. (42), $\Delta^{4} = \Delta A
 
 $$\Psi_G(r, H) \;=\; \frac{\Delta^{4}}{2}\left[\Big(\sum A\,\psi\cos\varphi\Big)^{\!2} + \Big(\sum A\,\psi\sin\varphi\Big)^{\!2}\right]$$
 
+**Steps.** The equations in the order the code applies them (2026-12-10). The symbols are those of CR-3813; the code that evaluates each is named.
+
+**Step 1 — force on each structural mode**: $\Psi_G$ of Eq. (42), above, summed over the 160 skin points with the
+blocked amplitudes and phases of the tone (`generalized_force`).
+
+**Step 2 — axial match**, Eq. (57), of the cabin mode's $q$ and the structural mode's $M$ (for $L_c = L$, $d = 0$; the
+general overlap of CR-159363 Eq. 25 otherwise; `axial_coupling`):
+
+$$f_{qM} \;=\; \frac{1}{L}\int_0^{L}\cos\frac{q\pi x}{L}\,\sin\frac{M\pi x}{L}\,dx$$
+
+**Step 3 — coupling**, Eq. (52) with Eqs. (53)–(56), as NASA's corrected program forms it (CR-172428 App. A item 2:
+plus sign on the floor term), the trim weighting $\sqrt{\tau_t}$ on the shell term (`coupling_factor`):
+
+$$\bar f'(n,r) \;=\; \frac{f_{qM}}{L_p + 2a(\pi - \theta_0)}\left[\sqrt{\tau_t}\int_{\theta_0}^{2\pi-\theta_0} a\,\psi_s\,\phi_i\,d\theta \;+\; \int_{-L_p/2}^{L_p/2}\psi_p\,\phi_i\,dy\right]$$
+
+**Step 4 — each tone in the cabin**: Eq. (8) summed by Eq. (3), above, with the loss factors of the previous stage
+(`tone_mean_square_pressure`).
+
+**Step 5 — level**:
+
+$$L_H \;=\; 10\log_{10}\frac{\langle p^{2}\rangle_H}{p_{\mathrm{ref}}^{2}}, \qquad p_{\mathrm{ref}} = 20\ \mu\mathrm{Pa}$$
+
+Above the crossover band (at least 10 cabin modes in the band, Eq. 24) the expected-value forms of Eqs. (11)–(16) and the
+broadband of Eqs. (19)–(23) can replace Eq. (8); the shipped default keeps Eq. (8) for the tones.
+
 **Chain.** `Blocked pressures + structural modes + cabin modes + τ, η + cabin inputs -> PAIN main -> interior tone and band SPL`
 
 | Block (map id) | Inputs | Outputs |
@@ -651,6 +785,21 @@ reductions). Cases that swap one block at a time to attribute a miss are diagnos
 
 **What it does.** Runs the chain (free field, blocking, modes, trim, PAIN main) on the stated inputs and reads the interior tone
 levels H1–H3, the 1/3-octave broadband levels, or the noise reduction.
+
+**Steps.** The equations in the order the code applies them (2026-12-10). The symbols are those of CR-3813; the scoring is that of every validation case.
+
+**Step 1 — run the chain** on the case's printed or measured inputs: stages 1 (or a printed free field) to 6.
+
+**Step 2 — the difference at each compared point** $k$, in dB or in per cent as the case defines it:
+
+$$\Delta_k \;=\; L_k^{\mathrm{tool}} - L_k^{\mathrm{ref}} \qquad \text{or} \qquad \Delta_k \;=\; 100\,\frac{X_k^{\mathrm{tool}} - X_k^{\mathrm{ref}}}{X_k^{\mathrm{ref}}}$$
+
+the reference being NASA's printed prediction or the measurement.
+
+**Step 3 — the verdict**: the count of points within the case's tolerance $t$ against the count its criterion needs,
+both fixed and dated before the first run:
+
+$$n_{\mathrm{in}} \;=\; \#\{k : |\Delta_k| \le t\}, \qquad \text{met} \iff n_{\mathrm{in}} \ge n_{\mathrm{needed}}$$
 
 **Chain.** `Free field -> Blocking -> PAIN main -> interior SPL -> comparison with NASA's prediction or with measurement`
 
@@ -757,6 +906,20 @@ aircraft interior, so the chunk is arithmetic checks only; the aircraft value st
 - A-weighting and 1/3-octave band summation give dB(A) and SIL, with a ±3.5 dB band.
 - The point form of Eq. (8) gives the loudest interior point (a derived output).
 - The aircraft example reports its interior band spectrum and overall dB(A).
+
+**Steps.** The equations in the order the code applies them (2026-12-10). The symbols are those of CR-3813; the code that evaluates each is named.
+
+**Step 1 — A-weighting** at each band centre or tone frequency $f$ in Hz (IEC 61672-1; `a_weight_dB`):
+
+$$R_A(f) \;=\; \frac{12194^{2} f^{4}}{(f^{2} + 20.6^{2})\sqrt{(f^{2} + 107.7^{2})(f^{2} + 737.9^{2})}\,(f^{2} + 12194^{2})}, \qquad A(f) = 20\log_{10}R_A(f) + 2.00$$
+
+**Step 2 — overall level**, the energy sum of the 1/3-octave bands (or of the tones when there are no bands; `overall_dBA`):
+
+$$L_A \;=\; 10\log_{10}\sum_b 10^{\,(L_b + A(f_b))/10}$$
+
+**Step 3 — speech interference level**, the mean of the octave bands at 500, 1000, 2000 and 4000 Hz (`sil_dB`):
+
+$$\mathrm{SIL} \;=\; \tfrac14\big(L_{500} + L_{1000} + L_{2000} + L_{4000}\big)$$
 
 **Chain.** `PAIN main (tone and band SPL) -> Interior SPL -> dB(A), SIL -> Aircraft cabin report`
 

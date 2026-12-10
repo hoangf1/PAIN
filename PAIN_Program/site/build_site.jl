@@ -417,7 +417,7 @@ struct Stage
     prose::Vector{Pair{String,Vector{String}}}   # METHODOLOGY heading => bold markers to keep
 end
 
-const PARTS = ["Validation chunk", "What it does", "Key equation", "Chain", "Claim"]
+const PARTS = ["Validation chunk", "What it does", "Key equation", "Step", "Chain", "Claim"]   # "Step": the step-by-step equations (2026-12-10)
 
 const STAGES = Stage[
     Stage("source", "Stage 1 — The free-field source",
@@ -835,6 +835,8 @@ function page_validation(state, rec, method)
       pass), <b>fixed using its own data</b> (no verdict; a held-out case carries it) and <b>criteria set after
       results</b>. Definitions are in the <a href="getting-started.html#glossary">glossary</a>.</p>
       $(fix_refs(state, md2html(join(table_lines, "\n"))))
+      <h3>How a comparison is scored</h3>
+      <div class="prose">$(fix_refs(state, md2html(extract_parts(get(method, "6.3 End-to-end comparisons", ""), ["Step"]))))</div>
       """))
 
     cov = asset!(state, joinpath(DOCS, "validation_reports", "figures", "coverage", "chain_coverage_verdict.png"))
@@ -1004,7 +1006,9 @@ h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
 .stage-lead{color:var(--dim);margin:.1rem 0 .5rem;max-width:62ch}
 .scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
 .scoreline .ok{color:var(--met);font-weight:600} .scoreline .miss{color:var(--miss);font-weight:600}
-.prose{max-width:74ch}
+.prose{max-width:880px}
+.prose p,.prose ul,.prose ol{max-width:74ch}
+.prose p:has(> span.math:only-child){max-width:none}   /* a display equation may use the full width */
 .prose p{margin:.75rem 0}
 .prose ul{margin:.6rem 0;padding-left:1.3rem}
 .prose h1,.prose h2,.prose h3{font-size:1.05rem;margin:1.4rem 0 .4rem}

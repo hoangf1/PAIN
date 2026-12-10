@@ -20,7 +20,6 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 
 | Item | Why | State |
 |---|---|---|
-| Step-by-step equations on the website, each with its source | A reader should be able to follow every stage from the equations, not only from the code | Planned (2026-12-10); each stage shows one key equation so far |
 | A three-way view of every comparison that NASA printed a prediction for | Being close to NASA's PAIN does not show the tool is right; putting the tool, NASA's PAIN and the measurement side by side shows whether a miss is the recreation's or PAIN's | On the Validation page for CR-172428's test article (2026-12-10); other sources are added when they print all three |
 
 ## Open questions for the author
@@ -56,4 +55,4 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 | 2026-11-15 | NASA's printed flight run 10 (Merlin IVC, both propellers) reproduced |
 | 2026-11-30 | The ATR 72-500 example case |
 | 2026-12-01 | Result labels: calibrated, fixed using its own data, criteria set after results |
-| 2026-12-10 | The website published on GitHub Pages and split into six pages |
+| 2026-12-10 | The website published on GitHub Pages and split into six pages; every input cited; each stage's equations step by step, each with its source |
