@@ -14,7 +14,7 @@ parts, against NASA's PAIN and against measurement, with the three side by side 
 built site in [site/out](site/out/index.html), published by GitHub Pages on every push that changes that folder. After the
 documents change, rebuild it with `julia --project=PAIN_Program/PAIN.jl PAIN_Program/site/build_site.jl` and commit
 `site/out`. See [the website README](site/README.md), or
-["Open the methodology website"](#step-6---open-the-methodology-website-optional) below.
+["Open the methodology website"](#step-7---open-the-methodology-website-optional) below.
 
 ## How it fits together
 
@@ -282,7 +282,18 @@ julia --project=. -e "using Pkg; Pkg.instantiate()"
 This downloads and compiles many packages (including Qt for the GUI), so it can take several minutes and needs internet.
 It is done when the PowerShell prompt returns without an `ERROR`.
 
-### Step 3 - Run the tests
+### Step 3 - Open the program window (GUI)
+
+The main way to use the program: every input as a field, a Run button, the validation cases, NASA's printed tables
+and the coverage chart.
+
+```powershell
+julia --project=. scripts/run_gui.jl
+```
+
+The launcher does not install packages: Step 2 does that, and needs re-running after a pull that changes `Manifest.toml` (otherwise `using PAIN` stops with a missing-package error). The window takes about 15–30 s to open, depending on how busy the machine is. The first plot in a session waits about 5 s more while the plotting package loads.
+
+### Step 4 - Run the tests (optional check)
 
 ```powershell
 julia --project=. -e "using Pkg; Pkg.test()"
@@ -298,7 +309,7 @@ julia --project=. -e "using Pkg; Pkg.test(`"PAIN`"; test_args=[`"CYL2D`", `"Vali
 
 Titles and typical times: [`PAIN.jl/test/README.md`](PAIN.jl/test/README.md). Optional persistent Julia (DaemonMode, own env under `PAIN.jl/scripts/devtools/`): [`PAIN.jl/scripts/devtools/README.md`](PAIN.jl/scripts/devtools/README.md). No change to assertions or `src/` (task P1, 2026-10-22).
 
-### Step 4 - Run the full pipeline and validation checks
+### Step 5 - Run the full pipeline and validation checks (optional check)
 
 ```powershell
 julia --project=. scripts/run/run_pain.jl
@@ -307,7 +318,7 @@ julia --project=. scripts/run/run_pain.jl
 Prints the interior tone levels, the T1/T2 checks, and a summary of PASS/FAIL lines. It writes reports to
 `docs\validation_reports\`. It ends with an error message if any check fails; read the summary above it.
 
-### Step 5 - Run the CCBlade + F1A smoke test (aircraft source)
+### Step 6 - Run the CCBlade + F1A smoke test (optional check)
 
 ```powershell
 julia --project=. scripts/run/run_f1a_smoke.jl
@@ -315,7 +326,7 @@ julia --project=. scripts/run/run_f1a_smoke.jl
 
 Compares the propeller noise on the l = 1 line with ANOPP Table 8 and writes `docs\validation_reports\ccblade_f1a_smoke.md`.
 
-### Step 6 - Open the methodology website (optional)
+### Step 7 - Open the methodology website (optional)
 
 Six linked pages: an introduction, getting started (this README's steps, a glossary, every reference), a user guide
 (example runs, every input with its source), the methodology stage by stage, the validation (against NASA's PAIN,
@@ -342,13 +353,7 @@ verdict. To refresh what it shows, regenerate first (`scripts/run/regenerate_cas
 `scripts/run/write_walkthrough.jl` for the walk-through) and then rebuild. Details:
 [`site/README.md`](site/README.md).
 
-### Step 7 - Open the GUI
-
-```powershell
-julia --project=. scripts/run_gui.jl
-```
-
-The launcher does not install packages: Step 2 does that, and needs re-running after a pull that changes `Manifest.toml` (otherwise `using PAIN` stops with a missing-package error). The window takes about 15–30 s to open, depending on how busy the machine is. The first plot in a session waits about 5 s more while the plotting package loads.
+## The program window
 
 Five tabs. Cases are read-only: fixed inputs and criteria, not a calibration tool (CLAUDE.md).
 

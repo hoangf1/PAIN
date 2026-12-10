@@ -588,12 +588,17 @@ function page_getting_started(state)
         render_md(state, join(step.(["Step 0 - Check that Julia is installed", "Step 1 - Go to the project folder",
                                      "Step 2 - Install the Julia packages (first time only)"]), "\n\n"); base=REA),
         lead="Julia, the packages, and a check that they work. Windows PowerShell; the commands are the same elsewhere."))
+    # The program window first (author 2026-12-10: "steps to open the gui should be one of the main commands ...
+    # prioritized over the smoke tests"); the tests and smoke checks follow as optional checks.
     push!(secs, section("first-run", "First run",
-        render_md(state, join(step.(["Step 3 - Run the tests", "Step 4 - Run the full pipeline and validation checks",
-                                     "Step 5 - Run the CCBlade + F1A smoke test (aircraft source)"]), "\n\n") * "\n\n" *
-                         "### From the Julia prompt\n\n" * md_block(readme, "Using PAIN from the Julia prompt (optional)"); base=REA) *
-        "<p>The program also has a window with every input as a field: see <a href=\"user-guide.html#window\">the user guide</a>.</p>",
-        lead="Run the tests, the pipeline and the propeller source, then use it from the Julia prompt."))
+        render_md(state, step("Step 3 - Open the program window (GUI)"); base=REA) *
+        "<p>What each tab of the window does is in <a href=\"user-guide.html#window\">the user guide</a>.</p>" *
+        render_md(state, "### From the Julia prompt\n\n" * md_block(readme, "Using PAIN from the Julia prompt (optional)"); base=REA) *
+        "<h3>Optional checks</h3><p>To confirm the installation works before using it, or after changing the code.</p>" *
+        render_md(state, join(step.(["Step 4 - Run the tests (optional check)",
+                                     "Step 5 - Run the full pipeline and validation checks (optional check)",
+                                     "Step 6 - Run the CCBlade + F1A smoke test (optional check)"]), "\n\n"); base=REA, shift=1),
+        lead="Open the program window, or use it from the Julia prompt; the checks are optional."))
 
     gl = h2_sections(read(joinpath(DOCS, "GLOSSARY.md"), String))
     ids = h2_sections(read(joinpath(DOCS, "CASE_ID_GLOSSARY.md"), String))
@@ -669,7 +674,7 @@ function page_user_guide(state)
         render_md(state, md_block(wt, "Part 1 — the program, stage by stage")),
         lead="One run of the program, stage by stage, with what each stage produces."))
     push!(secs, section("window", "The program window",
-        render_md(state, md_block(readme, "Step 7 - Open the GUI"); base=REA),
+        render_md(state, md_block(readme, "The program window"); base=REA),
         lead="Every input as a field, the validation cases, NASA's printed tables and the coverage chart."))
     inp = read(joinpath(DOCS, "INPUTS_AND_SETTINGS.md"), String)
     push!(secs, section("inputs", "Every input and its source",
