@@ -12,7 +12,10 @@ julia --project=PAIN_Program/PAIN.jl PAIN_Program/site/build_site.jl
 ```
 
 That writes `PAIN_Program/site/out/index.html` and opens it in your browser. No server and no network: open the file
-again whenever you like, or hand the `out/` folder to someone else.
+again whenever you like, or hand the `out/` folder to someone else. The built page is kept in git (author
+2026-12-10), so the repository always carries a page to release: rebuild and commit `site/out` whenever the documents
+it lifts from change. Its links to the documents point at their GitHub copies (read from the git remote), so a reader
+with only the folder can still open them.
 
 | Flag | What it does |
 |---|---|
@@ -98,7 +101,7 @@ site/
   vendor/
     mermaid.min.js         vendored so the diagrams render offline
     mathjax-tex-svg.js     vendored so the equations render offline
-  out/                 generated; not in git
+  out/                 generated; kept in git
     index.html         the page: all text, CSS and JS inline
     assets/
       mermaid.min.js

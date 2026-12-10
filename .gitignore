@@ -24,5 +24,3 @@ PAIN_Program/PAIN.jl/gui/cache/
 # Claude Code worktrees (at the repo root or inside PAIN_Program)
 **/.claude/worktrees/
 
-# Generated methodology website (PAIN_Program/site/build_site.jl)
-PAIN_Program/site/out/

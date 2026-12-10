@@ -28,7 +28,7 @@ const FLOW_MD = joinpath(DOCS, "flowchart.md")
 
 # ---- arguments ------------------------------------------------------------------------------------------------
 function parse_args(args)
-    out = joinpath(SITE_DIR, "out")
+    out = joinpath(SITE_DIR, "out")   # kept in git, so the built page is in the repository
     open_browser = true
     i = 1
     while i <= length(args)
@@ -210,7 +210,27 @@ function asset!(state, src::AbstractString)
     return rel
 end
 
-"""Links and images inside prose lifted from a document: resolve what we can, keep the rest reachable on disk."""
+"""The checkout's GitHub address and root, read from git, or `nothing` when it has no GitHub remote."""
+const REPO_WEB = let
+    url = try readchomp(`git -C $REA config --get remote.origin.url`) catch; "" end
+    root = try normpath(readchomp(`git -C $REA rev-parse --show-toplevel`)) catch; "" end
+    m = match(r"github\.com[:/](.+?)(?:\.git)?/?$", url)
+    (m === nothing || isempty(root)) ? nothing : (base="https://github.com/$(m.captures[1])/blob/HEAD/", root=root)
+end
+
+"""Where a reader who has only the page opens a repository file: its GitHub copy when there is a GitHub remote
+(GitHub renders the Markdown), else its path relative to the page."""
+function file_href(state, abs::AbstractString)
+    REPO_WEB === nothing && return replace(relpath(abs, state.outdir), "\\" => "/")
+    return REPO_WEB.base * replace(relpath(abs, REPO_WEB.root), "\\" => "/")
+end
+
+"""A link to a file under `PAIN_Program`, for the page's own tables."""
+doc_link(state, rel::AbstractString, text::AbstractString=rel) =
+    "<a href=\"$(esc(file_href(state, joinpath(REA, rel))))\" class=\"filelink\" target=\"_blank\" rel=\"noopener\">$(esc(text))</a>"
+
+"""Links and images inside prose lifted from a document: images are copied next to the page, links to repository
+files point at their GitHub copies (or their paths when there is no GitHub remote)."""
 function fix_refs(state, html::AbstractString)
     html = replace(html, r"<img src=\"([^\"]*)\"" => function (m)
         src = match(r"<img src=\"([^\"]*)\"", m).captures[1]
@@ -228,8 +248,7 @@ function fix_refs(state, html::AbstractString)
         file = first(split(href, '#'))
         abs = normpath(joinpath(DOCS, String(file)))
         if isfile(abs)
-            rel = replace(relpath(abs, state.outdir), "\\" => "/")
-            return "href=\"$(esc(rel))\" class=\"filelink\" target=\"_blank\""
+            return "href=\"$(esc(file_href(state, abs)))\" class=\"filelink\" target=\"_blank\" rel=\"noopener\""
         end
         return "href=\"$(esc(href))\" class=\"deadlink\" title=\"not reachable from the site folder\""
     end)
@@ -264,11 +283,11 @@ function stage_diagram(chain::Vector{Int}, cases, rec)
             met = count(c -> rec[c].verdict == "met", ending)
             isempty(ending) || (label *= "<br/><small>$(met) met · $(length(ending) - met) not met</small>")
         end
-        write(io, "  S", k, "[\"", label, "\"]\n")
+        print(io, "  S", k, "[\"", label, "\"]\n")   # print, not write: write(io, k) puts k's 8 raw bytes
     end
     write(io, "  ", join(("S$k" for k in 1:ns), " --> "), "\n")
     for k in 1:ns
-        write(io, "  class S", k, k in chain ? " here" : " ext", "\n")
+        print(io, "  class S", k, k in chain ? " here" : " ext", "\n")
     end
     write(io, "  classDef here fill:#eef4fd,stroke:#5b8fd6\n")
     write(io, "  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3\n")
@@ -629,6 +648,9 @@ const JS = raw"""
 # ---- build ------------------------------------------------------------------------------------------------------
 function build(opts)
     outdir = opts.out
+    # A rebuild starts from empty assets, so a figure the page no longer shows does not stay in the repository.
+    isfile(joinpath(outdir, "index.html")) && isdir(joinpath(outdir, "assets")) &&
+        rm(joinpath(outdir, "assets"); recursive=true)
     mkpath(joinpath(outdir, "assets", "img"))
     state = (outdir=outdir, assets=Dict{String,String}())
 
@@ -721,13 +743,14 @@ function build(opts)
       <div class="prose sources">
         <table>
           <tr><th>For</th><th>Read</th></tr>
-          <tr><td>Every case record, its criterion and why each miss misses</td><td><code>docs/VALIDATION_GUIDELINE.md</code> §2.13, §2.14</td></tr>
-          <tr><td>The cases with no verdict, and why each carries none</td><td><code>docs/NO_VERDICT_CASES.md</code></td></tr>
-          <tr><td>The full methodology, with implementation notes</td><td><code>docs/METHODOLOGY.md</code></td></tr>
-          <tr><td>The program run stage by stage on the test article</td><td><code>docs/WALKTHROUGH.md</code></td></tr>
-          <tr><td>All the diagrams</td><td><code>docs/flowchart.md</code></td></tr>
-          <tr><td>How each check was planned, with its criteria dated before the run</td><td><code>docs/COMPLETED_PHASES.md</code></td></tr>
-          <tr><td>Installing and running the program and the GUI</td><td><code>README.md</code></td></tr>
+          <tr><td>Every verdict, and why each case that is not met misses</td><td>$(doc_link(state, "docs/VALIDATION.md"))</td></tr>
+          <tr><td>Every case record and its criterion</td><td>$(doc_link(state, "docs/CASE_RECORDS.md"))</td></tr>
+          <tr><td>The cases with no verdict, and why each carries none</td><td>$(doc_link(state, "docs/NO_VERDICT_CASES.md"))</td></tr>
+          <tr><td>The full methodology, with implementation notes</td><td>$(doc_link(state, "docs/METHODOLOGY.md"))</td></tr>
+          <tr><td>The program run stage by stage on the test article</td><td>$(doc_link(state, "docs/WALKTHROUGH.md"))</td></tr>
+          <tr><td>All the diagrams</td><td>$(doc_link(state, "docs/flowchart.md"))</td></tr>
+          <tr><td>How each check was planned, with its criteria dated before the run</td><td>$(doc_link(state, "docs/COMPLETED_PHASES.md"))</td></tr>
+          <tr><td>Installing and running the program and the GUI</td><td>$(doc_link(state, "README.md"))</td></tr>
         </table>
         <p class="dim">Built $(Dates.format(now(), "yyyy-mm-dd HH:MM")) by <code>site/build_site.jl</code>. Nothing on this
         page was computed by the build: the verdicts and figures are the recorded snapshot, and the prose is lifted
