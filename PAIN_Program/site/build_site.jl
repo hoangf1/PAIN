@@ -947,7 +947,7 @@ end
 const CSS = raw"""
 :root{
   --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
-  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:250px; --bar:54px;
+  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:280px; --bar:54px;
 }
 :root[data-theme="dark"]{
   --bg:#11161c; --fg:#e6edf3; --dim:#9fb0c0; --line:#263039; --soft:#171d24; --soft2:#1d252e;
@@ -965,12 +965,13 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;fo
 #topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;min-height:var(--bar);
   padding:.4rem clamp(.8rem,2vw,1.4rem);background:var(--bg);border-bottom:1px solid var(--line)}
 #topbar .brand{font-weight:700;font-size:1.02rem;color:var(--fg);white-space:nowrap}
-#pages{display:flex;flex-wrap:wrap;gap:.2rem;flex:1}
-#pages a{padding:.35rem .7rem;border-radius:6px;color:var(--fg);font-size:.92rem}
-#pages a:hover{background:var(--soft2);text-decoration:none}
-#pages a.on{background:var(--accent);color:#fff}
+#topbar .spacer{flex:1}
+#navbtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit;white-space:nowrap}
+#navbtn:hover{border-color:var(--accent);color:var(--accent)}
+:root[data-nav="hidden"] #outline{display:none}
 #shell{display:flex;min-height:calc(100vh - var(--bar))}
-#outline{order:2;width:var(--sidebar);flex:0 0 var(--sidebar);border-left:1px solid var(--line);background:var(--soft);
+#outline{width:var(--sidebar);flex:0 0 var(--sidebar);border-right:1px solid var(--line);background:var(--soft);
   position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:1.2rem 1rem 3rem}
 .side-title{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 #content{flex:1;min-width:0;padding:2.5rem clamp(1rem,4vw,3rem) 6rem;max-width:960px}
@@ -990,7 +991,11 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;fo
   font-size:.84rem}
 #navlist ul.sub a{padding:.2rem .5rem;color:var(--dim)}
 #navlist ul.sub a.active{color:#fff}
-#navlist > li > a{margin-left:1rem}
+#navlist ul.secs{list-style:none;margin:.1rem 0 .5rem .6rem;padding:0;font-size:.86rem}
+#navlist ul.secs > li > a{margin-left:1rem}
+#navlist li.pg > details > summary > a{font-weight:700}
+#navlist li.pg.here > details > summary > a{color:var(--accent)}
+#navlist li.pg{margin:.1rem 0}
 #content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
 #content img{max-width:100%;height:auto}
 .prose img{cursor:zoom-in;border-radius:6px}
@@ -1108,7 +1113,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 @media (max-width:900px){
   #topbar{position:static;flex-wrap:wrap}
   #shell{display:block}
-  #outline{order:0;position:static;width:auto;height:auto;border-left:0;border-bottom:1px solid var(--line)}
+  #outline{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}
   #content{padding:1.2rem 1rem 4rem}
 }
 @media print{#outline,#topbar{display:none}}
@@ -1124,6 +1129,8 @@ const THEME_HEAD_JS = raw"""
     t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
   }
   document.documentElement.setAttribute("data-theme",t);
+  var n=null; try{n=localStorage.getItem("pain-site-nav")}catch(e){}
+  if(n==="hidden") document.documentElement.setAttribute("data-nav","hidden");
 })();
 """
 
@@ -1165,9 +1172,24 @@ const JS = raw"""
     if(mq.addEventListener) mq.addEventListener("change",follow); else if(mq.addListener) mq.addListener(follow);
   }
 
+  var navbtn=document.getElementById("navbtn");
+  function navLabel(){
+    var hidden=root.getAttribute("data-nav")==="hidden";
+    navbtn.textContent=hidden?"☰ Show contents":"☰ Hide contents";
+    navbtn.setAttribute("aria-expanded",hidden?"false":"true");
+  }
+  navLabel();
+  navbtn.onclick=function(){
+    var hide=root.getAttribute("data-nav")!=="hidden";
+    if(hide) root.setAttribute("data-nav","hidden"); else root.removeAttribute("data-nav");
+    try{localStorage.setItem("pain-site-nav",hide?"hidden":"shown")}catch(e){}
+    navLabel();
+  };
+
   var links={},targets=[];
-  [].slice.call(document.querySelectorAll("#navlist a")).forEach(function(a){
-    var id=a.getAttribute("href").slice(1); links[id]=a;
+  [].slice.call(document.querySelectorAll("#navlist li.here a")).forEach(function(a){
+    var h=a.getAttribute("href"); if(h.charAt(0)!=="#"||h.length<2) return;
+    var id=h.slice(1); links[id]=a;
     var el=document.getElementById(id); if(el) targets.push(el);
   });
   var current=null;
@@ -1247,13 +1269,23 @@ const JS = raw"""
 """
 
 # ---- build ------------------------------------------------------------------------------------------------------
-"""The page around a body: the page bar at the top, the page's own sections in the sidebar, and the scripts."""
-function shell(pg::Page, secs, body, scripts)
-    tabs = join(["<a href=\"$(p.file)\"$(p.id == pg.id ? " class=\"on\" aria-current=\"page\"" : "")>$(esc(p.title))</a>" for p in PAGES], "\n")
-    item(s) = isempty(s.subs) ? "<li><a href=\"#$(esc(s.id))\">$(esc(s.title))</a></li>" :
-        "<li><details><summary><a href=\"#$(esc(s.id))\">$(esc(s.title))</a></summary><ul class=\"sub\">" *
-        join(["<li><a href=\"#$(esc(h))\">$(t)</a></li>" for (h, t) in s.subs]) * "</ul></details></li>"
-    nav = join([item(s) for s in secs], "\n")
+"""
+The page around a body. One contents panel on the left lists every page; the page being read is open to its sections,
+and each section with subheadings opens to them, every level a drop-down. The top bar holds only the site name, the
+button that hides or shows the panel, and the light/dark switch (2026-12-10: the page tabs on top repeated the panel).
+"""
+function shell(pg::Page, secs, body, scripts, tree)
+    function sec_item(s, base)
+        href(h) = base * "#" * h
+        isempty(s.subs) && return "<li><a href=\"$(esc(href(s.id)))\">$(esc(s.title))</a></li>"
+        return "<li><details><summary><a href=\"$(esc(href(s.id)))\">$(esc(s.title))</a></summary><ul class=\"sub\">" *
+               join(["<li><a href=\"$(esc(href(h)))\">$(t)</a></li>" for (h, t) in s.subs]) * "</ul></details></li>"
+    end
+    page_item(p, ss) = (here = p.id == pg.id;
+        "<li class=\"pg$(here ? " here" : "")\"><details$(here ? " open" : "")><summary><a href=\"$(here ? "#" : p.file)\"" *
+        "$(here ? " aria-current=\"page\"" : "")>$(esc(p.title))</a></summary><ul class=\"secs\">" *
+        join([sec_item(s, here ? "" : p.file) for s in ss]) * "</ul></details></li>")
+    nav = join([page_item(p, ss) for (p, ss) in tree], "\n")
     return """
     <!doctype html>
     <html lang="en" data-theme="light">
@@ -1266,23 +1298,23 @@ function shell(pg::Page, secs, body, scripts)
     </head>
     <body>
     <header id="topbar">
+      <button id="navbtn" type="button" aria-controls="outline" aria-expanded="true" title="Hide or show the contents">☰ Contents</button>
       <a class="brand" href="index.html">PAIN recreated</a>
-      <nav id="pages" aria-label="Pages">$(tabs)</nav>
+      <span class="spacer"></span>
       <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
     </header>
     <div id="shell">
+      <nav id="outline" aria-label="Contents">
+        <ul id="navlist">
+    $(nav)
+        </ul>
+      </nav>
       <main id="content">
     $(body)
       <footer class="foot dim">Built $(Dates.format(now(), "yyyy-mm-dd")) by <code>site/build_site.jl</code> from the
       documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
       recorded snapshot, and the text is lifted from the documents.</footer>
       </main>
-      <nav id="outline" aria-label="On this page">
-        <p class="side-title">On this page</p>
-        <ul id="navlist">
-    $(nav)
-        </ul>
-      </nav>
     </div>
     <div id="lightbox" hidden>
       <button id="lb-close" type="button" aria-label="close">&times;</button>
@@ -1354,12 +1386,13 @@ function build(opts)
     built["intro"] = (page_intro(state, rec, others),
                       "A Julia recreation of NASA's Propeller Aircraft Interior Noise program, checked against NASA's own printouts and against measurements.")
 
+    tree = [(p, built[p.id][1]) for p in PAGES]
     for pg in PAGES
         secs, sub = built[pg.id]
         body = page_head(pg.id == "intro" ? "PAIN, recreated" : pg.title, sub) * join([s.html for s in secs], "\n")
         ids = Set{String}(m.captures[1] for m in eachmatch(r"id=\"([^\"]+)\"", body))
         body = resolve_internal(body, ids)
-        write(joinpath(outdir, pg.file), shell(pg, secs, body, scripts))
+        write(joinpath(outdir, pg.file), shell(pg, secs, body, scripts, tree))
         println("  ", rpad(pg.file, 22), length(secs), " sections")
     end
     copy_atr_page(outdir)

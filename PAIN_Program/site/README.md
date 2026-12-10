@@ -51,8 +51,10 @@ the three are put side by side with the gap between each pair. That table is rec
 **Each case card** gives the case's source, its criterion with the date it was fixed, its recorded result and its
 figure.
 
-**The outline on the right** lists the page's sections; each one with subheadings drops down to them, and the section
-being read opens by itself.
+**The contents panel on the left** lists every page: the page being read is open to its sections, each section with
+subheadings drops down to them, and the section being read is highlighted and opens by itself. **☰ Hide contents** in
+the top bar hides the panel for more room (the browser remembers it). The top bar holds only that button, the site
+name and the light/dark switch, so nothing is listed twice.
 
 ### What is deliberately left out
 

@@ -6,6 +6,8 @@
     t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
   }
   document.documentElement.setAttribute("data-theme",t);
+  var n=null; try{n=localStorage.getItem("pain-site-nav")}catch(e){}
+  if(n==="hidden") document.documentElement.setAttribute("data-nav","hidden");
 })();
 </script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATR 72-500 Example</title>
