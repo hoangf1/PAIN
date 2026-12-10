@@ -432,8 +432,13 @@ is verification and carries no verdict under the rule of 2026-10-29). It must fa
   slowly along the fuselage), the option extends the grid beyond 16 × 10, at the spacing πa/18 and 10°, and stops
   only when one more step changes every tone and the dB(A) by less than the stated amount; it fails if the grid stays
   at 16 × 10 or if the spacing changes.
-- The same option on NASA's test article leaves the 16 × 10 grid and every tone unchanged (bit for bit), so NASA's
-  cases are not moved.
+- **Against NASA (author 2026-12-10: "it fails if you read different levels from nasa when youre scaling up the
+  grid").** The cases that compare cabin levels with what NASA's program printed are re-run with the option on:
+  `R172428_ETAT2` (test article, trim loss factor 2.0, Table 12) and `FLIGHT10_REPRO` (Merlin IVC flight run 10,
+  Table 23). The test fails if any level moves further from NASA's printed value than in the recorded 16 × 10 run, or
+  if either case's count within its own tolerance drops. NASA prints its skin field only on its own grid, so past it
+  there is no input and the levels should not move; this guards the agreement with NASA but cannot by itself show
+  that the extension works on a long cabin, which the first test does.
 - For option 2 (the check only): the warning appears on the long cabin above and not on NASA's test article.
 The issue closes only when this test exists and passes.
 
