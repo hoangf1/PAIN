@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PAIN recreation — method and validation</title>
+<script>(function(){
+  var t=null;
+  try{t=localStorage.getItem("pain-site-theme")}catch(e){}
+  if(t!=="dark"&&t!=="light"){
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  }
+  document.documentElement.setAttribute("data-theme",t);
+})();
+</script>
 <style>:root{
   --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
   --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:270px;
@@ -31,8 +40,9 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;fo
 #navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
 #navlist a:hover{background:var(--soft2);text-decoration:none}
 #navlist a.active{background:var(--accent);color:#fff}
-#themebtn{margin-top:1rem;width:100%;padding:.4rem;font-size:.8rem;border:1px solid var(--line);
-  border-radius:6px;background:var(--bg);color:var(--dim);cursor:pointer}
+#themebtn{margin:.7rem 0 0;width:100%;padding:.45rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);
+  border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
+#themebtn:hover{border-color:var(--accent);color:var(--accent)}
 
 h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
 .page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
@@ -101,7 +111,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 #lightbox[hidden]{display:none}
 #lb-stage{max-width:96vw;max-height:88vh;display:flex;align-items:center;justify-content:center}
 #lb-stage img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:6px}
-#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:#fff;border-radius:6px;padding:1rem}
+#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:var(--bg);border-radius:6px;padding:1rem}
 #lb-cap{position:absolute;bottom:1rem;left:0;right:0;text-align:center;color:#dfe6ee;font-size:.82rem;
   padding:0 2rem}
 #lb-close{position:absolute;top:1rem;right:1.2rem;background:none;border:0;color:#dfe6ee;font-size:2rem;
@@ -122,6 +132,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 <div id="shell">
   <nav id="sidebar">
     <p class="brand">PAIN recreated<small>method &amp; validation</small></p>
+    <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
     <ul id="navlist">
 <li><a href="#start">What counts as proof</a></li>
 <li><a href="#pipeline">The pipeline at a glance</a></li>
@@ -136,7 +147,6 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
     <li><a href="#limits">What this does not claim</a></li>
     <li><a href="#more">The full detail</a></li>
     </ul>
-    <button id="themebtn" type="button">Light / dark</button>
   </nav>
   <main id="content">
 <h1 class="page-title">PAIN, recreated — the method and what proves it</h1>
@@ -259,7 +269,7 @@ verdict on it. 19 cases, 14 met and 5 not met, from the snapshot of 2026-11-12.<
   class S7 ext
   class S8 ext
   class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6
+  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
   classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
 </pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
   <div class="prose"><p><strong>Validation chunk: Airfoil BEMT&#43;F1A</strong> &#40;map group <code>G_AIR</code>, <code>VALIDATION_GUIDELINE.md</code> §2.13&#41;. The chunk is checked in pieces: no published source runs through the whole chain &#40;polars, loads, pressure, phase, forward flight&#41;, so each source below validates one piece and the cases are grouped by the map check block they belong to.</p>
@@ -403,7 +413,7 @@ verdict on it. 19 cases, 14 met and 5 not met, from the snapshot of 2026-11-12.<
   class S7 ext
   class S8 ext
   class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6
+  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
   classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
 </pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
   <div class="prose"><p><strong>Validation chunk: Blocking &#40;Eq. 43&#41;</strong> &#40;map group <em>Grid and blocking</em>, blocks <em>Blocking Eq. 43</em> and <em>Blocked pressures</em>&#41;. The source is a written equation plus NASA&#39;s own predicted curve, so the chunk is checked against the printed values and the equation&#39;s bounds; the measured circles are shown without a pass mark.</p>
@@ -466,7 +476,7 @@ verdict on it. 19 cases, 14 met and 5 not met, from the snapshot of 2026-11-12.<
   class S7 ext
   class S8 ext
   class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6
+  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
   classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
 </pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
   <div class="prose"><p><strong>Validation chunk: Cabin acoustic modes &#40;CYL2D&#41;</strong> &#40;map group <em>CYL2D</em>&#41;. Only NASA&#39;s own tables exist for the cabin modes, so the chunk is checked against those, against an independent exact solution &#40;the circle&#41; and against a mode-count law.</p>
@@ -568,7 +578,7 @@ verdict on it. 19 cases, 14 met and 5 not met, from the snapshot of 2026-11-12.<
   class S7 ext
   class S8 ext
   class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6
+  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
   classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
 </pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
   <div class="prose"><p><strong>Validation chunk: Structural modes &#40;MRP&#41;</strong> &#40;map group <em>Structural modes</em>&#41;. Three solvers exist, with different grades: the Table D-1 transcription used in production, the printed App. D solver, and the raw fitted Ritz solver. Each is checked against Table D-1 in its own way, and none against a measured modal survey.</p>
@@ -626,7 +636,7 @@ verdict on it. 19 cases, 14 met and 5 not met, from the snapshot of 2026-11-12.<
   class S7 here
   class S8 ext
   class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6
+  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
   classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
 </pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
   <div class="prose"><p><strong>Validation chunk: Trim and loss</strong> &#40;map group <em>Trim and loss</em>&#41;. NASA published the trim result only as calculated and measured curves &#40;Figs. E-13 to E-15&#41; and, in CR-172428, a second trim stack, so the chunk is checked against closed forms first, then against those curves.</p>
@@ -714,7 +724,7 @@ verdict on it. 19 cases, 14 met and 5 not met, from the snapshot of 2026-11-12.<
   class S7 ext
   class S8 here
   class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6
+  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
   classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
 </pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
   <div class="prose"><p><strong>Validation chunk: PAIN main</strong> &#40;map group <em>PAIN main</em>&#41;. The core sums modal contributions into interior levels. NASA gives no isolated intermediate values for it, so the chunk is checked by independent re-implementations and hand evaluations of each helper; the whole-chain comparisons are 6.3.</p>
@@ -767,7 +777,7 @@ The evidence for this stage is in the cases that run through it to a later stage
   class S7 here
   class S8 here
   class S9 here
-  classDef here fill:#eef4fd,stroke:#5b8fd6
+  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
   classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
 </pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
   <div class="prose"><p><strong>Validation chunk: End-to-end comparisons</strong> &#40;map group <em>Validation comparisons</em>, blocks <em>vs NASA PAIN</em> and <em>vs measurement</em>&#41;. Whole-chain results are compared with NASA&#39;s PAIN predictions &#40;code against code&#41; and with measurement &#40;T1, T2 and the noise reductions&#41;. Cases that swap one block at a time to attribute a miss are diagnostics with no verdict.</p>
@@ -859,7 +869,7 @@ The evidence for this stage is in the cases that run through it to a later stage
   class S7 ext
   class S8 ext
   class S9 here
-  classDef here fill:#eef4fd,stroke:#5b8fd6
+  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
   classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
 </pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
   <div class="prose"><p><strong>Validation chunk: Interior SPL and metrics</strong> &#40;map blocks <em>Interior SPL</em> and <em>Aircraft cabin</em>&#41;. There is no measurement of an aircraft interior, so the chunk is arithmetic checks only; the aircraft value stays X-EXTRAP.</p>
@@ -933,7 +943,7 @@ The evidence for this stage is in the cases that run through it to a later stage
       <tr><td>How each check was planned, with its criteria dated before the run</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/COMPLETED_PHASES.md" class="filelink" target="_blank" rel="noopener">docs/COMPLETED_PHASES.md</a></td></tr>
       <tr><td>Installing and running the program and the GUI</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/README.md" class="filelink" target="_blank" rel="noopener">README.md</a></td></tr>
     </table>
-    <p class="dim">Built 2026-12-10 10:51 by <code>site/build_site.jl</code>. Nothing on this
+    <p class="dim">Built 2026-12-10 11:33 by <code>site/build_site.jl</code>. Nothing on this
     page was computed by the build: the verdicts and figures are the recorded snapshot, and the prose is lifted
     from the documents above.</p>
   </div>
@@ -948,18 +958,41 @@ The evidence for this stage is in the cases that run through it to a later stage
 <script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id="MathJax-script" src="assets/mathjax-tex-svg.js"></script>
 <script src="assets/mermaid.min.js"></script>
 <script>(function(){
-  var root=document.documentElement, saved=null;
-  try{saved=localStorage.getItem("pain-site-theme")}catch(e){}
-  if(saved){root.setAttribute("data-theme",saved);}
-  else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){
-    root.setAttribute("data-theme","dark");
-  } else {root.setAttribute("data-theme","light");}
-  document.getElementById("themebtn").onclick=function(){
-    var next=root.getAttribute("data-theme")==="dark"?"light":"dark";
-    root.setAttribute("data-theme",next);
-    try{localStorage.setItem("pain-site-theme",next)}catch(e){}
-    if(window.mermaid){location.reload();}
-  };
+  var root=document.documentElement, btn=document.getElementById("themebtn");
+  function isDark(){return root.getAttribute("data-theme")==="dark";}
+  // The button names the mode it switches to.
+  function label(){
+    btn.textContent=isDark()?"☀ Light mode":"☾ Dark mode";
+    btn.setAttribute("aria-pressed",isDark()?"true":"false");
+  }
+  // The diagrams are drawn once per theme: keep each one's source so it can be redrawn in the other colours.
+  var diagrams=[].slice.call(document.querySelectorAll("pre.mermaid"));
+  diagrams.forEach(function(p){p.setAttribute("data-src",p.textContent);});
+  function drawDiagrams(){
+    if(!window.mermaid) return Promise.resolve();
+    diagrams.forEach(function(p){
+      p.removeAttribute("data-processed"); p.textContent=p.getAttribute("data-src");
+    });
+    window.mermaid.initialize({startOnLoad:false,theme:isDark()?"dark":"default",securityLevel:"loose",
+                               flowchart:{useMaxWidth:true}});
+    return window.mermaid.run({nodes:diagrams}).catch(function(e){console.error(e);});
+  }
+  function setTheme(t,remember){
+    root.setAttribute("data-theme",t);
+    if(remember){try{localStorage.setItem("pain-site-theme",t)}catch(e){}}
+    label(); drawDiagrams();
+  }
+  label();
+  btn.onclick=function(){setTheme(isDark()?"light":"dark",true);};
+  // Without a choice of their own, the page follows the computer when its setting changes.
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme: dark)");
+    var follow=function(e){
+      var saved=null; try{saved=localStorage.getItem("pain-site-theme")}catch(x){}
+      if(!saved) setTheme(e.matches?"dark":"light",false);
+    };
+    if(mq.addEventListener) mq.addEventListener("change",follow); else if(mq.addListener) mq.addListener(follow);
+  }
 
   var links={},targets=[];
   [].slice.call(document.querySelectorAll("#navlist a")).forEach(function(a){
@@ -1031,10 +1064,7 @@ The evidence for this stage is in the cases that run through it to a later stage
   });
 
   if(window.mermaid){
-    var dark=root.getAttribute("data-theme")==="dark";
-    window.mermaid.initialize({startOnLoad:false,theme:dark?"dark":"default",securityLevel:"loose",
-                               flowchart:{useMaxWidth:true}});
-    window.mermaid.run({querySelector:"pre.mermaid"}).then(reanchor).catch(function(e){console.error(e);});
+    drawDiagrams().then(reanchor);
   } else {
     [].slice.call(document.querySelectorAll("pre.mermaid")).forEach(function(p){
       p.insertAdjacentHTML("beforebegin",

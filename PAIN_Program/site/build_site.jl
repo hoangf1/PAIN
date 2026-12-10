@@ -289,7 +289,8 @@ function stage_diagram(chain::Vector{Int}, cases, rec)
     for k in 1:ns
         print(io, "  class S", k, k in chain ? " here" : " ext", "\n")
     end
-    write(io, "  classDef here fill:#eef4fd,stroke:#5b8fd6\n")
+    # Text colour set here, not left to the theme: the dark theme's light text is unreadable on this light fill.
+    write(io, "  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430\n")
     write(io, "  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3\n")
     return String(take!(io))
 end
@@ -460,8 +461,9 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;fo
 #navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
 #navlist a:hover{background:var(--soft2);text-decoration:none}
 #navlist a.active{background:var(--accent);color:#fff}
-#themebtn{margin-top:1rem;width:100%;padding:.4rem;font-size:.8rem;border:1px solid var(--line);
-  border-radius:6px;background:var(--bg);color:var(--dim);cursor:pointer}
+#themebtn{margin:.7rem 0 0;width:100%;padding:.45rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);
+  border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
+#themebtn:hover{border-color:var(--accent);color:var(--accent)}
 
 h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
 .page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
@@ -530,7 +532,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 #lightbox[hidden]{display:none}
 #lb-stage{max-width:96vw;max-height:88vh;display:flex;align-items:center;justify-content:center}
 #lb-stage img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:6px}
-#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:#fff;border-radius:6px;padding:1rem}
+#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:var(--bg);border-radius:6px;padding:1rem}
 #lb-cap{position:absolute;bottom:1rem;left:0;right:0;text-align:center;color:#dfe6ee;font-size:.82rem;
   padding:0 2rem}
 #lb-close{position:absolute;top:1rem;right:1.2rem;background:none;border:0;color:#dfe6ee;font-size:2rem;
@@ -547,20 +549,56 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 @media print{#sidebar{display:none}}
 """
 
+# Runs in <head>, before anything is drawn, so a dark-mode reader never sees the light page flash first. A choice
+# made with the button wins; without one the page follows the computer's light/dark setting.
+const THEME_HEAD_JS = raw"""
+(function(){
+  var t=null;
+  try{t=localStorage.getItem("pain-site-theme")}catch(e){}
+  if(t!=="dark"&&t!=="light"){
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  }
+  document.documentElement.setAttribute("data-theme",t);
+})();
+"""
+
 const JS = raw"""
 (function(){
-  var root=document.documentElement, saved=null;
-  try{saved=localStorage.getItem("pain-site-theme")}catch(e){}
-  if(saved){root.setAttribute("data-theme",saved);}
-  else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){
-    root.setAttribute("data-theme","dark");
-  } else {root.setAttribute("data-theme","light");}
-  document.getElementById("themebtn").onclick=function(){
-    var next=root.getAttribute("data-theme")==="dark"?"light":"dark";
-    root.setAttribute("data-theme",next);
-    try{localStorage.setItem("pain-site-theme",next)}catch(e){}
-    if(window.mermaid){location.reload();}
-  };
+  var root=document.documentElement, btn=document.getElementById("themebtn");
+  function isDark(){return root.getAttribute("data-theme")==="dark";}
+  // The button names the mode it switches to.
+  function label(){
+    btn.textContent=isDark()?"☀ Light mode":"☾ Dark mode";
+    btn.setAttribute("aria-pressed",isDark()?"true":"false");
+  }
+  // The diagrams are drawn once per theme: keep each one's source so it can be redrawn in the other colours.
+  var diagrams=[].slice.call(document.querySelectorAll("pre.mermaid"));
+  diagrams.forEach(function(p){p.setAttribute("data-src",p.textContent);});
+  function drawDiagrams(){
+    if(!window.mermaid) return Promise.resolve();
+    diagrams.forEach(function(p){
+      p.removeAttribute("data-processed"); p.textContent=p.getAttribute("data-src");
+    });
+    window.mermaid.initialize({startOnLoad:false,theme:isDark()?"dark":"default",securityLevel:"loose",
+                               flowchart:{useMaxWidth:true}});
+    return window.mermaid.run({nodes:diagrams}).catch(function(e){console.error(e);});
+  }
+  function setTheme(t,remember){
+    root.setAttribute("data-theme",t);
+    if(remember){try{localStorage.setItem("pain-site-theme",t)}catch(e){}}
+    label(); drawDiagrams();
+  }
+  label();
+  btn.onclick=function(){setTheme(isDark()?"light":"dark",true);};
+  // Without a choice of their own, the page follows the computer when its setting changes.
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme: dark)");
+    var follow=function(e){
+      var saved=null; try{saved=localStorage.getItem("pain-site-theme")}catch(x){}
+      if(!saved) setTheme(e.matches?"dark":"light",false);
+    };
+    if(mq.addEventListener) mq.addEventListener("change",follow); else if(mq.addListener) mq.addListener(follow);
+  }
 
   var links={},targets=[];
   [].slice.call(document.querySelectorAll("#navlist a")).forEach(function(a){
@@ -632,10 +670,7 @@ const JS = raw"""
   });
 
   if(window.mermaid){
-    var dark=root.getAttribute("data-theme")==="dark";
-    window.mermaid.initialize({startOnLoad:false,theme:dark?"dark":"default",securityLevel:"loose",
-                               flowchart:{useMaxWidth:true}});
-    window.mermaid.run({querySelector:"pre.mermaid"}).then(reanchor).catch(function(e){console.error(e);});
+    drawDiagrams().then(reanchor);
   } else {
     [].slice.call(document.querySelectorAll("pre.mermaid")).forEach(function(p){
       p.insertAdjacentHTML("beforebegin",
@@ -790,18 +825,19 @@ function build(opts)
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PAIN recreation — method and validation</title>
+    <script>$(THEME_HEAD_JS)</script>
     <style>$(CSS)</style>
     </head>
     <body>
     <div id="shell">
       <nav id="sidebar">
         <p class="brand">PAIN recreated<small>method &amp; validation</small></p>
+        <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
         <ul id="navlist">
     $(nav)
         <li><a href="#limits">What this does not claim</a></li>
         <li><a href="#more">The full detail</a></li>
         </ul>
-        <button id="themebtn" type="button">Light / dark</button>
       </nav>
       <main id="content">
     $(html_body)  </main>

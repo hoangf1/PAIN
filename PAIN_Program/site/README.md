@@ -64,6 +64,10 @@ ten lines collapses behind *Show the whole claim*.
 **Any figure or diagram fills the window when clicked** (Esc or a click closes it). Diagrams are cloned as SVG, so
 they scale instead of pixelating.
 
+**Light and dark mode.** The page opens in the computer's light/dark setting. The button at the top of the sidebar
+("Dark mode" / "Light mode") switches it in place, diagrams redrawn in the new colours, and the browser remembers the
+choice. The case figures keep their white background in both modes.
+
 ### The stage flowcharts
 
 Each stage's diagram is generated from the `**Chain span:**` fields of `docs/CASE_RECORDS.md` — the
