@@ -11,6 +11,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 | Issue | Subject | Kind | State |
 |---|---|---|---|
 | 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | open 2026-12-10 |
+| 054 | Case IDs do not say which report they come from or what they are compared with | Code, docs | open 2026-12-10 |
 | 052 | MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1, the data it is compared with | Verdict, decision | closed 2026-12-01: MRP_APPD carries no verdict (calibrated); FLIGHT_MODES keeps the structural verdict |
 | 051 | "Post-hoc" is used for two things: a re-run after the result was known (timing) and a calibrated result; several labels say the wrong one | Labels, decision | closed 2026-12-01: new labels applied (calibrated, fixed using its own data, criteria set after results); no verdict changed by it |
 | 050 | SAE 830733 (a Commander 695 turboprop in flight, three propellers) is not read: it may print the blade or structure the four AC_C695A cases lack | Data | closed 2026-11-24: the author cannot get the paper; inputs could not be found |
@@ -388,6 +389,33 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 **Not done yet.** Nothing changed.
 
 ---
+
+## ISSUE-054: case IDs do not say which report they come from or what they are compared with
+
+**Status:** open 2026-12-10 (author: "many of these case id's are very unintuitive like APPB being tied to CR-172428 etc like
+appb could be appendix b to anything else"). Not assigned to a phase. No changes made yet (author: "dont make any changes
+just yet i only want to flag issues").
+
+**What is wrong.** About 120 case IDs are hard to read without the case record open. Examples: `APPB_*` (Appendix B of
+CR-172428, but the ID does not say which report), `T1` and `T2`, `E18_TONES`, `MRP_APPD`, `R172428_ETAT2` (the trim
+setting, not what it is compared with). The ID is what a reader sees first in the code, the case records, the status
+page, the site and the window.
+
+**Decision (author 2026-12-10).** Rename every ID everywhere, with no lookup table from old names to new ones.
+
+**Proposed action.**
+1. Name scheme: source report, then what the case covers, then what it is compared with, for example
+   `CR172428_APPB_DAMPING`, `MERLIN_FLIGHT10_TONES_2TO4`. Check each name against its case record before renaming.
+2. One mapping list (old → new) goes in this issue when it is done, for readers of old commits, which keep the old names.
+3. Rename in the code, tests, scripts, every document including the phase history and case records, and the keys in
+   the recorded result files. Only the keys change; no number, criterion or verdict changes, which the rules allow
+   because this issue names those files.
+4. Replace whole words only: some IDs are parts of others (`T1` in `T1_APPB`, `E18` in `E18_TONES`). Rename the
+   longest IDs first and check that no old ID is left.
+5. Rebuild the site and the status page once, at the end.
+
+**Test tied to this issue.** No new test. The existing validation testsets and a run of every case must give the same
+numbers and verdicts as before the rename, and a search for each old ID must find nothing outside old commits.
 
 ## ISSUE-053: the skin grid's length is set by hand; nothing checks that a long cabin is covered
 
