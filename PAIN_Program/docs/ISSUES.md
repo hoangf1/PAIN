@@ -10,6 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | open 2026-12-10 |
 | 052 | MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1, the data it is compared with | Verdict, decision | closed 2026-12-01: MRP_APPD carries no verdict (calibrated); FLIGHT_MODES keeps the structural verdict |
 | 051 | "Post-hoc" is used for two things: a re-run after the result was known (timing) and a calibrated result; several labels say the wrong one | Labels, decision | closed 2026-12-01: new labels applied (calibrated, fixed using its own data, criteria set after results); no verdict changed by it |
 | 050 | SAE 830733 (a Commander 695 turboprop in flight, three propellers) is not read: it may print the blade or structure the four AC_C695A cases lack | Data | closed 2026-11-24: the author cannot get the paper; inputs could not be found |
@@ -385,6 +386,44 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 - PER_FIG8: the CFD misses are taken from the case text; the rule of step 3 needs them computed from the digitized file and set against the same ±1.7 dB and ±3 dB gates.
 
 **Not done yet.** Nothing changed.
+
+---
+
+## ISSUE-053: the skin grid's length is set by hand; nothing checks that a long cabin is covered
+
+**Status:** open 2026-12-10 (author: "flag that in one of the issues that needs to be addressed"). Not assigned to a phase.
+
+**What is wrong.** PAIN samples the outside pressure on a patch of the skin around the propeller: 16 stations along the
+fuselage and 10 lines around it, at a spacing of πa/18 and 10° (User Manual §3). The modes and their coupling already
+use the whole length (structural modes sin(Mπx/L) over L, cabin modes cos(qπx/L_c) over L_c, Eq. 57 normalized by L),
+but the force on each mode (Eq. 42) is summed only over the patch: skin outside it carries no pressure. On a long cabin
+the patch can leave out pressure that still matters, and the code only warns when stations fall off the cylinder; it
+does not say when the patch is too short or too narrow.
+
+**What NASA does.** PAIN does not scale the grid to the whole fuselage. The grid is fixed at 16 × 10 with its spacing
+tied to the radius; on NASA's own test article (a = 0.508 m, L = 1.83 m) it spans 16 × 0.0887 m = 1.42 m of the 1.83 m
+and 90° of the circumference. Stretching the stations over the whole length would change the cell area ΔA = (πa/18)²
+that Eq. 42 uses and coarsen the sampling, so it is not the fix.
+
+**Evidence.**
+- Phase 131 (COMPLETED_PHASES §8bu, 2026-11-05) extended the grid at the same spacing on the built-in 22.7 m cabin until
+  the next step changed H1 and dB(A) by less than 0.5 dB: 16 × 10 (3.7 m, 90°) 83.0 dB(A); 40 × 19 (9.2 m, 180°)
+  85.9 dB(A); 56 × 19 (12.9 m) 85.9 dB(A), H1 changed by 0.02 dB. Most of the rise came from the arc (lines past the
+  propeller's geometric shadow), 0.6 dB(A) from the length.
+- That check was made for the built-in project only. The ATR 72-500 example uses the same 40 × 19 without its own check;
+  any other aircraft has to repeat it by hand through the grid settings (`settings.grid_k_max`, `grid_k_p`,
+  `grid_ell_max`).
+
+**Affected.** Aircraft runs only (the window, project files, the ATR 72-500 example). NASA's validation cases keep the
+16 × 10 grid their cabins were written for, as PAIN ran them; no verdict changes.
+
+**Proposed action (author's choice).**
+1. A run option that extends the grid at PAIN's spacing, in stations and lines, until the next step changes every tone
+   and the dB(A) by less than a stated amount (Phase 131's rule: 0.5 dB), reports the grid it stopped at, and stops at
+   the cabin's ends and at 180°. Default off, so NASA's cases are unchanged.
+2. Or a check only: after a run, report how much of the cabin length and circumference the grid covered and the level
+   on its outer stations against its peak, and warn when that edge level is not well below the peak.
+3. Either way, re-run the ATR 72-500 example once with the check and record whether 40 × 19 holds there.
 
 ---
 

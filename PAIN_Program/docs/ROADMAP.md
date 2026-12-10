@@ -20,6 +20,7 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 
 | Item | Why | State |
 |---|---|---|
+| Check that the skin grid covers enough of a long cabin (ISSUE-053) | PAIN samples the outside pressure on a fixed patch around the propeller, as NASA did; a long cabin needs that patch extended at the same spacing until the result stops changing, which is now done by hand | Open (2026-12-10) |
 | A three-way view of every comparison that NASA printed a prediction for | Being close to NASA's PAIN does not show the tool is right; putting the tool, NASA's PAIN and the measurement side by side shows whether a miss is the recreation's or PAIN's | On the Validation page for CR-172428's test article (2026-12-10); other sources are added when they print all three |
 
 ## Open questions for the author
