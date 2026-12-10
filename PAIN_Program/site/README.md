@@ -1,7 +1,8 @@
 # The methodology website
 
-A **read-through** of the recreation: one page that walks the pipeline stage by stage, pairing what each stage does
-with the validation cases that carry a verdict on it. It is not a copy of the documents.
+Six linked pages about the recreation, built from the repository's Markdown: each page lifts named sections from the
+documents, so no text is written twice and nothing on the site can drift from them (six pages since 2026-12-10; one
+read-through page before).
 
 ## Build it and open it
 
@@ -11,7 +12,7 @@ From the repository root:
 julia --project=PAIN_Program/PAIN.jl PAIN_Program/site/build_site.jl
 ```
 
-That writes `PAIN_Program/site/out/index.html` and opens it in your browser. No server and no network: open the file
+That writes the six pages to `PAIN_Program/site/out/` and opens `index.html` in your browser. No server and no network: open the file
 again whenever you like, or hand the `out/` folder to someone else. The built page is kept in git (author
 2026-12-10), so the repository always carries a page to release: rebuild and commit `site/out` whenever the documents
 it lifts from change. Its links to the documents point at their GitHub copies (read from the git remote), so a reader
@@ -27,28 +28,37 @@ as committed and builds nothing, so the online page is always the last committed
 | `--no-open` | Build only |
 | `--out DIR` | Build somewhere other than `PAIN_Program/site/out` |
 
-## What is on the page
+## What is on the pages
 
-1. **What counts as proof** — the grade table and the 2026-10-29 verdict rule, both from `METHODOLOGY.md`.
-2. **The pipeline at a glance** — the whole-program flowchart and the stage table.
-3. **One section per stage** — stages 1 to 8, each opening with its own flowchart, then what the stage does, its
-   chain and its claim, then every validation case on that stage that carries a verdict, with its criterion, the
-   date that criterion was fixed, its recorded result and its figure.
-4. **What this does not claim**, and where the full detail lives.
+| Page | Sections | Lifted from |
+|---|---|---|
+| Introduction (`index.html`) | Start here (what PAIN is, what this recreation is, how it is checked, where it stands); table of contents; the documents behind it | `site/content/introduction.md`; the counts from the case snapshot |
+| Getting started | Installation; first run; glossary; references; if something fails | `README.md` Steps 0–5, the Julia prompt and "If something fails"; `docs/GLOSSARY.md` and `CASE_ID_GLOSSARY.md`; `references/SOURCES.md` (every report, with its official copy) |
+| User guide | Running NASA's test article; the program window; every input and its source; the ATR 72-500 example; reading a validation case | `docs/WALKTHROUGH.md`; `README.md` Step 7; `docs/INPUTS_AND_SETTINGS.md` (the inputs table, with a source column); `example_cases/atr72_500/results.json` |
+| Methodology | The pipeline at a glance; stages 1–8, each with its flowchart, what it does, its key equation, its chain, its claim and the cases with a verdict on it (each a link to its card); what this does not claim | `docs/METHODOLOGY.md`, `docs/flowchart.md`, `CASE_RECORDS.md` chain spans |
+| Validation | What counts as proof; where it stands (with the coverage chart); against NASA's PAIN; against measurement; the tool, NASA's PAIN and the measurement side by side; why each case is not met; verdicts reached after a change; real aircraft without a verdict | the case snapshot and figures; `docs/validation_reports/three_way_comparison.csv`; `docs/VALIDATION.md` |
+| Roadmap | Where it stands; next, and why; open questions; decided not to do, and why; history | `docs/ROADMAP.md` |
+
+The ATR 72-500 example's own page (`example_cases/atr72_500/index.html`) is copied to `out/examples/`, with a link
+back and the site's light/dark choice.
+
+**Validation is split in two.** Being close to NASA's PAIN shows the tool does what PAIN does; it does not show the
+tool is right. So the cases compared with NASA's printout and the cases compared with measurement are shown apart, and
+where NASA printed both its prediction and the measurement for the same points (CR-172428's test article, two runs),
+the three are put side by side with the gap between each pair. That table is recorded by
+`PAIN.jl/scripts/run/write_three_way.jl`; it gives no verdict of its own.
+
+**Each case card** gives the case's source, its criterion with the date it was fixed, its recorded result and its
+figure.
+
+**The outline on the right** lists the page's sections; each one with subheadings drops down to them, and the section
+being read opens by itself.
 
 ### What is deliberately left out
 
-**Only cases with a met / not-met verdict appear.** Under the rule of 2026-10-29 a case can carry one only if it
-compares with experimental data, or checks that the code does what PAIN did on PAIN's own inputs. The rest of the
-register — identities, hand and closed forms, independent re-implementations, diagnostics, displays and
-`Pkg.test`-only checks, about two thirds of it — verifies that the code does what it says, which is not the same as
-showing the method matches reality. Those stay in `docs/CASE_RECORDS.md` and
-`docs/NO_VERDICT_CASES.md`.
-
-**The documents are not copied onto the page.** The README, the plan, the completed phases, the full case register
-and the chunk-layout rules are linked at the foot of the page, not inlined. The prose that *is* shown is lifted
-from `METHODOLOGY.md` — the *Validation chunk*, *What it does*, *Chain* and *Claim* parts of each stage's section —
-so it cannot drift from the document; the implementation notes and the long miss analyses stay there.
+**Only cases with a met / not-met verdict get a card** (and the two Commander 695A cases, marked "no verdict", in the
+real-aircraft section). The rest of the register verifies that the code does what it says, which is not the same as
+showing the method matches reality; those stay in `docs/CASE_RECORDS.md` and `docs/NO_VERDICT_CASES.md`.
 
 ### Reading it
 
@@ -64,7 +74,7 @@ ten lines collapses behind *Show the whole claim*.
 **Any figure or diagram fills the window when clicked** (Esc or a click closes it). Diagrams are cloned as SVG, so
 they scale instead of pixelating.
 
-**Light and dark mode.** The page opens in the computer's light/dark setting. The button at the top of the sidebar
+**Light and dark mode.** The page opens in the computer's light/dark setting. The button at the right of the page bar
 ("Dark mode" / "Light mode") switches it in place, diagrams redrawn in the new colours, and the browser remembers the
 choice. The case figures keep their white background in both modes.
 
@@ -90,6 +100,7 @@ To refresh what the page shows:
 | A case's verdict, error line and figure | `julia --project=. scripts/run/regenerate_case_figures.jl CASE_ID` |
 | The whole case snapshot | `julia --project=. scripts/run/write_case_error_summary.jl` |
 | The walk-through's numbers and figures | `julia --project=. scripts/run/write_walkthrough.jl` |
+| The three-way table (tool, NASA's PAIN, measurement) | `julia --project=. scripts/run/write_three_way.jl` |
 
 Then rebuild the site. To run a case live instead, use the GUI (`scripts/run_gui.jl`): its Validation tab runs the
 same functions (a click on a Coverage row opens the case there), and its run-status box says whether what you are looking at
@@ -105,17 +116,21 @@ updated — the build warns (`METHODOLOGY section not found`) when a heading no 
 
 ```
 site/
-  build_site.jl        the generator (stdlib Markdown; no extra packages)
+  build_site.jl        the generator (stdlib Markdown, JSON3 from PAIN.jl's environment)
+  content/
+    introduction.md    the "Start here" text (the only text written for the site)
   vendor/
     mermaid.min.js         vendored so the diagrams render offline
     mathjax-tex-svg.js     vendored so the equations render offline
   out/                 generated; kept in git
-    index.html         the page: all text, CSS and JS inline
+    index.html, getting-started.html, user-guide.html, methodology.html, validation.html, roadmap.html
+                       the pages: all text, CSS and JS inline
+    examples/atr72_500.html
     assets/
       mermaid.min.js
       mathjax-tex-svg.js
       img/             the case figures the page shows
 ```
 
-`index.html` carries all its text itself; the figures and the diagram renderer sit in `assets/` beside it. Keep the
+Each page carries all its text itself; the figures and the diagram renderer sit in `assets/` beside it. Keep the
 folder together when you move or share it.

@@ -1,4 +1,23 @@
-# Reference sources added 2026-10-22
+# Reference sources
+
+Every report in this folder, with its citation and where the official copy is. The core sources were catalogued here
+on 2026-12-10 (they were in the folder before this list began); the later sections are by date of download.
+
+## Core sources (catalogued 2026-12-10)
+
+| File | Report | NTRS | SHA-256 |
+|------|--------|------|---------|
+| `Pain Methodology.pdf` | Pope, Wilby, Wilby: *Propeller aircraft interior noise model*, NASA CR-3813, July 1984 (PAIN's method: the equations and Appendices A–E, with the test-article run) | https://ntrs.nasa.gov/citations/19840021618 | `b4f67711a4ee53ce90b7572e9fb7be9f9e59f78fa97fead2d87e6826a8f0e485` |
+| `Pain User Manual.pdf` | Wilby, Pope: *Propeller aircraft interior noise model: user's manual for computer program*, NASA CR-172425, January 1985 (the program's inputs, cards and printed outputs) | https://ntrs.nasa.gov/citations/19870008969 | `1f5d81a2979620c0eaf0ef1e8d06088b84126dd5bca064b2cf2195890b385a18` |
+| `Pain Validation.pdf` | Pope: *Propeller aircraft interior noise model utilization study and validation*, NASA CR-172428, September 1984 (NASA's own runs of PAIN against laboratory and flight measurements, with their printed inputs and outputs) | https://ntrs.nasa.gov/citations/19870002143 | `e44af198963f238251abd876dbd3e178c3ad779e34ce3d5ed6b64bf07ebb2a6b` |
+| `NASA Report 996.pdf` | Hubbard, Regier: *Free-space oscillating pressures near the tips of rotating propellers*, NACA Report 996, 1950 (measured propeller tones near a static propeller) | https://ntrs.nasa.gov/citations/19930092054 | `d6e2f50144107f7fb7b1de74e56531eff429709c62c38b929b712a5f9a3d7c54` |
+| `NASA Contractor Report 158919.pdf` | Piersol, Wilby, Wilby: *Evaluation of Aero Commander propeller acoustic data: static operations*, NASA CR-158919, May 1978 (tone level and phase on the fuselage) | https://ntrs.nasa.gov/citations/19790004686 | `b31e388039042a834b7b811560d8d44e907509387866447a01b9b18a4c955261` |
+| `NASA Contractor Report 159124.pdf` | Piersol, Wilby, Wilby: *Evaluation of Aero Commander propeller acoustic data: taxi operations*, NASA CR-159124, July 1979 (tone phase on the fuselage) | https://ntrs.nasa.gov/citations/19790023880 | `f88185d45218d6f16cb342f44e5e7063b015bb92f3bf402fc6659827eeda0641` |
+| `Pereira.pdf` | Pereira, Ragni, Romani, Casalino: *Accuracy assessment of noise prediction of propellers via numerical simulation, analytical methods, and experimental campaigns*, Aerospace Science and Technology 177 (2026) 112963 (forward-flight propeller tones, measured and computed) | https://doi.org/10.1016/j.ast.2026.112963 | `dce71cc74afaadadcf89f6a722d665e9c0d82d07eb330398d0b359bd6987a3ca` |
+| `Foil Geom for Wu (Russell).pdf` | Russell, Sekula: *Comprehensive analysis modeling of small-scale UAS rotors*, AHS International 73rd Annual Forum, 2017 (blade section data, `data/russell/`) | https://ntrs.nasa.gov/citations/20170011320 | `e31e8b79f6435c28cd016daddf38782c67005f1fd1d4e746a85011b52196596c` |
+| `Hartzell_114-8.pdf` | Hartzell Propeller: *Manual 114-8, constant speed and feathering two- and three-blade propeller: inspection, repair and overhaul instructions*, reprinted January 1991 (the 9333C blade table) | maker's manual; no official online copy recorded | `ab1d4830b739cbd417d8de11c5bf689b52b5bcfccf4505bc5c49764d55b2592d` |
+
+## Added 2026-10-22
 
 Downloaded 2026-10-22 from the NASA Technical Reports Server (public use permitted) for the airfoil-polar display and the high-Mach polar gap (Report 996 sections at tip Mach 0.75–0.90; the XFOIL grid stops at M = 0.72). Independent airfoil data: not the propeller noise or load data the source cases are compared against.
 

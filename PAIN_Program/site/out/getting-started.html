@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started — PAIN recreation</title>
+<script>(function(){
+  var t=null;
+  try{t=localStorage.getItem("pain-site-theme")}catch(e){}
+  if(t!=="dark"&&t!=="light"){
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  }
+  document.documentElement.setAttribute("data-theme",t);
+})();
+</script>
+<style>:root{
+  --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
+  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:250px; --bar:54px;
+}
+:root[data-theme="dark"]{
+  --bg:#11161c; --fg:#e6edf3; --dim:#9fb0c0; --line:#263039; --soft:#171d24; --soft2:#1d252e;
+  --accent:#6ea8ff; --met:#49c08a; --miss:#f08a7a; --code:#1a212a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em;
+  font-family:"Cascadia Mono",Consolas,monospace}
+pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:.85em}
+
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;min-height:var(--bar);
+  padding:.4rem clamp(.8rem,2vw,1.4rem);background:var(--bg);border-bottom:1px solid var(--line)}
+#topbar .brand{font-weight:700;font-size:1.02rem;color:var(--fg);white-space:nowrap}
+#pages{display:flex;flex-wrap:wrap;gap:.2rem;flex:1}
+#pages a{padding:.35rem .7rem;border-radius:6px;color:var(--fg);font-size:.92rem}
+#pages a:hover{background:var(--soft2);text-decoration:none}
+#pages a.on{background:var(--accent);color:#fff}
+#shell{display:flex;min-height:calc(100vh - var(--bar))}
+#outline{order:2;width:var(--sidebar);flex:0 0 var(--sidebar);border-left:1px solid var(--line);background:var(--soft);
+  position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:1.2rem 1rem 3rem}
+.side-title{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+#content{flex:1;min-width:0;padding:2.5rem clamp(1rem,4vw,3rem) 6rem;max-width:960px}
+.brand{font-weight:700;font-size:1.05rem;margin:0 0 .15rem}
+.brand small{display:block;font-weight:400;font-size:.76rem;color:var(--dim)}
+#navlist{list-style:none;margin:.5rem 0 0;padding:0;font-size:.9rem}
+#navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
+#navlist a:hover{background:var(--soft2);text-decoration:none}
+#navlist a.active{background:var(--accent);color:#fff}
+#navlist details > summary{list-style:none;display:flex;align-items:center;cursor:pointer}
+#navlist details > summary::-webkit-details-marker{display:none}
+#navlist details > summary::before{content:"\25B8";flex:0 0 1rem;font-size:.75rem;color:var(--dim);
+  transition:transform .15s;text-align:center}
+#navlist details[open] > summary::before{transform:rotate(90deg)}
+#navlist details > summary > a{flex:1}
+#navlist ul.sub{list-style:none;margin:.1rem 0 .4rem 1rem;padding:0 0 0 .4rem;border-left:1px solid var(--line);
+  font-size:.84rem}
+#navlist ul.sub a{padding:.2rem .5rem;color:var(--dim)}
+#navlist ul.sub a.active{color:#fff}
+#navlist > li > a{margin-left:1rem}
+#content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
+#content img{max-width:100%;height:auto}
+.prose img{cursor:zoom-in;border-radius:6px}
+#themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
+  border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
+#themebtn:hover{border-color:var(--accent);color:var(--accent)}
+
+h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
+.page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
+.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:calc(var(--bar) + 1rem)}
+.page-sub + .stage{border-top:0;margin-top:1rem;padding-top:0}
+.stage-title{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .25rem}
+.stage-lead{color:var(--dim);margin:.1rem 0 .5rem;max-width:62ch}
+.scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
+.scoreline .ok{color:var(--met);font-weight:600} .scoreline .miss{color:var(--miss);font-weight:600}
+.prose{max-width:74ch}
+.prose p{margin:.75rem 0}
+.prose ul{margin:.6rem 0;padding-left:1.3rem}
+.prose h1,.prose h2,.prose h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
+.intro{max-width:74ch}
+.note{background:var(--soft);border-left:3px solid var(--accent);padding:.75rem 1rem;border-radius:0 8px 8px 0;
+  font-size:.93rem;max-width:74ch}
+table{border-collapse:collapse;margin:1rem 0;font-size:.88rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft2);font-weight:650}
+tr:nth-child(even) td{background:var(--soft)}
+a.deadlink{color:var(--dim);text-decoration:underline dotted;cursor:help}
+a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6}
+
+.diagram{margin:1.4rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--soft);
+  overflow-x:auto}
+.diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
+.diagram pre.mermaid{background:none;padding:0;text-align:center}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
+  scroll-margin-top:calc(var(--bar) + 1rem)}
+.card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
+.grade{color:var(--dim);font-size:.73rem;margin-left:auto}
+.case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
+.chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
+.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
+a.chiplink{display:inline-block;margin:.1rem 0;font-family:"Cascadia Mono",Consolas,monospace;font-weight:600}
+a.chiplink:hover{text-decoration:none;background:var(--soft2)}
+.evidence-head{margin:0 0 .3rem;font-weight:700} .evidence{margin:.3rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0;max-width:74ch}
+.tile{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;background:var(--soft)}
+.tile .k{font-size:.8rem;color:var(--dim)} .tile .v{font-size:1.35rem;font-weight:700;line-height:1.3}
+.tile .s{font-size:.78rem;color:var(--dim)}
+.pagecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin:1rem 0}
+a.pagecard{display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--line);border-radius:12px;
+  padding:.9rem 1rem;background:var(--soft);color:var(--fg)}
+a.pagecard:hover{border-color:var(--accent);text-decoration:none}
+.pc-title{font-weight:700;font-size:1.05rem;color:var(--accent)} .pc-blurb{font-size:.92rem}
+.pc-secs{font-size:.78rem;color:var(--dim)}
+a.button{display:inline-block;padding:.5rem .9rem;border-radius:8px;border:1px solid var(--accent);font-weight:600}
+a.button:hover{background:var(--accent);color:#fff;text-decoration:none}
+.scroll{overflow-x:auto}
+table.threeway{display:table;font-size:.84rem}
+table.threeway td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.threeway td.in{color:var(--met)} table.threeway td.out{color:var(--miss);font-weight:600}
+td.where{font-size:.8rem} td.where-pain{color:var(--miss)} td.where-differs{color:var(--miss);font-weight:700}
+td.where-both{color:var(--met)}
+p.flag{border-left:3px solid var(--miss);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+ul.howto{max-width:74ch} ul.howto li{margin:.3rem 0}
+table.refs{display:table;max-width:74ch}
+.case-fig.wide img{max-width:100%}
+.prose.wide{max-width:none}
+.foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
+.case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}
+.case-fields dt{color:var(--dim);white-space:nowrap}
+.case-fields dd{margin:0}
+.case-fig{margin:.75rem 0 0}
+.case-fig img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
+.case-fig img:hover{border-color:var(--accent)}
+
+/* claims: a callout, broken at the author's own run-ins, collapsed when long */
+.claim{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  background:var(--soft);padding:.8rem 1rem;margin:1.2rem 0}
+.claim-lead{margin:0 0 .4rem;font-weight:700;font-size:.95rem;letter-spacing:.01em}
+.claim-body{position:relative}
+.claim-body p{margin:.55rem 0}
+.claim-body p:first-child{margin-top:0}
+.claim-body.collapsed{max-height:10.5em;overflow:hidden}
+.claim-body.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.2em;
+  background:linear-gradient(to bottom,transparent,var(--soft))}
+.claim-more{margin-top:.5rem;font-size:.82rem;background:none;border:0;padding:0;color:var(--accent);
+  cursor:pointer;font-family:inherit}
+.claim-more:hover{text-decoration:underline}
+
+/* equations */
+.math{overflow-x:auto;max-width:100%}
+mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden}
+
+/* lightbox */
+.diagram svg{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;z-index:999;background:rgba(10,14,20,.92);display:flex;align-items:center;
+  justify-content:center;padding:2.5rem;cursor:zoom-out}
+#lightbox[hidden]{display:none}
+#lb-stage{max-width:96vw;max-height:88vh;display:flex;align-items:center;justify-content:center}
+#lb-stage img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:6px}
+#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:var(--bg);border-radius:6px;padding:1rem}
+#lb-cap{position:absolute;bottom:1rem;left:0;right:0;text-align:center;color:#dfe6ee;font-size:.82rem;
+  padding:0 2rem}
+#lb-close{position:absolute;top:1rem;right:1.2rem;background:none;border:0;color:#dfe6ee;font-size:2rem;
+  line-height:1;cursor:pointer;padding:.2rem .5rem}
+#lb-close:hover{color:#fff}
+.dim{color:var(--dim)}
+.sources{font-size:.9rem}
+
+@media (max-width:900px){
+  #topbar{position:static;flex-wrap:wrap}
+  #shell{display:block}
+  #outline{order:0;position:static;width:auto;height:auto;border-left:0;border-bottom:1px solid var(--line)}
+  #content{padding:1.2rem 1rem 4rem}
+}
+@media print{#outline,#topbar{display:none}}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <a class="brand" href="index.html">PAIN recreated</a>
+  <nav id="pages" aria-label="Pages"><a href="index.html">Introduction</a>
+<a href="getting-started.html" class="on" aria-current="page">Getting started</a>
+<a href="user-guide.html">User guide</a>
+<a href="methodology.html">Methodology</a>
+<a href="validation.html">Validation</a>
+<a href="roadmap.html">Roadmap</a></nav>
+  <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+</header>
+<div id="shell">
+  <main id="content">
+<h1 class="page-title">Getting started</h1><div class="page-sub">Install the program, run it for the first time, and look up a word or a source.</div><section class="stage" id="install">
+  <header class="stage-head"><h2 class="stage-title">Installation</h2><p class="stage-lead">Julia, the packages, and a check that they work. Windows PowerShell; the commands are the same elsewhere.</p></header>
+  <p>Get the code first: on <a href="https://github.com/hoangf1/PAIN" target="_blank" rel="noopener">GitHub</a>, <b>Code →
+Download ZIP</b> (then unzip it), or <code>git clone https://github.com/hoangf1/PAIN.git</code>. Open PowerShell in the folder it
+made, then follow the steps.</p><h3 id="install-step-0---check-that-julia-is-installed">Step 0 - Check that Julia is installed</h3>
+<pre><code class="language-powershell">Get-Command julia</code></pre>
+<ul>
+<li><p>If it prints a table with <code>julia.exe</code> and a path, Julia is installed. Go to Step 1. &#40;A Microsoft Store / winget install puts it at <code>C:\Users\&lt;you&gt;\AppData\Local\Microsoft\WindowsApps\julia.exe</code>, which is on PATH; that is the expected result.&#41;</p>
+</li>
+<li><p>If it says <code>The term &#39;julia&#39; is not recognized</code>, Julia is not installed &#40;or not on your PATH&#41;. Install it:</p>
+<pre><code class="language-powershell">winget install julia -s msstore</code></pre>
+<p>Then <strong>close PowerShell and open a new one</strong>, and run <code>Get-Command julia</code> again. The old README pointed at <code>&#37;LOCALAPPDATA&#37;\Programs\Julia-1.13.1\bin\julia.exe</code>; that path only exists if you installed that exact version there.</p>
+</li>
+<li><p>If Julia is installed but <code>Get-Command julia</code> still fails, find it with this and note the path it prints:</p>
+<pre><code class="language-powershell">Get-ChildItem &quot;<span class="math">\(env:LOCALAPPDATA", "\)</span>env:ProgramFiles&quot; -Recurse -Filter julia.exe -ErrorAction SilentlyContinue | Select-Object -First 5 FullName</code></pre>
+<p>Then tell PowerShell where it is, using your path in place of <code>C:\path\to\julia.exe</code>. This lasts until you close that PowerShell window, and lets every command below work unchanged:</p>
+<pre><code class="language-powershell">function julia &#123; &amp; &quot;C:\path\to\julia.exe&quot; @args &#125;</code></pre>
+</li>
+</ul>
+<p>Check that it works &#40;this should print a version number&#41;:</p>
+<pre><code class="language-powershell">julia --version</code></pre>
+<p>The lock file was made with Julia 1.13.1. Another version still works but may re-resolve packages.</p>
+<h3 id="install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</h3>
+<pre><code class="language-powershell">cd PAIN_Program\PAIN.jl</code></pre>
+<p>Do not run these from the repository root or <code>PAIN_Program</code>: <code>PAIN.jl</code> holds this project&#39;s <code>Project.toml</code>.</p>
+<h3 id="install-step-2---install-the-julia-packages-first-time-only">Step 2 - Install the Julia packages &#40;first time only&#41;</h3>
+<pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.instantiate&#40;&#41;&quot;</code></pre>
+<p>This downloads and compiles many packages &#40;including Qt for the GUI&#41;, so it can take several minutes and needs internet. It is done when the PowerShell prompt returns without an <code>ERROR</code>.</p>
+
+</section>
+
+<section class="stage" id="first-run">
+  <header class="stage-head"><h2 class="stage-title">First run</h2><p class="stage-lead">Run the tests, the pipeline and the propeller source, then use it from the Julia prompt.</p></header>
+  <h3 id="first-run-step-3---run-the-tests">Step 3 - Run the tests</h3>
+<pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;&#41;&quot;</code></pre>
+<p>Expected: a test summary ending with all tests passed. The suite writes reports and figures only under a temp dir &#40;<code>TEST_OUT</code>&#41;, so it leaves the git tree clean. The last top-level testsets are the unit tests of <code>PAIN.jl/test/unit/</code> &#40;one per source module, titles <code>Unit tests: &lt;module&gt;</code>; Phase 64&#41;.</p>
+<p>To run only some top-level testsets &#40;substring match on the title, case-insensitive&#41;:</p>
+<pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;&#96;&quot;PAIN&#96;&quot;; test_args&#61;&#91;&#96;&quot;CYL2D&#96;&quot;, &#96;&quot;Validation case registry&#96;&quot;&#93;&#41;&quot;</code></pre>
+<p>Titles and typical times: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/PAIN.jl/test/README.md" class="filelink" target="_blank" rel="noopener"><code>PAIN.jl/test/README.md</code></a>. Optional persistent Julia &#40;DaemonMode, own env under <code>PAIN.jl/scripts/devtools/</code>&#41;: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/PAIN.jl/scripts/devtools/README.md" class="filelink" target="_blank" rel="noopener"><code>PAIN.jl/scripts/devtools/README.md</code></a>. No change to assertions or <code>src/</code> &#40;task P1, 2026-10-22&#41;.</p>
+<h3 id="first-run-step-4---run-the-full-pipeline-and-validation-checks">Step 4 - Run the full pipeline and validation checks</h3>
+<pre><code class="language-powershell">julia --project&#61;. scripts/run/run_pain.jl</code></pre>
+<p>Prints the interior tone levels, the T1/T2 checks, and a summary of PASS/FAIL lines. It writes reports to <code>docs\validation_reports\</code>. It ends with an error message if any check fails; read the summary above it.</p>
+<h3 id="first-run-step-5---run-the-ccblade-f1a-smoke-test-aircraft-source">Step 5 - Run the CCBlade &#43; F1A smoke test &#40;aircraft source&#41;</h3>
+<pre><code class="language-powershell">julia --project&#61;. scripts/run/run_f1a_smoke.jl</code></pre>
+<p>Compares the propeller noise on the l &#61; 1 line with ANOPP Table 8 and writes <code>docs\validation_reports\ccblade_f1a_smoke.md</code>.</p>
+<h3 id="first-run-from-the-julia-prompt">From the Julia prompt</h3>
+<p>This is a different place from PowerShell. In PowerShell, type this to open the Julia prompt &#40;it shows <code>julia&gt;</code>&#41;:</p>
+<pre><code class="language-powershell">julia --project&#61;.</code></pre>
+<p>Then paste the lines below at the <code>julia&gt;</code> prompt. They are Julia code and will fail in PowerShell. Type <code>exit&#40;&#41;</code> to leave.</p>
+<pre><code class="language-julia">using PAIN
+r &#61; run_pain_pipeline&#40;; source&#61;:e11, n_harmonics&#61;3, bpf_Hz&#61;200.0, blocking&#61;R2&#41;   # NASA&#39;s test article
+r.spectrum.harmonic_SPL_dB                        # the cabin&#39;s tone levels H1-H3, in dB
+res &#61; run_validation_case&#40;&quot;R172428_ETAT2&quot;&#41;        # a case with a verdict
+res.verdict, res.reason                           # met, and the points within its criterion</code></pre>
+<p>The program also has a window with every input as a field: see <a href="user-guide.html#window">the user guide</a>.</p>
+</section>
+
+<section class="stage" id="glossary">
+  <header class="stage-head"><h2 class="stage-title">Glossary</h2><p class="stage-lead">Plain definitions of the words the pages use.</p></header>
+  <h3 id="glossary-sound-and-levels">Sound and levels</h3><table><tr><th align="right">Term</th><th align="right">Meaning</th></tr><tr><td align="right">Tone, harmonic &#40;H1, H2, H3 …&#41;</td><td align="right">A propeller makes most of its noise at single frequencies: the blade passing frequency &#40;H1&#41; and its whole multiples &#40;H2 &#61; twice it, H3 &#61; three times&#41;.</td></tr><tr><td align="right">Blade passing frequency</td><td align="right">How often a blade passes a fixed point: number of blades × rpm / 60, in Hz.</td></tr><tr><td align="right">Broadband noise</td><td align="right">Noise spread over all frequencies rather than at the tones.</td></tr><tr><td align="right">dB &#40;sound pressure level&#41;</td><td align="right">20 log₁₀ of the root-mean-square pressure over 20 μPa. A 6 dB rise doubles the pressure.</td></tr><tr><td align="right">dB&#40;A&#41;, A-weighting</td><td align="right">A level with each frequency weighted the way the ear hears it: low frequencies count less.</td></tr><tr><td align="right">1/3-octave band</td><td align="right">A frequency band one third of an octave wide; levels are often given per band.</td></tr><tr><td align="right">SIL &#40;speech interference level&#41;</td><td align="right">The average of the levels in the speech bands; it says how hard it is to talk.</td></tr><tr><td align="right">Space average</td><td align="right">A level averaged over the whole cabin, which is what PAIN predicts, as opposed to the level at one seat.</td></tr><tr><td align="right">Noise reduction</td><td align="right">The level outside the fuselage minus the level inside, in dB.</td></tr><tr><td align="right">Crossover frequency</td><td align="right">Where PAIN changes from summing single modes &#40;Eq. 8&#41; to its high-frequency method &#40;Eqs. 19–23&#41;: the band holding at least 10 cabin modes &#40;400 Hz for the test article&#41;.</td></tr></table>
+
+<h3 id="glossary-the-propeller-the-source">The propeller (the source)</h3><table><tr><th align="right">Term</th><th align="right">Meaning</th></tr><tr><td align="right">Free field</td><td align="right">The sound of the propeller alone, with no fuselage in the way.</td></tr><tr><td align="right">BEMT &#40;blade element momentum theory&#41;</td><td align="right">Splits the blade into strips and finds the lift and drag on each from the flow it meets; gives the blade loads, thrust and power. Here it is the CCBlade package.</td></tr><tr><td align="right">Polar</td><td align="right">A blade section&#39;s lift and drag against its angle to the flow. This recreation makes them with XFOIL or takes measured ones.</td></tr><tr><td align="right">F1A &#40;Farassat&#39;s formulation 1A&#41;</td><td align="right">Computes the sound a moving blade radiates from its loads and its thickness. Here it is the AcousticAnalogies package.</td></tr><tr><td align="right">ANOPP</td><td align="right">NASA&#39;s Aircraft Noise Prediction Program; CR-3813 prints its free field for the test article &#40;Table 8&#41;.</td></tr></table>
+
+<h3 id="glossary-the-fuselage-and-cabin">The fuselage and cabin</h3><table><tr><th align="right">Term</th><th align="right">Meaning</th></tr><tr><td align="right">Skin grid &#40;160 points&#41;</td><td align="right">Where PAIN samples the outside pressure: 16 stations along the fuselage by 10 lines around it, on the quarter nearest the propeller.</td></tr><tr><td align="right">Blocking &#40;Eq. 43&#41;</td><td align="right">The fuselage reflects sound, so the pressure on its skin is higher than the free field, up to twice &#40;&#43;6 dB&#41; where the sound hits it straight on. R1 is Eq. &#40;43&#41; as printed; R2 is CR-172428&#39;s revision &#40;0.8 × R1, never below the free field&#41;.</td></tr><tr><td align="right">Skin field, blocked pressure</td><td align="right">The pressure on the skin after blocking: what drives the wall.</td></tr><tr><td align="right">Grid extension</td><td align="right">Fills the 160 points from one measured line by an assumed fall-off; used only on NASA&#39;s measured test-article field.</td></tr><tr><td align="right">Structural modes &#40;MRP&#41;</td><td align="right">The ways the fuselage wall &#40;skin, stringers, frames and floor&#41; vibrates, each at its own frequency. NASA&#39;s program for them is MRP.</td></tr><tr><td align="right">Cabin acoustic modes &#40;CYL2D&#41;</td><td align="right">The standing sound waves of the cabin, each at its own frequency. NASA&#39;s program for the cross-section is CYL2D.</td></tr><tr><td align="right">Generalized force &#40;Eq. 42&#41;</td><td align="right">How strongly the skin pressure pushes one structural mode.</td></tr><tr><td align="right">Coupling, f′ &#40;Eq. 52&#41;</td><td align="right">How well the shape of one structural mode matches the shape of one cabin mode: how much the wall&#39;s motion drives that cabin mode.</td></tr><tr><td align="right">ε_n</td><td align="right">The normalization factor of a cabin mode: one over the mean square of its shape over the cabin &#40;Eq. C.11&#41;.</td></tr><tr><td align="right">Loss factor &#40;η&#41;</td><td align="right">The share of a mode&#39;s energy lost per cycle. η_r is for a structural mode, η_n for a cabin mode, η_T for the trim panel.</td></tr><tr><td align="right">Trim, lining, sidewall treatment</td><td align="right">The insulation blanket and inner panel on the wall. They cut what the wall passes into the cabin, and they absorb sound inside it.</td></tr><tr><td align="right">Test article</td><td align="right">NASA&#39;s laboratory fuselage of CR-3813 and CR-172428: a stiffened aluminium cylinder 1.02 m across, with a floor.</td></tr><tr><td align="right">Commander 695A, Merlin IVC</td><td align="right">Twin turboprop aircraft whose cabin noise NASA measured in flight &#40;CR-178004; CR-172428&#41;.</td></tr></table>
+
+<h3 id="glossary-checks-and-verdicts">Checks and verdicts</h3><table><tr><th align="right">Term</th><th align="right">Meaning</th></tr><tr><td align="right">Validation case</td><td align="right">A registered check: fixed inputs, a reference, and a criterion written down, with its date, before the case was first run.</td></tr><tr><td align="right">Criterion</td><td align="right">The pass rule of a case, such as &quot;within ±3 dB at 7 of the 9 points&quot;.</td></tr><tr><td align="right">Verdict: met / not met</td><td align="right">Whether a case meets its criterion. Only a case that runs the code as it ships, has every input printed or measured, and compares with a measurement or with what NASA&#39;s program printed can carry one.</td></tr><tr><td align="right">Against NASA&#39;s PAIN</td><td align="right">A comparison with what NASA&#39;s own program printed for the same inputs: it tests whether this recreation does what PAIN does.</td></tr><tr><td align="right">Against measurement</td><td align="right">A comparison with measured data: it tests whether the result is right.</td></tr><tr><td align="right">No verdict</td><td align="right">A case that runs and is recorded but cannot pass or fail: an input is assumed, it runs a form of the program that does not ship, or it compares with something other than a measurement or NASA&#39;s program.</td></tr><tr><td align="right">Verification</td><td align="right">A check against an equation, a hand calculation or another method: it shows the code does what it says, not that the method matches reality.</td></tr><tr><td align="right">Diagnostic</td><td align="right">A run with one thing changed, to test a possible cause of a miss. It carries no verdict.</td></tr><tr><td align="right">Calibrated</td><td align="right">A result in which some value was fitted to, or chosen by, the data it is compared with. It is never a pass.</td></tr><tr><td align="right">Fixed using its own data</td><td align="right">A real fix that was found by comparing with the case&#39;s own data. The case carries no verdict; a case held out from the fix must carry it.</td></tr><tr><td align="right">Criteria set after results</td><td align="right">A criterion written after the result was seen.</td></tr><tr><td align="right">Chain span</td><td align="right">The part of the program a case runs: from the stage where its given input enters to the stage of the quantity it compares.</td></tr></table>
+<h3 id="glossary-case-ids">Case IDs</h3><p>What the parts of a validation case&#39;s ID mean &#40;Phase 146d, 2026-11-10&#41;. A case&#39;s full record is in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener"><code>CASE_RECORDS.md</code></a>; the cases with a verdict are on the coverage chart in §0.</p>
+<h4>First part: where the comparison comes from</h4><table><tr><th align="right">Prefix</th><th align="right">Meaning</th></tr><tr><td align="right"><code>R172428</code></td><td align="right">NASA CR-172428, the PAIN validation report &#40;1984&#41;: measured and printed PAIN results</td></tr><tr><td align="right"><code>APPB</code></td><td align="right">CR-172428 Appendix B: values NASA&#39;s program printed for one run</td></tr><tr><td align="right"><code>FLIGHT</code>, <code>FLIGHT10</code></td><td align="right">CR-172428&#39;s flight test aircraft; flight run 10</td></tr><tr><td align="right"><code>REPRO</code></td><td align="right">A reproduction of a run NASA printed in CR-3813</td></tr><tr><td align="right"><code>E11</code> … <code>E22</code></td><td align="right">CR-3813 Appendix E, Figure E-11 … E-22</td></tr><tr><td align="right"><code>T1</code></td><td align="right">Tone levels in the cabin against CR-3813 App. E</td></tr><tr><td align="right"><code>T2</code></td><td align="right">1/3-octave levels in the cabin against CR-3813 App. E</td></tr><tr><td align="right"><code>NR</code></td><td align="right">Noise reduction &#40;outside level minus cabin level&#41;</td></tr><tr><td align="right"><code>R996</code></td><td align="right">NACA Report 996 &#40;propeller near field, static&#41;</td></tr><tr><td align="right"><code>PER</code></td><td align="right">Pereira&#39;s forward-flight propeller measurements</td></tr><tr><td align="right"><code>BBN</code></td><td align="right">Bolt Beranek and Newman reports CR-158919 and CR-159124 &#40;fuselage pressure phase&#41;</td></tr><tr><td align="right"><code>POLAR</code></td><td align="right">Blade section lift and drag tables</td></tr><tr><td align="right"><code>BEMT</code></td><td align="right">Blade element momentum theory &#40;blade loads&#41;</td></tr><tr><td align="right"><code>F1A</code></td><td align="right">Farassat formulation 1A &#40;the blade noise source&#41;</td></tr><tr><td align="right"><code>BPM</code>, <code>PROP</code></td><td align="right">Airfoil self-noise &#40;Brooks, Pope and Marcolini&#41;; propeller broadband noise</td></tr><tr><td align="right"><code>FF</code>, <code>SRC</code></td><td align="right">Free field; the source chosen for the cabin</td></tr><tr><td align="right"><code>GEXT</code></td><td align="right">Grid extension from one measured line to the 160 skin points</td></tr><tr><td align="right"><code>BLK</code></td><td align="right">Blocking, Eq. &#40;43&#41;: the skin pressure above the free field</td></tr><tr><td align="right"><code>MRP</code></td><td align="right">Structural modes &#40;NASA&#39;s MRP program&#41;</td></tr><tr><td align="right"><code>CYL2D</code>, <code>CABIN</code></td><td align="right">Cabin acoustic modes &#40;NASA&#39;s CYL2D program&#41;; cabin geometry</td></tr><tr><td align="right"><code>TRIM</code>, <code>HF</code></td><td align="right">Trim and loss; high-frequency transmission</td></tr><tr><td align="right"><code>SHARP</code></td><td align="right">Sharp&#39;s sound-bridge method</td></tr><tr><td align="right"><code>Q0</code>, <code>BAND</code>, <code>H3</code></td><td align="right">Diagnostics: the q &#61; 0 cabin modes, the band-centre loss factor, the third harmonic</td></tr><tr><td align="right"><code>PAIN</code>, <code>LOUDEST</code>, <code>UNC</code></td><td align="right">The cabin input check, the loudest point, the uncertainty band</td></tr><tr><td align="right"><code>AC</code></td><td align="right">The aircraft path &#40;a generic aircraft, not a NASA test article&#41;</td></tr><tr><td align="right"><code>ISO</code></td><td align="right">An isolated check of one block</td></tr><tr><td align="right"><code>UT</code></td><td align="right">A unit test shown in the GUI</td></tr></table>
+
+<h4>Last part: what kind of comparison</h4><table><tr><th align="right">Suffix</th><th align="right">Meaning</th></tr><tr><td align="right"><code>EXP</code></td><td align="right">Against measurement</td></tr><tr><td align="right"><code>CODE</code></td><td align="right">Against what NASA&#39;s program printed</td></tr><tr><td align="right"><code>PRINTED</code></td><td align="right">Against values NASA printed</td></tr><tr><td align="right"><code>HAND</code></td><td align="right">Against a hand calculation</td></tr><tr><td align="right"><code>QA</code></td><td align="right">An input check</td></tr><tr><td align="right"><code>DECK</code></td><td align="right">Uses NASA&#39;s printed 300-mode structural deck</td></tr><tr><td align="right"><code>PRE</code></td><td align="right">Uses the program form before CR-172428&#39;s corrections &#40;the floor sign&#41;</td></tr><tr><td align="right"><code>DB</code>, <code>DBA</code></td><td align="right">Overall level in dB; A-weighted</td></tr><tr><td align="right"><code>ETAN</code>, <code>ETA_N</code></td><td align="right">The cabin-mode loss factor η_n</td></tr><tr><td align="right"><code>EPS_N</code></td><td align="right">The cabin-mode normalization ε_n</td></tr><tr><td align="right"><code>T2</code> &#40;after <code>ETA_N</code>&#41;</td><td align="right">NASA&#39;s run with trim loss η_T &#61; 2.0</td></tr><tr><td align="right"><code>BR</code></td><td align="right">With sound bridges</td></tr><tr><td align="right"><code>PF</code></td><td align="right">With the propeller-field coupling &#40;Eq. 8 band average&#41;</td></tr><tr><td align="right"><code>REF2</code></td><td align="right">Against TP-1964&#39;s reference 2 &#40;CR-159363&#41;</td></tr><tr><td align="right"><code>XOVER</code></td><td align="right">The crossover frequency</td></tr><tr><td align="right"><code>PAIRS</code></td><td align="right">Pair-by-pair contributions to a tone</td></tr><tr><td align="right"><code>CONV</code></td><td align="right">A grid convergence check</td></tr><tr><td align="right"><code>EXT</code></td><td align="right">With an extrapolated exterior spectrum</td></tr><tr><td align="right"><code>18b</code></td><td align="right">Phase 18b&#39;s run &#40;CR-3813 Fig. E-16&#41;</td></tr><tr><td align="right"><code>FIGn</code></td><td align="right">Figure n of the source report</td></tr></table>
+
+</section>
+
+<section class="stage" id="references">
+  <header class="stage-head"><h2 class="stage-title">References</h2><p class="stage-lead">Every report the recreation rests on, with a link to its official copy.</p></header>
+  <p>The first three are PAIN itself: its method (CR-3813), its user manual (CR-172425) and NASA's own validation
+(CR-172428). The rest are the measurements and methods the checks compare with. A copy of each is in the
+repository's <code>references</code> folder; the list with file names and checksums is
+<a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/references/SOURCES.md" class="filelink" target="_blank" rel="noopener">references/SOURCES.md</a>.</p>
+<table class="refs"><tr><th>Report</th><th>Official copy</th></tr>
+<tr><td>Pope, Wilby, Wilby: <em>Propeller aircraft interior noise model</em>, NASA CR-3813, July 1984 &#40;PAIN&#39;s method: the equations and Appendices A–E, with the test-article run&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19840021618" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Wilby, Pope: <em>Propeller aircraft interior noise model: user&#39;s manual for computer program</em>, NASA CR-172425, January 1985 &#40;the program&#39;s inputs, cards and printed outputs&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19870008969" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Pope: <em>Propeller aircraft interior noise model utilization study and validation</em>, NASA CR-172428, September 1984 &#40;NASA&#39;s own runs of PAIN against laboratory and flight measurements, with their printed inputs and outputs&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Hubbard, Regier: <em>Free-space oscillating pressures near the tips of rotating propellers</em>, NACA Report 996, 1950 &#40;measured propeller tones near a static propeller&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19930092054" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Piersol, Wilby, Wilby: <em>Evaluation of Aero Commander propeller acoustic data: static operations</em>, NASA CR-158919, May 1978 &#40;tone level and phase on the fuselage&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19790004686" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Piersol, Wilby, Wilby: <em>Evaluation of Aero Commander propeller acoustic data: taxi operations</em>, NASA CR-159124, July 1979 &#40;tone phase on the fuselage&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19790023880" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Pereira, Ragni, Romani, Casalino: <em>Accuracy assessment of noise prediction of propellers via numerical simulation, analytical methods, and experimental campaigns</em>, Aerospace Science and Technology 177 &#40;2026&#41; 112963 &#40;forward-flight propeller tones, measured and computed&#41;</td><td><a href="https://doi.org/10.1016/j.ast.2026.112963" target="_blank" rel="noopener">the publisher (DOI)</a></td></tr>
+<tr><td>Russell, Sekula: <em>Comprehensive analysis modeling of small-scale UAS rotors</em>, AHS International 73rd Annual Forum, 2017 &#40;blade section data, <code>data/russell/</code>&#41;</td><td><a href="https://ntrs.nasa.gov/citations/20170011320" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Hartzell Propeller: <em>Manual 114-8, constant speed and feathering two- and three-blade propeller: inspection, repair and overhaul instructions</em>, reprinted January 1991 &#40;the 9333C blade table&#41;</td><td>maker's manual; no official online copy recorded</td></tr>
+<tr><td>Lindsey, Stevenson, Daley: <em>Aerodynamic characteristics of 24 NACA 16-series airfoils at Mach numbers between 0.3 and 0.8</em>, NACA TN 1546, 1948</td><td><a href="https://ntrs.nasa.gov/citations/19930082349" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Abbott, von Doenhoff, Stivers: <em>Summary of airfoil data</em>, NACA Report 824, 1945</td><td><a href="https://ntrs.nasa.gov/citations/19930090976" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Delano: <em>Investigation of the NACA 4-&#40;5&#41;&#40;08&#41;-03 and NACA 4-&#40;10&#41;&#40;08&#41;-03 two-blade propellers at forward Mach numbers to 0.725 to determine the effects of camber and compressibility on performance</em>, NACA Report 1012, 1951 &#40;downloaded 2026-11-14; Fig. 5: forward-flight thrust and power of the Report 996 blade, Phase 153&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19930092067" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Kurbjun, Vogeley: <em>Measurements of free-space oscillating pressures near propellers at flight Mach numbers to 0.72</em>, NACA Report 1377, 1958 &#40;downloaded 2026-11-15; flight tests of two 3.40 m four-blade propellers, near-field harmonic levels in Tables I and II, blade form in Fig. 2; Phase 156&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19930092360" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Vogeley, Kurbjun: <em>Measurements of free-space oscillating pressures near a propeller at flight Mach numbers to 0.72</em>, NACA TN 3417, 1955 &#40;downloaded 2026-11-15; names the rectangular blade, Hamilton Standard 6547A-6, and the blade count; superseded by Report 1377&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19930084203" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Willis, Daniels: <em>Experimental study of noise reduction for an unstiffened cylindrical model of an airplane fuselage</em>, NASA TP-1964, 1981 &#40;0.508 m bare cylinder; reverberant and propeller noise reduction; reverberation times&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19820007006" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Willis, Mayes, Daniels: <em>Effects of propeller rotation direction on airplane interior noise levels</em>, NASA TP-2444, 1985</td><td><a href="https://ntrs.nasa.gov/citations/19850022454" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Pope, Rennison, Wilby: <em>Analytical prediction of the interior noise for cylindrical models of aircraft fuselages for prescribed exterior noise fields, Phase I</em>, NASA CR-159363, 1980 &#40;CR-3813 Ref. &#91;3&#93;: f_qM for L ≠ L_c, Eq. 25; downloaded 2026-10-23&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19810010273" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Wilby, Wilby: <em>Application of stiffened cylinder analysis to ATP interior noise studies</em>, NASA CR-172384, 1984</td><td><a href="https://ntrs.nasa.gov/citations/19840025076" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Brooks, Pope, Marcolini: <em>Airfoil self-noise and prediction</em>, NASA RP-1218, 1989 &#40;BPM model; App. D code listing and Tables D2/D3&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19890016302" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>May, Plotkin, Selden, Sharp: <em>Lightweight sidewalls for aircraft interior noise control</em>, NASA CR-172490, 1985 &#40;Sharp double-panel model with sound bridges, §2.3; Panel D prediction Fig. 15&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19870002890" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Wilby, McDaniel, Wilby: <em>In-flight acoustic measurements on a light twin-engined turboprop airplane</em>, NASA CR-178004, November 1985 &#40;Gulfstream Commander 695A; exterior and interior levels per propeller harmonic, untreated and fibreglass-treated cabin; 238 pages&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19860010618" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Pope, Wilby: <em>Analytical prediction of the interior noise for cylindrical models of aircraft fuselages for prescribed exterior noise fields. Phase II: Models for sidewall trim, stiffened structures, and cabin acoustics with floor partition</em>, NASA CR-165869, April 1982 &#40;cabin finite-difference grid rule, pp. 60–61; trim model; test linings&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19820015078" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Magliozzi, Brooks: <em>Advanced turbo-prop airplane interior noise reduction: source definition</em>, NASA CR-159668, October 1979 &#40;pressures on a rigid semicylinder beside a model prop-fan; pressure doubling against incidence angle, Table VI and Fig. 21&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19800005626" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Wilby, Scharton: <em>Acoustic transmission through a fuselage sidewall</em>, NASA CR-132602, 1975 &#40;BBN Report 2742&#41;</td><td><a href="https://ntrs.nasa.gov/citations/19750010899" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+<tr><td>Mixson, O&#39;Neal, Grosveld: <em>Investigation of fuselage acoustic treatment for a twin-engine turboprop aircraft in flight and laboratory tests</em>, NASA TM-85722, 1984</td><td><a href="https://ntrs.nasa.gov/citations/19840008879" target="_blank" rel="noopener">NASA Technical Reports Server</a></td></tr>
+</table>
+<p class="dim">The ATR 72-500 example has its own sources, listed on <a href="examples/atr72_500.html#sources">its page</a>.</p>
+
+</section>
+
+<section class="stage" id="troubleshoot">
+  <header class="stage-head"><h2 class="stage-title">If something fails</h2></header>
+  <table><tr><th align="right">What you see</th><th align="right">What to do</th></tr><tr><td align="right"><code>The term &#39;julia&#39; is not recognized</code></td><td align="right">Go back to Step 0.</td></tr><tr><td align="right"><code>Project.toml</code> not found, or a package is missing</td><td align="right">You are in the wrong folder. Run Step 1 again.</td></tr><tr><td align="right">Error while installing <code>QML</code> / Qt</td><td align="right">Copy the first <code>ERROR</code> line and report it. The GUI is optional, but the install must finish for the other commands.</td></tr><tr><td align="right"><code>run_pain.jl</code> ends with &quot;one or more validation gates failed&quot;</td><td align="right">The pipeline ran, but a check did not pass. Read the PASS/FAIL summary just above that line.</td></tr></table>
+
+</section>
+
+  <footer class="foot dim">Built 2026-12-10 by <code>site/build_site.jl</code> from the
+  documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
+  recorded snapshot, and the text is lifted from the documents.</footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <p class="side-title">On this page</p>
+    <ul id="navlist">
+<li><details><summary><a href="#install">Installation</a></summary><ul class="sub"><li><a href="#install-step-0---check-that-julia-is-installed">Step 0 - Check that Julia is installed</a></li><li><a href="#install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</a></li><li><a href="#install-step-2---install-the-julia-packages-first-time-only">Step 2 - Install the Julia packages &#40;first time only&#41;</a></li></ul></details></li>
+<li><details><summary><a href="#first-run">First run</a></summary><ul class="sub"><li><a href="#first-run-step-3---run-the-tests">Step 3 - Run the tests</a></li><li><a href="#first-run-step-4---run-the-full-pipeline-and-validation-checks">Step 4 - Run the full pipeline and validation checks</a></li><li><a href="#first-run-step-5---run-the-ccblade-f1a-smoke-test-aircraft-source">Step 5 - Run the CCBlade &#43; F1A smoke test &#40;aircraft source&#41;</a></li><li><a href="#first-run-from-the-julia-prompt">From the Julia prompt</a></li></ul></details></li>
+<li><details><summary><a href="#glossary">Glossary</a></summary><ul class="sub"><li><a href="#glossary-sound-and-levels">Sound and levels</a></li><li><a href="#glossary-the-propeller-the-source">The propeller (the source)</a></li><li><a href="#glossary-the-fuselage-and-cabin">The fuselage and cabin</a></li><li><a href="#glossary-checks-and-verdicts">Checks and verdicts</a></li><li><a href="#glossary-case-ids">Case IDs</a></li></ul></details></li>
+<li><a href="#references">References</a></li>
+<li><a href="#troubleshoot">If something fails</a></li>
+    </ul>
+  </nav>
+</div>
+<div id="lightbox" hidden>
+  <button id="lb-close" type="button" aria-label="close">&times;</button>
+  <div id="lb-stage"></div>
+  <div id="lb-cap"></div>
+</div>
+<script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id="MathJax-script" src="assets/mathjax-tex-svg.js"></script>
+<script src="assets/mermaid.min.js"></script>
+
+<script>(function(){
+  var root=document.documentElement, btn=document.getElementById("themebtn");
+  function isDark(){return root.getAttribute("data-theme")==="dark";}
+  // The button names the mode it switches to.
+  function label(){
+    btn.textContent=isDark()?"☀ Light mode":"☾ Dark mode";
+    btn.setAttribute("aria-pressed",isDark()?"true":"false");
+  }
+  // The diagrams are drawn once per theme: keep each one's source so it can be redrawn in the other colours.
+  var diagrams=[].slice.call(document.querySelectorAll("pre.mermaid"));
+  diagrams.forEach(function(p){p.setAttribute("data-src",p.textContent);});
+  function drawDiagrams(){
+    if(!window.mermaid) return Promise.resolve();
+    diagrams.forEach(function(p){
+      p.removeAttribute("data-processed"); p.textContent=p.getAttribute("data-src");
+    });
+    window.mermaid.initialize({startOnLoad:false,theme:isDark()?"dark":"default",securityLevel:"loose",
+                               flowchart:{useMaxWidth:true}});
+    return window.mermaid.run({nodes:diagrams}).catch(function(e){console.error(e);});
+  }
+  function setTheme(t,remember){
+    root.setAttribute("data-theme",t);
+    if(remember){try{localStorage.setItem("pain-site-theme",t)}catch(e){}}
+    label(); drawDiagrams();
+  }
+  label();
+  btn.onclick=function(){setTheme(isDark()?"light":"dark",true);};
+  // Without a choice of their own, the page follows the computer when its setting changes.
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme: dark)");
+    var follow=function(e){
+      var saved=null; try{saved=localStorage.getItem("pain-site-theme")}catch(x){}
+      if(!saved) setTheme(e.matches?"dark":"light",false);
+    };
+    if(mq.addEventListener) mq.addEventListener("change",follow); else if(mq.addListener) mq.addListener(follow);
+  }
+
+  var links={},targets=[];
+  [].slice.call(document.querySelectorAll("#navlist a")).forEach(function(a){
+    var id=a.getAttribute("href").slice(1); links[id]=a;
+    var el=document.getElementById(id); if(el) targets.push(el);
+  });
+  var current=null;
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var a=links[en.target.id]; if(!a||a===current) return;
+      if(current) current.classList.remove("active");
+      a.classList.add("active"); current=a;
+      var d=a.closest("details"); if(d&&!d.open) d.open=true;
+    });
+  },{rootMargin:"0px 0px -75% 0px",threshold:0});
+  targets.forEach(function(t){obs.observe(t);});
+
+  // Figures load lazily and diagrams render asynchronously, so the page grows after the browser has jumped to
+  // #hash. Land on the target again once both have settled.
+  function reanchor(){
+    if(!location.hash) return;
+    var el=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(el) el.scrollIntoView({behavior:"auto",block:"start"});
+  }
+  window.addEventListener("load",function(){setTimeout(reanchor,0);});
+  window.addEventListener("hashchange",function(){setTimeout(reanchor,0);});
+
+  // Long claims collapse; the button only appears when there is something hidden.
+  [].slice.call(document.querySelectorAll(".claim-body")).forEach(function(b){
+    if(b.scrollHeight<=b.clientHeight+8 && b.scrollHeight<190) return;
+    b.classList.add("collapsed");
+    var btn=document.createElement("button");
+    btn.className="claim-more"; btn.type="button"; btn.textContent="Show the whole claim";
+    btn.onclick=function(){
+      var open=b.classList.toggle("collapsed");
+      btn.textContent=open?"Show the whole claim":"Show less";
+    };
+    b.parentNode.appendChild(btn);
+  });
+
+  // Click a figure or a diagram to fill the window with it.
+  var lb=document.getElementById("lightbox"),
+      stage=document.getElementById("lb-stage"),
+      cap=document.getElementById("lb-cap");
+  function openLb(node,caption){
+    stage.innerHTML=""; stage.appendChild(node);
+    cap.textContent=caption||"";
+    lb.hidden=false; document.body.style.overflow="hidden";
+  }
+  function closeLb(){lb.hidden=true; stage.innerHTML=""; document.body.style.overflow="";}
+  lb.addEventListener("click",closeLb);
+  document.getElementById("lb-close").addEventListener("click",closeLb);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
+  document.addEventListener("click",function(e){
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    if(img){
+      var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
+      var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";
+      openLb(big, t?t.textContent:img.alt);
+      return;
+    }
+    var fig=e.target.closest&&e.target.closest(".diagram");
+    if(fig&&fig.querySelector("svg")){
+      var clone=fig.querySelector("svg").cloneNode(true);
+      clone.removeAttribute("style"); clone.setAttribute("width","100%");
+      var fc=fig.querySelector("figcaption");
+      openLb(clone, fc?fc.textContent:"");
+    }
+  });
+
+  if(window.mermaid){
+    drawDiagrams().then(reanchor);
+  } else {
+    [].slice.call(document.querySelectorAll("pre.mermaid")).forEach(function(p){
+      p.insertAdjacentHTML("beforebegin",
+        '<p class="dim">Diagram not rendered: assets/mermaid.min.js is missing. Its source follows.</p>');
+    });
+  }
+})();
+</script>
+</body>
+</html>

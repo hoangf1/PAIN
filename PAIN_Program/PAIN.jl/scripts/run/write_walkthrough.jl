@@ -85,12 +85,13 @@ end
 f_tones = savefig(fig5, "interior_tones.png")
 
 # ---- the validation case the walk-through reads --------------------------------------------------------------
-const CASE_ID = "R172428_CODE"
+const CASE_ID = "R172428_ETAT2"   # a case with a verdict, held out (was R172428_CODE until 2026-12-10)
 case = PAIN.VALIDATION_CASES[CASE_ID]
 result = run_validation_case(CASE_ID)
 rec = recorded_case_errors()
 on_map = [id for id in PAIN.VALIDATION_CASE_ORDER if has_verdict(id; rec)]
 n_met = count(id -> rec[id].verdict == "met", on_map)
+n_off = length(PAIN._no_verdict_case_ids("total"; rec))   # as VALIDATION.md counts them
 
 f3(x) = @sprintf("%.1f", x)
 mode_rows = join(["| $(m.index) | $(@sprintf("%.1f", m.f_Hz)) | $(@sprintf("%.3f", m.M_r)) | $(m.M_axial) |"
@@ -105,7 +106,7 @@ md = """
 
 *Generated $(Dates.today()) by `PAIN.jl/scripts/run/write_walkthrough.jl`. Display only: every number below is what the
 code produces on the inputs named here, with no criterion attached. The checks that do carry a criterion are the
-registered cases of [`VALIDATION_GUIDELINE.md`](VALIDATION_GUIDELINE.md) §2.13.*
+registered cases of [`CASE_RECORDS.md`](CASE_RECORDS.md).*
 
 This page replaces the two Pluto notebooks of Phase 91 (retired 2026-10-30). It walks the pipeline stage by stage on
 NASA's fuselage test article — the article CR-3813 App. E and CR-172428 describe — and then reads one registered case
@@ -114,7 +115,7 @@ functions; to change them in a script, copy the call in part 1 below.
 
 ## Part 1 — the program, stage by stage
 
-The source here is ANOPP's printed free field (CR-3813 Table 8), the input of validation case `REPRO_18b`; the user
+The source here is ANOPP's printed free field (CR-3813 Table 8), the input of NASA's own run of this article (CR-3813 Fig. E-16); the user
 source is BEMT + F1A ([`METHODOLOGY.md`](METHODOLOGY.md) §2.3). The run:
 
 ```julia
@@ -180,8 +181,9 @@ the generalized force of the blocked pressure on mode r (Eq. 42), the coupling f
 ![Interior tones](figures/walkthrough/$(f_tones))
 
 Interior tones from this run: $(tone_line). NASA's printed prediction for the same case (Fig. E-16) is 79.0, 75.5,
-68.0 dB. The difference is not a verdict — `REPRO_18b` is the registered case that compares the two against a criterion
-fixed on 2026-10-20, and `VALIDATION_GUIDELINE.md` §2.14 says where the remaining gap is attributed.
+68.0 dB. The difference carries no verdict: away from the one line NASA measured, the field of that run is not printed
+(the grid extension fills it), so the case that compared the two, `REPRO_18b`, was unregistered in Phase 150e. The test
+article's comparisons with a verdict are CR-172428's runs; Part 2 reads one.
 
 ### 1.6 Things to try
 
@@ -197,19 +199,20 @@ fixed on 2026-10-20, and `VALIDATION_GUIDELINE.md` §2.14 says where the remaini
 Every check of this recreation is a registered *case*: fixed inputs, a reference, and a criterion written down, with
 its date, before the case was first run.
 
-**What carries a verdict.** A case may be *met* or *not met* only if it compares with an experiment (E), or checks
-that the code does exactly what PAIN did on PAIN's own inputs (P) (rule of 2026-10-29, `CLAUDE.md`). Everything else —
-hand checks, identities, other methods, diagnostics — runs and is recorded but carries no verdict. The validation map
-shows only the cases with a verdict; the rest are in [`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).
+**What carries a verdict.** A case may be *met* or *not met* only if it runs the code as it ships, every input it
+compares on is printed or measured, and it compares with a measurement (E) or with what NASA's program printed for
+NASA's own inputs (P) (rules of 2026-10-29 and 2026-11-09, `CLAUDE.md`). Everything else — hand checks, identities,
+other methods, diagnostics — runs and is recorded but carries no verdict. The coverage chart shows only the cases with
+a verdict; the rest are in [`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).
 
-From the recorded snapshot: **$(length(PAIN.VALIDATION_CASE_ORDER))** registered cases;
-**$(length(on_map))** on the map ($(n_met) met, $(length(on_map) - n_met) not met);
-$(length(PAIN.VALIDATION_CASE_ORDER) - length(on_map)) without a verdict.
+From the recorded snapshot: **$(length(on_map))** cases with a verdict ($(n_met) met, $(length(on_map) - n_met) not
+met) and $(n_off) without one.
 
 ### 2.1 Run one
 
-`$(CASE_ID)` runs NASA's own inputs for the test article (CR-172428 App. B) and compares with what NASA's program
-printed — a P case.
+`$(CASE_ID)` runs the code as it ships on NASA's own inputs for the test article, with the trim panel's loss factor
+at 2.0 (CR-172428 Table 6 and p. 85), and compares with what NASA's program printed for that run (Table 12) — a P
+case. No default of the code was read from this run, so it is held out.
 
 ```julia
 case   = VALIDATION_CASES["$(CASE_ID)"]
@@ -231,19 +234,20 @@ criterion.
 |---|---|---|---|---|
 $(case_rows)
 
-The same case's recorded figure, and every other case's, is in the **Validation cases** section of the website
+The same case's recorded figure, and every other case's, is on the **Validation** page of the website
 (`site/build_site.jl`), and on disk under `docs/validation_reports/figures/`.
 
 ### 2.3 A diagnostic
 
 A diagnostic re-runs a case with one thing changed, to test a possible cause of its miss. It carries no verdict, but
-its outcome is kept: `underlying_verdict` returns it. `R172428_CODE_DEFAULT` re-runs `$(CASE_ID)` with the code as it
-ships (Phase 96d). Diagnostics are listed, with what each one refuted, in
+its outcome is kept: `underlying_verdict` returns it. `R172428_CODE` runs the same test article in the program form
+CR-3813 prints, which is not the form that ships, so it carries no verdict (Phase 136a). Diagnostics are listed, with
+what each one refuted, in
 [`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).
 
 ### 2.4 Where to read more
 
-* [`VALIDATION_GUIDELINE.md`](VALIDATION_GUIDELINE.md) §2.13 — the record of every case: what it tests, why, and its
+* [`CASE_RECORDS.md`](CASE_RECORDS.md) — the record of every case: what it tests, why, and its
   recorded outcome.
 * [`VALIDATION_GUIDELINE.md`](VALIDATION_GUIDELINE.md) §2.14 — why each not-met case misses (classes M, A, I, N, D).
 * [`COMPLETED_PHASES.md`](COMPLETED_PHASES.md) — how each check was planned, with its criteria dated before the run.

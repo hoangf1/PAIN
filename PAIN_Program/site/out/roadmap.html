@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap — PAIN recreation</title>
+<script>(function(){
+  var t=null;
+  try{t=localStorage.getItem("pain-site-theme")}catch(e){}
+  if(t!=="dark"&&t!=="light"){
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  }
+  document.documentElement.setAttribute("data-theme",t);
+})();
+</script>
+<style>:root{
+  --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
+  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:250px; --bar:54px;
+}
+:root[data-theme="dark"]{
+  --bg:#11161c; --fg:#e6edf3; --dim:#9fb0c0; --line:#263039; --soft:#171d24; --soft2:#1d252e;
+  --accent:#6ea8ff; --met:#49c08a; --miss:#f08a7a; --code:#1a212a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em;
+  font-family:"Cascadia Mono",Consolas,monospace}
+pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:.85em}
+
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;min-height:var(--bar);
+  padding:.4rem clamp(.8rem,2vw,1.4rem);background:var(--bg);border-bottom:1px solid var(--line)}
+#topbar .brand{font-weight:700;font-size:1.02rem;color:var(--fg);white-space:nowrap}
+#pages{display:flex;flex-wrap:wrap;gap:.2rem;flex:1}
+#pages a{padding:.35rem .7rem;border-radius:6px;color:var(--fg);font-size:.92rem}
+#pages a:hover{background:var(--soft2);text-decoration:none}
+#pages a.on{background:var(--accent);color:#fff}
+#shell{display:flex;min-height:calc(100vh - var(--bar))}
+#outline{order:2;width:var(--sidebar);flex:0 0 var(--sidebar);border-left:1px solid var(--line);background:var(--soft);
+  position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:1.2rem 1rem 3rem}
+.side-title{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+#content{flex:1;min-width:0;padding:2.5rem clamp(1rem,4vw,3rem) 6rem;max-width:960px}
+.brand{font-weight:700;font-size:1.05rem;margin:0 0 .15rem}
+.brand small{display:block;font-weight:400;font-size:.76rem;color:var(--dim)}
+#navlist{list-style:none;margin:.5rem 0 0;padding:0;font-size:.9rem}
+#navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
+#navlist a:hover{background:var(--soft2);text-decoration:none}
+#navlist a.active{background:var(--accent);color:#fff}
+#navlist details > summary{list-style:none;display:flex;align-items:center;cursor:pointer}
+#navlist details > summary::-webkit-details-marker{display:none}
+#navlist details > summary::before{content:"\25B8";flex:0 0 1rem;font-size:.75rem;color:var(--dim);
+  transition:transform .15s;text-align:center}
+#navlist details[open] > summary::before{transform:rotate(90deg)}
+#navlist details > summary > a{flex:1}
+#navlist ul.sub{list-style:none;margin:.1rem 0 .4rem 1rem;padding:0 0 0 .4rem;border-left:1px solid var(--line);
+  font-size:.84rem}
+#navlist ul.sub a{padding:.2rem .5rem;color:var(--dim)}
+#navlist ul.sub a.active{color:#fff}
+#navlist > li > a{margin-left:1rem}
+#content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
+#content img{max-width:100%;height:auto}
+.prose img{cursor:zoom-in;border-radius:6px}
+#themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
+  border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
+#themebtn:hover{border-color:var(--accent);color:var(--accent)}
+
+h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
+.page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
+.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:calc(var(--bar) + 1rem)}
+.page-sub + .stage{border-top:0;margin-top:1rem;padding-top:0}
+.stage-title{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .25rem}
+.stage-lead{color:var(--dim);margin:.1rem 0 .5rem;max-width:62ch}
+.scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
+.scoreline .ok{color:var(--met);font-weight:600} .scoreline .miss{color:var(--miss);font-weight:600}
+.prose{max-width:74ch}
+.prose p{margin:.75rem 0}
+.prose ul{margin:.6rem 0;padding-left:1.3rem}
+.prose h1,.prose h2,.prose h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
+.intro{max-width:74ch}
+.note{background:var(--soft);border-left:3px solid var(--accent);padding:.75rem 1rem;border-radius:0 8px 8px 0;
+  font-size:.93rem;max-width:74ch}
+table{border-collapse:collapse;margin:1rem 0;font-size:.88rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft2);font-weight:650}
+tr:nth-child(even) td{background:var(--soft)}
+a.deadlink{color:var(--dim);text-decoration:underline dotted;cursor:help}
+a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6}
+
+.diagram{margin:1.4rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--soft);
+  overflow-x:auto}
+.diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
+.diagram pre.mermaid{background:none;padding:0;text-align:center}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
+  scroll-margin-top:calc(var(--bar) + 1rem)}
+.card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
+.grade{color:var(--dim);font-size:.73rem;margin-left:auto}
+.case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
+.chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
+.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
+a.chiplink{display:inline-block;margin:.1rem 0;font-family:"Cascadia Mono",Consolas,monospace;font-weight:600}
+a.chiplink:hover{text-decoration:none;background:var(--soft2)}
+.evidence-head{margin:0 0 .3rem;font-weight:700} .evidence{margin:.3rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0;max-width:74ch}
+.tile{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;background:var(--soft)}
+.tile .k{font-size:.8rem;color:var(--dim)} .tile .v{font-size:1.35rem;font-weight:700;line-height:1.3}
+.tile .s{font-size:.78rem;color:var(--dim)}
+.pagecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin:1rem 0}
+a.pagecard{display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--line);border-radius:12px;
+  padding:.9rem 1rem;background:var(--soft);color:var(--fg)}
+a.pagecard:hover{border-color:var(--accent);text-decoration:none}
+.pc-title{font-weight:700;font-size:1.05rem;color:var(--accent)} .pc-blurb{font-size:.92rem}
+.pc-secs{font-size:.78rem;color:var(--dim)}
+a.button{display:inline-block;padding:.5rem .9rem;border-radius:8px;border:1px solid var(--accent);font-weight:600}
+a.button:hover{background:var(--accent);color:#fff;text-decoration:none}
+.scroll{overflow-x:auto}
+table.threeway{display:table;font-size:.84rem}
+table.threeway td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.threeway td.in{color:var(--met)} table.threeway td.out{color:var(--miss);font-weight:600}
+td.where{font-size:.8rem} td.where-pain{color:var(--miss)} td.where-differs{color:var(--miss);font-weight:700}
+td.where-both{color:var(--met)}
+p.flag{border-left:3px solid var(--miss);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+ul.howto{max-width:74ch} ul.howto li{margin:.3rem 0}
+table.refs{display:table;max-width:74ch}
+.case-fig.wide img{max-width:100%}
+.prose.wide{max-width:none}
+.foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
+.case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}
+.case-fields dt{color:var(--dim);white-space:nowrap}
+.case-fields dd{margin:0}
+.case-fig{margin:.75rem 0 0}
+.case-fig img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
+.case-fig img:hover{border-color:var(--accent)}
+
+/* claims: a callout, broken at the author's own run-ins, collapsed when long */
+.claim{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  background:var(--soft);padding:.8rem 1rem;margin:1.2rem 0}
+.claim-lead{margin:0 0 .4rem;font-weight:700;font-size:.95rem;letter-spacing:.01em}
+.claim-body{position:relative}
+.claim-body p{margin:.55rem 0}
+.claim-body p:first-child{margin-top:0}
+.claim-body.collapsed{max-height:10.5em;overflow:hidden}
+.claim-body.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.2em;
+  background:linear-gradient(to bottom,transparent,var(--soft))}
+.claim-more{margin-top:.5rem;font-size:.82rem;background:none;border:0;padding:0;color:var(--accent);
+  cursor:pointer;font-family:inherit}
+.claim-more:hover{text-decoration:underline}
+
+/* equations */
+.math{overflow-x:auto;max-width:100%}
+mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden}
+
+/* lightbox */
+.diagram svg{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;z-index:999;background:rgba(10,14,20,.92);display:flex;align-items:center;
+  justify-content:center;padding:2.5rem;cursor:zoom-out}
+#lightbox[hidden]{display:none}
+#lb-stage{max-width:96vw;max-height:88vh;display:flex;align-items:center;justify-content:center}
+#lb-stage img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:6px}
+#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:var(--bg);border-radius:6px;padding:1rem}
+#lb-cap{position:absolute;bottom:1rem;left:0;right:0;text-align:center;color:#dfe6ee;font-size:.82rem;
+  padding:0 2rem}
+#lb-close{position:absolute;top:1rem;right:1.2rem;background:none;border:0;color:#dfe6ee;font-size:2rem;
+  line-height:1;cursor:pointer;padding:.2rem .5rem}
+#lb-close:hover{color:#fff}
+.dim{color:var(--dim)}
+.sources{font-size:.9rem}
+
+@media (max-width:900px){
+  #topbar{position:static;flex-wrap:wrap}
+  #shell{display:block}
+  #outline{order:0;position:static;width:auto;height:auto;border-left:0;border-bottom:1px solid var(--line)}
+  #content{padding:1.2rem 1rem 4rem}
+}
+@media print{#outline,#topbar{display:none}}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <a class="brand" href="index.html">PAIN recreated</a>
+  <nav id="pages" aria-label="Pages"><a href="index.html">Introduction</a>
+<a href="getting-started.html">Getting started</a>
+<a href="user-guide.html">User guide</a>
+<a href="methodology.html">Methodology</a>
+<a href="validation.html">Validation</a>
+<a href="roadmap.html" class="on" aria-current="page">Roadmap</a></nav>
+  <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+</header>
+<div id="shell">
+  <main id="content">
+<h1 class="page-title">Roadmap</h1><div class="page-sub"><p>Where the tool is headed and why. This is a living record: when a direction is decided, it is added here with its date. The work queue that agents follow is <code>IMPLEMENTATION_PLAN.md</code> §3, and the record of each finished phase is <code>COMPLETED_PHASES.md</code>; this page says where the tool is going, not how each step was done.</p>
+</div><section class="stage" id="where-it-stands">
+  <header class="stage-head"><h2 class="stage-title">Where it stands (2026-12-10)</h2></header>
+  <div class="prose wide"><ul>
+<li><p><strong>Against NASA&#39;s PAIN:</strong> 9 of the 10 cases that compare with what NASA&#39;s program printed are met. The one not met is the cabin modes of two more aircraft &#40;<code>CYL2D_PRINTED</code>&#41;: every frequency is 0.30–0.31 &#37; low, one common factor that an input NASA did not print would give.</p>
+</li>
+<li><p><strong>Against measurement:</strong> 5 of the 9 cases that compare with measured data are met. Of the 4 not met, two are misses that PAIN&#39;s own printed prediction &#40;or a higher-fidelity method&#41; makes too, one is a property of PAIN&#39;s noise-reduction equation, and one &#40;propeller loads&#41; comes partly from the blade-section drag this recreation computes &#40;about half the torque gap&#41;.</p>
+</li>
+<li><p><strong>Real aircraft:</strong> the Commander 695A and the ATR 72-500 run end to end, with no verdict, because inputs such as the blade shape and the fuselage structure are not published.</p>
+</li>
+<li><p>No phase or issue is open.</p>
+</li>
+</ul>
+</div>
+</section>
+
+<section class="stage" id="next-and-why">
+  <header class="stage-head"><h2 class="stage-title">Next, and why</h2></header>
+  <div class="prose wide"><table><tr><th align="right">Item</th><th align="right">Why</th><th align="right">State</th></tr><tr><td align="right">Step-by-step equations on the website, each with its source</td><td align="right">A reader should be able to follow every stage from the equations, not only from the code</td><td align="right">Planned &#40;2026-12-10&#41;; each stage shows one key equation so far</td></tr><tr><td align="right">A three-way view of every comparison that NASA printed a prediction for</td><td align="right">Being close to NASA&#39;s PAIN does not show the tool is right; putting the tool, NASA&#39;s PAIN and the measurement side by side shows whether a miss is the recreation&#39;s or PAIN&#39;s</td><td align="right">On the Validation page for CR-172428&#39;s test article &#40;2026-12-10&#41;; other sources are added when they print all three</td></tr></table>
+</div>
+</section>
+
+<section class="stage" id="open-questions-for-the-author">
+  <header class="stage-head"><h2 class="stage-title">Open questions for the author</h2></header>
+  <div class="prose wide"><table><tr><th align="right">Question</th><th align="right">What it would give</th><th align="right">What it would not</th></tr><tr><td align="right">A finite-element model of NASA&#39;s test cylinder &#40;for example in an open-source code&#41;</td><td align="right">A second model to locate where a miss arises, as a diagnostic</td><td align="right">A verdict: agreement between two models is verification, not validation</td></tr></table>
+</div>
+</section>
+
+<section class="stage" id="decided-not-to-do-and-why">
+  <header class="stage-head"><h2 class="stage-title">Decided not to do, and why</h2></header>
+  <div class="prose wide"><table><tr><th align="right">Decision</th><th align="right">Date</th><th align="right">Why</th></tr><tr><td align="right">No cabin windows in PAIN</td><td align="right">2026-12-07</td><td align="right">PAIN&#39;s cabin is a cylinder with a floor; windows are stated as a limitation only</td></tr><tr><td align="right">No more search for the Commander 695 blade data</td><td align="right">2026-11-30</td><td align="right">The author found the data impossible to get</td></tr><tr><td align="right">The CRJ 900 data of Lee et al. &#40;2023&#41; are not used</td><td align="right">2026-11-30</td><td align="right">It is a turbofan aircraft; PAIN is for propeller tones</td></tr><tr><td align="right">The Cabin_Noise tool removed</td><td align="right">2026-11-30</td><td align="right">At the author&#39;s request; it is in the git history before that date</td></tr><tr><td align="right">A statistical energy model &#40;pyva&#41; is set aside after discussion</td><td align="right">2026-12-10</td><td align="right">It applies above the fuselage ring frequency &#40;about 600 Hz&#41;, far above the tones that carry PAIN&#39;s prediction &#40;98–295 Hz for the ATR&#41;, and a comparison with another model is verification only</td></tr><tr><td align="right">The Commander 695A flight data are not used as a case with a verdict</td><td align="right">2026-10-30</td><td align="right">Its cabin is rectangular, which PAIN&#39;s cylinder with a floor cannot represent, and only one outside point per side was measured</td></tr><tr><td align="right">No maker&#39;s propeller geometry &#40;Hartzell&#41;</td><td align="right">2026-10-29</td><td align="right">Proprietary, and aircraft predictions are outside what a verdict can cover</td></tr><tr><td align="right">No tuning to make a case pass</td><td align="right">standing rule</td><td align="right">A value fitted to the data it is compared with makes the result calibrated, never a pass</td></tr></table>
+</div>
+</section>
+
+<section class="stage" id="history">
+  <header class="stage-head"><h2 class="stage-title">History</h2></header>
+  <div class="prose wide"><table><tr><th align="right">Date</th><th align="right">Milestone</th></tr><tr><td align="right">2026-10-20</td><td align="right">Blocking, cabin modes, structural modes, trim and Eq. &#40;8&#41; run end to end on NASA&#39;s test article</td></tr><tr><td align="right">2026-10-21</td><td align="right">The propeller source &#40;CCBlade blade loads and F1A sound&#41; at all 160 skin points</td></tr><tr><td align="right">2026-10-23</td><td align="right">NASA&#39;s own validation of the test article &#40;CR-172428&#41; reproduced; every block checked on its own</td></tr><tr><td align="right">2026-10-29</td><td align="right">The verdict rule: only a comparison with measurement or with what NASA&#39;s program printed can pass or fail</td></tr><tr><td align="right">2026-10-30</td><td align="right">The walk-through and the first methodology website; NASA&#39;s flight aircraft decks run</td></tr><tr><td align="right">2026-11-03</td><td align="right">The Commander 695A run end to end against its flight measurements &#40;no verdict&#41;</td></tr><tr><td align="right">2026-11-10</td><td align="right">The coverage chart; a program form that does not ship carries no verdict</td></tr><tr><td align="right">2026-11-15</td><td align="right">NASA&#39;s printed flight run 10 &#40;Merlin IVC, both propellers&#41; reproduced</td></tr><tr><td align="right">2026-11-30</td><td align="right">The ATR 72-500 example case</td></tr><tr><td align="right">2026-12-01</td><td align="right">Result labels: calibrated, fixed using its own data, criteria set after results</td></tr><tr><td align="right">2026-12-10</td><td align="right">The website published on GitHub Pages and split into six pages</td></tr></table>
+</div>
+</section>
+
+  <footer class="foot dim">Built 2026-12-10 by <code>site/build_site.jl</code> from the
+  documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
+  recorded snapshot, and the text is lifted from the documents.</footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <p class="side-title">On this page</p>
+    <ul id="navlist">
+<li><a href="#where-it-stands">Where it stands (2026-12-10)</a></li>
+<li><a href="#next-and-why">Next, and why</a></li>
+<li><a href="#open-questions-for-the-author">Open questions for the author</a></li>
+<li><a href="#decided-not-to-do-and-why">Decided not to do, and why</a></li>
+<li><a href="#history">History</a></li>
+    </ul>
+  </nav>
+</div>
+<div id="lightbox" hidden>
+  <button id="lb-close" type="button" aria-label="close">&times;</button>
+  <div id="lb-stage"></div>
+  <div id="lb-cap"></div>
+</div>
+<script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id="MathJax-script" src="assets/mathjax-tex-svg.js"></script>
+<script src="assets/mermaid.min.js"></script>
+
+<script>(function(){
+  var root=document.documentElement, btn=document.getElementById("themebtn");
+  function isDark(){return root.getAttribute("data-theme")==="dark";}
+  // The button names the mode it switches to.
+  function label(){
+    btn.textContent=isDark()?"☀ Light mode":"☾ Dark mode";
+    btn.setAttribute("aria-pressed",isDark()?"true":"false");
+  }
+  // The diagrams are drawn once per theme: keep each one's source so it can be redrawn in the other colours.
+  var diagrams=[].slice.call(document.querySelectorAll("pre.mermaid"));
+  diagrams.forEach(function(p){p.setAttribute("data-src",p.textContent);});
+  function drawDiagrams(){
+    if(!window.mermaid) return Promise.resolve();
+    diagrams.forEach(function(p){
+      p.removeAttribute("data-processed"); p.textContent=p.getAttribute("data-src");
+    });
+    window.mermaid.initialize({startOnLoad:false,theme:isDark()?"dark":"default",securityLevel:"loose",
+                               flowchart:{useMaxWidth:true}});
+    return window.mermaid.run({nodes:diagrams}).catch(function(e){console.error(e);});
+  }
+  function setTheme(t,remember){
+    root.setAttribute("data-theme",t);
+    if(remember){try{localStorage.setItem("pain-site-theme",t)}catch(e){}}
+    label(); drawDiagrams();
+  }
+  label();
+  btn.onclick=function(){setTheme(isDark()?"light":"dark",true);};
+  // Without a choice of their own, the page follows the computer when its setting changes.
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme: dark)");
+    var follow=function(e){
+      var saved=null; try{saved=localStorage.getItem("pain-site-theme")}catch(x){}
+      if(!saved) setTheme(e.matches?"dark":"light",false);
+    };
+    if(mq.addEventListener) mq.addEventListener("change",follow); else if(mq.addListener) mq.addListener(follow);
+  }
+
+  var links={},targets=[];
+  [].slice.call(document.querySelectorAll("#navlist a")).forEach(function(a){
+    var id=a.getAttribute("href").slice(1); links[id]=a;
+    var el=document.getElementById(id); if(el) targets.push(el);
+  });
+  var current=null;
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var a=links[en.target.id]; if(!a||a===current) return;
+      if(current) current.classList.remove("active");
+      a.classList.add("active"); current=a;
+      var d=a.closest("details"); if(d&&!d.open) d.open=true;
+    });
+  },{rootMargin:"0px 0px -75% 0px",threshold:0});
+  targets.forEach(function(t){obs.observe(t);});
+
+  // Figures load lazily and diagrams render asynchronously, so the page grows after the browser has jumped to
+  // #hash. Land on the target again once both have settled.
+  function reanchor(){
+    if(!location.hash) return;
+    var el=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(el) el.scrollIntoView({behavior:"auto",block:"start"});
+  }
+  window.addEventListener("load",function(){setTimeout(reanchor,0);});
+  window.addEventListener("hashchange",function(){setTimeout(reanchor,0);});
+
+  // Long claims collapse; the button only appears when there is something hidden.
+  [].slice.call(document.querySelectorAll(".claim-body")).forEach(function(b){
+    if(b.scrollHeight<=b.clientHeight+8 && b.scrollHeight<190) return;
+    b.classList.add("collapsed");
+    var btn=document.createElement("button");
+    btn.className="claim-more"; btn.type="button"; btn.textContent="Show the whole claim";
+    btn.onclick=function(){
+      var open=b.classList.toggle("collapsed");
+      btn.textContent=open?"Show the whole claim":"Show less";
+    };
+    b.parentNode.appendChild(btn);
+  });
+
+  // Click a figure or a diagram to fill the window with it.
+  var lb=document.getElementById("lightbox"),
+      stage=document.getElementById("lb-stage"),
+      cap=document.getElementById("lb-cap");
+  function openLb(node,caption){
+    stage.innerHTML=""; stage.appendChild(node);
+    cap.textContent=caption||"";
+    lb.hidden=false; document.body.style.overflow="hidden";
+  }
+  function closeLb(){lb.hidden=true; stage.innerHTML=""; document.body.style.overflow="";}
+  lb.addEventListener("click",closeLb);
+  document.getElementById("lb-close").addEventListener("click",closeLb);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
+  document.addEventListener("click",function(e){
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    if(img){
+      var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
+      var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";
+      openLb(big, t?t.textContent:img.alt);
+      return;
+    }
+    var fig=e.target.closest&&e.target.closest(".diagram");
+    if(fig&&fig.querySelector("svg")){
+      var clone=fig.querySelector("svg").cloneNode(true);
+      clone.removeAttribute("style"); clone.setAttribute("width","100%");
+      var fc=fig.querySelector("figcaption");
+      openLb(clone, fc?fc.textContent:"");
+    }
+  });
+
+  if(window.mermaid){
+    drawDiagrams().then(reanchor);
+  } else {
+    [].slice.call(document.querySelectorAll("pre.mermaid")).forEach(function(p){
+      p.insertAdjacentHTML("beforebegin",
+        '<p class="dim">Diagram not rendered: assets/mermaid.min.js is missing. Its source follows.</p>');
+    });
+  }
+})();
+</script>
+</body>
+</html>

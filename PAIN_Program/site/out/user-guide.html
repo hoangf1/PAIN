@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User guide — PAIN recreation</title>
+<script>(function(){
+  var t=null;
+  try{t=localStorage.getItem("pain-site-theme")}catch(e){}
+  if(t!=="dark"&&t!=="light"){
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  }
+  document.documentElement.setAttribute("data-theme",t);
+})();
+</script>
+<style>:root{
+  --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
+  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:250px; --bar:54px;
+}
+:root[data-theme="dark"]{
+  --bg:#11161c; --fg:#e6edf3; --dim:#9fb0c0; --line:#263039; --soft:#171d24; --soft2:#1d252e;
+  --accent:#6ea8ff; --met:#49c08a; --miss:#f08a7a; --code:#1a212a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em;
+  font-family:"Cascadia Mono",Consolas,monospace}
+pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:.85em}
+
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;min-height:var(--bar);
+  padding:.4rem clamp(.8rem,2vw,1.4rem);background:var(--bg);border-bottom:1px solid var(--line)}
+#topbar .brand{font-weight:700;font-size:1.02rem;color:var(--fg);white-space:nowrap}
+#pages{display:flex;flex-wrap:wrap;gap:.2rem;flex:1}
+#pages a{padding:.35rem .7rem;border-radius:6px;color:var(--fg);font-size:.92rem}
+#pages a:hover{background:var(--soft2);text-decoration:none}
+#pages a.on{background:var(--accent);color:#fff}
+#shell{display:flex;min-height:calc(100vh - var(--bar))}
+#outline{order:2;width:var(--sidebar);flex:0 0 var(--sidebar);border-left:1px solid var(--line);background:var(--soft);
+  position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:1.2rem 1rem 3rem}
+.side-title{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+#content{flex:1;min-width:0;padding:2.5rem clamp(1rem,4vw,3rem) 6rem;max-width:960px}
+.brand{font-weight:700;font-size:1.05rem;margin:0 0 .15rem}
+.brand small{display:block;font-weight:400;font-size:.76rem;color:var(--dim)}
+#navlist{list-style:none;margin:.5rem 0 0;padding:0;font-size:.9rem}
+#navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
+#navlist a:hover{background:var(--soft2);text-decoration:none}
+#navlist a.active{background:var(--accent);color:#fff}
+#navlist details > summary{list-style:none;display:flex;align-items:center;cursor:pointer}
+#navlist details > summary::-webkit-details-marker{display:none}
+#navlist details > summary::before{content:"\25B8";flex:0 0 1rem;font-size:.75rem;color:var(--dim);
+  transition:transform .15s;text-align:center}
+#navlist details[open] > summary::before{transform:rotate(90deg)}
+#navlist details > summary > a{flex:1}
+#navlist ul.sub{list-style:none;margin:.1rem 0 .4rem 1rem;padding:0 0 0 .4rem;border-left:1px solid var(--line);
+  font-size:.84rem}
+#navlist ul.sub a{padding:.2rem .5rem;color:var(--dim)}
+#navlist ul.sub a.active{color:#fff}
+#navlist > li > a{margin-left:1rem}
+#content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
+#content img{max-width:100%;height:auto}
+.prose img{cursor:zoom-in;border-radius:6px}
+#themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
+  border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
+#themebtn:hover{border-color:var(--accent);color:var(--accent)}
+
+h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
+.page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
+.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:calc(var(--bar) + 1rem)}
+.page-sub + .stage{border-top:0;margin-top:1rem;padding-top:0}
+.stage-title{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .25rem}
+.stage-lead{color:var(--dim);margin:.1rem 0 .5rem;max-width:62ch}
+.scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
+.scoreline .ok{color:var(--met);font-weight:600} .scoreline .miss{color:var(--miss);font-weight:600}
+.prose{max-width:74ch}
+.prose p{margin:.75rem 0}
+.prose ul{margin:.6rem 0;padding-left:1.3rem}
+.prose h1,.prose h2,.prose h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
+.intro{max-width:74ch}
+.note{background:var(--soft);border-left:3px solid var(--accent);padding:.75rem 1rem;border-radius:0 8px 8px 0;
+  font-size:.93rem;max-width:74ch}
+table{border-collapse:collapse;margin:1rem 0;font-size:.88rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft2);font-weight:650}
+tr:nth-child(even) td{background:var(--soft)}
+a.deadlink{color:var(--dim);text-decoration:underline dotted;cursor:help}
+a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6}
+
+.diagram{margin:1.4rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--soft);
+  overflow-x:auto}
+.diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
+.diagram pre.mermaid{background:none;padding:0;text-align:center}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
+  scroll-margin-top:calc(var(--bar) + 1rem)}
+.card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
+.grade{color:var(--dim);font-size:.73rem;margin-left:auto}
+.case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
+.chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
+.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
+a.chiplink{display:inline-block;margin:.1rem 0;font-family:"Cascadia Mono",Consolas,monospace;font-weight:600}
+a.chiplink:hover{text-decoration:none;background:var(--soft2)}
+.evidence-head{margin:0 0 .3rem;font-weight:700} .evidence{margin:.3rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0;max-width:74ch}
+.tile{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;background:var(--soft)}
+.tile .k{font-size:.8rem;color:var(--dim)} .tile .v{font-size:1.35rem;font-weight:700;line-height:1.3}
+.tile .s{font-size:.78rem;color:var(--dim)}
+.pagecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin:1rem 0}
+a.pagecard{display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--line);border-radius:12px;
+  padding:.9rem 1rem;background:var(--soft);color:var(--fg)}
+a.pagecard:hover{border-color:var(--accent);text-decoration:none}
+.pc-title{font-weight:700;font-size:1.05rem;color:var(--accent)} .pc-blurb{font-size:.92rem}
+.pc-secs{font-size:.78rem;color:var(--dim)}
+a.button{display:inline-block;padding:.5rem .9rem;border-radius:8px;border:1px solid var(--accent);font-weight:600}
+a.button:hover{background:var(--accent);color:#fff;text-decoration:none}
+.scroll{overflow-x:auto}
+table.threeway{display:table;font-size:.84rem}
+table.threeway td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.threeway td.in{color:var(--met)} table.threeway td.out{color:var(--miss);font-weight:600}
+td.where{font-size:.8rem} td.where-pain{color:var(--miss)} td.where-differs{color:var(--miss);font-weight:700}
+td.where-both{color:var(--met)}
+p.flag{border-left:3px solid var(--miss);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+ul.howto{max-width:74ch} ul.howto li{margin:.3rem 0}
+table.refs{display:table;max-width:74ch}
+.case-fig.wide img{max-width:100%}
+.prose.wide{max-width:none}
+.foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
+.case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}
+.case-fields dt{color:var(--dim);white-space:nowrap}
+.case-fields dd{margin:0}
+.case-fig{margin:.75rem 0 0}
+.case-fig img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
+.case-fig img:hover{border-color:var(--accent)}
+
+/* claims: a callout, broken at the author's own run-ins, collapsed when long */
+.claim{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  background:var(--soft);padding:.8rem 1rem;margin:1.2rem 0}
+.claim-lead{margin:0 0 .4rem;font-weight:700;font-size:.95rem;letter-spacing:.01em}
+.claim-body{position:relative}
+.claim-body p{margin:.55rem 0}
+.claim-body p:first-child{margin-top:0}
+.claim-body.collapsed{max-height:10.5em;overflow:hidden}
+.claim-body.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.2em;
+  background:linear-gradient(to bottom,transparent,var(--soft))}
+.claim-more{margin-top:.5rem;font-size:.82rem;background:none;border:0;padding:0;color:var(--accent);
+  cursor:pointer;font-family:inherit}
+.claim-more:hover{text-decoration:underline}
+
+/* equations */
+.math{overflow-x:auto;max-width:100%}
+mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden}
+
+/* lightbox */
+.diagram svg{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;z-index:999;background:rgba(10,14,20,.92);display:flex;align-items:center;
+  justify-content:center;padding:2.5rem;cursor:zoom-out}
+#lightbox[hidden]{display:none}
+#lb-stage{max-width:96vw;max-height:88vh;display:flex;align-items:center;justify-content:center}
+#lb-stage img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:6px}
+#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:var(--bg);border-radius:6px;padding:1rem}
+#lb-cap{position:absolute;bottom:1rem;left:0;right:0;text-align:center;color:#dfe6ee;font-size:.82rem;
+  padding:0 2rem}
+#lb-close{position:absolute;top:1rem;right:1.2rem;background:none;border:0;color:#dfe6ee;font-size:2rem;
+  line-height:1;cursor:pointer;padding:.2rem .5rem}
+#lb-close:hover{color:#fff}
+.dim{color:var(--dim)}
+.sources{font-size:.9rem}
+
+@media (max-width:900px){
+  #topbar{position:static;flex-wrap:wrap}
+  #shell{display:block}
+  #outline{order:0;position:static;width:auto;height:auto;border-left:0;border-bottom:1px solid var(--line)}
+  #content{padding:1.2rem 1rem 4rem}
+}
+@media print{#outline,#topbar{display:none}}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <a class="brand" href="index.html">PAIN recreated</a>
+  <nav id="pages" aria-label="Pages"><a href="index.html">Introduction</a>
+<a href="getting-started.html">Getting started</a>
+<a href="user-guide.html" class="on" aria-current="page">User guide</a>
+<a href="methodology.html">Methodology</a>
+<a href="validation.html">Validation</a>
+<a href="roadmap.html">Roadmap</a></nav>
+  <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+</header>
+<div id="shell">
+  <main id="content">
+<h1 class="page-title">User guide</h1><div class="page-sub">Example runs, from the inputs to what comes out.</div><section class="stage" id="test-article">
+  <header class="stage-head"><h2 class="stage-title">Running NASA's test article</h2><p class="stage-lead">One run of the program, stage by stage, with what each stage produces.</p></header>
+  <p>The source here is ANOPP&#39;s printed free field &#40;CR-3813 Table 8&#41;, the input of NASA&#39;s own run of this article &#40;CR-3813 Fig. E-16&#41;; the user source is BEMT &#43; F1A &#40;<a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/METHODOLOGY.md" class="filelink" target="_blank" rel="noopener"><code>METHODOLOGY.md</code></a> §2.3&#41;. The run:</p>
+<pre><code class="language-julia">trim &#61; phase3_trim&#40;; η_lining &#61; 0.5&#41;
+res  &#61; run_pain_pipeline&#40;; source &#61; :e11, e11_amp_csv &#61; PAIN.default_e11_paths&#40;&#41;.anopp_spl,
+                           n_harmonics &#61; 3, bpf_Hz &#61; 200.0, blocking &#61; R1,
+                           sidewall_trim_stack &#61; trim.sidewall, end_trim_stack &#61; trim.ends, mech &#61; trim.mech&#41;</code></pre>
+<p><code>bpf_Hz</code> is the blade-passage frequency &#40;200 Hz for the test article at 4000 rpm with 3 blades&#41;. <code>blocking</code> is <code>R1</code>, Eq. &#40;43&#41; as printed, or <code>R2</code>, CR-172428&#39;s revision &#40;0.8 × R1, never below free field&#41;. <code>η_T</code> is the trim&#39;s loss factor &#40;Phase III trim; 0.5 is NASA&#39;s value for E-16&#41;. This run gives 160 grid points, 32 structural modes and 20 cabin cross-section modes.</p>
+<h3 id="test-article-11-the-grid-user-manual-fig-3">1.1 The grid &#40;User Manual Fig. 3&#41;</h3>
+<p>PAIN samples the exterior pressure at 160 points on the upper quarter of the fuselage near the propeller: 16 axial stations k by 10 circumferential lines ℓ. <code>z</code> is the axial position, θ the angle from the bottom of the fuselage; the dashed line is the propeller plane.</p>
+<p><img loading="lazy" src="assets/img/docs_figures_walkthrough_grid_160.png" alt="The 160-point grid" /></p>
+<h3 id="test-article-12-blocking-eq-43">1.2 Blocking, Eq. &#40;43&#41;</h3>
+<p>The fuselage reflects the incoming sound, so the pressure on the skin is higher than in free space. PAIN multiplies the free-field amplitude by F&#40;γ&#41; &#61; 10^&#40;0.3 − 0.000224 e^&#40;0.08γ&#41;&#41;, with γ the angle between the line from the propeller hub and the skin normal &#40;CR-3813 p. 31&#41;. At normal incidence F &#61; 2 &#40;&#43;6 dB&#41;; at γ &#61; 90° F &#61; 1. The right panel shows where this grid&#39;s 160 points fall on that curve: γ runs from 0.0° to 117.8° here, and 64 of the 160 points sit past 90°, where the printed Eq. &#40;43&#41; keeps falling and so attenuates rather than reflects. The code applies the equation as printed, with no clamp at 90°; R2 alone is floored at F &#61; 1.</p>
+<p><img loading="lazy" src="assets/img/docs_figures_walkthrough_blocking_eq43.png" alt="Eq. &#40;43&#41; and the grid&#39;s incidence angles" /></p>
+<h3 id="test-article-13-blocked-pressure-on-the-grid">1.3 Blocked pressure on the grid</h3>
+<p>What PAIN hands to the cabin chain: the free field times F&#40;γ&#41;, in dB re 20 μPa &#40;rms&#41;. One panel per harmonic; rows are axial stations, columns circumferential lines.</p>
+<p><img loading="lazy" src="assets/img/docs_figures_walkthrough_blocked_pressure.png" alt="Blocked pressure per harmonic" /></p>
+<h3 id="test-article-14-modes">1.4 Modes</h3>
+<p><strong>Structural modes</strong> come from NASA&#39;s Table D-1 &#40;MRP&#39;s output for the test article, CR-3813 App. D&#41;: frequency, generalized mass M_r, and the number of axial half-waves M. <strong>Cabin modes</strong> come from CYL2D &#40;App. C&#41;: each cross-section mode i combined with q axial half-waves, f² &#61; f_i² &#43; &#40;q c₀ / 2L_c&#41;². The first twelve structural modes:</p>
+<table><tr><th align="right">structural mode</th><th align="right">f &#40;Hz&#41;</th><th align="right">M_r &#40;kg&#41;</th><th align="right">M</th></tr><tr><td align="right">1</td><td align="right">188.5</td><td align="right">1.139</td><td align="right">1</td></tr><tr><td align="right">2</td><td align="right">208.2</td><td align="right">1.126</td><td align="right">1</td></tr><tr><td align="right">3</td><td align="right">217.9</td><td align="right">1.062</td><td align="right">2</td></tr><tr><td align="right">4</td><td align="right">231.0</td><td align="right">1.054</td><td align="right">2</td></tr><tr><td align="right">5</td><td align="right">293.2</td><td align="right">1.055</td><td align="right">3</td></tr><tr><td align="right">6</td><td align="right">301.9</td><td align="right">3.356</td><td align="right">1</td></tr><tr><td align="right">7</td><td align="right">303.7</td><td align="right">1.040</td><td align="right">3</td></tr><tr><td align="right">8</td><td align="right">318.7</td><td align="right">5.336</td><td align="right">1</td></tr><tr><td align="right">9</td><td align="right">346.7</td><td align="right">3.076</td><td align="right">1</td></tr><tr><td align="right">10</td><td align="right">434.3</td><td align="right">1.053</td><td align="right">4</td></tr><tr><td align="right">11</td><td align="right">441.8</td><td align="right">1.033</td><td align="right">4</td></tr><tr><td align="right">12</td><td align="right">470.5</td><td align="right">2.275</td><td align="right">2</td></tr></table>
+<p><img loading="lazy" src="assets/img/docs_figures_walkthrough_mode_frequencies.png" alt="Structural and cabin mode frequencies" /></p>
+<p>A tone that lands near a structural <em>and</em> a cabin mode that couple well is transmitted strongly; that is what Eq. &#40;8&#41; sums.</p>
+<h3 id="test-article-15-tones-inside-the-cabin-eq-8">1.5 Tones inside the cabin, Eq. &#40;8&#41;</h3>
+<p>Eq. &#40;8&#41; sums, over every structural mode r and cabin mode n, the power the skin&#39;s mode r feeds into the cabin&#39;s mode n: the generalized force of the blocked pressure on mode r &#40;Eq. 42&#41;, the coupling f′&#40;n, r&#41; between the two shapes &#40;Eq. 52&#41;, and both modes&#39; resonance and damping. The result is the space-averaged mean-square pressure in the cabin.</p>
+<p><img loading="lazy" src="assets/img/docs_figures_walkthrough_interior_tones.png" alt="Interior tones" /></p>
+<p>Interior tones from this run: H1 88.6 dB, H2 79.9 dB, H3 78.8 dB. NASA&#39;s printed prediction for the same case &#40;Fig. E-16&#41; is 79.0, 75.5, 68.0 dB. The difference carries no verdict: away from the one line NASA measured, the field of that run is not printed &#40;the grid extension fills it&#41;, so the case that compared the two, <code>REPRO_18b</code>, was unregistered in Phase 150e. The test article&#39;s comparisons with a verdict are CR-172428&#39;s runs; Part 2 reads one.</p>
+<h3 id="test-article-16-things-to-try">1.6 Things to try</h3>
+<ul>
+<li><p><code>blocking &#61; R2</code> instead of <code>R1</code>: R2 is 0.8 × R1 and never below free field, so every blocked level drops and the tones follow.</p>
+</li>
+<li><p><code>η_lining &#61; 1.0</code> &#40;the trim of Fig. E-18&#39;s case&#41;: the trim absorbs more, so the higher harmonics fall while H1, controlled by a different mode pair, can rise.</p>
+</li>
+<li><p>A different <code>n_harmonics</code> or <code>bpf_Hz</code>: the tone lines in §1.4 move across the mode set, which is what makes a tone loud or quiet.</p>
+</li>
+</ul>
+
+</section>
+
+<section class="stage" id="window">
+  <header class="stage-head"><h2 class="stage-title">The program window</h2><p class="stage-lead">Every input as a field, the validation cases, NASA's printed tables and the coverage chart.</p></header>
+  <pre><code class="language-powershell">julia --project&#61;. scripts/run_gui.jl</code></pre>
+<p>The launcher does not install packages: Step 2 does that, and needs re-running after a pull that changes <code>Manifest.toml</code> &#40;otherwise <code>using PAIN</code> stops with a missing-package error&#41;. The window takes about 15–30 s to open, depending on how busy the machine is. The first plot in a session waits about 5 s more while the plotting package loads.</p>
+<p>Five tabs. Cases are read-only: fixed inputs and criteria, not a calibration tool &#40;CLAUDE.md&#41;.</p>
+<table><tr><th align="right">Tab</th><th align="right">What it does</th></tr><tr><td align="right">Run</td><td align="right">Every input as a field, in groups &#40;propeller, flight, placement, cabin, structure, damping, bands, and the numerical constants&#41;; <strong>Open</strong> / <strong>Save</strong> a project file, <strong>Defaults</strong> for the built-in project. List of inputs: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/INPUTS_AND_SETTINGS.md" class="filelink" target="_blank" rel="noopener"><code>docs/INPUTS_AND_SETTINGS.md</code></a>.</td></tr><tr><td align="right">Validation</td><td align="right">Pick a case, <strong>Run</strong> it &#40;or <strong>Run all</strong>&#41;: the comparison plot with its error panel, the fixed criterion and the verdict. Figures go to <code>docs/validation_reports/figures/&lt;folder&gt;/&lt;case&gt;.png</code>.</td></tr><tr><td align="right">Printed outputs</td><td align="right">NASA&#39;s printed tables beside this code&#39;s numbers &#40;read-only&#41;.</td></tr><tr><td align="right">Cabin modes</td><td align="right">The cabin&#39;s acoustic modes, animated &#40;mode, axial order, play, pause, speed&#41;; <strong>Open in new window</strong> plays the selected mode in a window of its own &#40;GLMakie&#41;. Display only: no criterion, no verdict.</td></tr><tr><td align="right">Coverage</td><td align="right">One row per case over the program stages it runs, coloured by what it is compared with; by default only the cases with a verdict. Click a row to open the case.</td></tr></table>
+<p>The block validation map tab was retired in Phase 147 &#40;2026-11-10&#41;; the Coverage tab is the one chart. Case texts come from <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener"><code>CASE_RECORDS.md</code></a>.</p>
+<p><strong>Run-status box &#40;phase 114&#41;.</strong> Every Run button has one above its results, so you never have to guess whether what you are looking at was just computed:</p>
+<table><tr><th align="right">Pill</th><th align="right">What it means</th></tr><tr><td align="right"><strong>READY</strong></td><td align="right">Nothing has been run in this session yet.</td></tr><tr><td align="right"><strong>RECORDED</strong></td><td align="right">What is on screen was read from disk — recorded earlier, not run now. The log gives the recorded date and result.</td></tr><tr><td align="right"><strong>GENERATING</strong></td><td align="right">The run is happening. Each step appears in the log as it finishes, with a spinner beside the pill.</td></tr><tr><td align="right"><strong>FRESH</strong></td><td align="right">Computed in this session, from the inputs now on screen.</td></tr><tr><td align="right"><strong>STALE</strong></td><td align="right">Computed in this session, but an input has changed since, so what you see is out of date. Press Run again.</td></tr><tr><td align="right"><strong>ERROR</strong></td><td align="right">The run stopped; the reason is the last line of the log.</td></tr></table>
+<p><strong>Show log</strong> expands the verbose record of the run — timestamped lines for each stage &#40;criterion, the computation, the verdict, the figure, how long it took&#41;. It opens by itself while a run is in progress. The pill comes from Julia &#40;<code>run_state</code>, <code>val_state</code>, <code>po_state</code>, <code>cm_state</code>&#41;; STALE is decided in QML by comparing the inputs now on screen with the ones the run used, so changing a field after a run flags it immediately.</p>
+
+</section>
+
+<section class="stage" id="inputs">
+  <header class="stage-head"><h2 class="stage-title">Every input and its source</h2><p class="stage-lead">Each input of the program, its default, and where that value comes from.</p></header>
+  <p>One row per input of the window and the project file, in the window&#39;s order, with the broadband settings that are not window fields at the end. <strong>Default</strong> is the code&#39;s value when a project does not give one &#40;the built-in project above sets some of them for itself&#41;. <strong>Source of the default</strong> says where that value comes from: a report with its equation, page or card; <em>this recreation&#39;s choice</em>, with the phase that made it where there is one; or <em>no source recorded</em>. A value from Cabin_Noise is not a published source. The inputs of the ATR 72-500 example are cited on its own page, and each validation case&#39;s inputs in its record &#40;<code>CASE_RECORDS.md</code>, <strong>Source</strong>&#41;.</p>
+<table><tr><th align="right">Group</th><th align="right">Input</th><th align="right">Unit</th><th align="right">Default</th><th align="right">Source of the default</th></tr><tr><td align="right">Run</td><td align="right">Blocking variant</td><td align="right"></td><td align="right">R2</td><td align="right">CR-172428 §5.3.2 &#40;R2&#41;; CR-3813 Eq. 43 &#40;R1&#41;</td></tr><tr><td align="right">Run</td><td align="right">Harmonics</td><td align="right"></td><td align="right">5</td><td align="right">this recreation&#39;s choice: the first five tones</td></tr><tr><td align="right">Run</td><td align="right">Cabin blocks</td><td align="right"></td><td align="right">auto</td><td align="right">this recreation&#39;s choice &#40;Phase 30&#41;: App. D modes on the aircraft path</td></tr><tr><td align="right">Propeller</td><td align="right">Blades B</td><td align="right"></td><td align="right">6</td><td align="right">Cabin_Noise&#39;s default project &#40;Phase 128, 2026-11-04&#41;: not a published source; replace with the aircraft&#39;s own</td></tr><tr><td align="right">Propeller</td><td align="right">Shaft speed</td><td align="right">rpm</td><td align="right">1181</td><td align="right">Cabin_Noise&#39;s default project &#40;Phase 128, 2026-11-04&#41;: not a published source; replace with the aircraft&#39;s own</td></tr><tr><td align="right">Propeller</td><td align="right">Tip radius</td><td align="right">m</td><td align="right">1.753</td><td align="right">Cabin_Noise&#39;s default project &#40;Phase 128, 2026-11-04&#41;: not a published source; replace with the aircraft&#39;s own</td></tr><tr><td align="right">Propeller</td><td align="right">Hub radius</td><td align="right">m</td><td align="right">0.368</td><td align="right">Cabin_Noise&#39;s default project &#40;Phase 128, 2026-11-04&#41;: not a published source; replace with the aircraft&#39;s own</td></tr><tr><td align="right">Propeller</td><td align="right">Pitch offset</td><td align="right">deg</td><td align="right">0.0</td><td align="right">this recreation&#39;s choice: no offset; set it so the blade takes the stated power &#40;Phase 133&#41;</td></tr><tr><td align="right">Propeller</td><td align="right">Thickness / chord</td><td align="right"></td><td align="right">0.0</td><td align="right">this recreation&#39;s choice: 0 &#61; loading noise only &#40;F1A thickness term off&#41;</td></tr><tr><td align="right">Propeller</td><td align="right">Station radii</td><td align="right">m</td><td align="right">blank</td><td align="right">the aircraft&#39;s blade drawing &#40;no default&#41;</td></tr><tr><td align="right">Propeller</td><td align="right">Station chords</td><td align="right">m</td><td align="right">blank</td><td align="right">the aircraft&#39;s blade drawing &#40;no default&#41;</td></tr><tr><td align="right">Propeller</td><td align="right">Station twist</td><td align="right">deg</td><td align="right">blank</td><td align="right">the aircraft&#39;s blade drawing &#40;no default&#41;</td></tr><tr><td align="right">Propeller</td><td align="right">Station area / chord²</td><td align="right"></td><td align="right">blank</td><td align="right">the blade&#39;s section shapes &#40;no default&#41;</td></tr><tr><td align="right">Flight</td><td align="right">Flight speed</td><td align="right">m/s</td><td align="right">20.0</td><td align="right">this recreation&#39;s choice: the static-guard speed &#40;plan 25a&#41;</td></tr><tr><td align="right">Flight</td><td align="right">Air density at the propeller</td><td align="right">kg/m³</td><td align="right">1.225</td><td align="right">standard sea-level air, 1.225 kg/m³</td></tr><tr><td align="right">Flight</td><td align="right">Sound speed at the propeller</td><td align="right">m/s</td><td align="right">340.0</td><td align="right">standard sea-level air, about 340 m/s</td></tr><tr><td align="right">Flight</td><td align="right">Air viscosity</td><td align="right">Pa·s</td><td align="right">1.78e-5</td><td align="right">sea-level air as the code takes it: ρν with ν &#61; 1.4529e-5 m²/s</td></tr><tr><td align="right">Flight</td><td align="right">Scale to ANOPP Table 8 peaks</td><td align="right"></td><td align="right">true</td><td align="right">CR-3813 Table 8 &#40;ANOPP&#39;s free field for the test article&#41;; the aircraft examples set it off</td></tr><tr><td align="right">Flight</td><td align="right">Table 8 file</td><td align="right"></td><td align="right">blank</td><td align="right">CR-3813 Table 8</td></tr><tr><td align="right">Placement</td><td align="right">Hub distance from axis r_p</td><td align="right">m</td><td align="right">0.965</td><td align="right">User Manual grid &#40;a &#43; 0.457 m&#41;; CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Placement</td><td align="right">Hub azimuth φ_p</td><td align="right">deg</td><td align="right">90.0</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;: hub level with the fuselage axis</td></tr><tr><td align="right">Placement</td><td align="right">Propeller plane station z_p</td><td align="right">m</td><td align="right">0.662</td><td align="right">CR-3813 App. E p. E-8; CR-172428 Table 6 &#40;Phase 65&#41;</td></tr><tr><td align="right">Placement</td><td align="right">Rotation sense</td><td align="right"></td><td align="right">1</td><td align="right">User Manual card 36</td></tr><tr><td align="right">Cabin</td><td align="right">Structure length L</td><td align="right">m</td><td align="right">1.83</td><td align="right">CR-3813 App. D body and App. E &#40;1.83 m; I-22&#41;</td></tr><tr><td align="right">Cabin</td><td align="right">Radius a</td><td align="right">m</td><td align="right">0.508</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Cabin</td><td align="right">Floor angle θ0</td><td align="right">deg</td><td align="right">auto</td><td align="right">the printed aircraft nearest in radius: User Manual MRPMOD deck &#40;56.6°&#41;, CR-172428 App. C &#40;Phase 120&#41;</td></tr><tr><td align="right">Cabin</td><td align="right">Cavity length L_c</td><td align="right">m</td><td align="right">blank</td><td align="right">User Manual card 9 &#40;blank &#61; L&#41;</td></tr><tr><td align="right">Cabin</td><td align="right">Cavity offset d</td><td align="right">m</td><td align="right">0.0</td><td align="right">User Manual card 9</td></tr><tr><td align="right">Cabin</td><td align="right">Air density ρ0</td><td align="right">kg/m³</td><td align="right">1.225</td><td align="right">standard sea-level air, 1.225 kg/m³</td></tr><tr><td align="right">Cabin</td><td align="right">Sound speed c0</td><td align="right">m/s</td><td align="right">340.0</td><td align="right">standard sea-level air, about 340 m/s</td></tr><tr><td align="right">Cabin</td><td align="right">Outside density</td><td align="right">kg/m³</td><td align="right">blank</td><td align="right">User Manual card 2 &#40;blank &#61; ρ0&#41;</td></tr><tr><td align="right">Cabin</td><td align="right">Outside sound speed</td><td align="right">m/s</td><td align="right">blank</td><td align="right">User Manual card 2 &#40;blank &#61; c0&#41;</td></tr><tr><td align="right">Cabin</td><td align="right">Cabin density</td><td align="right">kg/m³</td><td align="right">blank</td><td align="right">User Manual card 2 &#40;blank &#61; ρ0&#41;</td></tr><tr><td align="right">Cabin</td><td align="right">Cabin sound speed</td><td align="right">m/s</td><td align="right">blank</td><td align="right">User Manual card 2 &#40;blank &#61; c0&#41;</td></tr><tr><td align="right">Cabin</td><td align="right">CYL2D grid NY</td><td align="right"></td><td align="right">0</td><td align="right">CR-165869 p. 60: NY &#61; 7&#40;1 &#43; cos θ0&#41; &#40;Phase 140&#41;; User Manual card 7</td></tr><tr><td align="right">Cabin</td><td align="right">Axial cabin modes q_max</td><td align="right"></td><td align="right">blank</td><td align="right">this recreation&#39;s choice: automatic truncation</td></tr><tr><td align="right">Structure</td><td align="right">Structural modes</td><td align="right"></td><td align="right">auto</td><td align="right">CR-3813 App. D &#40;the program&#39;s solver&#41;; Table D-1 is NASA&#39;s printed output</td></tr><tr><td align="right">Structure</td><td align="right">Wall mass per area</td><td align="right">kg/m²</td><td align="right">blank</td><td align="right">smeared from the structure inputs &#40;skin &#43; stringers &#43; frames&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Skin thickness</td><td align="right">m</td><td align="right">0.00081</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Floor thickness</td><td align="right">m</td><td align="right">0.00081</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Stringer area</td><td align="right">m²</td><td align="right">1.057e-5</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Stringer spacing</td><td align="right">m</td><td align="right">0.1773</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Stringer inertia</td><td align="right">m⁴</td><td align="right">1.422e-10</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Frame area</td><td align="right">m²</td><td align="right">5.832e-5</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Frame spacing</td><td align="right">m</td><td align="right">0.2</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Frame inertia</td><td align="right">m⁴</td><td align="right">1.365e-8</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Floor beam area</td><td align="right">m²</td><td align="right">5.832e-5</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Floor beam inertia</td><td align="right">m⁴</td><td align="right">3.561e-8</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Young&#39;s modulus E</td><td align="right">Pa</td><td align="right">7.31e10</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Poisson&#39;s ratio ν</td><td align="right"></td><td align="right">0.33</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Structure density</td><td align="right">kg/m³</td><td align="right">2780.0</td><td align="right">CR-3813 test article &#40;App. E p. E-8; User Manual §5.2&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Card: shell thickness</td><td align="right">m</td><td align="right">blank</td><td align="right">User Manual cards 10–15 &#40;no default: give all eight, or none&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Card: shell mass</td><td align="right">kg/m²</td><td align="right">blank</td><td align="right">User Manual cards 10–15 &#40;no default: give all eight, or none&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Card: D′ stringers</td><td align="right">N·m</td><td align="right">blank</td><td align="right">User Manual cards 10–15 &#40;no default: give all eight, or none&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Card: D′ frames</td><td align="right">N·m</td><td align="right">blank</td><td align="right">User Manual cards 10–15 &#40;no default: give all eight, or none&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Card: floor thickness</td><td align="right">m</td><td align="right">blank</td><td align="right">User Manual cards 10–15 &#40;no default: give all eight, or none&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Card: floor mass</td><td align="right">kg/m²</td><td align="right">blank</td><td align="right">User Manual cards 10–15 &#40;no default: give all eight, or none&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Card: D′ floor beams</td><td align="right">N·m</td><td align="right">blank</td><td align="right">User Manual cards 10–15 &#40;no default: give all eight, or none&#41;</td></tr><tr><td align="right">Structure</td><td align="right">Card: D′ floor supports</td><td align="right">N·m</td><td align="right">blank</td><td align="right">User Manual cards 10–15 &#40;no default: give all eight, or none&#41;</td></tr><tr><td align="right">Damping and trim</td><td align="right">Cabin loss factor η_n &#40;bare&#41;</td><td align="right"></td><td align="right">0.05</td><td align="right">this recreation&#39;s choice: the aircraft register&#39;s assumed value &#40;VALIDATION_GUIDELINE register g&#41;; nothing printed</td></tr><tr><td align="right">Damping and trim</td><td align="right">Structural damping C &#40;Eq. 80&#41;</td><td align="right"></td><td align="right">3.0</td><td align="right">CR-3813 Eq. 80 &#40;C between 2 and 4&#41;; 3 is the middle of that range</td></tr><tr><td align="right">Damping and trim</td><td align="right">Trim</td><td align="right"></td><td align="right">auto</td><td align="right">this recreation&#39;s choice: bare wall on the aircraft path; phase3 &#61; CR-3813 App. E p. E-8</td></tr><tr><td align="right">Damping and trim</td><td align="right">Stack: insulation table</td><td align="right"></td><td align="right">blank</td><td align="right">CR-3813 Fig. A-2 &#40;PF-105 fibreglass&#41;</td></tr><tr><td align="right">Damping and trim</td><td align="right">Stack: sidewall elements</td><td align="right"></td><td align="right">insulation 0.0508 / limp_mass 0.095 0.05</td><td align="right">after CR-3813 App. E p. E-8 &#40;four 13 mm layers, 0.095 kg/m² facing&#41;; loss factor 0.05 assumed &#40;register f&#41;</td></tr><tr><td align="right">Damping and trim</td><td align="right">Stack: end plate elements</td><td align="right"></td><td align="right">blank</td><td align="right">CR-3813 App. E p. E-8 &#40;one layer and facing&#41;</td></tr><tr><td align="right">Damping and trim</td><td align="right">Stack: mechanical path</td><td align="right"></td><td align="right">false</td><td align="right">CR-3813 Eqs. A.23–A.26; off unless asked for</td></tr><tr><td align="right">Damping and trim</td><td align="right">Mechanical: trim mass</td><td align="right">kg/m²</td><td align="right">0.1</td><td align="right">no source recorded: the code&#39;s placeholder value</td></tr><tr><td align="right">Damping and trim</td><td align="right">Mechanical: trim thickness</td><td align="right">m</td><td align="right">0.00079</td><td align="right">CR-3813 App. E p. E-8 &#40;G-10 panel thickness&#41;</td></tr><tr><td align="right">Damping and trim</td><td align="right">Mechanical: trim wave speed</td><td align="right">m/s</td><td align="right">3200.0</td><td align="right">assumed: CR-3813 does not give the G-10 wave speed &#40;register f&#41;</td></tr><tr><td align="right">Damping and trim</td><td align="right">Mechanical: trim loss factor</td><td align="right"></td><td align="right">0.05</td><td align="right">no source recorded: the code&#39;s placeholder value</td></tr><tr><td align="right">Damping and trim</td><td align="right">Mechanical: point mounts</td><td align="right"></td><td align="right">0</td><td align="right">assumed: CR-3813 does not give the connections &#40;register f; Phase III uses 9&#41;</td></tr><tr><td align="right">Damping and trim</td><td align="right">Mechanical: line mounts</td><td align="right"></td><td align="right">0.0</td><td align="right">assumed: CR-3813 does not give the connections &#40;register f; Phase III uses 2&#41;</td></tr><tr><td align="right">Bands</td><td align="right">Extrapolate the insulation table</td><td align="right"></td><td align="right">false</td><td align="right">this recreation&#39;s choice: off; Fig. A-2 covers 100 Hz–5 kHz</td></tr><tr><td align="right">Bands</td><td align="right">Band centres</td><td align="right">Hz</td><td align="right">blank</td><td align="right">User Manual cards 3–6; blank &#61; the 1/3-octave centres 63 Hz–8 kHz</td></tr><tr><td align="right">Bands</td><td align="right">η_r per band</td><td align="right"></td><td align="right">blank</td><td align="right">User Manual cards 11–18; blank &#61; CR-3813 Eqs. 79–82</td></tr><tr><td align="right">Bands</td><td align="right">η_n per band</td><td align="right"></td><td align="right">blank</td><td align="right">User Manual cards 11–18; blank &#61; CR-3813 Eq. 77</td></tr><tr><td align="right">Numerics: Grid</td><td align="right">Axial stations k_max</td><td align="right"></td><td align="right">16</td><td align="right">User Manual §3</td></tr><tr><td align="right">Numerics: Grid</td><td align="right">Circumferential lines ℓ_max</td><td align="right"></td><td align="right">10</td><td align="right">User Manual §3</td></tr><tr><td align="right">Numerics: Grid</td><td align="right">Propeller-plane station k_p</td><td align="right"></td><td align="right">8</td><td align="right">User Manual §3</td></tr><tr><td align="right">Numerics: Grid</td><td align="right">Grid step</td><td align="right">deg</td><td align="right">10.0</td><td align="right">User Manual §3 &#40;πa/18&#41;</td></tr><tr><td align="right">Numerics: Source</td><td align="right">Source times per blade passage</td><td align="right"></td><td align="right">64</td><td align="right">this recreation&#39;s choice</td></tr><tr><td align="right">Numerics: Source</td><td align="right">Source span</td><td align="right">rev</td><td align="right">2</td><td align="right">this recreation&#39;s choice &#40;plan I-01&#41;</td></tr><tr><td align="right">Numerics: Source</td><td align="right">Static guard: V below</td><td align="right">m/s</td><td align="right">1.0</td><td align="right">this recreation&#39;s choice &#40;plan 25a&#41;</td></tr><tr><td align="right">Numerics: Source</td><td align="right">Static guard: V used</td><td align="right">m/s</td><td align="right">20.0</td><td align="right">this recreation&#39;s choice &#40;plan 25a&#41;</td></tr><tr><td align="right">Numerics: Source</td><td align="right">Prandtl tip/hub loss</td><td align="right"></td><td align="right">true</td><td align="right">CCBlade&#39;s Prandtl tip and hub loss &#40;Ning 2014&#41;</td></tr><tr><td align="right">Numerics: Source</td><td align="right">Default polar: lift slope</td><td align="right">1/rad</td><td align="right">6.283</td><td align="right">thin-airfoil theory &#40;2π per radian&#41;</td></tr><tr><td align="right">Numerics: Source</td><td align="right">Default polar: α clamp</td><td align="right">rad</td><td align="right">0.35</td><td align="right">this recreation&#39;s choice: a stall stand-in, about 20°</td></tr><tr><td align="right">Numerics: Source</td><td align="right">Default polar: c_d0</td><td align="right"></td><td align="right">0.01</td><td align="right">this recreation&#39;s choice: a typical section drag, no source</td></tr><tr><td align="right">Numerics: Source</td><td align="right">Default polar: c_d2</td><td align="right">1/rad²</td><td align="right">0.15</td><td align="right">this recreation&#39;s choice: a typical drag rise, no source</td></tr><tr><td align="right">Numerics: Blocking</td><td align="right">Eq. 43 constant c1</td><td align="right"></td><td align="right">0.3</td><td align="right">CR-3813 Eq. 43</td></tr><tr><td align="right">Numerics: Blocking</td><td align="right">Eq. 43 constant c2</td><td align="right"></td><td align="right">0.000224</td><td align="right">CR-3813 Eq. 43</td></tr><tr><td align="right">Numerics: Blocking</td><td align="right">Eq. 43 constant c3</td><td align="right">1/deg</td><td align="right">0.08</td><td align="right">CR-3813 Eq. 43</td></tr><tr><td align="right">Numerics: Blocking</td><td align="right">R2 amplitude factor</td><td align="right"></td><td align="right">0.8</td><td align="right">CR-172428 §5.3.2</td></tr><tr><td align="right">Numerics: Blocking</td><td align="right">Minimum F</td><td align="right"></td><td align="right">1.0</td><td align="right">CR-172428 §5.3.2 &#40;never below the free field; Q95&#41;</td></tr><tr><td align="right">Numerics: Cabin modes</td><td align="right">CYL2D modes per parity</td><td align="right"></td><td align="right">20</td><td align="right">this recreation&#39;s choice</td></tr><tr><td align="right">Numerics: Cabin modes</td><td align="right">CYL2D grid rule</td><td align="right"></td><td align="right">printed</td><td align="right">CR-165869 pp. 60–62 &#40;Phase 140&#41;</td></tr><tr><td align="right">Numerics: Cabin modes</td><td align="right">CYL2D node tolerance</td><td align="right">cell</td><td align="right">0.4</td><td align="right">this recreation&#39;s choice: used only by the threshold rule</td></tr><tr><td align="right">Numerics: Cabin modes</td><td align="right">CYL2D: extra NY tried</td><td align="right"></td><td align="right">10</td><td align="right">this recreation&#39;s choice &#40;Q60&#41;</td></tr><tr><td align="right">Numerics: Cabin modes</td><td align="right">Speed of 2-D mode part</td><td align="right">m/s</td><td align="right">341.0</td><td align="right">CR-3813 App. C, Table C-1 &#40;CYL2D&#39;s 341 m/s; Phase 106&#41;</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">Structural modes kept &#40;min&#41;</td><td align="right"></td><td align="right">32</td><td align="right">CR-3813 Table D-1 &#40;32 modes&#41;</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">App. D cutoff / highest tone</td><td align="right"></td><td align="right">2.0</td><td align="right">this recreation&#39;s choice &#40;Phase 123&#41;</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">App. D cutoff rounding</td><td align="right">Hz</td><td align="right">100.0</td><td align="right">this recreation&#39;s choice &#40;Phase 123&#41;</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">App. D axial terms M</td><td align="right"></td><td align="right">10</td><td align="right">User Manual card 8</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">App. D shell terms n</td><td align="right"></td><td align="right">12</td><td align="right">User Manual card 8</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">App. D floor terms</td><td align="right"></td><td align="right">5</td><td align="right">User Manual card 8</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">App. D convergence fraction</td><td align="right"></td><td align="right">0.01</td><td align="right">this recreation&#39;s choice &#40;Phase 123&#41;</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">App. D convergence minimum</td><td align="right">modes</td><td align="right">2</td><td align="right">this recreation&#39;s choice &#40;Phase 123&#41;</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">App. D series limit cap</td><td align="right"></td><td align="right">640</td><td align="right">this recreation&#39;s choice: a guard</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">Shell terms kept per mode</td><td align="right"></td><td align="right">5</td><td align="right">User Manual MRPMOD &#40;Phase 107&#41;</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">Floor terms kept per mode</td><td align="right"></td><td align="right">3</td><td align="right">User Manual MRPMOD &#40;Phase 107&#41;</td></tr><tr><td align="right">Numerics: Structural modes</td><td align="right">Floor cross terms</td><td align="right"></td><td align="right">false</td><td align="right">CR-3813 Table D-1, reproduced with them off</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">Couple q &#61; 0 cabin modes</td><td align="right"></td><td align="right">false</td><td align="right">CR-172428&#39;s printed output &#40;Phase 93&#41;</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">η_n per cabin mode</td><td align="right"></td><td align="right">true</td><td align="right">inferred from CR-172428 App. B &#40;Phase 93&#41;</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">η_n at the band centre</td><td align="right"></td><td align="right">true</td><td align="right">read from CR-172428 App. B values &#40;Phase 96a: calibrated on that run; held-out check R172428_ETAT2&#41;</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">Lowest η_n band</td><td align="right">Hz</td><td align="right">100.0</td><td align="right">CR-3813 Fig. A-2 starts at 100 Hz</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">η_r over the trimmed area</td><td align="right"></td><td align="right">true</td><td align="right">CR-3813 Eq. 82</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">Per-band η_r is η_r′</td><td align="right"></td><td align="right">false</td><td align="right">this recreation&#39;s choice: a per-band value is the total η_r</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">Floor term sign</td><td align="right">±1</td><td align="right">1.0</td><td align="right">CR-172428 App. A item 2 &#40;Phase 44f&#41;</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">Trim at the band centre</td><td align="right"></td><td align="right">false</td><td align="right">this recreation&#39;s choice &#40;Phase 102 option, off&#41;</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">Crossover band &#40;0 &#61; Eq. 24&#41;</td><td align="right">Hz</td><td align="right">0.0</td><td align="right">CR-3813 Eq. 24</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">η_r cap &#40;0 &#61; none&#41;</td><td align="right"></td><td align="right">0.0</td><td align="right">this recreation&#39;s choice: none &#40;NASA used 0.15 for Figs. E-18 and E-21&#41;</td></tr><tr><td align="right">Numerics: Coupling</td><td align="right">Band width c_ω</td><td align="right">Δω/ω</td><td align="right">0.232</td><td align="right">CR-3813 p. 10</td></tr><tr><td align="right">Numerics: Tones</td><td align="right">Tone model</td><td align="right"></td><td align="right">eq8</td><td align="right">CR-3813 Eq. 8</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">High-frequency broadband</td><td align="right"></td><td align="right">true</td><td align="right">CR-3813 Eqs. 19–23</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Broadband from</td><td align="right">Hz</td><td align="right">1000.0</td><td align="right">this recreation&#39;s choice</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Broadband above last tone ×</td><td align="right"></td><td align="right">1.15</td><td align="right">this recreation&#39;s choice</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">⟨j²⟩ with no mode</td><td align="right"></td><td align="right">0.00025</td><td align="right">this recreation&#39;s choice: no source</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">⟨j²⟩ lower limit</td><td align="right"></td><td align="right">1.0e-6</td><td align="right">this recreation&#39;s choice: no source</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Surrogate band width</td><td align="right">Δf/f</td><td align="right">0.2316</td><td align="right">a 1/3-octave band width &#40;2^&#40;1/6&#41; − 2^&#40;−1/6&#41;&#41;</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Surrogate density coefficient</td><td align="right">modes/&#40;Hz m²&#41;</td><td align="right">0.015</td><td align="right">this recreation&#39;s choice: surrogate, no source</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Surrogate density f_ref</td><td align="right">Hz</td><td align="right">500.0</td><td align="right">this recreation&#39;s choice: surrogate, no source</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Surrogate minimum Δf</td><td align="right">Hz</td><td align="right">1.0</td><td align="right">this recreation&#39;s choice: a guard</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Surrogate n_ref modes</td><td align="right"></td><td align="right">3.0</td><td align="right">this recreation&#39;s choice: surrogate, no source</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Surrogate n_ref band</td><td align="right">Hz</td><td align="right">1500.0</td><td align="right">this recreation&#39;s choice: surrogate, no source</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Surrogate χ minimum</td><td align="right"></td><td align="right">0.25</td><td align="right">this recreation&#39;s choice: surrogate, no source</td></tr><tr><td align="right">Broadband &#40;not a window field&#41;</td><td align="right">Surrogate χ maximum</td><td align="right"></td><td align="right">4.0</td><td align="right">this recreation&#39;s choice: surrogate, no source</td></tr></table>
+<h3 id="inputs-the-built-in-project-the-window-opens-with">The built-in project the window opens with</h3><table><tr><th align="right">PAIN field</th><th align="right">Value</th><th align="right">From Cabin_Noise</th></tr><tr><td align="right">Blades</td><td align="right">6</td><td align="right"><code>propeller.blades</code></td></tr><tr><td align="right">Tip radius, rpm</td><td align="right">1.74994 m &#40;HP_1650&#41;, 1183.33 rpm &#40;BPF 118.33 Hz&#41;</td><td align="right">Phase 129 &#40;2026-11-04&#41;: R from HP_1650; rpm set so the helical tip Mach number √&#40;V² &#43; &#40;ΩR&#41;²&#41;/c &#61; 0.85 &#40;Cabin_Noise: 1.7526 m, 1181 rpm&#41;</td></tr><tr><td align="right">Flight speed</td><td align="right">149.198 m/s</td><td align="right">Mach 0.4818 × c at 7620 m: 290 KTAS at 25000 ft &#40;290 kt &#61; 149.19 m/s; the 0.006 &#37; difference is Cabin_Noise&#39;s rounded Mach&#41;</td></tr><tr><td align="right">Air at the propeller: ρ, c, μ</td><td align="right">0.54895 kg/m³, 309.668 m/s, 1.53981e-5 Pa·s</td><td align="right">ISA 7620 m &#40;T 238.62 K&#41;, Cabin_Noise&#39;s <code>atmosphere.py</code> formulas</td></tr><tr><td align="right">Outside ρ, c &#40;cabin group&#41;</td><td align="right">the same</td><td align="right">the same</td></tr><tr><td align="right">Cabin ρ0, c0</td><td align="right">0.89440 kg/m³, 343.232 m/s</td><td align="right"><code>cabin_air&#40;2438.4 m, 293.15 K&#41;</code></td></tr><tr><td align="right">Structure length L, cavity length L_c</td><td align="right">22.7 m</td><td align="right"><code>cabin.Lx</code></td></tr><tr><td align="right">Radius a</td><td align="right">1.32 m</td><td align="right"><code>cabin.Ly</code> / 2 &#40;a box there, a cylinder here&#41;</td></tr><tr><td align="right">r_p</td><td align="right">4.1699 m</td><td align="right">a &#43; tip radius &#43; <code>propeller.clearance</code> 1.1 m</td></tr><tr><td align="right">z_p, φ_p</td><td align="right">11.35 m, 90°</td><td align="right">L / 2: mid-cabin, hub level with the fuselage axis &#40;Cabin_Noise has no station relative to the cabin; kept by the author 2026-11-04&#41;</td></tr><tr><td align="right">Structure &#40;Phase 130&#41;</td><td align="right">the 8 MRP card values of CR-172428 Table 13, small-body turboprop: shell 1.93 mm equivalent, 5.34 kg/m², D′ stringers 1.892e3 N·m, D′ frames 4.362e4 N·m; floor 1.91 mm, 19.68 kg/m² &#40;with seats&#41;, D′ longitudinal beams 1.892e3, transverse supports 4.362e4 N·m; E 7.24e10 Pa, ν 0.33</td><td align="right">Not from Cabin_Noise &#40;it has no stiffeners; its 1.6 mm skin is not used&#41;. Table 13 is the printed turboprop nearest in size &#40;D 2.29 m against 2.64 m&#41;, used unscaled. Wall mass for the trim and Eqs. 81–82: the card shell mass 5.34 kg/m² &#40;Cabin_Noise: 5.95 kg/m²&#41;</td></tr><tr><td align="right">Damping</td><td align="right">η_n bare 0.05, C &#61; 3</td><td align="right">PAIN&#39;s defaults &#40;CR-3813: C between 2 and 4&#41;; nothing printed for this cabin</td></tr><tr><td align="right">2-D cabin-mode sound speed</td><td align="right">0 &#61; the cabin air&#39;s c0, 343.232 m/s &#40;<code>settings.c_cyl2d_mps</code>&#41;</td><td align="right">follows an edited c0 &#40;PAIN&#39;s CYL2D used 341 m/s; kept for the NASA reproductions&#41;</td></tr><tr><td align="right">Grid</td><td align="right">40 × 19, k_p 20 &#40;<code>settings.grid_*</code>&#41;</td><td align="right">Phase 131: converged on this cabin &#40;9.2 m, 180°&#41;; the code default 16 × 10 spans only 3.7 m and 90° here</td></tr><tr><td align="right">Broadband</td><td align="right">off &#40;<code>settings.broadband</code> &#61; false&#41;</td><td align="right">Phase 130: not verified for this use; GUI runs are tones only</td></tr><tr><td align="right">Trim</td><td align="right">stack: insulation 0.09 m, limp mass 2.7 kg/m²</td><td align="right"><code>sidewall.cavity_depth</code>, <code>trim_mass</code> &#40;double wall&#41;</td></tr><tr><td align="right">Harmonics</td><td align="right">5</td><td align="right">PAIN&#39;s own &#40;Cabin_Noise&#39;s auto takes every harmonic below 5 kHz&#41;</td></tr><tr><td align="right">ANOPP Table 8 scaling</td><td align="right">off</td><td align="right">Table 8 is the 0.762 m Hartzell test, not this propeller</td></tr><tr><td align="right">Insulation-table extrapolation</td><td align="right">on &#40;X-EXTRAP&#41;</td><td align="right">the 22.7 m cabin has structural modes from about 13 Hz, below the table&#39;s 100 Hz</td></tr><tr><td align="right">Blade stations, chords, twist, hub radius</td><td align="right">HP_1650: 39 stations, c/R·R, β&#40;r&#41; of <code>blade_form.csv</code>, hub 0.325 m</td><td align="right">Phase 129: <code>propeller_sizing_and_analysis/propellers/hp_1650</code> &#40;propeller.yaml, blade_form.csv&#41;; stations inside the spinner &#40;r/R &lt; 0.1857&#41; dropped; β is the file&#39;s chord-line datum at its first design point &#40;β75 34.281°&#41;; all editable in the Propeller tab</td></tr><tr><td align="right">Blade pitch &#40;Phase 133&#41;</td><td align="right">pitch offset 15.98° &#40;β75 50.26°&#41;</td><td align="right">sets CCBlade&#39;s shaft power to the author&#39;s 2200 hp &#40;2026-11-05; Cabin_Noise&#39;s 1640539.7 W&#41; at 1183.33 rpm, 290 KTAS, 25000 ft: 2199 hp, thrust 9.24 kN, η 0.84. The file&#39;s β alone windmills here &#40;inflow 42.5° at 0.75R: −9.9 kN, −1.25 MW&#41;. PAIN has no power input: re-set the offset for another flight condition</td></tr><tr><td align="right">Station area / chord²</td><td align="right">naca4_area_over_chord2&#40;t/c&#41; at each station</td><td align="right">t/c from <code>blade_form.csv</code>; the file&#39;s sections are NACA 16-series, the area formula is the NACA 4-digit one &#40;approximation&#41;; clear the field for loading-only</td></tr></table>
+<p>Not carried over, because PAIN has no input for them: shaft power &#40;1.64 MW; since Phase 133 it sets the blade pitch above&#41;, engines, windows, cabin surface absorption, the boundary-layer source, the seat percentile. Every other field keeps PAIN&#39;s code default &#40;damping and the Numerics settings, except the grid, the 2-D mode speed and broadband, listed above&#41;. The project is X-EXTRAP and is not a validation case: it is compared with nothing. A run takes about 5 min &#40;274–332 s measured on the 40 × 19 grid, Phase 131&#41;, against seconds for the Hartzell project. Most of it &#40;about 80 &#37;&#41; is the tone sum, which couples every structural mode with every cabin mode of the 22.7 m cabin at each harmonic.</p>
+<p>All the inputs, the settings and what stays fixed: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/INPUTS_AND_SETTINGS.md" class="filelink" target="_blank" rel="noopener">docs/INPUTS_AND_SETTINGS.md</a>.</p>
+</section>
+
+<section class="stage" id="atr">
+  <header class="stage-head"><h2 class="stage-title">Example: ATR 72-500 in cruise</h2><p class="stage-lead">A real aircraft run end to end, with every input's source.</p></header>
+  <p>An ATR 72-500 in cruise, both engines: what the tool predicts for the propeller tones in the cabin, from
+the maker's printed data where it exists and assumed values where it does not. <b>It is not a validation:</b>
+the blade shape, the fuselage structure, the altitude, the power flown and the seat are not published, so the
+measured cabin level is shown for context only and there is no verdict.</p><div class="tiles"><div class="tile"><div class="k">Predicted propeller tones, baseline</div><div class="v">94.5 dB(A)</div></div><div class="tile"><div class="k">Spread when one assumed input changes</div><div class="v">91.6–100.3 dB(A)</div></div><div class="tile"><div class="k">Measured in the cabin, cruise average</div><div class="v">77.7 / 77.8 dB(A)</div><div class="s">all sources together, one seat</div></div><div class="tile"><div class="k">Blade passing frequency</div><div class="v">98.4 Hz</div></div></div><p>The prediction is well above the measurement. A diagnostic run traces the excess to the first tone
+(98.4 Hz): the outside level is close to what was measured on a similar aircraft, but the assumed
+lining resonates at that tone, so the wall cuts too little there. The page below shows the run, the study table
+and the diagnostic.</p><p>To run it again: in PowerShell, from <code>PAIN_Program\example_cases\atr72_500</code>,
+<code>julia --project=../../PAIN.jl run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
+writes <code>results.json</code> and the page.</p><p><a class="button" href="examples/atr72_500.html">Open the full ATR 72-500 example: inputs, sources, outputs and the diagnostic</a></p>
+</section>
+
+<section class="stage" id="reading-a-case">
+  <header class="stage-head"><h2 class="stage-title">Reading a validation case</h2><p class="stage-lead">How a registered check is run, and how to read its table.</p></header>
+  <p>Every check of this recreation is a registered <em>case</em>: fixed inputs, a reference, and a criterion written down, with its date, before the case was first run.</p>
+<p><strong>What carries a verdict.</strong> A case may be <em>met</em> or <em>not met</em> only if it runs the code as it ships, every input it compares on is printed or measured, and it compares with a measurement &#40;E&#41; or with what NASA&#39;s program printed for NASA&#39;s own inputs &#40;P&#41; &#40;rules of 2026-10-29 and 2026-11-09, <code>CLAUDE.md</code>&#41;. Everything else — hand checks, identities, other methods, diagnostics — runs and is recorded but carries no verdict. The coverage chart shows only the cases with a verdict; the rest are in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/NO_VERDICT_CASES.md" class="filelink" target="_blank" rel="noopener"><code>NO_VERDICT_CASES.md</code></a>.</p>
+<p>From the recorded snapshot: <strong>19</strong> cases with a verdict &#40;14 met, 5 not met&#41; and 42 without one.</p>
+<h3 id="reading-a-case-21-run-one">2.1 Run one</h3>
+<p><code>R172428_ETAT2</code> runs the code as it ships on NASA&#39;s own inputs for the test article, with the trim panel&#39;s loss factor at 2.0 &#40;CR-172428 Table 6 and p. 85&#41;, and compares with what NASA&#39;s program printed for that run &#40;Table 12&#41; — a P case. No default of the code was read from this run, so it is held out.</p>
+<pre><code class="language-julia">case   &#61; VALIDATION_CASES&#91;&quot;R172428_ETAT2&quot;&#93;
+result &#61; run_validation_case&#40;&quot;R172428_ETAT2&quot;&#41;</code></pre>
+<p><strong>CR-172428 η_T &#61; 2.0 run: default form vs NASA&#39;s Table 12 &#40;94a&#41;</strong></p>
+<p><em>Criterion &#40;2026-10-29&#41;:</em> ±3 dB of NASA&#39;s Table 12 prediction at ≥ 7 of 9 points &#40;fixed 2026-10-29, before any run&#41;.</p>
+<p><em>Verdict:</em> <strong>met</strong> — 9/9 within ±3 dB of NASA&#39;s η_T &#61; 2.0 prediction; ours &#91;62.34, 66.61, 58.16, 91.53, 74.21, 67.69, 93.14, 90.16, 72.87&#93; dB vs NASA &#91;62.1, 65.5, 56.9, 91.2, 73.8, 67.4, 92.9, 89.6, 74.0&#93;</p>
+<h3 id="reading-a-case-22-its-table">2.2 Its table</h3>
+<p>One row per compared point: the reference value, this code&#39;s value, the difference, and whether it is within the criterion.</p>
+<table><tr><th align="right">point</th><th align="right">reference</th><th align="right">this code</th><th align="right">difference</th><th align="right">within</th></tr><tr><td align="right">3000 rpm H1</td><td align="right">62.1</td><td align="right">62.34</td><td align="right">&#43;0.24</td><td align="right">yes</td></tr><tr><td align="right">3000 rpm H2</td><td align="right">65.5</td><td align="right">66.61</td><td align="right">&#43;1.11</td><td align="right">yes</td></tr><tr><td align="right">3000 rpm H3</td><td align="right">56.9</td><td align="right">58.16</td><td align="right">&#43;1.26</td><td align="right">yes</td></tr><tr><td align="right">4000 rpm H1</td><td align="right">91.2</td><td align="right">91.53</td><td align="right">&#43;0.329</td><td align="right">yes</td></tr><tr><td align="right">4000 rpm H2</td><td align="right">73.8</td><td align="right">74.21</td><td align="right">&#43;0.412</td><td align="right">yes</td></tr><tr><td align="right">4000 rpm H3</td><td align="right">67.4</td><td align="right">67.69</td><td align="right">&#43;0.294</td><td align="right">yes</td></tr><tr><td align="right">5000 rpm H1</td><td align="right">92.9</td><td align="right">93.14</td><td align="right">&#43;0.236</td><td align="right">yes</td></tr><tr><td align="right">5000 rpm H2</td><td align="right">89.6</td><td align="right">90.16</td><td align="right">&#43;0.556</td><td align="right">yes</td></tr><tr><td align="right">5000 rpm H3</td><td align="right">74</td><td align="right">72.87</td><td align="right">-1.13</td><td align="right">yes</td></tr></table>
+<p>The same case&#39;s recorded figure, and every other case&#39;s, is on the <strong>Validation</strong> page of the website &#40;<code>site/build_site.jl</code>&#41;, and on disk under <code>docs/validation_reports/figures/</code>.</p>
+<h3 id="reading-a-case-23-a-diagnostic">2.3 A diagnostic</h3>
+<p>A diagnostic re-runs a case with one thing changed, to test a possible cause of its miss. It carries no verdict, but its outcome is kept: <code>underlying_verdict</code> returns it. <code>R172428_CODE</code> runs the same test article in the program form CR-3813 prints, which is not the form that ships, so it carries no verdict &#40;Phase 136a&#41;. Diagnostics are listed, with what each one refuted, in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/NO_VERDICT_CASES.md" class="filelink" target="_blank" rel="noopener"><code>NO_VERDICT_CASES.md</code></a>.</p>
+<h3 id="reading-a-case-24-where-to-read-more">2.4 Where to read more</h3>
+<ul>
+<li><p><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener"><code>CASE_RECORDS.md</code></a> — the record of every case: what it tests, why, and its recorded outcome.</p>
+</li>
+<li><p><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/VALIDATION_GUIDELINE.md" class="filelink" target="_blank" rel="noopener"><code>VALIDATION_GUIDELINE.md</code></a> §2.14 — why each not-met case misses &#40;classes M, A, I, N, D&#41;.</p>
+</li>
+<li><p><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/COMPLETED_PHASES.md" class="filelink" target="_blank" rel="noopener"><code>COMPLETED_PHASES.md</code></a> — how each check was planned, with its criteria dated before the run.</p>
+</li>
+</ul>
+
+</section>
+
+  <footer class="foot dim">Built 2026-12-10 by <code>site/build_site.jl</code> from the
+  documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
+  recorded snapshot, and the text is lifted from the documents.</footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <p class="side-title">On this page</p>
+    <ul id="navlist">
+<li><details><summary><a href="#test-article">Running NASA's test article</a></summary><ul class="sub"><li><a href="#test-article-11-the-grid-user-manual-fig-3">1.1 The grid &#40;User Manual Fig. 3&#41;</a></li><li><a href="#test-article-12-blocking-eq-43">1.2 Blocking, Eq. &#40;43&#41;</a></li><li><a href="#test-article-13-blocked-pressure-on-the-grid">1.3 Blocked pressure on the grid</a></li><li><a href="#test-article-14-modes">1.4 Modes</a></li><li><a href="#test-article-15-tones-inside-the-cabin-eq-8">1.5 Tones inside the cabin, Eq. &#40;8&#41;</a></li><li><a href="#test-article-16-things-to-try">1.6 Things to try</a></li></ul></details></li>
+<li><a href="#window">The program window</a></li>
+<li><details><summary><a href="#inputs">Every input and its source</a></summary><ul class="sub"><li><a href="#inputs-the-built-in-project-the-window-opens-with">The built-in project the window opens with</a></li></ul></details></li>
+<li><a href="#atr">Example: ATR 72-500 in cruise</a></li>
+<li><details><summary><a href="#reading-a-case">Reading a validation case</a></summary><ul class="sub"><li><a href="#reading-a-case-21-run-one">2.1 Run one</a></li><li><a href="#reading-a-case-22-its-table">2.2 Its table</a></li><li><a href="#reading-a-case-23-a-diagnostic">2.3 A diagnostic</a></li><li><a href="#reading-a-case-24-where-to-read-more">2.4 Where to read more</a></li></ul></details></li>
+    </ul>
+  </nav>
+</div>
+<div id="lightbox" hidden>
+  <button id="lb-close" type="button" aria-label="close">&times;</button>
+  <div id="lb-stage"></div>
+  <div id="lb-cap"></div>
+</div>
+<script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id="MathJax-script" src="assets/mathjax-tex-svg.js"></script>
+<script src="assets/mermaid.min.js"></script>
+
+<script>(function(){
+  var root=document.documentElement, btn=document.getElementById("themebtn");
+  function isDark(){return root.getAttribute("data-theme")==="dark";}
+  // The button names the mode it switches to.
+  function label(){
+    btn.textContent=isDark()?"☀ Light mode":"☾ Dark mode";
+    btn.setAttribute("aria-pressed",isDark()?"true":"false");
+  }
+  // The diagrams are drawn once per theme: keep each one's source so it can be redrawn in the other colours.
+  var diagrams=[].slice.call(document.querySelectorAll("pre.mermaid"));
+  diagrams.forEach(function(p){p.setAttribute("data-src",p.textContent);});
+  function drawDiagrams(){
+    if(!window.mermaid) return Promise.resolve();
+    diagrams.forEach(function(p){
+      p.removeAttribute("data-processed"); p.textContent=p.getAttribute("data-src");
+    });
+    window.mermaid.initialize({startOnLoad:false,theme:isDark()?"dark":"default",securityLevel:"loose",
+                               flowchart:{useMaxWidth:true}});
+    return window.mermaid.run({nodes:diagrams}).catch(function(e){console.error(e);});
+  }
+  function setTheme(t,remember){
+    root.setAttribute("data-theme",t);
+    if(remember){try{localStorage.setItem("pain-site-theme",t)}catch(e){}}
+    label(); drawDiagrams();
+  }
+  label();
+  btn.onclick=function(){setTheme(isDark()?"light":"dark",true);};
+  // Without a choice of their own, the page follows the computer when its setting changes.
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme: dark)");
+    var follow=function(e){
+      var saved=null; try{saved=localStorage.getItem("pain-site-theme")}catch(x){}
+      if(!saved) setTheme(e.matches?"dark":"light",false);
+    };
+    if(mq.addEventListener) mq.addEventListener("change",follow); else if(mq.addListener) mq.addListener(follow);
+  }
+
+  var links={},targets=[];
+  [].slice.call(document.querySelectorAll("#navlist a")).forEach(function(a){
+    var id=a.getAttribute("href").slice(1); links[id]=a;
+    var el=document.getElementById(id); if(el) targets.push(el);
+  });
+  var current=null;
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var a=links[en.target.id]; if(!a||a===current) return;
+      if(current) current.classList.remove("active");
+      a.classList.add("active"); current=a;
+      var d=a.closest("details"); if(d&&!d.open) d.open=true;
+    });
+  },{rootMargin:"0px 0px -75% 0px",threshold:0});
+  targets.forEach(function(t){obs.observe(t);});
+
+  // Figures load lazily and diagrams render asynchronously, so the page grows after the browser has jumped to
+  // #hash. Land on the target again once both have settled.
+  function reanchor(){
+    if(!location.hash) return;
+    var el=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(el) el.scrollIntoView({behavior:"auto",block:"start"});
+  }
+  window.addEventListener("load",function(){setTimeout(reanchor,0);});
+  window.addEventListener("hashchange",function(){setTimeout(reanchor,0);});
+
+  // Long claims collapse; the button only appears when there is something hidden.
+  [].slice.call(document.querySelectorAll(".claim-body")).forEach(function(b){
+    if(b.scrollHeight<=b.clientHeight+8 && b.scrollHeight<190) return;
+    b.classList.add("collapsed");
+    var btn=document.createElement("button");
+    btn.className="claim-more"; btn.type="button"; btn.textContent="Show the whole claim";
+    btn.onclick=function(){
+      var open=b.classList.toggle("collapsed");
+      btn.textContent=open?"Show the whole claim":"Show less";
+    };
+    b.parentNode.appendChild(btn);
+  });
+
+  // Click a figure or a diagram to fill the window with it.
+  var lb=document.getElementById("lightbox"),
+      stage=document.getElementById("lb-stage"),
+      cap=document.getElementById("lb-cap");
+  function openLb(node,caption){
+    stage.innerHTML=""; stage.appendChild(node);
+    cap.textContent=caption||"";
+    lb.hidden=false; document.body.style.overflow="hidden";
+  }
+  function closeLb(){lb.hidden=true; stage.innerHTML=""; document.body.style.overflow="";}
+  lb.addEventListener("click",closeLb);
+  document.getElementById("lb-close").addEventListener("click",closeLb);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
+  document.addEventListener("click",function(e){
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    if(img){
+      var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
+      var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";
+      openLb(big, t?t.textContent:img.alt);
+      return;
+    }
+    var fig=e.target.closest&&e.target.closest(".diagram");
+    if(fig&&fig.querySelector("svg")){
+      var clone=fig.querySelector("svg").cloneNode(true);
+      clone.removeAttribute("style"); clone.setAttribute("width","100%");
+      var fc=fig.querySelector("figcaption");
+      openLb(clone, fc?fc.textContent:"");
+    }
+  });
+
+  if(window.mermaid){
+    drawDiagrams().then(reanchor);
+  } else {
+    [].slice.call(document.querySelectorAll("pre.mermaid")).forEach(function(p){
+      p.insertAdjacentHTML("beforebegin",
+        '<p class="dim">Diagram not rendered: assets/mermaid.min.js is missing. Its source follows.</p>');
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -4,13 +4,14 @@ Julia reimplementation of NASA **Propeller Aircraft Interior Noise (PAIN)**: pro
 fuselage skin -> blocking by the fuselage -> cabin and structure modes -> interior SPL.
 
 Other docs: [validation status](docs/VALIDATION.md), [validation criteria](docs/VALIDATION_GUIDELINE.md), [case records](docs/CASE_RECORDS.md), [methodology and claims](docs/METHODOLOGY.md) ([chunk layout](docs/METHODOLOGY_STRUCTURE.md)),
-[plan](docs/IMPLEMENTATION_PLAN.md) ([completed phases](docs/COMPLETED_PHASES.md)), [cases without a verdict](docs/NO_VERDICT_CASES.md), [case ID glossary](docs/CASE_ID_GLOSSARY.md), [walk-through](docs/WALKTHROUGH.md), [flowcharts](docs/flowchart.md).
+[plan](docs/IMPLEMENTATION_PLAN.md) ([completed phases](docs/COMPLETED_PHASES.md)), [cases without a verdict](docs/NO_VERDICT_CASES.md), [glossary](docs/GLOSSARY.md) ([case IDs](docs/CASE_ID_GLOSSARY.md)), [walk-through](docs/WALKTHROUGH.md), [flowcharts](docs/flowchart.md), [inputs and their sources](docs/INPUTS_AND_SETTINGS.md), [roadmap](docs/ROADMAP.md).
 
 **Labels (2026-12-01, ISSUE-051):** a result is marked **calibrated** (a value fitted to or selected by the compared data; no verdict), **fixed using its own data** (no verdict; a held-out case carries it) or **criteria set after results**; a fix from the sources needs no label. Older text that says "post-hoc" means a re-run after the result was known, unless it says calibrated. Table: `VALIDATION_GUIDELINE.md` §1.
 
-**The read-through:** **[hoangf1.github.io/PAIN](https://hoangf1.github.io/PAIN/)**, the methodology website: the
-pipeline stage by stage, each stage paired with the validation cases that carry a verdict on it. It is the built page
-in [site/out](site/out/index.html), published by GitHub Pages on every push that changes that folder. After the
+**The website:** **[hoangf1.github.io/PAIN](https://hoangf1.github.io/PAIN/)**: six pages (introduction, getting
+started, user guide, methodology, validation, roadmap), each lifted from these documents. Validation is shown in two
+parts, against NASA's PAIN and against measurement, with the three side by side where NASA printed both. It is the
+built site in [site/out](site/out/index.html), published by GitHub Pages on every push that changes that folder. After the
 documents change, rebuild it with `julia --project=PAIN_Program/PAIN.jl PAIN_Program/site/build_site.jl` and commit
 `site/out`. See [the website README](site/README.md), or
 ["Open the methodology website"](#step-6---open-the-methodology-website-optional) below.
@@ -316,25 +317,23 @@ Compares the propeller noise on the l = 1 line with ANOPP Table 8 and writes `do
 
 ### Step 6 - Open the methodology website (optional)
 
-A read-through of the recreation, meant to be read start to finish in one sitting. It walks the pipeline stage by
-stage; each stage opens with its own flowchart, says what it does and what it claims, and then shows **the validation
-cases that carry a verdict on that stage** — criterion, the date that criterion was fixed, recorded result and
-figure.
+Six linked pages: an introduction, getting started (this README's steps, a glossary, every reference), a user guide
+(example runs, every input with its source), the methodology stage by stage, the validation (against NASA's PAIN,
+against measurement, and the three side by side) and the roadmap.
 
 ```powershell
 julia --project=PAIN_Program/PAIN.jl PAIN_Program/site/build_site.jl
 ```
 
-Run it from the repository root. It writes `PAIN_Program/site/out/index.html` and opens it in your browser. No server
+Run it from the repository root. It writes the pages to `PAIN_Program/site/out/` and opens `index.html` in your browser. No server
 and no network are needed: open the file again whenever you like, or hand the `out/` folder to someone else. The
 built page is kept in git, so commit `site/out` after a rebuild. Add
 `--no-open` to build without opening, or `--out DIR` to build elsewhere.
 
-It is deliberately short. Only cases with a met / not-met verdict are on it — under the rule of 2026-10-29 nothing
+Only cases with a met / not-met verdict get a card — under the rule of 2026-10-29 nothing
 else can carry one, and the identities, hand checks, diagnostics and displays that make up the rest of the register
 verify the code rather than the method. They stay in `docs/CASE_RECORDS.md` and
-`docs/NO_VERDICT_CASES.md`. The other documents are linked at the foot of the page, not copied onto it, and this
-README is not on it at all.
+`docs/NO_VERDICT_CASES.md`. The documents are linked, not copied: each page lifts named sections from them.
 
 Each stage's flowchart is generated from `docs/CASE_RECORDS.md` — the same fields the GUI's Coverage
 tab reads — so the diagrams cannot drift from the chart. Building the site **runs nothing**: it renders the documents
@@ -392,9 +391,10 @@ Then paste the lines below at the `julia>` prompt. They are Julia code and will 
 
 ```julia
 using PAIN
-r = run_pain_pipeline(; source=:e11, n_harmonics=3, bpf_Hz=200.0, blocking=R2)
-evaluate_T1(r.spectrum)   # expect PASS
-evaluate_T2(r.spectrum)   # expect PASS (1.25-2 kHz)
+r = run_pain_pipeline(; source=:e11, n_harmonics=3, bpf_Hz=200.0, blocking=R2)   # NASA's test article
+r.spectrum.harmonic_SPL_dB                        # the cabin's tone levels H1-H3, in dB
+res = run_validation_case("R172428_ETAT2")        # a case with a verdict
+res.verdict, res.reason                           # met, and the points within its criterion
 ```
 
 ## If something fails

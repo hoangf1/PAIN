@@ -1,6 +1,6 @@
 # Walk-through: the program, and how to read a validation case
 
-*Generated 2026-10-30 by `PAIN.jl/scripts/run/write_walkthrough.jl`. Display only: every number below is what the
+*Generated 2026-12-10 by `PAIN.jl/scripts/run/write_walkthrough.jl`. Display only: every number below is what the
 code produces on the inputs named here, with no criterion attached. The checks that do carry a criterion are the
 registered cases of [`CASE_RECORDS.md`](CASE_RECORDS.md).*
 
@@ -11,7 +11,7 @@ functions; to change them in a script, copy the call in part 1 below.
 
 ## Part 1 — the program, stage by stage
 
-The source here is ANOPP's printed free field (CR-3813 Table 8), the input of validation case `REPRO_18b`; the user
+The source here is ANOPP's printed free field (CR-3813 Table 8), the input of NASA's own run of this article (CR-3813 Fig. E-16); the user
 source is BEMT + F1A ([`METHODOLOGY.md`](METHODOLOGY.md) §2.3). The run:
 
 ```julia
@@ -87,9 +87,10 @@ the generalized force of the blocked pressure on mode r (Eq. 42), the coupling f
 
 ![Interior tones](figures/walkthrough/interior_tones.png)
 
-Interior tones from this run: H1 88.6 dB, H2 79.4 dB, H3 78.4 dB. NASA's printed prediction for the same case (Fig. E-16) is 79.0, 75.5,
-68.0 dB. The difference is not a verdict — `REPRO_18b` is the registered case that compares the two against a criterion
-fixed on 2026-10-20, and `VALIDATION_GUIDELINE.md` §2.14 says where the remaining gap is attributed.
+Interior tones from this run: H1 88.6 dB, H2 79.9 dB, H3 78.8 dB. NASA's printed prediction for the same case (Fig. E-16) is 79.0, 75.5,
+68.0 dB. The difference carries no verdict: away from the one line NASA measured, the field of that run is not printed
+(the grid extension fills it), so the case that compared the two, `REPRO_18b`, was unregistered in Phase 150e. The test
+article's comparisons with a verdict are CR-172428's runs; Part 2 reads one.
 
 ### 1.6 Things to try
 
@@ -105,30 +106,31 @@ fixed on 2026-10-20, and `VALIDATION_GUIDELINE.md` §2.14 says where the remaini
 Every check of this recreation is a registered *case*: fixed inputs, a reference, and a criterion written down, with
 its date, before the case was first run.
 
-**What carries a verdict.** A case may be *met* or *not met* only if it compares with an experiment (E), or checks
-that the code does exactly what PAIN did on PAIN's own inputs (P) (rule of 2026-10-29, `CLAUDE.md`). Everything else —
-hand checks, identities, other methods, diagnostics — runs and is recorded but carries no verdict. The validation map
-shows only the cases with a verdict; the rest are in [`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).
+**What carries a verdict.** A case may be *met* or *not met* only if it runs the code as it ships, every input it
+compares on is printed or measured, and it compares with a measurement (E) or with what NASA's program printed for
+NASA's own inputs (P) (rules of 2026-10-29 and 2026-11-09, `CLAUDE.md`). Everything else — hand checks, identities,
+other methods, diagnostics — runs and is recorded but carries no verdict. The coverage chart shows only the cases with
+a verdict; the rest are in [`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).
 
-From the recorded snapshot: **134** registered cases;
-**48** on the map (12 met, 36 not met);
-86 without a verdict.
+From the recorded snapshot: **19** cases with a verdict (14 met, 5 not
+met) and 42 without one.
 
 ### 2.1 Run one
 
-`R172428_CODE` runs NASA's own inputs for the test article (CR-172428 App. B) and compares with what NASA's program
-printed — a P case.
+`R172428_ETAT2` runs the code as it ships on NASA's own inputs for the test article, with the trim panel's loss factor
+at 2.0 (CR-172428 Table 6 and p. 85), and compares with what NASA's program printed for that run (Table 12) — a P
+case. No default of the code was read from this run, so it is held out.
 
 ```julia
-case   = VALIDATION_CASES["R172428_CODE"]
-result = run_validation_case("R172428_CODE")
+case   = VALIDATION_CASES["R172428_ETAT2"]
+result = run_validation_case("R172428_ETAT2")
 ```
 
-**CR-172428 reproduction: NASA's inputs vs NASA's printed predictions (44d)**
+**CR-172428 η_T = 2.0 run: default form vs NASA's Table 12 (94a)**
 
-*Criterion (2026-10-23):* Within ±3 dB of NASA's printed prediction at ≥ 7 of 9 points (3000/4000/5000 rpm, H1–H3).
+*Criterion (2026-10-29):* ±3 dB of NASA's Table 12 prediction at ≥ 7 of 9 points (fixed 2026-10-29, before any run).
 
-*Verdict:* **not met** — 4/9 within ±3.0 dB; H1–H3 = 3000:H1 71.07, 3000:H2 69.02, 3000:H3 62.66, 4000:H1 102.45, 4000:H2 80.05, 4000:H3 71.69, 5000:H1 90.35, 5000:H2 94.4, 5000:H3 78.4
+*Verdict:* **met** — 9/9 within ±3 dB of NASA's η_T = 2.0 prediction; ours [62.34, 66.61, 58.16, 91.53, 74.21, 67.69, 93.14, 90.16, 72.87] dB vs NASA [62.1, 65.5, 56.9, 91.2, 73.8, 67.4, 92.9, 89.6, 74.0]
 
 ### 2.2 Its table
 
@@ -137,24 +139,25 @@ criterion.
 
 | point | reference | this code | difference | within |
 |---|---|---|---|---|
-| 3000 rpm H1 | 63.3 | 71.07 | +7.77 | no |
-| 3000 rpm H2 | 66.2 | 69.02 | +2.82 | yes |
-| 3000 rpm H3 | 59.5 | 62.66 | +3.16 | no |
-| 4000 rpm H1 | 91.69 | 102.5 | +10.8 | no |
-| 4000 rpm H2 | 78.19 | 80.05 | +1.86 | yes |
-| 4000 rpm H3 | 71.3 | 71.69 | +0.394 | yes |
-| 5000 rpm H1 | 86.4 | 90.35 | +3.95 | no |
-| 5000 rpm H2 | 91.1 | 94.4 | +3.3 | no |
-| 5000 rpm H3 | 75.7 | 78.4 | +2.7 | yes |
+| 3000 rpm H1 | 62.1 | 62.34 | +0.24 | yes |
+| 3000 rpm H2 | 65.5 | 66.61 | +1.11 | yes |
+| 3000 rpm H3 | 56.9 | 58.16 | +1.26 | yes |
+| 4000 rpm H1 | 91.2 | 91.53 | +0.329 | yes |
+| 4000 rpm H2 | 73.8 | 74.21 | +0.412 | yes |
+| 4000 rpm H3 | 67.4 | 67.69 | +0.294 | yes |
+| 5000 rpm H1 | 92.9 | 93.14 | +0.236 | yes |
+| 5000 rpm H2 | 89.6 | 90.16 | +0.556 | yes |
+| 5000 rpm H3 | 74 | 72.87 | -1.13 | yes |
 
-The same case's recorded figure, and every other case's, is in the **Validation cases** section of the website
+The same case's recorded figure, and every other case's, is on the **Validation** page of the website
 (`site/build_site.jl`), and on disk under `docs/validation_reports/figures/`.
 
 ### 2.3 A diagnostic
 
 A diagnostic re-runs a case with one thing changed, to test a possible cause of its miss. It carries no verdict, but
-its outcome is kept: `underlying_verdict` returns it. `R172428_CODE_DEFAULT` re-runs `R172428_CODE` with the code as it
-ships (Phase 96d). Diagnostics are listed, with what each one refuted, in
+its outcome is kept: `underlying_verdict` returns it. `R172428_CODE` runs the same test article in the program form
+CR-3813 prints, which is not the form that ships, so it carries no verdict (Phase 136a). Diagnostics are listed, with
+what each one refuted, in
 [`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).
 
 ### 2.4 Where to read more

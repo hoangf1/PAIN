@@ -1,13 +1,17 @@
 #!/usr/bin/env julia
-# Phase 115: build the methodology website — a read-through, not a copy of the documents.
+# The methodology website (Phase 113; a read-through since Phase 115; six pages since 2026-12-10).
 #
-# One page that walks the pipeline stage by stage. Each stage opens with its own flowchart, says what that stage
-# does and what it claims (text taken from `docs/METHODOLOGY.md`, not rewritten here), and then shows the
-# validation cases that carry a verdict, with their recorded figures. Information cases, unit tests, diagnostics
-# and displays are left out: they verify the code, they do not prove the method. The plan, the completed phases,
-# the full case register and the README are not on the page — they are linked at the end.
+# Six linked pages, each lifting named sections from the repository's Markdown, so no text is written twice:
+#   index.html            Introduction: start here (site/content/introduction.md), the table of contents
+#   getting-started.html  README steps, docs/GLOSSARY.md + CASE_ID_GLOSSARY.md, references/SOURCES.md
+#   user-guide.html       docs/WALKTHROUGH.md, the README's window section, the ATR 72-500 example
+#   methodology.html      the pipeline stage by stage (docs/METHODOLOGY.md, flowchart.md, stage diagrams)
+#   validation.html       the cases with a verdict, split into against NASA's PAIN and against measurement; the
+#                         three-way view (docs/validation_reports/three_way_comparison.csv); docs/VALIDATION.md
+#   roadmap.html          docs/ROADMAP.md
+# and a copy of example_cases/atr72_500/index.html under examples/.
 #
-# Read-only on the repository: it renders what the documents and the recorded snapshot already say. It runs no
+# Read-only on the repository: it renders what the documents and the recorded snapshots already say. It runs no
 # validation case and writes only under the output directory.
 #
 #   julia --project=PAIN_Program/PAIN.jl PAIN_Program/site/build_site.jl              # build and open in the browser
@@ -17,7 +21,7 @@ ENV["QT_QPA_PLATFORM"] = get(ENV, "QT_QPA_PLATFORM", "offscreen")
 
 using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", "PAIN.jl"); io=devnull)
-using PAIN, Markdown, Dates
+using PAIN, Markdown, Dates, JSON3, Printf
 
 const SITE_DIR = @__DIR__
 const REA = normpath(joinpath(SITE_DIR, ".."))
@@ -231,11 +235,11 @@ doc_link(state, rel::AbstractString, text::AbstractString=rel) =
 
 """Links and images inside prose lifted from a document: images are copied next to the page, links to repository
 files point at their GitHub copies (or their paths when there is no GitHub remote)."""
-function fix_refs(state, html::AbstractString)
+function fix_refs(state, html::AbstractString; base::AbstractString=DOCS)
     html = replace(html, r"<img src=\"([^\"]*)\"" => function (m)
         src = match(r"<img src=\"([^\"]*)\"", m).captures[1]
         (startswith(src, "http://") || startswith(src, "https://")) && return m
-        rel = asset!(state, normpath(joinpath(DOCS, String(src))))
+        rel = asset!(state, normpath(joinpath(base, String(src))))
         return isempty(rel) ? m : "<img loading=\"lazy\" src=\"$(esc(rel))\""
     end)
     return replace(html, r"href=\"([^\"]*)\"" => function (m)
@@ -246,7 +250,7 @@ function fix_refs(state, html::AbstractString)
             return "href=\"$(esc(href))\" data-internal=\"1\""   # resolved or unwrapped at the end
         end
         file = first(split(href, '#'))
-        abs = normpath(joinpath(DOCS, String(file)))
+        abs = normpath(joinpath(base, String(file)))
         if isfile(abs)
             return "href=\"$(esc(file_href(state, abs)))\" class=\"filelink\" target=\"_blank\" rel=\"noopener\""
         end
@@ -299,12 +303,111 @@ diagram_html(src, caption) = isempty(src) ? "" :
     "<figure class=\"diagram\"><pre class=\"mermaid\">$(esc(src))</pre>" *
     "<figcaption>$(esc(caption))</figcaption></figure>"
 
-# ---- the page's sections --------------------------------------------------------------------------------------
+
+# ---- more markdown helpers (the six pages, 2026-12-10) -----------------------------------------------------------
 """
-A stage of the read-through: the chain stages it covers (indices into `PAIN.CHAIN_STAGES`), the METHODOLOGY sections
-its prose comes from, and which bold parts of those sections to show. Everything else in those sections stays in the
-document. A case is shown under the site stage of the last chain stage it reaches; a case that runs from the skin
-field or earlier to the interior tones or later is shown under "end to end" (`site_stage_of`).
+The text under a heading (matched on its plain text) up to the next heading of the same or a higher level, so its
+subsections come with it. `keep_heading` keeps the heading line itself.
+"""
+function md_block(md::AbstractString, heading::AbstractString; keep_heading::Bool=false)
+    buf = String[]
+    level = 0
+    in_fence = false
+    for line in split(String(md), '\n')
+        fence = occursin(r"^\s*```", line)
+        m = (in_fence || fence) ? nothing : match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
+        fence && (in_fence = !in_fence)
+        if level == 0
+            if m !== nothing && plain_heading(m.captures[2]) == heading
+                level = length(m.captures[1])
+                keep_heading && push!(buf, String(line))
+            end
+        elseif m !== nothing && length(m.captures[1]) <= level
+            break
+        else
+            push!(buf, String(line))
+        end
+    end
+    level == 0 && @warn "heading not found" heading
+    return join(buf, "\n")
+end
+
+"""Every Markdown heading moved `by` levels down (`##` → `###` for by = 1), outside code fences."""
+function demote(md::AbstractString, by::Integer)
+    out = String[]
+    in_fence = false
+    for line in split(String(md), '\n')
+        if occursin(r"^\s*```", line)
+            in_fence = !in_fence
+        elseif !in_fence
+            m = match(r"^(#{1,6})(\s+.*)$", line)
+            m === nothing || (line = repeat("#", min(6, length(m.captures[1]) + by)) * m.captures[2])
+        end
+        push!(out, String(line))
+    end
+    return join(out, "\n")
+end
+
+"""A document's text before its first `##` heading (its title line dropped), and its `##` sections in order."""
+function h2_sections(md::AbstractString)
+    pre = String[]
+    secs = Tuple{String,Vector{String}}[]
+    in_fence = false
+    for line in split(String(md), '\n')
+        occursin(r"^\s*```", line) && (in_fence = !in_fence)
+        m = in_fence ? nothing : match(r"^##\s+(.+?)\s*$", line)
+        if m !== nothing
+            push!(secs, (plain_heading(m.captures[1]), String[]))
+        elseif isempty(secs)
+            startswith(line, "# ") || push!(pre, String(line))
+        else
+            push!(last(secs)[2], String(line))
+        end
+    end
+    return (preamble=join(pre, "\n"), sections=[(t, join(b, "\n")) for (t, b) in secs])
+end
+
+md_inline(s) = replace(md2html(s), r"^\s*<p>" => "", r"</p>\s*$" => "")
+
+"""Markdown → HTML with its links and images fixed; `base` is the folder its relative links start from."""
+render_md(state, md; base=DOCS, shift=0) = fix_refs(state, md2html(shift == 0 ? md : demote(md, shift)); base)
+
+"""One CSV line split into fields, honouring double quotes."""
+function csv_fields(line::AbstractString)
+    out = String[]
+    buf = IOBuffer()
+    q = false
+    chars = collect(line)
+    i = 1
+    while i <= length(chars)
+        c = chars[i]
+        if q
+            if c == '"' && i < length(chars) && chars[i + 1] == '"'
+                write(buf, '"'); i += 1
+            elseif c == '"'
+                q = false
+            else
+                write(buf, c)
+            end
+        elseif c == '"'
+            q = true
+        elseif c == ','
+            push!(out, String(take!(buf)))
+        else
+            write(buf, c)
+        end
+        i += 1
+    end
+    push!(out, String(take!(buf)))
+    return out
+end
+
+# ---- the stages of the pipeline ------------------------------------------------------------------------------------
+"""
+A stage of the pipeline: the chain stages it covers (indices into `PAIN.CHAIN_STAGES`), the METHODOLOGY sections its
+prose comes from, and which bold parts of those sections to show. Everything else in those sections stays in the
+document. A case is counted under the stage of the last chain stage it reaches; a case that runs from the skin field
+or earlier to the interior tones or later is counted under "end to end" (`site_stage_of`).
 """
 struct Stage
     id::String
@@ -352,40 +455,51 @@ const STAGES = Stage[
           ["7. Stage 6: metrics" => PARTS]),
 ]
 
-"""The site stage a case is shown under: "endtoend" for a case that runs from the skin field or earlier to the
-interior tones or later, otherwise the site stage of the last chain stage it reaches."""
+"""The stage a case is counted under: "endtoend" for a case that runs from the skin field or earlier to the interior
+tones or later, otherwise the stage of the last chain stage it reaches."""
 function site_stage_of(cid)
     info = PAIN.CASE_INFO[cid]
     info.span_from <= 4 && info.span_to >= 8 && return "endtoend"
     return only(st.id for st in STAGES if st.id != "endtoend" && info.span_to in st.chain)
 end
 
-"""Verdict-bearing cases of a stage, in the Validation tab's order, each with its chain span and what it is compared with."""
+stage_title(id) = only(st.title for st in STAGES if st.id == id)
+
+"""Verdict-bearing cases, in the coverage chart's order."""
+verdict_cases(rec) = [c for c in PAIN.validation_map_case_order() if PAIN.has_verdict(c; rec)]
+
+compared_with(cid) = PAIN.reference_label(PAIN.CASE_INFO[cid].reference)
+
+const VS_NASA = "NASA's printed prediction"
+const VS_MEAS = "measurement"
+
+"""Verdict-bearing cases of a stage, each with its chain span and what it is compared with."""
 function stage_cases(st, rec)
     out = Tuple{String,String}[]
-    for cid in PAIN.validation_map_case_order()
-        PAIN.has_verdict(cid; rec) || continue
+    for cid in verdict_cases(rec)
         site_stage_of(cid) == st.id || continue
         info = PAIN.CASE_INFO[cid]
         span = PAIN.CHAIN_STAGES[info.span_from] * " → " * PAIN.CHAIN_STAGES[info.span_to]
-        push!(out, (cid, span * " · " * PAIN.reference_label(info.reference)))
+        push!(out, (cid, span * " · " * compared_with(cid)))
     end
     return out
 end
 
-function case_card(state, cid, block_title, rec)
+function case_card(state, cid, tag, rec)
     c = PAIN.VALIDATION_CASES[cid]
     v = String(rec[cid].verdict)
     fig = asset!(state, PAIN.validation_figure_path(cid))
+    chip = v == "no_verdict" ? "no verdict" : replace(v, "_" => " ")
     return """
     <article class="card" id="case-$(esc(cid))">
       <div class="card-head">
         <code class="case-id">$(esc(cid))</code>
-        <span class="chip chip-$(esc(v))">$(esc(replace(v, "_" => " ")))</span>
-        <span class="grade">$(esc(block_title))</span>
+        <span class="chip chip-$(esc(v))">$(esc(chip))</span>
+        <span class="grade">$(esc(tag))</span>
       </div>
-      <h4 class="case-title">$(esc(c.title))</h4>
+      <h4 class="case-title">$(esc(PAIN.case_plain_title(cid)))</h4>
       <dl class="case-fields">
+        <dt>Source</dt><dd>$(md_inline(PAIN.CASE_INFO[cid].source))</dd>
         <dt>Criterion</dt><dd>$(esc(c.criterion_text))<span class="dim"> — fixed $(esc(c.criterion_date))</span></dd>
         <dt>Recorded</dt><dd>$(esc(rec[cid].text))<span class="dim"> · run $(esc(String(rec[cid].run_date)))</span></dd>
       </dl>
@@ -394,10 +508,187 @@ function case_card(state, cid, block_title, rec)
     """
 end
 
+"""A link to a case's card on the Validation page, coloured by its verdict."""
+case_chip(cid, rec) = "<a class=\"chip chip-$(esc(String(rec[cid].verdict))) chiplink\" href=\"validation.html#case-$(esc(cid))\">$(esc(cid))</a>"
+
+# ---- the pages -----------------------------------------------------------------------------------------------------
+struct Page
+    id::String
+    file::String
+    title::String
+    blurb::String
+end
+
+const PAGES = Page[
+    Page("intro", "index.html", "Introduction", "What PAIN is, what this recreation is, and where it stands."),
+    Page("start", "getting-started.html", "Getting started", "Install it, run it for the first time, the words it uses, and every source."),
+    Page("guide", "user-guide.html", "User guide", "Example runs, step by step, and what each one produces."),
+    Page("method", "methodology.html", "Methodology", "The pipeline stage by stage: what each stage does, its equations and what it claims."),
+    Page("valid", "validation.html", "Validation", "How close the tool is to NASA's PAIN, and how close both are to measurement."),
+    Page("roadmap", "roadmap.html", "Roadmap", "Where the tool is headed, what was decided against, and why."),
+]
+
+page(id) = only(p for p in PAGES if p.id == id)
+
+"""
+A section of a page: its anchor, its title in the outline, its subheadings and its HTML. Every `<h3>` in it gets an
+anchor (section id + its slug) so the outline on the right can drop down to it.
+"""
+function section(id, title, html; lead="")
+    subs = Tuple{String,String}[]
+    used = Set{String}()
+    html = replace(String(html), r"<h3([^>]*)>(.*?)</h3>"s => function (m)
+        mm = match(r"<h3([^>]*)>(.*?)</h3>"s, m)
+        attrs, inner = String(mm.captures[1]), String(mm.captures[2])
+        text = strip(replace(inner, r"<[^>]+>" => ""))
+        hm = match(r"id=\"([^\"]+)\"", attrs)
+        if hm === nothing
+            base = id * "-" * slugify(replace(text, r"&[a-z#0-9]+;" => ""))
+            hid, k = base, 2
+            while hid in used
+                hid = base * "-$(k)"; k += 1
+            end
+            attrs *= " id=\"$(hid)\""
+        else
+            hid = String(hm.captures[1])
+        end
+        push!(used, hid)
+        push!(subs, (hid, text))
+        return "<h3$(attrs)>$(inner)</h3>"
+    end)
+    return (id=id, title=title, subs=subs, html="""
+<section class="stage" id="$(esc(id))">
+  <header class="stage-head"><h2 class="stage-title">$(esc(title))</h2>$(isempty(lead) ? "" : "<p class=\"stage-lead\">$(lead)</p>")</header>
+  $(html)
+</section>
+""")
+end
+
+page_head(title, sub) = "<h1 class=\"page-title\">$(esc(title))</h1><div class=\"page-sub\">$(sub)</div>"
+
+function scores(rec)
+    vc = verdict_cases(rec)
+    f(group) = (cs = [c for c in vc if compared_with(c) == group]; (n=length(cs), met=count(c -> rec[c].verdict == "met", cs)))
+    return (nasa=f(VS_NASA), meas=f(VS_MEAS), n=length(vc), met=count(c -> rec[c].verdict == "met", vc))
+end
+
+tile(k, v, sub="") = "<div class=\"tile\"><div class=\"k\">$(k)</div><div class=\"v\">$(v)</div>$(isempty(sub) ? "" : "<div class=\"s\">$(sub)</div>")</div>"
+
+# ---- Getting started -------------------------------------------------------------------------------------------------
+function page_getting_started(state)
+    readme = read(joinpath(REA, "README.md"), String)
+    step(h) = md_block(readme, h; keep_heading=true)
+    clone = REPO_WEB === nothing ? "" : replace(REPO_WEB.base, r"/blob/HEAD/$" => "")
+    secs = []
+    get_code = """<p>Get the code first: on <a href="$(esc(clone))" target="_blank" rel="noopener">GitHub</a>, <b>Code →
+      Download ZIP</b> (then unzip it), or <code>git clone $(esc(clone)).git</code>. Open PowerShell in the folder it
+      made, then follow the steps.</p>"""
+    push!(secs, section("install", "Installation",
+        (isempty(clone) ? "" : get_code) *
+        render_md(state, join(step.(["Step 0 - Check that Julia is installed", "Step 1 - Go to the project folder",
+                                     "Step 2 - Install the Julia packages (first time only)"]), "\n\n"); base=REA),
+        lead="Julia, the packages, and a check that they work. Windows PowerShell; the commands are the same elsewhere."))
+    push!(secs, section("first-run", "First run",
+        render_md(state, join(step.(["Step 3 - Run the tests", "Step 4 - Run the full pipeline and validation checks",
+                                     "Step 5 - Run the CCBlade + F1A smoke test (aircraft source)"]), "\n\n") * "\n\n" *
+                         "### From the Julia prompt\n\n" * md_block(readme, "Using PAIN from the Julia prompt (optional)"); base=REA) *
+        "<p>The program also has a window with every input as a field: see <a href=\"user-guide.html#window\">the user guide</a>.</p>",
+        lead="Run the tests, the pipeline and the propeller source, then use it from the Julia prompt."))
+
+    gl = h2_sections(read(joinpath(DOCS, "GLOSSARY.md"), String))
+    ids = h2_sections(read(joinpath(DOCS, "CASE_ID_GLOSSARY.md"), String))
+    glhtml = join(["<h3>$(esc(t))</h3>" * render_md(state, b) for (t, b) in gl.sections], "\n") *
+             "<h3>Case IDs</h3>" * render_md(state, ids.preamble) *
+             join(["<h4>$(esc(t))</h4>" * render_md(state, b) for (t, b) in ids.sections], "\n")
+    push!(secs, section("glossary", "Glossary", glhtml, lead="Plain definitions of the words the pages use."))
+
+    push!(secs, section("references", "References", references_html(state),
+        lead="Every report the recreation rests on, with a link to its official copy."))
+    push!(secs, section("troubleshoot", "If something fails", render_md(state, md_block(readme, "If something fails"); base=REA)))
+    return secs
+end
+
+function references_html(state)
+    src = read(joinpath(REA, "references", "SOURCES.md"), String)
+    rows = Tuple{String,String,String}[]
+    for line in split(src, '\n')
+        startswith(line, "| `") || continue
+        cells = strip.(split(strip(line), "|"))[2:end-1]
+        length(cells) >= 3 || continue
+        push!(rows, (strip(cells[1], '`'), String(cells[2]), String(cells[3])))
+    end
+    host(u) = occursin("ntrs.nasa.gov", u) ? "NASA Technical Reports Server" : occursin("doi.org", u) ? "the publisher (DOI)" :
+              replace(u, r"^https?://([^/]+).*" => s"\1")
+    link(u) = startswith(u, "http") ? "<a href=\"$(esc(u))\" target=\"_blank\" rel=\"noopener\">$(esc(host(u)))</a>" : esc(u)
+    body = join(["<tr><td>$(md_inline(r))</td><td>$(link(u))</td></tr>" for (_, r, u) in rows], "\n")
+    return """
+    <p>The first three are PAIN itself: its method (CR-3813), its user manual (CR-172425) and NASA's own validation
+    (CR-172428). The rest are the measurements and methods the checks compare with. A copy of each is in the
+    repository's <code>references</code> folder; the list with file names and checksums is
+    $(doc_link(state, "references/SOURCES.md")).</p>
+    <table class="refs"><tr><th>Report</th><th>Official copy</th></tr>
+    $(body)
+    </table>
+    <p class="dim">The ATR 72-500 example has its own sources, listed on <a href="examples/atr72_500.html#sources">its page</a>.</p>
+    """
+end
+
+# ---- User guide ------------------------------------------------------------------------------------------------------
+function atr_summary(state; full::Bool)
+    dir = joinpath(REA, "example_cases", "atr72_500")
+    R = JSON3.read(read(joinpath(dir, "results.json"), String))
+    base = R.rows[1]
+    lo, hi = extrema(r.tones_dBA for r in R.rows)
+    avgA = [a.dBA for a in R.measured.cruise_avg]
+    f1(x) = @sprintf("%.1f", x)
+    tiles = "<div class=\"tiles\">" *
+        tile("Predicted propeller tones, baseline", "$(f1(base.tones_dBA)) dB(A)") *
+        tile("Spread when one assumed input changes", "$(f1(lo))–$(f1(hi)) dB(A)") *
+        tile("Measured in the cabin, cruise average", join(f1.(avgA), " / ") * " dB(A)", "all sources together, one seat") *
+        tile("Blade passing frequency", "$(f1(base.bpf_Hz)) Hz") * "</div>"
+    lead = """<p>An ATR 72-500 in cruise, both engines: what the tool predicts for the propeller tones in the cabin, from
+      the maker's printed data where it exists and assumed values where it does not. <b>It is not a validation:</b>
+      the blade shape, the fuselage structure, the altitude, the power flown and the seat are not published, so the
+      measured cabin level is shown for context only and there is no verdict.</p>"""
+    why = """<p>The prediction is well above the measurement. A diagnostic run traces the excess to the first tone
+      ($(f1(base.bpf_Hz)) Hz): the outside level is close to what was measured on a similar aircraft, but the assumed
+      lining resonates at that tone, so the wall cuts too little there. The page below shows the run, the study table
+      and the diagnostic.</p>"""
+    run = """<p>To run it again: in PowerShell, from <code>PAIN_Program\\example_cases\\atr72_500</code>,
+      <code>julia --project=../../PAIN.jl run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
+      writes <code>results.json</code> and the page.</p>"""
+    open_link = "<p><a class=\"button\" href=\"examples/atr72_500.html\">Open the full ATR 72-500 example: inputs, sources, outputs and the diagnostic</a></p>"
+    return lead * tiles * why * (full ? run : "") * open_link
+end
+
+function page_user_guide(state)
+    wt = read(joinpath(DOCS, "WALKTHROUGH.md"), String)
+    readme = read(joinpath(REA, "README.md"), String)
+    secs = []
+    push!(secs, section("test-article", "Running NASA's test article",
+        render_md(state, md_block(wt, "Part 1 — the program, stage by stage")),
+        lead="One run of the program, stage by stage, with what each stage produces."))
+    push!(secs, section("window", "The program window",
+        render_md(state, md_block(readme, "Step 7 - Open the GUI"); base=REA),
+        lead="Every input as a field, the validation cases, NASA's printed tables and the coverage chart."))
+    inp = read(joinpath(DOCS, "INPUTS_AND_SETTINGS.md"), String)
+    push!(secs, section("inputs", "Every input and its source",
+        render_md(state, md_block(inp, "Every input and its source (2026-12-10)")) *
+        "<h3>The built-in project the window opens with</h3>" *
+        render_md(state, md_block(inp, "Built-in project: Cabin_Noise's generic twin turboprop")) *
+        "<p>All the inputs, the settings and what stays fixed: $(doc_link(state, "docs/INPUTS_AND_SETTINGS.md")).</p>",
+        lead="Each input of the program, its default, and where that value comes from."))
+    push!(secs, section("atr", "Example: ATR 72-500 in cruise", atr_summary(state; full=true),
+        lead="A real aircraft run end to end, with every input's source."))
+    push!(secs, section("reading-a-case", "Reading a validation case",
+        render_md(state, md_block(wt, "Part 2 — reading a validation case")),
+        lead="How a registered check is run, and how to read its table."))
+    return secs
+end
+
+# ---- Methodology -----------------------------------------------------------------------------------------------------
 function render_stage(state, st::Stage, rec, method)
     cases = stage_cases(st, rec)
-    met = count(c -> rec[c[1]].verdict == "met", cases)
-
     prose = IOBuffer()
     for (heading, markers) in st.prose
         body = get(method, heading, "")
@@ -406,37 +697,255 @@ function render_stage(state, st::Stage, rec, method)
         isempty(strip(part)) && continue
         write(prose, shape_claims(fix_refs(state, md2html(part))))
     end
-
     diag = diagram_html(stage_diagram(st.chain, cases, rec),
                         "generated from CASE_RECORDS.md — the chain spans the coverage chart reads")
+    evidence = if isempty(cases)
+        """<p class="note">No case ending at this stage carries a verdict. The checks here compare with another method,
+        an identity or a property of a printed table, so they are verification, not validation. The evidence for this
+        stage is in the cases that run through it to a later stage.</p>"""
+    else
+        by(group) = [c for (c, _) in cases if compared_with(c) == group]
+        line(group, label) = (cs = by(group); isempty(cs) ? "" :
+            "<p class=\"evidence\"><b>$(label):</b> " * join([case_chip(c, rec) for c in cs], " ") * "</p>")
+        "<div class=\"note\"><p class=\"evidence-head\">The cases with a verdict on this stage</p>" *
+        line(VS_NASA, "Against NASA's PAIN") * line(VS_MEAS, "Against measurement") *
+        "<p class=\"dim\">Each opens its card, criterion and figure on the Validation page.</p></div>"
+    end
+    met = count(c -> rec[c[1]].verdict == "met", cases)
+    score = isempty(cases) ? "" : """<p class="scoreline"><b>$(length(cases))</b> case$(length(cases) == 1 ? "" : "s") with a verdict ·
+           <span class="ok">$(met) met</span> · <span class="miss">$(length(cases) - met) not met</span></p>"""
+    return section(st.id, st.title, diag * "<div class=\"prose\">$(String(take!(prose)))</div>" * evidence;
+                   lead=esc(st.lead) * score)
+end
 
-    cards = isempty(cases) ? """
-      <p class="note">No case ending at this stage carries a verdict. The checks here compare with another method,
-      an identity or a property of a printed table, so under the rule above they are verification, not validation.
-      The evidence for this stage is in the cases that run through it to a later stage.</p>
-      """ : "<div class=\"cards\">" * join([case_card(state, cid, bt, rec) for (cid, bt) in cases], "\n") * "</div>"
+function page_methodology(state, rec, method, flow)
+    secs = []
+    glance = fix_refs(state, md2html(get(method, "1. The pipeline at a glance", "")))
+    push!(secs, section("pipeline", "The pipeline at a glance",
+        diagram_html(mermaid_block(flow, 1), "the whole program (flowchart.md §1)") * "<div class=\"prose\">$(glance)</div>",
+        lead="Propeller noise at the skin → blocking → cabin and structural modes → interior SPL."))
+    for st in STAGES
+        push!(secs, render_stage(state, st, rec, method))
+    end
+    closing = fix_refs(state, md2html(get(method, "10. What this recreation does not claim", "")))
+    conditions = fix_refs(state, md2html(get(method, "11. Conditions that apply to every claim", "")))
+    push!(secs, section("limits", "What this does not claim", "<div class=\"prose\">$(closing)<h3>Conditions that apply to every claim</h3>$(conditions)</div>",
+        lead="The limits that travel with every result."))
+    return secs
+end
 
-    body = """
-    <section class="stage" id="$(st.id)">
-      <header class="stage-head">
-        <h2 class="stage-title">$(esc(st.title))</h2>
-        <p class="stage-lead">$(esc(st.lead))</p>
-        $(isempty(cases) ? "" : """<p class="scoreline"><b>$(length(cases))</b> case$(length(cases) == 1 ? "" : "s") with a verdict ·
-           <span class="ok">$(met) met</span> · <span class="miss">$(length(cases) - met) not met</span></p>""")
-      </header>
-      $(diag)
-      <div class="prose">$(String(take!(prose)))</div>
-      $(cards)
-    </section>
+# ---- Validation ------------------------------------------------------------------------------------------------------
+const TOL_NASA = 3.0   # the ±3 dB of R172428_CODE and R172428_ETAT2 (fixed 2026-10-23, 2026-10-29)
+const TOL_MEAS = 4.0   # the ±4 dB of R172428_EXP (fixed 2026-10-23)
+
+function three_way_html(state)
+    p = joinpath(DOCS, "validation_reports", "three_way_comparison.csv")
+    isfile(p) || (@warn "three_way_comparison.csv missing; run scripts/run/write_three_way.jl"; return "")
+    lines = [l for l in readlines(p) if !startswith(l, "#") && !isempty(strip(l))]
+    hdr = csv_fields(lines[1])
+    rows = [Dict(zip(hdr, csv_fields(l))) for l in lines[2:end]]
+    stamp = match(r"generated (\d{4}-\d{2}-\d{2})", first(readlines(p)))
+    io = IOBuffer()
+    num(x) = parse(Float64, x)
+    sg(x) = @sprintf("%+.1f", x)
+    for run in unique(r["run"] for r in rows)
+        rr = [r for r in rows if r["run"] == run]
+        r1 = rr[1]
+        cal = startswith(r1["note"], "calibrated")
+        n_tn = n_nm = n_tm = 0
+        trs = String[]
+        for r in rr
+            m, n, t = num(r["measured_dB"]), num(r["nasa_dB"]), num(r["tool_dB"])
+            tn, nm, tm = t - n, n - m, t - m
+            n_tn += abs(tn) <= TOL_NASA; n_nm += abs(nm) <= TOL_MEAS; n_tm += abs(tm) <= TOL_MEAS
+            where = abs(tn) > TOL_NASA ? ("differs", "The tool differs from PAIN") :
+                    (abs(nm) <= TOL_MEAS && abs(tm) <= TOL_MEAS) ? ("both", "Both match the measurement") :
+                    (abs(nm) > TOL_MEAS && abs(tm) > TOL_MEAS) ? ("pain", "PAIN misses; the tool reproduces the miss") :
+                    ("edge", "At the edge: one within $(Int(TOL_MEAS)) dB, the other not")
+            cls(x, tol) = abs(x) <= tol ? "in" : "out"
+            push!(trs, """<tr><td>$(esc(r["point"]))</td><td class="num">$(@sprintf("%.0f", num(r["f_Hz"])))</td>
+              <td class="num">$(@sprintf("%.1f", m))</td><td class="num">$(@sprintf("%.1f", n))</td><td class="num">$(@sprintf("%.1f", t))</td>
+              <td class="num $(cls(tn, TOL_NASA))">$(sg(tn))</td><td class="num $(cls(nm, TOL_MEAS))">$(sg(nm))</td>
+              <td class="num $(cls(tm, TOL_MEAS))">$(sg(tm))</td><td class="where where-$(where[1])">$(where[2])</td></tr>""")
+        end
+        k = length(rr)
+        print(io, """
+        <h3>$(esc(r1["title"]))</h3>
+        <p class="dim">Data: $(esc(r1["source"])). Tool run: case $(case_chip_plain(r1["case"])), the code as it ships.</p>
+        <p class="$(cal ? "flag" : "held")"><b>$(cal ? "Calibrated" : "Held out")</b> — $(esc(replace(r1["note"], r"^(calibrated|held out): " => "")))</p>
+        <div class="scroll"><table class="threeway">
+        <tr><th>Point</th><th>Hz</th><th>Measured</th><th>NASA's PAIN</th><th>This tool</th><th>Tool − NASA</th><th>NASA − measured</th><th>Tool − measured</th><th>Where the gap lies</th></tr>
+        $(join(trs, "\n"))
+        </table></div>
+        <p class="scoreline">Tool within $(Int(TOL_NASA)) dB of NASA's PAIN at <b>$(n_tn)/$(k)</b> ·
+          NASA's PAIN within $(Int(TOL_MEAS)) dB of the measurement at <b>$(n_nm)/$(k)</b> ·
+          the tool within $(Int(TOL_MEAS)) dB of the measurement at <b>$(n_tm)/$(k)</b></p>
+        """)
+    end
+    return """
+    <p>Being close to NASA's PAIN shows that the tool does what PAIN does; it does not show the tool is right. Where
+    NASA printed its prediction and the measurement for the same points, the three are shown side by side, with the
+    gaps between each pair. Levels are in dB.</p>
+    <ul class="howto">
+      <li><b>The tool is close to PAIN and both miss the measurement:</b> the miss belongs to PAIN's method or its
+        inputs, not to the recreation.</li>
+      <li><b>The tool differs from PAIN:</b> a difference in the recreation. It is explained before anything is said
+        about the measurement.</li>
+      <li><b>The tool is closer to the measurement than PAIN is:</b> a difference from PAIN, not an improvement, until
+        it is understood.</li>
+    </ul>
+    <p class="dim">"Close" uses the tolerances the cases already fixed: ±$(Int(TOL_NASA)) dB to NASA's printout
+    (R172428_ETAT2, 2026-10-29) and ±$(Int(TOL_MEAS)) dB to the measurement (R172428_EXP, 2026-10-23). This view
+    gives no verdict of its own. Both runs below compare with the same measured levels: only NASA's input, the trim
+    panel's loss factor, changes. NASA's own reports print all three for these runs only; where a source prints no
+    PAIN prediction, as for the propeller and aircraft data, the source of a miss cannot be separated this way.
+    $(stamp === nothing ? "" : "Recorded $(stamp.captures[1]) by <code>scripts/run/write_three_way.jl</code>.")</p>
+    $(String(take!(io)))
     """
-    return (body=body, n=length(cases), met=met)
+end
+
+case_chip_plain(cid) = "<a href=\"#case-$(esc(cid))\"><code>$(esc(cid))</code></a>"
+
+function page_validation(state, rec, method)
+    secs = []
+    sc = scores(rec)
+    vmd = read(joinpath(DOCS, "VALIDATION.md"), String)
+
+    # what counts as proof: the verdict rule and the grades table of METHODOLOGY "Grades used for every claim"
+    grades_body = get(method, "Grades used for every claim", "")
+    table_lines = String[]
+    rule = ""
+    for line in split(grades_body, '\n')
+        if startswith(line, "**")
+            if isempty(rule) && startswith(line, "**Which checks carry a verdict")
+                cut = findfirst("information cases or unit tests.", line)
+                rule = cut === nothing ? String(line) : String(line[1:cut[end]])
+            end
+        elseif isempty(rule)
+            push!(table_lines, String(line))
+        end
+    end
+    isempty(rule) && @warn "verdict rule not found in METHODOLOGY.md"
+    push!(secs, section("proof", "What counts as proof", """
+      <div class="note">$(md2html(rule))
+      <p>Only those cases carry a verdict. The identities, hand checks, independent re-implementations, diagnostics
+      and displays verify that the code does what it says; they cannot show that the method matches reality, so they
+      are listed apart, in $(doc_link(state, "docs/NO_VERDICT_CASES.md")).</p></div>
+      <p>The labels a result can carry: <b>calibrated</b> (a value fitted to or chosen by the compared data; never a
+      pass), <b>fixed using its own data</b> (no verdict; a held-out case carries it) and <b>criteria set after
+      results</b>. Definitions are in the <a href="getting-started.html#glossary">glossary</a>.</p>
+      $(fix_refs(state, md2html(join(table_lines, "\n"))))
+      """))
+
+    cov = asset!(state, joinpath(DOCS, "validation_reports", "figures", "coverage", "chain_coverage_verdict.png"))
+    push!(secs, section("status", "Where it stands", """
+      <div class="tiles">
+        $(tile("Against NASA's PAIN", "$(sc.nasa.met) of $(sc.nasa.n) met", "does it do what PAIN does?"))
+        $(tile("Against measurement", "$(sc.meas.met) of $(sc.meas.n) met", "is it right?"))
+        $(tile("Real aircraft", "no verdict", "inputs not published"))
+      </div>
+      <p>Each bar spans the part of the program a case runs, coloured by what it is compared with.</p>
+      $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src=\"$(esc(cov))\" alt=\"chain coverage of the cases with a verdict\"><figcaption>The coverage chart: the $(sc.n) cases with a verdict.</figcaption></figure>")
+      """))
+
+    for (id, group, title, lead) in (
+            ("nasa", VS_NASA, "Against NASA's PAIN",
+             "Given NASA's own inputs, does the tool print what NASA's program printed? This tests the recreation, not the method."),
+            ("measured", VS_MEAS, "Against measurement",
+             "Does the tool match what was measured? This tests the method and the recreation together."))
+        cs = [c for c in verdict_cases(rec) if compared_with(c) == group]
+        met = count(c -> rec[c].verdict == "met", cs)
+        io = IOBuffer()
+        for st in STAGES
+            sub = [c for c in cs if site_stage_of(c) == st.id]
+            isempty(sub) && continue
+            print(io, "<h3>$(esc(st.title))</h3><div class=\"cards\">")
+            for c in sub
+                info = PAIN.CASE_INFO[c]
+                print(io, case_card(state, c, PAIN.CHAIN_STAGES[info.span_from] * " → " * PAIN.CHAIN_STAGES[info.span_to], rec))
+            end
+            print(io, "</div>")
+        end
+        push!(secs, section(id, title, String(take!(io));
+            lead=esc(lead) * """<span class="scoreline"> <b>$(length(cs))</b> cases · <span class="ok">$(met) met</span> · <span class="miss">$(length(cs) - met) not met</span></span>"""))
+    end
+
+    push!(secs, section("three-way", "The tool, NASA's PAIN and the measurement", three_way_html(state),
+        lead="Is a miss the recreation's or PAIN's?"))
+    push!(secs, section("misses", "Why each case is not met",
+        render_md(state, md_block(vmd, "Why each case is not met"))))
+    push!(secs, section("after-change", "Verdicts reached after a change",
+        render_md(state, md_block(vmd, "Verdicts reached after a change")) *
+        "<p>The record: $(doc_link(state, "docs/validation_reports/phase145_independence_records.md", "the independence records"))</p>"))
+
+    c695 = [c for c in ("AC_C695A_DBA", "AC_C695A_TONES") if haskey(rec, c) && haskey(PAIN.VALIDATION_CASES, c)]
+    aircraft = "<h3>ATR 72-500 in cruise</h3>" * atr_summary(state; full=false) *
+        "<h3>Commander 695A in flight</h3><p>The tool run end to end against NASA's flight measurements of a Commander 695A " *
+        "(CR-178004). No verdict: the blade, the cabin cross-section and the stiffener sections are not printed, so they " *
+        "are assumed, and the cabin is rectangular, which PAIN's cylinder with a floor cannot represent.</p>" *
+        (isempty(c695) ? "" : "<div class=\"cards\">" * join([case_card(state, c, "aircraft · no verdict", rec) for c in c695], "\n") * "</div>")
+    push!(secs, section("aircraft", "Real aircraft, without a verdict", aircraft,
+        lead="Comparisons with measured aircraft whose inputs are not all published."))
+
+    push!(secs, section("more", "The full record", """
+      <table>
+        <tr><th>For</th><th>Read</th></tr>
+        <tr><td>Every case record and its criterion</td><td>$(doc_link(state, "docs/CASE_RECORDS.md"))</td></tr>
+        <tr><td>The cases with no verdict, and why each carries none</td><td>$(doc_link(state, "docs/NO_VERDICT_CASES.md"))</td></tr>
+        <tr><td>The status page these numbers come from</td><td>$(doc_link(state, "docs/VALIDATION.md"))</td></tr>
+        <tr><td>The criteria, and the rules for setting them</td><td>$(doc_link(state, "docs/VALIDATION_GUIDELINE.md"))</td></tr>
+        <tr><td>How each check was planned, with its criteria dated before the run</td><td>$(doc_link(state, "docs/COMPLETED_PHASES.md"))</td></tr>
+      </table>"""))
+    return secs
+end
+
+# ---- Roadmap ---------------------------------------------------------------------------------------------------------
+function page_roadmap(state)
+    rm = h2_sections(read(joinpath(DOCS, "ROADMAP.md"), String))
+    slug(t) = slugify(replace(t, r"\(.*\)" => ""))
+    return ([section(slug(t), t, "<div class=\"prose wide\">" * render_md(state, b) * "</div>") for (t, b) in rm.sections],
+            render_md(state, rm.preamble))
+end
+
+# ---- Introduction ----------------------------------------------------------------------------------------------------
+function page_intro(state, rec, others)
+    intro = read(joinpath(SITE_DIR, "content", "introduction.md"), String)
+    sc = scores(rec)
+    status = """
+      <h3>Where it stands</h3>
+      <div class="tiles">
+        $(tile("Against NASA's PAIN", "$(sc.nasa.met) of $(sc.nasa.n) met", "does it do what PAIN does?"))
+        $(tile("Against measurement", "$(sc.meas.met) of $(sc.meas.n) met", "is it right?"))
+      </div>
+      <p>Each case is run with the code as it ships, on inputs that are all printed or measured. The cases, their
+      figures and why each miss happens are on the <a href="validation.html">Validation</a> page; what the recreation
+      does not claim is at the end of the <a href="methodology.html#limits">Methodology</a> page.</p>"""
+    cards = join(["""<a class="pagecard" href="$(p.file)"><span class="pc-title">$(esc(p.title))</span>
+        <span class="pc-blurb">$(esc(p.blurb))</span>
+        <span class="pc-secs">$(join([esc(s.title) for s in secs], " · "))</span></a>""" for (p, secs) in others], "\n")
+    return [
+        section("start", "Start here", "<div class=\"prose\">" * render_md(state, intro; shift=1) * "</div>" * status),
+        section("contents", "Table of contents", "<div class=\"pagecards\">$(cards)</div>"),
+        section("documents", "The documents behind it", """
+          <p>Every page here is built from documents in the repository; nothing on it is computed when the site is
+          built. The documents:</p>
+          <table>
+            <tr><th>For</th><th>Read</th></tr>
+            <tr><td>The full methodology, with implementation notes</td><td>$(doc_link(state, "docs/METHODOLOGY.md"))</td></tr>
+            <tr><td>Every case record and its criterion</td><td>$(doc_link(state, "docs/CASE_RECORDS.md"))</td></tr>
+            <tr><td>All the diagrams</td><td>$(doc_link(state, "docs/flowchart.md"))</td></tr>
+            <tr><td>The program run stage by stage</td><td>$(doc_link(state, "docs/WALKTHROUGH.md"))</td></tr>
+            <tr><td>Installing and running the program</td><td>$(doc_link(state, "README.md"))</td></tr>
+            <tr><td>The work queue and the finished phases</td><td>$(doc_link(state, "docs/IMPLEMENTATION_PLAN.md")) · $(doc_link(state, "docs/COMPLETED_PHASES.md"))</td></tr>
+          </table>"""),
+    ]
 end
 
 # ---- page furniture ---------------------------------------------------------------------------------------------
 const CSS = raw"""
 :root{
   --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
-  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:270px;
+  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:250px; --bar:54px;
 }
 :root[data-theme="dark"]{
   --bg:#11161c; --fg:#e6edf3; --dim:#9fb0c0; --line:#263039; --soft:#171d24; --soft2:#1d252e;
@@ -451,23 +960,46 @@ code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em
   font-family:"Cascadia Mono",Consolas,monospace}
 pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:.85em}
 
-#shell{display:flex;min-height:100vh}
-#sidebar{width:var(--sidebar);flex:0 0 var(--sidebar);border-right:1px solid var(--line);background:var(--soft);
-  position:sticky;top:0;height:100vh;overflow-y:auto;padding:1.2rem 1rem 3rem}
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;min-height:var(--bar);
+  padding:.4rem clamp(.8rem,2vw,1.4rem);background:var(--bg);border-bottom:1px solid var(--line)}
+#topbar .brand{font-weight:700;font-size:1.02rem;color:var(--fg);white-space:nowrap}
+#pages{display:flex;flex-wrap:wrap;gap:.2rem;flex:1}
+#pages a{padding:.35rem .7rem;border-radius:6px;color:var(--fg);font-size:.92rem}
+#pages a:hover{background:var(--soft2);text-decoration:none}
+#pages a.on{background:var(--accent);color:#fff}
+#shell{display:flex;min-height:calc(100vh - var(--bar))}
+#outline{order:2;width:var(--sidebar);flex:0 0 var(--sidebar);border-left:1px solid var(--line);background:var(--soft);
+  position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:1.2rem 1rem 3rem}
+.side-title{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 #content{flex:1;min-width:0;padding:2.5rem clamp(1rem,4vw,3rem) 6rem;max-width:960px}
 .brand{font-weight:700;font-size:1.05rem;margin:0 0 .15rem}
 .brand small{display:block;font-weight:400;font-size:.76rem;color:var(--dim)}
-#navlist{list-style:none;margin:1rem 0 0;padding:0;font-size:.9rem}
+#navlist{list-style:none;margin:.5rem 0 0;padding:0;font-size:.9rem}
 #navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
 #navlist a:hover{background:var(--soft2);text-decoration:none}
 #navlist a.active{background:var(--accent);color:#fff}
-#themebtn{margin:.7rem 0 0;width:100%;padding:.45rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);
+#navlist details > summary{list-style:none;display:flex;align-items:center;cursor:pointer}
+#navlist details > summary::-webkit-details-marker{display:none}
+#navlist details > summary::before{content:"\25B8";flex:0 0 1rem;font-size:.75rem;color:var(--dim);
+  transition:transform .15s;text-align:center}
+#navlist details[open] > summary::before{transform:rotate(90deg)}
+#navlist details > summary > a{flex:1}
+#navlist ul.sub{list-style:none;margin:.1rem 0 .4rem 1rem;padding:0 0 0 .4rem;border-left:1px solid var(--line);
+  font-size:.84rem}
+#navlist ul.sub a{padding:.2rem .5rem;color:var(--dim)}
+#navlist ul.sub a.active{color:#fff}
+#navlist > li > a{margin-left:1rem}
+#content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
+#content img{max-width:100%;height:auto}
+.prose img{cursor:zoom-in;border-radius:6px}
+#themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
   border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
 #themebtn:hover{border-color:var(--accent);color:var(--accent)}
 
 h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
 .page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
-.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:1rem}
+.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:calc(var(--bar) + 1rem)}
+.page-sub + .stage{border-top:0;margin-top:1rem;padding-top:0}
 .stage-title{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .25rem}
 .stage-lead{color:var(--dim);margin:.1rem 0 .5rem;max-width:62ch}
 .scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
@@ -493,13 +1025,41 @@ a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6
 
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
 .card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
-  scroll-margin-top:1rem}
+  scroll-margin-top:calc(var(--bar) + 1rem)}
 .card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
 .grade{color:var(--dim);font-size:.73rem;margin-left:auto}
 .case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
 .chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
-.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)}
+.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
+a.chiplink{display:inline-block;margin:.1rem 0;font-family:"Cascadia Mono",Consolas,monospace;font-weight:600}
+a.chiplink:hover{text-decoration:none;background:var(--soft2)}
+.evidence-head{margin:0 0 .3rem;font-weight:700} .evidence{margin:.3rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0;max-width:74ch}
+.tile{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;background:var(--soft)}
+.tile .k{font-size:.8rem;color:var(--dim)} .tile .v{font-size:1.35rem;font-weight:700;line-height:1.3}
+.tile .s{font-size:.78rem;color:var(--dim)}
+.pagecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin:1rem 0}
+a.pagecard{display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--line);border-radius:12px;
+  padding:.9rem 1rem;background:var(--soft);color:var(--fg)}
+a.pagecard:hover{border-color:var(--accent);text-decoration:none}
+.pc-title{font-weight:700;font-size:1.05rem;color:var(--accent)} .pc-blurb{font-size:.92rem}
+.pc-secs{font-size:.78rem;color:var(--dim)}
+a.button{display:inline-block;padding:.5rem .9rem;border-radius:8px;border:1px solid var(--accent);font-weight:600}
+a.button:hover{background:var(--accent);color:#fff;text-decoration:none}
+.scroll{overflow-x:auto}
+table.threeway{display:table;font-size:.84rem}
+table.threeway td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.threeway td.in{color:var(--met)} table.threeway td.out{color:var(--miss);font-weight:600}
+td.where{font-size:.8rem} td.where-pain{color:var(--miss)} td.where-differs{color:var(--miss);font-weight:700}
+td.where-both{color:var(--met)}
+p.flag{border-left:3px solid var(--miss);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+ul.howto{max-width:74ch} ul.howto li{margin:.3rem 0}
+table.refs{display:table;max-width:74ch}
+.case-fig.wide img{max-width:100%}
+.prose.wide{max-width:none}
+.foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
 .case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}
 .case-fields dt{color:var(--dim);white-space:nowrap}
 .case-fields dd{margin:0}
@@ -542,11 +1102,12 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 .sources{font-size:.9rem}
 
 @media (max-width:900px){
+  #topbar{position:static;flex-wrap:wrap}
   #shell{display:block}
-  #sidebar{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  #outline{order:0;position:static;width:auto;height:auto;border-left:0;border-bottom:1px solid var(--line)}
   #content{padding:1.2rem 1rem 4rem}
 }
-@media print{#sidebar{display:none}}
+@media print{#outline,#topbar{display:none}}
 """
 
 # Runs in <head>, before anything is drawn, so a dark-mode reader never sees the light page flash first. A choice
@@ -612,6 +1173,7 @@ const JS = raw"""
       var a=links[en.target.id]; if(!a||a===current) return;
       if(current) current.classList.remove("active");
       a.classList.add("active"); current=a;
+      var d=a.closest("details"); if(d&&!d.open) d.open=true;
     });
   },{rootMargin:"0px 0px -75% 0px",threshold:0});
   targets.forEach(function(t){obs.observe(t);});
@@ -681,9 +1243,70 @@ const JS = raw"""
 """
 
 # ---- build ------------------------------------------------------------------------------------------------------
+"""The page around a body: the page bar at the top, the page's own sections in the sidebar, and the scripts."""
+function shell(pg::Page, secs, body, scripts)
+    tabs = join(["<a href=\"$(p.file)\"$(p.id == pg.id ? " class=\"on\" aria-current=\"page\"" : "")>$(esc(p.title))</a>" for p in PAGES], "\n")
+    item(s) = isempty(s.subs) ? "<li><a href=\"#$(esc(s.id))\">$(esc(s.title))</a></li>" :
+        "<li><details><summary><a href=\"#$(esc(s.id))\">$(esc(s.title))</a></summary><ul class=\"sub\">" *
+        join(["<li><a href=\"#$(esc(h))\">$(t)</a></li>" for (h, t) in s.subs]) * "</ul></details></li>"
+    nav = join([item(s) for s in secs], "\n")
+    return """
+    <!doctype html>
+    <html lang="en" data-theme="light">
+    <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>$(esc(pg.title)) — PAIN recreation</title>
+    <script>$(THEME_HEAD_JS)</script>
+    <style>$(CSS)</style>
+    </head>
+    <body>
+    <header id="topbar">
+      <a class="brand" href="index.html">PAIN recreated</a>
+      <nav id="pages" aria-label="Pages">$(tabs)</nav>
+      <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+    </header>
+    <div id="shell">
+      <main id="content">
+    $(body)
+      <footer class="foot dim">Built $(Dates.format(now(), "yyyy-mm-dd")) by <code>site/build_site.jl</code> from the
+      documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
+      recorded snapshot, and the text is lifted from the documents.</footer>
+      </main>
+      <nav id="outline" aria-label="On this page">
+        <p class="side-title">On this page</p>
+        <ul id="navlist">
+    $(nav)
+        </ul>
+      </nav>
+    </div>
+    <div id="lightbox" hidden>
+      <button id="lb-close" type="button" aria-label="close">&times;</button>
+      <div id="lb-stage"></div>
+      <div id="lb-cap"></div>
+    </div>
+    $(scripts)
+    <script>$(JS)</script>
+    </body>
+    </html>
+    """
+end
+
+"""Copy the ATR example page next to the site, so it opens in the browser, follows the site's light/dark choice, and
+links back."""
+function copy_atr_page(outdir)
+    src = joinpath(REA, "example_cases", "atr72_500", "index.html")
+    isfile(src) || (@warn "ATR example page missing" src; return)
+    html = read(src, String)
+    html = replace(html, "<meta charset=\"utf-8\">" => "<meta charset=\"utf-8\"><script>$(THEME_HEAD_JS)</script>"; count=1)
+    html = replace(html, "<main>" => "<main><p><a href=\"../user-guide.html#atr\">← Back to the PAIN recreation website</a></p>"; count=1)
+    mkpath(joinpath(outdir, "examples"))
+    write(joinpath(outdir, "examples", "atr72_500.html"), html)
+end
+
 function build(opts)
     outdir = opts.out
-    # A rebuild starts from empty assets, so a figure the page no longer shows does not stay in the repository.
+    # A rebuild starts from empty assets, so a figure the pages no longer show does not stay in the repository.
     isfile(joinpath(outdir, "index.html")) && isdir(joinpath(outdir, "assets")) &&
         rm(joinpath(outdir, "assets"); recursive=true)
     mkpath(joinpath(outdir, "assets", "img"))
@@ -694,170 +1317,50 @@ function build(opts)
     method = doc_sections(read(METHOD_MD, String))
     flow = read(FLOW_MD, String)
 
-    snapshot = ""
-    p = PAIN.case_error_summary_path()
-    if isfile(p)
-        mm = match(r"generated (\d{4}-\d{2}-\d{2})", first(readlines(p)))
-        mm === nothing || (snapshot = String(mm.captures[1]))
+    scripts = ""
+    vend = joinpath(VENDOR, "mathjax-tex-svg.js")
+    if isfile(vend)
+        cp(vend, joinpath(outdir, "assets", "mathjax-tex-svg.js"); force=true)
+        scripts *= "<script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id=\"MathJax-script\" src=\"assets/mathjax-tex-svg.js\"></script>\n"
+    else
+        @warn "vendor/mathjax-tex-svg.js missing; equations will show their LaTeX" path=vend
     end
-
-    # --- opening: what this is, the grades, the rule, the whole pipeline
-    # The grades table and the verdict rule both sit under "Grades used for every claim"; everything after the
-    # table there is a running phase log, which belongs in the document and not on a read-through.
-    grades_body = get(method, "Grades used for every claim", "")
-    table_lines = String[]
-    rule = ""
-    for line in split(grades_body, '\n')
-        if startswith(line, "**")
-            if isempty(rule) && startswith(line, "**Which checks carry a verdict")
-                cut = findfirst("information cases or unit tests.", line)
-                rule = cut === nothing ? String(line) : String(line[1:cut[end]])
-            end
-        elseif isempty(rule)
-            push!(table_lines, String(line))
-        end
-    end
-    grades = fix_refs(state, md2html(join(table_lines, "\n")))
-    isempty(rule) && @warn "verdict rule not found in METHODOLOGY.md"
-    glance = fix_refs(state, md2html(get(method, "1. The pipeline at a glance", "")))
-
-    all_cases = [c for c in PAIN.validation_map_case_order() if PAIN.has_verdict(c; rec)]
-    n_met = count(c -> rec[c].verdict == "met", all_cases)
-
-    io = IOBuffer()
-    write(io, """
-    <h1 class="page-title">PAIN, recreated — the method and what proves it</h1>
-    <p class="page-sub">A read-through of the pipeline: what each stage does, and the validation cases that carry a
-    verdict on it. $(length(all_cases)) cases, $(n_met) met and $(length(all_cases) - n_met) not met$(isempty(snapshot) ? "" : ", from the snapshot of $(snapshot)").</p>
-
-    <section class="stage" id="start" style="border-top:0;margin-top:0;padding-top:0">
-      <div class="intro">
-      <div class="note"><b>What counts as proof here.</b>
-      $(md2html(rule))
-      <p>Only those cases are on this page. The identities, hand checks, independent re-implementations,
-      diagnostics and displays — about two thirds of the register — verify that the code does what it says; they
-      cannot show that the method matches reality, so they are left to the full case register.</p></div>
-      $(grades)
-      </div>
-    </section>
-
-    <section class="stage" id="pipeline">
-      <header class="stage-head">
-        <h2 class="stage-title">The pipeline at a glance</h2>
-        <p class="stage-lead">Propeller noise at the skin → blocking → cabin and structural modes → interior SPL.</p>
-      </header>
-      $(diagram_html(mermaid_block(flow, 1), "the whole program (flowchart.md §1)"))
-      <div class="prose">$(glance)</div>
-    </section>
-    """)
-
-    navs = [("start", "What counts as proof"), ("pipeline", "The pipeline at a glance")]
-    for st in STAGES
-        r = render_stage(state, st, rec, method)
-        write(io, r.body)
-        push!(navs, (st.id, st.title))
-        println("  ", rpad(st.id, 10), r.n, " verdict cases (", r.met, " met)")
-    end
-
-    closing = fix_refs(state, md2html(get(method, "10. What this recreation does not claim", "")))
-    conditions = fix_refs(state, md2html(get(method, "11. Conditions that apply to every claim", "")))
-    write(io, """
-    <section class="stage" id="limits">
-      <header class="stage-head">
-        <h2 class="stage-title">What this does not claim</h2>
-        <p class="stage-lead">The limits that travel with every number above.</p>
-      </header>
-      <div class="prose">$(closing)$(conditions)</div>
-    </section>
-
-    <section class="stage" id="more">
-      <header class="stage-head">
-        <h2 class="stage-title">The full detail</h2>
-        <p class="stage-lead">This page is the read-through. Everything behind it stays in the repository.</p>
-      </header>
-      <div class="prose sources">
-        <table>
-          <tr><th>For</th><th>Read</th></tr>
-          <tr><td>Every verdict, and why each case that is not met misses</td><td>$(doc_link(state, "docs/VALIDATION.md"))</td></tr>
-          <tr><td>Every case record and its criterion</td><td>$(doc_link(state, "docs/CASE_RECORDS.md"))</td></tr>
-          <tr><td>The cases with no verdict, and why each carries none</td><td>$(doc_link(state, "docs/NO_VERDICT_CASES.md"))</td></tr>
-          <tr><td>The full methodology, with implementation notes</td><td>$(doc_link(state, "docs/METHODOLOGY.md"))</td></tr>
-          <tr><td>The program run stage by stage on the test article</td><td>$(doc_link(state, "docs/WALKTHROUGH.md"))</td></tr>
-          <tr><td>All the diagrams</td><td>$(doc_link(state, "docs/flowchart.md"))</td></tr>
-          <tr><td>How each check was planned, with its criteria dated before the run</td><td>$(doc_link(state, "docs/COMPLETED_PHASES.md"))</td></tr>
-          <tr><td>Installing and running the program and the GUI</td><td>$(doc_link(state, "README.md"))</td></tr>
-        </table>
-        <p class="dim">Built $(Dates.format(now(), "yyyy-mm-dd HH:MM")) by <code>site/build_site.jl</code>. Nothing on this
-        page was computed by the build: the verdicts and figures are the recorded snapshot, and the prose is lifted
-        from the documents above.</p>
-      </div>
-    </section>
-    """)
-
-    html_body = String(take!(io))
-    ids = Set{String}(m.captures[1] for m in eachmatch(r"id=\"([^\"]+)\"", html_body))
-    html_body = resolve_internal(html_body, ids)
-
-    nav = join(["<li><a href=\"#$(id)\">$(esc(t))</a></li>" for (id, t) in navs], "\n")
-
-    mermaid_rel = ""
     vend = joinpath(VENDOR, "mermaid.min.js")
     if isfile(vend)
         cp(vend, joinpath(outdir, "assets", "mermaid.min.js"); force=true)
-        mermaid_rel = "assets/mermaid.min.js"
+        scripts *= "<script src=\"assets/mermaid.min.js\"></script>\n"
     else
         @warn "vendor/mermaid.min.js missing; diagrams will show their source" path=vend
     end
 
-    mathjax_rel = ""
-    mj = joinpath(VENDOR, "mathjax-tex-svg.js")
-    if isfile(mj)
-        cp(mj, joinpath(outdir, "assets", "mathjax-tex-svg.js"); force=true)
-        mathjax_rel = "assets/mathjax-tex-svg.js"
-    else
-        @warn "vendor/mathjax-tex-svg.js missing; equations will show their LaTeX" path=mj
+    sc = scores(rec)
+    rm_secs, rm_pre = page_roadmap(state)
+    built = Dict(
+        "start" => (page_getting_started(state),
+                    "Install the program, run it for the first time, and look up a word or a source."),
+        "guide" => (page_user_guide(state),
+                    "Example runs, from the inputs to what comes out."),
+        "method" => (page_methodology(state, rec, method, flow),
+                     "The pipeline stage by stage: what each stage does, its key equation, and what it claims."),
+        "valid" => (page_validation(state, rec, method),
+                    "$(sc.n) cases carry a verdict: against NASA's PAIN $(sc.nasa.met) of $(sc.nasa.n) met, against measurement $(sc.meas.met) of $(sc.meas.n) met."),
+        "roadmap" => (rm_secs, rm_pre),
+    )
+    others = [(page(id), built[id][1]) for id in ("start", "guide", "method", "valid", "roadmap")]
+    built["intro"] = (page_intro(state, rec, others),
+                      "A Julia recreation of NASA's Propeller Aircraft Interior Noise program, checked against NASA's own printouts and against measurements.")
+
+    for pg in PAGES
+        secs, sub = built[pg.id]
+        body = page_head(pg.id == "intro" ? "PAIN, recreated" : pg.title, sub) * join([s.html for s in secs], "\n")
+        ids = Set{String}(m.captures[1] for m in eachmatch(r"id=\"([^\"]+)\"", body))
+        body = resolve_internal(body, ids)
+        write(joinpath(outdir, pg.file), shell(pg, secs, body, scripts))
+        println("  ", rpad(pg.file, 22), length(secs), " sections")
     end
-
-    html = """
-    <!doctype html>
-    <html lang="en" data-theme="light">
-    <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>PAIN recreation — method and validation</title>
-    <script>$(THEME_HEAD_JS)</script>
-    <style>$(CSS)</style>
-    </head>
-    <body>
-    <div id="shell">
-      <nav id="sidebar">
-        <p class="brand">PAIN recreated<small>method &amp; validation</small></p>
-        <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
-        <ul id="navlist">
-    $(nav)
-        <li><a href="#limits">What this does not claim</a></li>
-        <li><a href="#more">The full detail</a></li>
-        </ul>
-      </nav>
-      <main id="content">
-    $(html_body)  </main>
-    </div>
-    <div id="lightbox" hidden>
-      <button id="lb-close" type="button" aria-label="close">&times;</button>
-      <div id="lb-stage"></div>
-      <div id="lb-cap"></div>
-    </div>
-    $(isempty(mathjax_rel) ? "" : "<script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id=\"MathJax-script\" src=\"$(mathjax_rel)\"></script>")
-    $(isempty(mermaid_rel) ? "" : "<script src=\"$(mermaid_rel)\"></script>")
-    <script>$(JS)</script>
-    </body>
-    </html>
-    """
-
+    copy_atr_page(outdir)
     index = joinpath(outdir, "index.html")
-    write(index, html)
-    println("wrote ", index, " (", round(filesize(index) / 1024; digits=1), " KB, ",
-            length(state.assets), " figures, ", length(all_cases), " cases)")
+    println("wrote ", length(PAGES), " pages to ", outdir, " (", length(state.assets), " figures, ", sc.n, " cases with a verdict)")
     return index
 end
 
@@ -878,7 +1381,7 @@ end
 
 function main(args)
     opts = parse_args(args)
-    println("building the methodology read-through into ", opts.out)
+    println("building the methodology website into ", opts.out)
     index = build(opts)
     opts.open_browser && open_in_browser(index)
     return index

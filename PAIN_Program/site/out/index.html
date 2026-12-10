@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PAIN recreation — method and validation</title>
+<title>Introduction — PAIN recreation</title>
 <script>(function(){
   var t=null;
   try{t=localStorage.getItem("pain-site-theme")}catch(e){}
@@ -15,7 +15,7 @@
 </script>
 <style>:root{
   --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
-  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:270px;
+  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:250px; --bar:54px;
 }
 :root[data-theme="dark"]{
   --bg:#11161c; --fg:#e6edf3; --dim:#9fb0c0; --line:#263039; --soft:#171d24; --soft2:#1d252e;
@@ -30,23 +30,46 @@ code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em
   font-family:"Cascadia Mono",Consolas,monospace}
 pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:.85em}
 
-#shell{display:flex;min-height:100vh}
-#sidebar{width:var(--sidebar);flex:0 0 var(--sidebar);border-right:1px solid var(--line);background:var(--soft);
-  position:sticky;top:0;height:100vh;overflow-y:auto;padding:1.2rem 1rem 3rem}
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;min-height:var(--bar);
+  padding:.4rem clamp(.8rem,2vw,1.4rem);background:var(--bg);border-bottom:1px solid var(--line)}
+#topbar .brand{font-weight:700;font-size:1.02rem;color:var(--fg);white-space:nowrap}
+#pages{display:flex;flex-wrap:wrap;gap:.2rem;flex:1}
+#pages a{padding:.35rem .7rem;border-radius:6px;color:var(--fg);font-size:.92rem}
+#pages a:hover{background:var(--soft2);text-decoration:none}
+#pages a.on{background:var(--accent);color:#fff}
+#shell{display:flex;min-height:calc(100vh - var(--bar))}
+#outline{order:2;width:var(--sidebar);flex:0 0 var(--sidebar);border-left:1px solid var(--line);background:var(--soft);
+  position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:1.2rem 1rem 3rem}
+.side-title{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 #content{flex:1;min-width:0;padding:2.5rem clamp(1rem,4vw,3rem) 6rem;max-width:960px}
 .brand{font-weight:700;font-size:1.05rem;margin:0 0 .15rem}
 .brand small{display:block;font-weight:400;font-size:.76rem;color:var(--dim)}
-#navlist{list-style:none;margin:1rem 0 0;padding:0;font-size:.9rem}
+#navlist{list-style:none;margin:.5rem 0 0;padding:0;font-size:.9rem}
 #navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
 #navlist a:hover{background:var(--soft2);text-decoration:none}
 #navlist a.active{background:var(--accent);color:#fff}
-#themebtn{margin:.7rem 0 0;width:100%;padding:.45rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);
+#navlist details > summary{list-style:none;display:flex;align-items:center;cursor:pointer}
+#navlist details > summary::-webkit-details-marker{display:none}
+#navlist details > summary::before{content:"\25B8";flex:0 0 1rem;font-size:.75rem;color:var(--dim);
+  transition:transform .15s;text-align:center}
+#navlist details[open] > summary::before{transform:rotate(90deg)}
+#navlist details > summary > a{flex:1}
+#navlist ul.sub{list-style:none;margin:.1rem 0 .4rem 1rem;padding:0 0 0 .4rem;border-left:1px solid var(--line);
+  font-size:.84rem}
+#navlist ul.sub a{padding:.2rem .5rem;color:var(--dim)}
+#navlist ul.sub a.active{color:#fff}
+#navlist > li > a{margin-left:1rem}
+#content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
+#content img{max-width:100%;height:auto}
+.prose img{cursor:zoom-in;border-radius:6px}
+#themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
   border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
 #themebtn:hover{border-color:var(--accent);color:var(--accent)}
 
 h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
 .page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
-.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:1rem}
+.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:calc(var(--bar) + 1rem)}
+.page-sub + .stage{border-top:0;margin-top:1rem;padding-top:0}
 .stage-title{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .25rem}
 .stage-lead{color:var(--dim);margin:.1rem 0 .5rem;max-width:62ch}
 .scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
@@ -72,13 +95,41 @@ a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6
 
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
 .card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
-  scroll-margin-top:1rem}
+  scroll-margin-top:calc(var(--bar) + 1rem)}
 .card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
 .grade{color:var(--dim);font-size:.73rem;margin-left:auto}
 .case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
 .chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
-.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)}
+.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
+a.chiplink{display:inline-block;margin:.1rem 0;font-family:"Cascadia Mono",Consolas,monospace;font-weight:600}
+a.chiplink:hover{text-decoration:none;background:var(--soft2)}
+.evidence-head{margin:0 0 .3rem;font-weight:700} .evidence{margin:.3rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0;max-width:74ch}
+.tile{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;background:var(--soft)}
+.tile .k{font-size:.8rem;color:var(--dim)} .tile .v{font-size:1.35rem;font-weight:700;line-height:1.3}
+.tile .s{font-size:.78rem;color:var(--dim)}
+.pagecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin:1rem 0}
+a.pagecard{display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--line);border-radius:12px;
+  padding:.9rem 1rem;background:var(--soft);color:var(--fg)}
+a.pagecard:hover{border-color:var(--accent);text-decoration:none}
+.pc-title{font-weight:700;font-size:1.05rem;color:var(--accent)} .pc-blurb{font-size:.92rem}
+.pc-secs{font-size:.78rem;color:var(--dim)}
+a.button{display:inline-block;padding:.5rem .9rem;border-radius:8px;border:1px solid var(--accent);font-weight:600}
+a.button:hover{background:var(--accent);color:#fff;text-decoration:none}
+.scroll{overflow-x:auto}
+table.threeway{display:table;font-size:.84rem}
+table.threeway td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.threeway td.in{color:var(--met)} table.threeway td.out{color:var(--miss);font-weight:600}
+td.where{font-size:.8rem} td.where-pain{color:var(--miss)} td.where-differs{color:var(--miss);font-weight:700}
+td.where-both{color:var(--met)}
+p.flag{border-left:3px solid var(--miss);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--soft);max-width:74ch}
+ul.howto{max-width:74ch} ul.howto li{margin:.3rem 0}
+table.refs{display:table;max-width:74ch}
+.case-fig.wide img{max-width:100%}
+.prose.wide{max-width:none}
+.foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
 .case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}
 .case-fields dt{color:var(--dim);white-space:nowrap}
 .case-fields dd{margin:0}
@@ -121,834 +172,93 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 .sources{font-size:.9rem}
 
 @media (max-width:900px){
+  #topbar{position:static;flex-wrap:wrap}
   #shell{display:block}
-  #sidebar{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  #outline{order:0;position:static;width:auto;height:auto;border-left:0;border-bottom:1px solid var(--line)}
   #content{padding:1.2rem 1rem 4rem}
 }
-@media print{#sidebar{display:none}}
+@media print{#outline,#topbar{display:none}}
 </style>
 </head>
 <body>
+<header id="topbar">
+  <a class="brand" href="index.html">PAIN recreated</a>
+  <nav id="pages" aria-label="Pages"><a href="index.html" class="on" aria-current="page">Introduction</a>
+<a href="getting-started.html">Getting started</a>
+<a href="user-guide.html">User guide</a>
+<a href="methodology.html">Methodology</a>
+<a href="validation.html">Validation</a>
+<a href="roadmap.html">Roadmap</a></nav>
+  <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+</header>
 <div id="shell">
-  <nav id="sidebar">
-    <p class="brand">PAIN recreated<small>method &amp; validation</small></p>
-    <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+  <main id="content">
+<h1 class="page-title">PAIN, recreated</h1><div class="page-sub">A Julia recreation of NASA's Propeller Aircraft Interior Noise program, checked against NASA's own printouts and against measurements.</div><section class="stage" id="start">
+  <header class="stage-head"><h2 class="stage-title">Start here</h2></header>
+  <div class="prose"><h3 id="start-what-pain-is">What PAIN is</h3>
+<p><strong>PAIN</strong> &#40;Propeller Aircraft Interior Noise&#41; is the program NASA&#39;s Langley Research Center had written in the 1980s to predict the propeller noise inside the cabin of a turboprop aircraft. Its method is NASA CR-3813 &#40;1984&#41;, its user manual is NASA CR-172425 &#40;1985&#41;, and NASA&#39;s own check of it against laboratory and flight measurements is NASA CR-172428 &#40;1984&#41;. The original program is not available to this project; the reports are.</p>
+<p>PAIN follows the sound from the propeller to the passenger: the propeller&#39;s tones at the fuselage skin, the rise in pressure as the skin reflects them, how the wall vibrates and how the cabin&#39;s air resonates, how the two exchange energy, and what the lining absorbs. The result is the level of each propeller tone averaged over the cabin, and the cabin&#39;s dB&#40;A&#41;.</p>
+<h3 id="start-what-this-recreation-is">What this recreation is</h3>
+<p>A reimplementation of PAIN in Julia, written from those reports. The propeller source is new: blade loads from CCBlade and the radiated sound from Farassat&#39;s formulation 1A &#40;AcousticAnalogies&#41;, so any propeller can be run, not only the field NASA measured. Everything after the source follows the printed equations, with the corrections NASA made in CR-172428. It runs from a script, from the Julia prompt, or from a window with every input as a field.</p>
+<h3 id="start-how-it-is-checked">How it is checked</h3>
+<p>Two questions are kept apart. <strong>Does it do what PAIN does?</strong> The tool is given NASA&#39;s own inputs and compared with what NASA&#39;s program printed. <strong>Is it right?</strong> The tool is compared with measurements. Being close to PAIN answers the first question only: where PAIN itself misses a measurement, a faithful recreation misses it too. So where NASA printed both its prediction and the measurement, the three are put side by side, to show whether a miss belongs to the recreation or to PAIN&#39;s method.</p>
+<p>Every criterion is written down, with its date, before the first run, and nothing is fitted to the data a case is compared with.</p>
+</div><h3 id="start-where-it-stands">Where it stands</h3>
+<div class="tiles">
+  <div class="tile"><div class="k">Against NASA's PAIN</div><div class="v">9 of 10 met</div><div class="s">does it do what PAIN does?</div></div>
+  <div class="tile"><div class="k">Against measurement</div><div class="v">5 of 9 met</div><div class="s">is it right?</div></div>
+</div>
+<p>Each case is run with the code as it ships, on inputs that are all printed or measured. The cases, their
+figures and why each miss happens are on the <a href="validation.html">Validation</a> page; what the recreation
+does not claim is at the end of the <a href="methodology.html#limits">Methodology</a> page.</p>
+</section>
+
+<section class="stage" id="contents">
+  <header class="stage-head"><h2 class="stage-title">Table of contents</h2></header>
+  <div class="pagecards"><a class="pagecard" href="getting-started.html"><span class="pc-title">Getting started</span>
+<span class="pc-blurb">Install it, run it for the first time, the words it uses, and every source.</span>
+<span class="pc-secs">Installation · First run · Glossary · References · If something fails</span></a>
+<a class="pagecard" href="user-guide.html"><span class="pc-title">User guide</span>
+<span class="pc-blurb">Example runs, step by step, and what each one produces.</span>
+<span class="pc-secs">Running NASA's test article · The program window · Every input and its source · Example: ATR 72-500 in cruise · Reading a validation case</span></a>
+<a class="pagecard" href="methodology.html"><span class="pc-title">Methodology</span>
+<span class="pc-blurb">The pipeline stage by stage: what each stage does, its equations and what it claims.</span>
+<span class="pc-secs">The pipeline at a glance · Stage 1 — The free-field source · Stage 2 — Blocking, Eq. (43) · Stage 3 — Cabin acoustic modes (CYL2D) · Stage 4 — Structural modes (MRP) · Stage 5 — Trim and loss · Stage 6 — PAIN main · Stage 7 — Interior SPL, end to end · Stage 8 — Metrics · What this does not claim</span></a>
+<a class="pagecard" href="validation.html"><span class="pc-title">Validation</span>
+<span class="pc-blurb">How close the tool is to NASA's PAIN, and how close both are to measurement.</span>
+<span class="pc-secs">What counts as proof · Where it stands · Against NASA's PAIN · Against measurement · The tool, NASA's PAIN and the measurement · Why each case is not met · Verdicts reached after a change · Real aircraft, without a verdict · The full record</span></a>
+<a class="pagecard" href="roadmap.html"><span class="pc-title">Roadmap</span>
+<span class="pc-blurb">Where the tool is headed, what was decided against, and why.</span>
+<span class="pc-secs">Where it stands (2026-12-10) · Next, and why · Open questions for the author · Decided not to do, and why · History</span></a></div>
+</section>
+
+<section class="stage" id="documents">
+  <header class="stage-head"><h2 class="stage-title">The documents behind it</h2></header>
+  <p>Every page here is built from documents in the repository; nothing on it is computed when the site is
+built. The documents:</p>
+<table>
+  <tr><th>For</th><th>Read</th></tr>
+  <tr><td>The full methodology, with implementation notes</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/METHODOLOGY.md" class="filelink" target="_blank" rel="noopener">docs/METHODOLOGY.md</a></td></tr>
+  <tr><td>Every case record and its criterion</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener">docs/CASE_RECORDS.md</a></td></tr>
+  <tr><td>All the diagrams</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/flowchart.md" class="filelink" target="_blank" rel="noopener">docs/flowchart.md</a></td></tr>
+  <tr><td>The program run stage by stage</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/WALKTHROUGH.md" class="filelink" target="_blank" rel="noopener">docs/WALKTHROUGH.md</a></td></tr>
+  <tr><td>Installing and running the program</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/README.md" class="filelink" target="_blank" rel="noopener">README.md</a></td></tr>
+  <tr><td>The work queue and the finished phases</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/IMPLEMENTATION_PLAN.md" class="filelink" target="_blank" rel="noopener">docs/IMPLEMENTATION_PLAN.md</a> · <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/COMPLETED_PHASES.md" class="filelink" target="_blank" rel="noopener">docs/COMPLETED_PHASES.md</a></td></tr>
+</table>
+</section>
+
+  <footer class="foot dim">Built 2026-12-10 by <code>site/build_site.jl</code> from the
+  documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
+  recorded snapshot, and the text is lifted from the documents.</footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <p class="side-title">On this page</p>
     <ul id="navlist">
-<li><a href="#start">What counts as proof</a></li>
-<li><a href="#pipeline">The pipeline at a glance</a></li>
-<li><a href="#source">Stage 1 — The free-field source</a></li>
-<li><a href="#blocking">Stage 2 — Blocking, Eq. (43)</a></li>
-<li><a href="#cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</a></li>
-<li><a href="#mrp">Stage 4 — Structural modes (MRP)</a></li>
-<li><a href="#trim">Stage 5 — Trim and loss</a></li>
-<li><a href="#painmain">Stage 6 — PAIN main</a></li>
-<li><a href="#endtoend">Stage 7 — Interior SPL, end to end</a></li>
-<li><a href="#metrics">Stage 8 — Metrics</a></li>
-    <li><a href="#limits">What this does not claim</a></li>
-    <li><a href="#more">The full detail</a></li>
+<li><details><summary><a href="#start">Start here</a></summary><ul class="sub"><li><a href="#start-what-pain-is">What PAIN is</a></li><li><a href="#start-what-this-recreation-is">What this recreation is</a></li><li><a href="#start-how-it-is-checked">How it is checked</a></li><li><a href="#start-where-it-stands">Where it stands</a></li></ul></details></li>
+<li><a href="#contents">Table of contents</a></li>
+<li><a href="#documents">The documents behind it</a></li>
     </ul>
   </nav>
-  <main id="content">
-<h1 class="page-title">PAIN, recreated — the method and what proves it</h1>
-<p class="page-sub">A read-through of the pipeline: what each stage does, and the validation cases that carry a
-verdict on it. 19 cases, 14 met and 5 not met, from the snapshot of 2026-11-12.</p>
-
-<section class="stage" id="start" style="border-top:0;margin-top:0;padding-top:0">
-  <div class="intro">
-  <div class="note"><b>What counts as proof here.</b>
-  <p><strong>Which checks carry a verdict &#40;rule 2026-10-29, Phase 82&#41;.</strong> Only a comparison with measurement &#40;V-EXP&#41; or a reproduction of what PAIN printed from PAIN&#39;s own inputs &#40;V-CODE against NASA&#39;s PAIN outputs&#41; carries a met / not-met verdict on the coverage chart &#40;the validation map before Phase 147&#41;. Checks against analytic limits, laws, other methods or reports, or properties of printed tables are verification &#40;V-UNIT&#41;: information cases or unit tests.</p>
-
-  <p>Only those cases are on this page. The identities, hand checks, independent re-implementations,
-  diagnostics and displays — about two thirds of the register — verify that the code does what it says; they
-  cannot show that the method matches reality, so they are left to the full case register.</p></div>
-  <table><tr><th align="right">Grade</th><th align="right">Meaning</th><th align="right">What it allows you to say</th></tr><tr><td align="right"><strong>V-EXP</strong></td><td align="right">Compared with measurement the parameters were not fitted to</td><td align="right">&quot;Agrees with the measured data within the stated tolerance&quot;</td></tr><tr><td align="right"><strong>calibrated &#40;in-sample&#41;</strong></td><td align="right">Parameters were set against the same figures the result is compared to, and no held-out subset is documented</td><td align="right">&quot;Consistent with these figures.&quot; A goodness-of-fit, not a validation</td></tr><tr><td align="right"><strong>V-EXP, calibrated</strong></td><td align="right">Inputs were scaled to measurement, but the compared quantity was held out &#40;the Report 996 scaled-load runs&#41;</td><td align="right">&quot;Agrees within X dB given the scaled inputs&quot;</td></tr><tr><td align="right"><strong>V-CODE</strong></td><td align="right">Reproduces a NASA code table &#40;C-1, D-1&#41;</td><td align="right">&quot;Matches the reference table.&quot; Not experimental proof</td></tr><tr><td align="right"><strong>V-UNIT</strong></td><td align="right">Matches a written equation</td><td align="right">&quot;Implements the equation&quot;</td></tr><tr><td align="right"><strong>V-ASSUMED</strong></td><td align="right">Physics the papers do not fix</td><td align="right">Must be labelled assumed; unit tests verify code, not physics</td></tr><tr><td align="right"><strong>X-EXTRAP</strong></td><td align="right">The aircraft application, or CCBlade/F1A outside the cases it is checked against</td><td align="right">An extrapolation, with no NASA validation inherited</td></tr></table>
-
-  </div>
-</section>
-
-<section class="stage" id="pipeline">
-  <header class="stage-head">
-    <h2 class="stage-title">The pipeline at a glance</h2>
-    <p class="stage-lead">Propeller noise at the skin → blocking → cabin and structural modes → interior SPL.</p>
-  </header>
-  <figure class="diagram"><pre class="mermaid">flowchart LR
-  subgraph G_AIR[&quot;Airfoil BEMT+F1A&quot;]
-    direction LR
-    A_GEO[&quot;Aircraft inputs&quot;] --&gt; A_LOADS[&quot;CCBlade BEMT&quot;]
-    A_LOADS --&gt;|L, D| X_F1A[&quot;F1A source&quot;]
-    X_F1A --&gt;|p| X_FF[&quot;Free field p&quot;]
-  end
-
-  subgraph G_FF[&quot;Free field&quot;]
-    direction LR
-    P_FF[&quot;e11 free field&quot;] --&gt; X_SRC[&quot;Source select&quot;]
-    X_FF --&gt; X_SRC
-  end
-
-  subgraph G_GRID[&quot;Grid and blocking&quot;]
-    direction LR
-    P_GRID[&quot;160-point grid&quot;] --&gt; P_BLK[&quot;Blocking Eq. 43&quot;]
-    P_BLK --&gt; X_BLK_OUT[&quot;Blocked pressures&quot;]
-  end
-
-  subgraph G_MRP[&quot;Structural modes&quot;]
-    direction LR
-    X_MRP_IN[&quot;Structure inputs&quot;] --&gt; P_MRP[&quot;Structural modes&quot;]
-    P_MRP --&gt; X_MRP_OUT[&quot;Modes f_r, ψ_r&quot;]
-  end
-
-  subgraph G_CYL[&quot;CYL2D&quot;]
-    direction LR
-    X_CYL_IN[&quot;Cabin geometry&quot;] --&gt; P_CYL[&quot;CYL2D&quot;]
-    P_CYL --&gt; X_CYL_OUT[&quot;Modes Φ_G&quot;]
-  end
-
-  subgraph G_TRIM[&quot;Trim and loss&quot;]
-    direction LR
-    X_TRIM_IN[&quot;Trim stack&quot;] --&gt; P_TRIM[&quot;Trim and loss&quot;]
-    P_TRIM --&gt; X_TRIM_OUT[&quot;τ, η&quot;]
-  end
-
-  subgraph G_PAIN[&quot;PAIN main&quot;]
-    direction LR
-    X_PAIN_IN[&quot;Cabin inputs&quot;] --&gt; P_EQ8[&quot;Coupling / Eq. 8&quot;]
-    P_EQ8 --&gt; X_OUT[&quot;Interior SPL&quot;]
-  end
-
-  subgraph G_VAL[&quot;Validation comparisons&quot;]
-    direction TB
-    P_REPRO[&quot;vs NASA PAIN&quot;]
-    P_MEAS[&quot;vs measurement&quot;]
-    A_CABIN[&quot;Aircraft cabin&quot;]
-  end
-
-  X_SRC --&gt; P_GRID
-  X_BLK_OUT --&gt; X_PAIN_IN
-  X_MRP_OUT --&gt; X_PAIN_IN
-  X_CYL_OUT --&gt; X_PAIN_IN
-  X_TRIM_OUT --&gt; X_PAIN_IN
-  X_FF -.-&gt; A_AMP[&quot;F1A amplitude&quot;] &amp; A_PHASE[&quot;F1A phase&quot;] &amp; A_FWD[&quot;Forward flight&quot;] &amp; A_SURF[&quot;Surface levels&quot;]
-  X_OUT -.-&gt; P_REPRO &amp; P_MEAS &amp; A_CABIN
-
-  style A_AMP fill:#fff4e8
-  style A_PHASE fill:#fff4e8
-  style A_FWD fill:#fff4e8
-  style A_SURF fill:#fff4e8
-  style P_REPRO fill:#fff4e8
-  style P_MEAS fill:#fff4e8
-  style A_CABIN fill:#f3e5f5</pre><figcaption>the whole program (flowchart.md §1)</figcaption></figure>
-  <div class="prose"><p>Propeller noise at the fuselage skin -&gt; blocking by the fuselage -&gt; cabin and structural modes -&gt; interior SPL -&gt; dB&#40;A&#41;, SIL.</p>
-<table><tr><th align="right">Stage</th><th align="right">What it does</th><th align="right">Grade today</th><th align="right">Detail</th></tr><tr><td align="right">1a. Free field, NASA measured data &#40;validation test only, not a user option&#41;</td><td align="right">Digitized Fig. E-11 line, extended to 160 points by GEXT, used only to test the cabin model</td><td align="right">Input V-EXP &#40;repeatability only&#41;; GEXT V-ASSUMED</td><td align="right">§2.2</td></tr><tr><td align="right">1b. Free field, BEMT &#43; F1A &#40;the only user option&#41;</td><td align="right">CCBlade loads -&gt; AcousticAnalogies F1A at the observers</td><td align="right">X-EXTRAP</td><td align="right">§2.3</td></tr><tr><td align="right">2. Blocking &#40;Eq. 43&#41;</td><td align="right">Raises the free-field pressure for reflection at the fuselage</td><td align="right">V-UNIT / V-CODE</td><td align="right">§3</td></tr><tr><td align="right">3. Cabin acoustic modes &#40;CYL2D&#41;</td><td align="right">2-D finite-difference cross-section eigensolver</td><td align="right">V-CODE</td><td align="right">§4</td></tr><tr><td align="right">4. Structural modes &#40;MRP&#41;</td><td align="right">Rayleigh-Ritz shell and floor modes</td><td align="right">Hybrid transcription &#40;<code>no_verdict</code>&#41;; raw solver calibrated &#40;26/32 live&#41;</td><td align="right">§5</td></tr><tr><td align="right">5. PAIN core</td><td align="right">Coupling, generalized force, trim, loss, power balance, reverberant NR &#40;Eq. 18&#41;, HF tone Eqs. &#40;15&#41;–&#40;16&#41;, high-frequency broadband Eqs. &#40;19&#41;–&#40;23&#41;</td><td align="right">T1/T2 recorded; E-21/E-22 NR &#40;38a&#41;; HF tones &#40;38b&#41;; printed HF broadband &#40;38c&#41; <code>T2_EQ19</code> first run not met; <code>E18_TONES</code> &#40;38d&#41; 2/3 not met; <code>E15_STRUCT_LOSS</code> &#40;38e&#41; η_r′ info; default T2 still surrogate/<code>bb_j2_scale</code></td><td align="right">§6</td></tr><tr><td align="right">6. Metrics</td><td align="right">A-weighting, SIL</td><td align="right">V-UNIT arithmetic; aircraft values extrapolated</td><td align="right">§7</td></tr></table>
-<p>The user supplies a propeller and aircraft and gets the BEMT &#43; F1A source. The NASA measured line is a validation test input, not a user option: it exists only to check stages 2–5 against NASA&#39;s published results. The cabin stages are the same in both cases. The diagrams are <code>flowchart.md</code> diagram 2 &#40;NASA validation&#41;, diagram 3 &#40;aircraft validation&#41; and diagram 4 &#40;shared cabin model&#41;.</p>
-</div>
-</section>
-<section class="stage" id="source">
-  <header class="stage-head">
-    <h2 class="stage-title">Stage 1 — The free-field source</h2>
-    <p class="stage-lead">Where the sound starts: blade loads to the pressure at 160 points on the fuselage skin.</p>
-    <p class="scoreline"><b>6</b> cases with a verdict ·
-<span class="ok">4 met</span> · <span class="miss">2 not met</span></p>
-  </header>
-  <figure class="diagram"><pre class="mermaid">flowchart LR
-  S1[&quot;Blade and polars&quot;]
-  S2[&quot;Blade loads&lt;br/&gt;&lt;small&gt;0 met · 1 not met&lt;/small&gt;&quot;]
-  S3[&quot;Free field&lt;br/&gt;&lt;small&gt;4 met · 1 not met&lt;/small&gt;&quot;]
-  S4[&quot;Skin field&quot;]
-  S5[&quot;Wall modes&quot;]
-  S6[&quot;Cabin modes&quot;]
-  S7[&quot;Damping and trim&quot;]
-  S8[&quot;Interior tones&quot;]
-  S9[&quot;Bands and dB(A)&quot;]
-  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5 --&gt; S6 --&gt; S7 --&gt; S8 --&gt; S9
-  class S1 here
-  class S2 here
-  class S3 here
-  class S4 ext
-  class S5 ext
-  class S6 ext
-  class S7 ext
-  class S8 ext
-  class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
-  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
-</pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
-  <div class="prose"><p><strong>Validation chunk: Airfoil BEMT&#43;F1A</strong> &#40;map group <code>G_AIR</code>, <code>VALIDATION_GUIDELINE.md</code> §2.13&#41;. The chunk is checked in pieces: no published source runs through the whole chain &#40;polars, loads, pressure, phase, forward flight&#41;, so each source below validates one piece and the cases are grouped by the map check block they belong to.</p>
-<p><strong>What it does.</strong></p>
-<ul>
-<li><p>Airfoil polars come from XFOIL, with a Viterna post-stall extension, and are combined with the blade dimensions.</p>
-</li>
-<li><p>CCBlade &#40;blade-element momentum, BEMT&#41; computes the section lift and drag, hence the loads, along the blade.</p>
-</li>
-<li><p>AcousticAnalogies &#40;Farassat F1A&#41; computes the free-field pressure time history at each observer; a DC-removed FFT gives the harmonic amplitudes and phases.</p>
-</li>
-</ul>
-<p><strong>Chain.</strong> <code>Aircraft inputs &#40;XFOIL polars, dimensions&#41; -&gt; CCBlade &#40;BEMT&#41; -&gt; AcousticAnalogies &#40;F1A&#41; -&gt; free-field p at the 160 points</code></p>
-<table><tr><th align="right">Block &#40;map id&#41;</th><th align="right">Inputs</th><th align="right">Outputs</th></tr><tr><td align="right">Aircraft inputs &#40;<code>A_GEO</code>&#41;</td><td align="right">XFOIL section polars c_l, c_d &#40;α, Re, M&#41; with Viterna extension; blade chord, twist, thickness, hub and tip radius, blade count B; rpm, forward speed, air density and sound speed; propeller placement r_p, φ_p, z_p; the 160-point observer grid</td><td align="right">One aircraft description for CCBlade and F1A &#40;<code>polars.jl</code>, aircraft JSON&#41;</td></tr><tr><td align="right">CCBlade BEMT &#40;<code>A_LOADS</code>&#41;</td><td align="right">The aircraft description</td><td align="right">Section normal and tangential loads along the blade; thrust T, torque Q, C_T, C_P</td></tr><tr><td align="right">AcousticAnalogies F1A &#40;<code>X_F1A</code>&#41;</td><td align="right">Section loads and blade geometry, Ω, B, flight velocity, observer positions, sound speed, <code>thickness_over_chord</code></td><td align="right">Pressure time history p&#40;t&#41; at each observer; harmonic amplitude 2|X|/n and phase per harmonic</td></tr><tr><td align="right">Free field p &#40;<code>X_FF</code>&#41;</td><td align="right">F1A amplitude and phase at the 160 points</td><td align="right">Handed to Source select &#40;blocking and the cabin chain&#41; and to the checks below</td></tr></table>
-<div class="claim"><p class="claim-lead">Claim today: X-EXTRAP.</p><div class="claim-body"><p> The chunk&#39;s code is verified against closed forms and identities &#40;V-UNIT / V-CODE-like&#41;; the experimental source-checks that carry a frozen criterion are partly not met, as listed. </p><p><strong>What these checks do not support.</strong> Thickness noise &#40;no source isolates it, so one thickness-on case per figure is run as a sensitivity only&#41;; any statement that F1A is better than other methods in general or for the aircraft application &#40;&quot;better&quot; needs the same cases run through an alternative method, <code>VALIDATION_GUIDELINE.md</code> §2.3.3&#41;; and fuselage scattering and reflection, which stay V-ASSUMED. The aircraft path stays X-EXTRAP until a check supports more.</p></div></div>
-<p><strong>Validation chunk: NASA measured free field and the 160-point grid</strong> &#40;map groups <em>Free field</em> and the grid block of <em>Grid and blocking</em>&#41;. This chunk is a validation test input, not a user option. No published source gives the measured field at all 160 points &#40;only the ℓ &#61; 1 line&#41;, so it is checked in pieces: the reading of the line, the unit conversions, the grid geometry, and, as an importance bound only, the grid extension.</p>
-<p><strong>What it does.</strong></p>
-<ul>
-<li><p>Fig. E-11 digitization &#40;two independent readings&#41; gives the measured free-field level on the ℓ &#61; 1 line, H1–H3; ANOPP Table 8 supplies H3 and all phases.</p>
-</li>
-<li><p>GEXT &#40;assumed grid extension&#41; fills the other 150 points with a cosine falloff in peripheral angle and a geometric phase delay.</p>
-</li>
-<li><p>The 160-point grid &#40;User Manual Fig. 3&#41; fixes every observer, incidence angle γ and panel area.</p>
-</li>
-<li><p>Source select hands this grid, or the aircraft grid of §2.3, to blocking.</p>
-</li>
-</ul>
-<p><strong>Chain.</strong> <code>Fig. E-11 line &#43; ANOPP Table 8 -&gt; e11 free field &#40;SPL to Pa&#41; -&gt; 160-point grid &#40;GEXT&#41; -&gt; Source select -&gt; Blocking</code></p>
-<table><tr><th align="right">Block &#40;map id&#41;</th><th align="right">Inputs</th><th align="right">Outputs</th></tr><tr><td align="right">e11 free field &#40;<code>P_FF</code>&#41;</td><td align="right">Digitized Fig. E-11 line &#40;two passes&#41;, ANOPP Table 8 peaks and phases, BPF</td><td align="right">Amplitude &#40;peak Pa&#41; and phase per harmonic H1–H3 on ℓ &#61; 1</td></tr><tr><td align="right">160-point grid &#40;<code>P_GRID</code>&#41;</td><td align="right">The ℓ &#61; 1 line; r_p, a, z_p; k &#61; 1…16, ℓ &#61; 1…10; GEXT options</td><td align="right">Amplitude and phase at 160 points; coordinates, azimuth, γ, panel area</td></tr><tr><td align="right">Source select &#40;<code>X_SRC</code>&#41;</td><td align="right">The e11 grid or the aircraft grid</td><td align="right">One source input &#40;amplitudes and phases&#41; to blocking and the cabin chain</td></tr></table>
-<div class="claim"><p class="claim-lead">Claim today:</p><div class="claim-body"><p> the digitized line is V-EXP for the repeatability of the reading only; GEXT is V-ASSUMED and unfalsifiable by published data; the grid and conversions are V-UNIT. The detailed notes follow.</p></div></div>
-</div>
-  <div class="cards"><article class="card" id="case-R996_LOADS">
-  <div class="card-head">
-    <code class="case-id">R996_LOADS</code>
-    <span class="chip chip-not_met">not met</span>
-    <span class="grade">Blade and polars → Blade loads · measurement</span>
-  </div>
-  <h4 class="case-title">Report 996 CCBlade thrust and torque coefficients (replay)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>|C_T, C_P (CCBlade/measured) − 1| ≤ 0.15 (23c).<span class="dim"> — fixed 2026-10-21</span></dd>
-    <dt>Recorded</dt><dd>27/32 in tol · max |err| 58.9 % · med 6.5 %<span class="dim"> · run 2026-11-22</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CCBlade_BEMT_R996_LOADS.png" alt="figure recorded for R996_LOADS"></figure>
-</article>
-
-<article class="card" id="case-R996_FIG14">
-  <div class="card-head">
-    <code class="case-id">R996_FIG14</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Blade loads → Free field · measurement</span>
-  </div>
-  <h4 class="case-title">Report 996 Fig. 14(a) harmonic amplitude vs tip Mach (replay); loads scaled to measured thrust and torque</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>With loads scaled to measured thrust and torque: |20 log10(A_rms/measured)| ≤ 2 dB at ≥ 75 % of points (23c). (amplitude convention fixed 2026-10-21, I-17)<span class="dim"> — fixed 2026-10-21</span></dd>
-    <dt>Recorded</dt><dd>22/24 in tol (needs ≥ 75 %) · max |err| 3.4 dB · med 0.69 dB<span class="dim"> · run 2026-11-22</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_R996_FIG14.png" alt="figure recorded for R996_FIG14"></figure>
-</article>
-
-<article class="card" id="case-R996_FIG12">
-  <div class="card-head">
-    <code class="case-id">R996_FIG12</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Blade loads → Free field · measurement</span>
-  </div>
-  <h4 class="case-title">Report 996 Fig. 12(a)(b) harmonic amplitude vs x/D (replay); loads scaled to measured thrust and torque</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>With loads scaled to measured thrust and torque: |20 log10(A_rms/measured)| ≤ 2 dB at ≥ 75 % of points (23c). (amplitude convention fixed 2026-10-21, I-17)<span class="dim"> — fixed 2026-10-21</span></dd>
-    <dt>Recorded</dt><dd>31/40 in tol (needs ≥ 75 %) · max |err| 4.4 dB · med 1.1 dB<span class="dim"> · run 2026-11-22</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_R996_FIG12.png" alt="figure recorded for R996_FIG12"></figure>
-</article>
-
-<article class="card" id="case-R996_FIG13A">
-  <div class="card-head">
-    <code class="case-id">R996_FIG13A</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Blade loads → Free field · measurement</span>
-  </div>
-  <h4 class="case-title">Report 996 Fig. 13(a) first harmonic vs x/D (replay); loads scaled to measured thrust and torque</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>With loads scaled to RM L51C27 thrust and torque: |20 log10(A_rms/measured)| ≤ 2 dB at ≥ 75 % of points (23c). (amplitude convention fixed 2026-10-21, I-17)<span class="dim"> — fixed 2026-10-21</span></dd>
-    <dt>Recorded</dt><dd>14/14 in tol (needs ≥ 75 %) · max |err| 1.6 dB · med 0.8 dB<span class="dim"> · run 2026-11-22</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_R996_FIG13A.png" alt="figure recorded for R996_FIG13A"></figure>
-</article>
-
-<article class="card" id="case-PER_FIG7">
-  <div class="card-head">
-    <code class="case-id">PER_FIG7</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Blade and polars → Free field · measurement</span>
-  </div>
-  <h4 class="case-title">Pereira Fig. 7 first-harmonic phase shift Δψ₁ (replay); loads scaled to measured thrust and torque</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>Frozen 23d: first-harmonic phase shift ψ₁(φ) − ψ₁(0°) within ±5°.<span class="dim"> — fixed 2026-10-21</span></dd>
-    <dt>Recorded</dt><dd>3/3 in tol · max |err| 3.4 deg · med 1.3 deg<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Forward_flight_PER_FIG7.png" alt="figure recorded for PER_FIG7"></figure>
-</article>
-
-<article class="card" id="case-PER_FIG8">
-  <div class="card-head">
-    <code class="case-id">PER_FIG8</code>
-    <span class="chip chip-not_met">not met</span>
-    <span class="grade">Blade and polars → Free field · measurement</span>
-  </div>
-  <h4 class="case-title">Pereira Fig. 8 forward-flight directivity at 1 m (replay); loads scaled to measured thrust and torque</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>Frozen 23d: H1 within ±1.7 dB and H2 within ±3 dB at every microphone (H1 and H2 only; above H2 the measured tones carry motor noise). (amplitude convention fixed 2026-10-21, I-17)<span class="dim"> — fixed 2026-10-21</span></dd>
-    <dt>Recorded</dt><dd>10/14 in tol · max |err| 3.7 dB · med 0.81 dB<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Forward_flight_PER_FIG8.png" alt="figure recorded for PER_FIG8"></figure>
-</article>
-</div>
-</section>
-<section class="stage" id="blocking">
-  <header class="stage-head">
-    <h2 class="stage-title">Stage 2 — Blocking, Eq. (43)</h2>
-    <p class="stage-lead">The fuselage reflects the incoming sound, so the skin pressure is above the free field.</p>
-    <p class="scoreline"><b>1</b> case with a verdict ·
-<span class="ok">1 met</span> · <span class="miss">0 not met</span></p>
-  </header>
-  <figure class="diagram"><pre class="mermaid">flowchart LR
-  S1[&quot;Blade and polars&quot;]
-  S2[&quot;Blade loads&quot;]
-  S3[&quot;Free field&quot;]
-  S4[&quot;Skin field&lt;br/&gt;&lt;small&gt;1 met · 0 not met&lt;/small&gt;&quot;]
-  S5[&quot;Wall modes&quot;]
-  S6[&quot;Cabin modes&quot;]
-  S7[&quot;Damping and trim&quot;]
-  S8[&quot;Interior tones&quot;]
-  S9[&quot;Bands and dB(A)&quot;]
-  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5 --&gt; S6 --&gt; S7 --&gt; S8 --&gt; S9
-  class S1 ext
-  class S2 ext
-  class S3 ext
-  class S4 here
-  class S5 ext
-  class S6 ext
-  class S7 ext
-  class S8 ext
-  class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
-  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
-</pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
-  <div class="prose"><p><strong>Validation chunk: Blocking &#40;Eq. 43&#41;</strong> &#40;map group <em>Grid and blocking</em>, blocks <em>Blocking Eq. 43</em> and <em>Blocked pressures</em>&#41;. The source is a written equation plus NASA&#39;s own predicted curve, so the chunk is checked against the printed values and the equation&#39;s bounds; the measured circles are shown without a pass mark.</p>
-<p><strong>What it does.</strong></p>
-<ul>
-<li><p>Blocking applies F&#40;γ&#41; to the free-field amplitude at each of the 160 points, γ being the incidence angle; phases are unchanged.</p>
-</li>
-<li><p>R1 is Eq. &#40;43&#41; as printed up to γ &#61; 90°, and F &#61; 1 past it; R2 limits the maximum to about 4 dB.</p>
-</li>
-<li><p>Past 90° the printed formula would attenuate &#40;−49.5 dB at the grid&#39;s 117.8°&#41;. CR-3813 p. 31 describes it as an increase and CR-172428 p. 68 as falling &quot;finally to zero at 90°&quot;, so R1 holds F &#61; 1 there &#40;Q95, decided 2026-11-02, Phase 118d&#41;.</p>
-</li>
-</ul>
-<p><strong>Key equation.</strong> Eq. &#40;43&#41; as printed &#40;CR-3813 p. 31&#41;, with CR-172428 §5.3.2&#39;s R2 revision floored at the free field:</p>
-<p><span class="math">\[F(\gamma) \;=\; 10^{\,0.3 \;-\; 0.000224\,e^{0.08\gamma}}, \qquad F_{\mathrm{R1}}(\gamma) \;=\; \max\!\big(1,\; F(\gamma)\big), \qquad F_{\mathrm{R2}}(\gamma) \;=\; \max\!\big(1,\; 0.8\,F(\gamma)\big)\]</span></p>
-<p>applied on the 160 skin points of the User Manual grid &#40;pp. 8–9&#41;, with <span class="math">\(k = 1\ldots16\)</span> along the fuselage and <span class="math">\(\ell = 1\ldots10\)</span> around it:</p>
-<p><span class="math">\[x_3 = \frac{\pi a}{18}\,(k_p - k), \qquad z_k = z_p - x_3, \qquad \theta_\ell = \varphi_p + (\ell - 1)\frac{\pi}{18}\]</span></p>
-<p><strong>Chain.</strong> <code>160-point free field &#43; γ -&gt; Blocking Eq. 43 -&gt; Blocked pressures -&gt; PAIN main</code></p>
-<table><tr><th align="right">Block &#40;map id&#41;</th><th align="right">Inputs</th><th align="right">Outputs</th></tr><tr><td align="right">Blocking Eq. 43 &#40;<code>P_BLK</code>&#41;</td><td align="right">Free-field amplitude and phase at 160 points; γ per point; R1 or R2</td><td align="right">Blocked amplitude F&#40;γ&#41;·A; phase unchanged</td></tr><tr><td align="right">Blocked pressures &#40;<code>X_BLK_OUT</code>&#41;</td><td align="right">Blocked amplitudes and phases</td><td align="right">Input to the generalized force Ψ_G</td></tr></table>
-<div class="claim"><p class="claim-lead">Claim: V-UNIT / V-CODE.</p><div class="claim-body"><p> The implementation matches the CR-172428 p.68 narrative within 0.06 dB &#40;R1; R2 maximum about 4 dB, information&#41;. Caveat from the same report: scale-model blocked measurements show 3–4 dB near the propeller plane and the reflection dies away faster off-plane than Eq. &#40;43&#41;. The Fig. E-12 check &#40;blocked level on the l &#61; 1 line&#41; tests Eq. &#40;43&#41; with R1/R2 only, not GEXT. Run 2026-10-20 &#40;14a, <code>e12_blocking.md</code>&#41;: Eq. &#40;43&#41; on ANOPP Table 8 reproduces NASA&#39;s predicted E-12 curve at 29 of 31 points within δ_dig &#43; 0.5 &#61; 3.41 dB &#40;V-CODE; two H3 points aft of the plane fail by 4.3 and 3.8 dB, recorded&#41;; the prediction is 1–7 dB above the measured circles &#40;V-EXP, no pass mark&#41;. δ_dig &#61; 2.91 dB, so the 1 dB digitization gate of E-11 is not met for E-12.</p></div></div>
-</div>
-  <div class="cards"><article class="card" id="case-R996_FIG10_FLAT">
-  <div class="card-head">
-    <code class="case-id">R996_FIG10_FLAT</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Free field → Skin field · measurement</span>
-  </div>
-  <h4 class="case-title">Eq. (43) blocking vs Report 996 Fig. 10 flat wall (90b)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>|Eq. (43) R1 − measured flat-wall increase| ≤ 1.5 dB at ≥ 4 of the 5 points (fixed 2026-10-29, before digitizing).<span class="dim"> — fixed 2026-10-29</span></dd>
-    <dt>Recorded</dt><dd>5/5 in tol (needs ≥ 4 of 5) (+ 5 shown, not judged) · max |err| 1.4 dB · med 0.28 dB<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Blocking_Eq43_R996_FIG10_FLAT.png" alt="figure recorded for R996_FIG10_FLAT"></figure>
-</article>
-</div>
-</section>
-<section class="stage" id="cyl2d">
-  <header class="stage-head">
-    <h2 class="stage-title">Stage 3 — Cabin acoustic modes (CYL2D)</h2>
-    <p class="stage-lead">The cross-section eigenproblem that gives the cabin its acoustic modes.</p>
-    <p class="scoreline"><b>4</b> cases with a verdict ·
-<span class="ok">3 met</span> · <span class="miss">1 not met</span></p>
-  </header>
-  <figure class="diagram"><pre class="mermaid">flowchart LR
-  S1[&quot;Blade and polars&quot;]
-  S2[&quot;Blade loads&quot;]
-  S3[&quot;Free field&quot;]
-  S4[&quot;Skin field&quot;]
-  S5[&quot;Wall modes&quot;]
-  S6[&quot;Cabin modes&lt;br/&gt;&lt;small&gt;3 met · 1 not met&lt;/small&gt;&quot;]
-  S7[&quot;Damping and trim&quot;]
-  S8[&quot;Interior tones&quot;]
-  S9[&quot;Bands and dB(A)&quot;]
-  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5 --&gt; S6 --&gt; S7 --&gt; S8 --&gt; S9
-  class S1 ext
-  class S2 ext
-  class S3 ext
-  class S4 ext
-  class S5 ext
-  class S6 here
-  class S7 ext
-  class S8 ext
-  class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
-  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
-</pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
-  <div class="prose"><p><strong>Validation chunk: Cabin acoustic modes &#40;CYL2D&#41;</strong> &#40;map group <em>CYL2D</em>&#41;. Only NASA&#39;s own tables exist for the cabin modes, so the chunk is checked against those, against an independent exact solution &#40;the circle&#41; and against a mode-count law.</p>
-<p><strong>What it does.</strong></p>
-<ul>
-<li><p>CYL2D is a 2-D finite-difference eigensolver for the cabin cross-section, implemented as CR-3813 Appendix C.</p>
-</li>
-<li><p>Axial modes are added for the three-dimensional modes n &#61; &#40;q, i&#41;.</p>
-</li>
-</ul>
-<p><strong>Key equation.</strong> Eqs. &#40;C.7&#41;/&#40;C.12&#41;: the three-dimensional cabin mode <span class="math">\(n = (q, i)\)</span> from the cross-section eigenvalue <span class="math">\(\lambda_i\)</span> of the two-dimensional solve, with <span class="math">\(q\)</span> axial half-waves over the cavity length <span class="math">\(L_c\)</span>:</p>
-<p><span class="math">\[f_n \;=\; \frac{c_0}{2\pi}\sqrt{\;\frac{\lambda_i}{a^{2}} \;+\; \left(\frac{q\pi}{L_c}\right)^{\!2}}\]</span></p>
-<p><strong>Chain.</strong> <code>Cabin geometry -&gt; CYL2D -&gt; Modes &#40;ω_n, φ_n, Φ_G, ε_n&#41;</code></p>
-<table><tr><th align="right">Block &#40;map id&#41;</th><th align="right">Inputs</th><th align="right">Outputs</th></tr><tr><td align="right">Cabin geometry &#40;<code>X_CYL_IN</code>&#41;</td><td align="right">Fuselage radius a, floor angle θ₀, cabin length L_c, c₀</td><td align="right">Cabin volume, coupling and absorbing areas, floor width</td></tr><tr><td align="right">CYL2D &#40;<code>P_CYL</code>&#41;</td><td align="right">Cross-section geometry, NY, c₀</td><td align="right">Cross-section modes: frequencies, shapes, symmetry</td></tr><tr><td align="right">Modes Φ_G &#40;<code>X_CYL_OUT</code>&#41;</td><td align="right">The modes and axial count q</td><td align="right">3-D mode list, generalized mass Φ_G, ε_n</td></tr></table>
-<div class="claim"><p class="claim-lead">Claim: V-CODE &#40;ratio form&#41;.</p><div class="claim-body"><p> Against Table C-1, <code>TABLE_C1_C0 &#61; 341 m/s</code> is the speed the printed frequencies imply &#40;back-solved from the table&#41;. The original absolute-frequency check at that c0 &#40;all 20 within 0.001 &#37;, Φ_G within 0.002 &#37;, criterion 0.1 &#37; fixed 2026-10-20&#41; was therefore partly by construction: at c0 &#61; 340 m/s, 0/19 modes meet 0.1 &#37;. </p><p><strong>Re-stated 2026-10-21 &#40;post-hoc&#41;:</strong> frequency <em>ratios</em> f_i/f_1 &#40;modes 2–19&#41; within 0.1 &#37; &#40;c0-free; worst 0.0003 &#37;&#41;; Φ_G, symmetry and Fig. C-3 modes 0–5 unchanged. This reproduces NASA&#39;s table shape, not an experiment. Two transcription errors in the earlier reference values were corrected &#40;modes 3 and 19&#41;, and the mode 5 mass reads 0.49815 on the page scan. Two points were inferences and V-ASSUMED: the node rule &#40;documented since Phase 140 by CR-165869 pp. 60–62&#41; above, and, for the boundary integrals, the ends of the first and last wall and floor segments placed at θ0 and the floor edge &#40;the segments cover the whole transmitting surface&#41;. App. C holds only on grids where B_E is non-singular and the kept modes are real. The curved-wall ghost-point rows make the matrix non-symmetric, so refined grids have complex pairs high in the spectrum; since Phase 79b &#40;2026-10-28&#41; only the kept modes must be real &#40;|Im|/|Re| ≤ 10⁻³; before, any complex eigenvalue rejected the grid, so for θ0 &#61; 56.6° only NY &#61; 8, 10 and 11 solved&#41;. The floorless circle then converges to the J′ zeros &#40;6.7 &#37; at NY 10, 0.5 &#37; at NY 30–40&#41; and the floored section converges with a ±1 &#37; grid-alignment wobble &#40;NY 40 and 60 within 0.3 &#37;&#41;; against NY 60 the paper&#39;s NY &#61; 10 grid is up to 4.1 &#37; high &#40;mode 2&#41;. <code>cyl2d_modes_search</code> applies the 1 &#37; next-valid-grid rule for other floors. Production uses the next solvable grid when NY &#61; 10 has no App. C solution for the floor angle &#40;<code>cyl2d_modes_solvable</code>, Q60, 2026-10-29&#41;: NY &#61; 10 is unchanged for θ0 &#61; 56.6°; for θ0 &#61; 45.3° &#40;the 2.64 m example × 0.8&#41; NY 10 and 11 give complex eigenvalues among the 20 kept modes and NY &#61; 12 is used, with a warning. Over θ0 &#61; 30°–80° the first solvable grid from NY 10 is within 3.3–6.6 &#37; of NY &#61; 60 &#40;θ0 &#61; 56.6°, NY 10: 4.9 &#37;&#41;, so the fallback grid has the same discretization error class as the paper&#39;s; information, no criterion &#40;probe 2026-10-29&#41;.</p></div></div>
-<p>Three-dimensional modes n &#61; &#40;q, i&#41; use Eq. &#40;C.7&#41; for the frequency and Eq. &#40;C.9&#41; for the shape; the axial count q ≤ ⌈2ω_H L_c/&#40;π c_int&#41;⌉ is V-ASSUMED &#40;cavity length L_c and interior sound speed; defaults L_c &#61; structure L, c_int &#61; c0&#41;. ε_n for q &gt; 0 is twice the q &#61; 0 value &#40;∫cos² dz &#61; L_c/2&#41;. This is Eq. &#40;C.11&#41; as printed &#40;CR-3813 pp. C-6, C-7: ε_q &#61; 2 for q &#61; 0, 1 for q &gt; 0; read from the page images in plan 19c, 2026-10-20&#41;, no longer an interpretation. The factor 2 is confirmed by quadrature to 1e-15; the q &#61; 0 value itself &#40;the Eq. &#40;C.10&#41; node sum with C&#40;j&#41; weights&#41; differs from an independent quadrature of the true cabin by 0.65 &#37; to 5.4 &#37; over modes 0–9, so the 0.5 &#37; criterion of 19c is not met, a property of the printed discretization, recorded and not corrected &#40;<code>eps_n_quadrature.md</code>&#41;. Reading ε_n&#40;q &gt; 0&#41; &#61; ε_n&#40;q &#61; 0&#41; instead moves H1–H3 of the 18b run by −0.10, −2.02, −0.82 dB and does not close the miss &#40;<code>eps_n_quadrature.md</code>; not adopted&#41;. Under Eq. &#40;8&#41; the q &gt; 0 modes raise H2 by 6.7 dB and H3 by 7.7 dB &#40;Phase III trim&#41;, and the 0.1 dB convergence rule is met at q_max &#61; 5, 9, 13 for H1–H3 &#40;0.000 dB, <code>q_convergence.md</code>, diagnostic only&#41;.</p>
-</div>
-  <div class="cards"><article class="card" id="case-CYL2D_C1">
-  <div class="card-head">
-    <code class="case-id">CYL2D_C1</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Cabin modes → Cabin modes · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">Cabin acoustic modes (CYL2D) vs Table C-1 / Fig. C-3</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>Frequency ratios f_i/f_1 of modes 2–19 within 0.1 % of Table C-1 (independent of sound speed c0; c0 = 341 m/s is back-solved from the table, so absolute frequencies are not a test); rigid mode &lt; 0.01 Hz; generalized mass Φ_G within 0.1 %; symmetry equal. Fig. C-3 node values are checked in Pkg.test. Ratio form re-stated 2026-10-21 after the result was known.<span class="dim"> — fixed 2026-10-20 (criteria set after results: restated 2026-10-21 as frequency ratios, which do not depend on the sound speed fitted to this table; tolerance unchanged)</span></dd>
-    <dt>Recorded</dt><dd>59/59 in tol · max |err| 0.0013 % · med 0.0001 %<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CYL2D_C1.png" alt="figure recorded for CYL2D_C1"></figure>
-</article>
-
-<article class="card" id="case-APPB_EPS_N">
-  <div class="card-head">
-    <code class="case-id">APPB_EPS_N</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Cabin modes → Cabin modes · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">Cabin-mode ε_n vs NASA's App. B printout (87a)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>|ε_n/NASA − 1| ≤ 1 % at every printed cabin mode (fixed 2026-10-29, before the run).<span class="dim"> — fixed 2026-10-29</span></dd>
-    <dt>Recorded</dt><dd>48/48 in tol · max |err| 0.0047 % · med 0.00056 %<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_APPB_EPS_N.png" alt="figure recorded for APPB_EPS_N"></figure>
-</article>
-
-<article class="card" id="case-CYL2D_PRINTED">
-  <div class="card-head">
-    <code class="case-id">CYL2D_PRINTED</code>
-    <span class="chip chip-not_met">not met</span>
-    <span class="grade">Cabin modes → Cabin modes · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">CYL2D grid rule vs PAIN's printed cabin modes of three CR-172428 aircraft (105)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>Per held-out aircraft (62.6°, 73.7°): ε(0,0) within 0.02 %, every printed 2-D frequency within 0.1 % of CYL2D at 341 m/s / a, every mode type equal; met if both pass (fixed 2026-10-30 before the lists were transcribed).<span class="dim"> — fixed 2026-10-30</span></dd>
-    <dt>Recorded</dt><dd>63/116 in tol (+ 52 shown, not judged) · max |err| 0.31 % · med 0.0088 %<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CYL2D_PRINTED.png" alt="figure recorded for CYL2D_PRINTED"></figure>
-</article>
-
-<article class="card" id="case-CABIN_FREQ_PRINTED">
-  <div class="card-head">
-    <code class="case-id">CABIN_FREQ_PRINTED</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Cabin modes → Cabin modes · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">Cabin-mode frequencies with CYL2D's 2-D part at 341 m/s vs PAIN's printed lists (106)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>|ours − printed| ≤ 0.02 Hz or 0.02 % (the larger) at every printed App. B cabin mode with f &gt; 0 (fixed 2026-10-30).<span class="dim"> — fixed 2026-10-30</span></dd>
-    <dt>Recorded</dt><dd>47/47 in tol (+ 81 shown, not judged) · max |err| 0.014 % · med 0.0033 %<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CABIN_FREQ_PRINTED.png" alt="figure recorded for CABIN_FREQ_PRINTED"></figure>
-</article>
-</div>
-</section>
-<section class="stage" id="mrp">
-  <header class="stage-head">
-    <h2 class="stage-title">Stage 4 — Structural modes (MRP)</h2>
-    <p class="stage-lead">The shell-and-floor modes the exterior pressure drives.</p>
-    <p class="scoreline"><b>1</b> case with a verdict ·
-<span class="ok">1 met</span> · <span class="miss">0 not met</span></p>
-  </header>
-  <figure class="diagram"><pre class="mermaid">flowchart LR
-  S1[&quot;Blade and polars&quot;]
-  S2[&quot;Blade loads&quot;]
-  S3[&quot;Free field&quot;]
-  S4[&quot;Skin field&quot;]
-  S5[&quot;Wall modes&lt;br/&gt;&lt;small&gt;1 met · 0 not met&lt;/small&gt;&quot;]
-  S6[&quot;Cabin modes&quot;]
-  S7[&quot;Damping and trim&quot;]
-  S8[&quot;Interior tones&quot;]
-  S9[&quot;Bands and dB(A)&quot;]
-  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5 --&gt; S6 --&gt; S7 --&gt; S8 --&gt; S9
-  class S1 ext
-  class S2 ext
-  class S3 ext
-  class S4 ext
-  class S5 here
-  class S6 ext
-  class S7 ext
-  class S8 ext
-  class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
-  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
-</pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
-  <div class="prose"><p><strong>Validation chunk: Structural modes &#40;MRP&#41;</strong> &#40;map group <em>Structural modes</em>&#41;. Three solvers exist, with different grades: the Table D-1 transcription used in production, the printed App. D solver, and the raw fitted Ritz solver. Each is checked against Table D-1 in its own way, and none against a measured modal survey.</p>
-<p><strong>What it does.</strong></p>
-<ul>
-<li><p>Production path: Table D-1 frequencies and masses with Ritz shapes &#40;hybrid&#41;.</p>
-</li>
-<li><p><code>structural_solver&#61;:appd</code> &#40;<code>mrp_appd.jl</code>&#41;: the printed App. D equations with physical geometry and material, no fitted scale.</p>
-</li>
-<li><p>Raw Ritz solver &#40;<code>mrp.jl</code>&#41;: Rayleigh-Ritz with Fourier shapes and three fitted scales.</p>
-</li>
-</ul>
-<p><strong>Chain.</strong> <code>Structure inputs -&gt; Structural modes -&gt; Modes &#40;f_r, ψ_r, generalized mass&#41;</code></p>
-<table><tr><th align="right">Block &#40;map id&#41;</th><th align="right">Inputs</th><th align="right">Outputs</th></tr><tr><td align="right">Structure inputs &#40;<code>X_MRP_IN</code>&#41;</td><td align="right">Skin, stringer, frame and floor dimensions and material; propeller placement; length L</td><td align="right">The numbers the solvers use</td></tr><tr><td align="right">Structural modes &#40;<code>P_MRP</code>&#41;</td><td align="right">Those inputs; mode count</td><td align="right">Frequencies f_r, shapes ψ_r, generalized masses</td></tr><tr><td align="right">Modes f_r, ψ_r &#40;<code>X_MRP_OUT</code>&#41;</td><td align="right">The modes</td><td align="right">Shapes for the coupling f′ &#40;the bound |f′| ≤ 1 assumes max-normalized shapes&#41;</td></tr></table>
-</div>
-  <div class="cards"><article class="card" id="case-FLIGHT_MODES">
-  <div class="card-head">
-    <code class="case-id">FLIGHT_MODES</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Wall modes → Wall modes · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">MRP solver on NASA's Merlin IVC deck vs PAIN's printed mode list (101a)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>f_r within 2 % and generalized mass within 10 % for ≥ 90 % of the listed modes up to 1 kHz (fixed 2026-10-30, before the run).<span class="dim"> — fixed 2026-10-30</span></dd>
-    <dt>Recorded</dt><dd>200/221 in tol (needs ≥ 90 %) · max |err| 113.1 % · med 1.2 %<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Structural_modes_FLIGHT_MODES.png" alt="figure recorded for FLIGHT_MODES"></figure>
-</article>
-</div>
-</section>
-<section class="stage" id="trim">
-  <header class="stage-head">
-    <h2 class="stage-title">Stage 5 — Trim and loss</h2>
-    <p class="stage-lead">What the sidewall treatment transmits and what the structure and cabin absorb.</p>
-    <p class="scoreline"><b>3</b> cases with a verdict ·
-<span class="ok">3 met</span> · <span class="miss">0 not met</span></p>
-  </header>
-  <figure class="diagram"><pre class="mermaid">flowchart LR
-  S1[&quot;Blade and polars&quot;]
-  S2[&quot;Blade loads&quot;]
-  S3[&quot;Free field&quot;]
-  S4[&quot;Skin field&quot;]
-  S5[&quot;Wall modes&quot;]
-  S6[&quot;Cabin modes&quot;]
-  S7[&quot;Damping and trim&lt;br/&gt;&lt;small&gt;3 met · 0 not met&lt;/small&gt;&quot;]
-  S8[&quot;Interior tones&quot;]
-  S9[&quot;Bands and dB(A)&quot;]
-  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5 --&gt; S6 --&gt; S7 --&gt; S8 --&gt; S9
-  class S1 ext
-  class S2 ext
-  class S3 ext
-  class S4 ext
-  class S5 ext
-  class S6 ext
-  class S7 here
-  class S8 ext
-  class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
-  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
-</pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
-  <div class="prose"><p><strong>Validation chunk: Trim and loss</strong> &#40;map group <em>Trim and loss</em>&#41;. NASA published the trim result only as calculated and measured curves &#40;Figs. E-13 to E-15&#41; and, in CR-172428, a second trim stack, so the chunk is checked against closed forms first, then against those curves.</p>
-<p><strong>What it does.</strong></p>
-<ul>
-<li><p>App. A transfer matrices &#40;A.10&#41;–&#40;A.22&#41; give the trim transmission τ_t and conductance ξ of the sidewall stack, from the printed equations with no fitted parameter.</p>
-</li>
-<li><p>§3.8 loss factors &#40;Eqs. 63–83&#41; give η_n &#40;acoustic&#41; and η_r′, η_r″ &#40;structural&#41;.</p>
-</li>
-<li><p><strong>Range &#40;stated once, 2026-11-10, Phase 137d&#41;.</strong> NASA gives the trim model a range of about 50 to 1000 Hz: &quot;a trim model valid in the frequency range from about 50 to perhaps 1000 Hz&quot; with η_T &#61; 2 &#40;CR-172428 p. 152, PDF p. 162&#41;, and &quot;above this range, sound isolation will be over-predicted&quot; because the skin-to-trim vibration path is left out &#40;p. 168, PDF p. 178&#41;. Above 1 kHz the noise reduction of this code, like NASA&#39;s, is outside that range.</p>
-</li>
-</ul>
-<p><strong>Key equation.</strong> Eq. &#40;A.22&#41;: the trim transmission from the stack&#39;s transfer matrix, with the mass-law term added:</p>
-<p><span class="math">\[\tau_t \;=\; |a_{11}|^{-2} \;+\; \tau_t^{\,m}\]</span></p>
-<p><strong>Chain.</strong> <code>Trim stack -&gt; Trim and loss -&gt; τ, η</code></p>
-<table><tr><th align="right">Block &#40;map id&#41;</th><th align="right">Inputs</th><th align="right">Outputs</th></tr><tr><td align="right">Trim stack &#40;<code>X_TRIM_IN</code>&#41;</td><td align="right">Layer order, thicknesses, fiberglass density, facing and septum masses, insulation table</td><td align="right">The stack object used by the loss path</td></tr><tr><td align="right">Trim and loss &#40;<code>P_TRIM</code>&#41;</td><td align="right">The stack; frequency; mode data</td><td align="right">Transfer matrices, τ_t, ξ, η_n, η_r′, η_r″, joint acceptance</td></tr><tr><td align="right">τ, η &#40;<code>X_TRIM_OUT</code>&#41;</td><td align="right">The above at each 1/3-octave band</td><td align="right">Values consumed by Eq. &#40;8&#41; and the broadband path</td></tr></table>
-<div class="claim"><p class="claim-lead">Claim today:</p><div class="claim-body"><p> V-UNIT for the algebra; V-CODE against Fig. E-14 with the criterion not met; E-15 is V-EXP information. Remaining misses are classed in <code>VALIDATION_GUIDELINE.md</code> §2.14.</p></div></div>
-</div>
-  <div class="cards"><article class="card" id="case-APPB_ETA_N_T2_BAND">
-  <div class="card-head">
-    <code class="case-id">APPB_ETA_N_T2_BAND</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Cabin modes → Damping and trim · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">Cabin-mode η_n at η_T = 2.0 by the band-centre rule vs CR-172428 p. 85 (96b)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>|η_n/NASA − 1| ≤ 10 % at App. B modes 6, 7 and 8 (fixed 2026-10-30, before the run).<span class="dim"> — fixed 2026-10-30</span></dd>
-    <dt>Recorded</dt><dd>3/3 in tol · max |err| 0.0018 loss factor · med 0.0017 loss factor<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Trim_and_loss_APPB_ETA_N_T2_BAND.png" alt="figure recorded for APPB_ETA_N_T2_BAND"></figure>
-</article>
-
-<article class="card" id="case-FLIGHT_ETA">
-  <div class="card-head">
-    <code class="case-id">FLIGHT_ETA</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Wall modes → Damping and trim · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">Structural-mode loss factors of the flight aircraft against PAIN's printout (CR-172428, App. C)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>η_r′ within ±25 % of PAIN's printed loss factor for ≥ 75 % of the listed modes (fixed 2026-11-12, commit d0f6a07, before the column was read).<span class="dim"> — fixed 2026-11-12</span></dd>
-    <dt>Recorded</dt><dd>218/221 in tol (needs ≥ 75 %) · max |err| 29.7 % · med 8.3 %<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Trim_and_loss_FLIGHT_ETA.png" alt="figure recorded for FLIGHT_ETA"></figure>
-</article>
-
-<article class="card" id="case-APPB_ETA_RPP">
-  <div class="card-head">
-    <code class="case-id">APPB_ETA_RPP</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Damping and trim → Damping and trim · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">Per-pair η_r″ vs NASA's App. B printout (87c)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>|η_r″/NASA − 1| ≤ 10 % at ≥ 80 % of the printed pairs with η_r″ ≥ 1e-4 (fixed 2026-10-29, before the run).<span class="dim"> — fixed 2026-10-29</span></dd>
-    <dt>Recorded</dt><dd>16/19 in tol (needs ≥ 80 %) · max |err| 848.6 % · med 4.2 %<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Coupling_Eq8_APPB_ETA_RPP.png" alt="figure recorded for APPB_ETA_RPP"></figure>
-</article>
-</div>
-</section>
-<section class="stage" id="painmain">
-  <header class="stage-head">
-    <h2 class="stage-title">Stage 6 — PAIN main</h2>
-    <p class="stage-lead">Coupling the two mode sets and summing the tones: Eq. (8).</p>
-    
-  </header>
-  <figure class="diagram"><pre class="mermaid">flowchart LR
-  S1[&quot;Blade and polars&quot;]
-  S2[&quot;Blade loads&quot;]
-  S3[&quot;Free field&quot;]
-  S4[&quot;Skin field&quot;]
-  S5[&quot;Wall modes&quot;]
-  S6[&quot;Cabin modes&quot;]
-  S7[&quot;Damping and trim&quot;]
-  S8[&quot;Interior tones&quot;]
-  S9[&quot;Bands and dB(A)&quot;]
-  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5 --&gt; S6 --&gt; S7 --&gt; S8 --&gt; S9
-  class S1 ext
-  class S2 ext
-  class S3 ext
-  class S4 ext
-  class S5 ext
-  class S6 ext
-  class S7 ext
-  class S8 here
-  class S9 ext
-  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
-  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
-</pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
-  <div class="prose"><p><strong>Validation chunk: PAIN main</strong> &#40;map group <em>PAIN main</em>&#41;. The core sums modal contributions into interior levels. NASA gives no isolated intermediate values for it, so the chunk is checked by independent re-implementations and hand evaluations of each helper; the whole-chain comparisons are 6.3.</p>
-<p><strong>What it does.</strong></p>
-<ul>
-<li><p>Coupling f′ &#40;Eq. 52 and its parts&#41; and the generalized force Ψ_G &#40;Eq. 42&#41; turn the blocked field into modal forcing.</p>
-</li>
-<li><p>Eq. &#40;8&#41; sums the cabin-mode pressures for the tones; the high-frequency expected value &#40;Eqs. 11–16&#41; replaces it where modes are dense.</p>
-</li>
-<li><p>Reverberant noise reduction &#40;Eqs. 17–18&#41; and printed high-frequency broadband &#40;Eqs. 19–23&#41; give the band levels.</p>
-</li>
-</ul>
-<p><strong>Key equation.</strong> Eq. &#40;8&#41;, summed over the cabin modes by Eq. &#40;3&#41;, in the form the code evaluates &#40;<code>tone_mean_square_pressure</code>&#41;:</p>
-<p><span class="math">\[\langle p^{2}\rangle_H \;=\; \sum_n \frac{4c_0^{2}}{V^{2}}\left(\frac{mA}{4}\right)^{\!2}\!\tau_{ML}\;\omega_H^{6}\,\frac{\varepsilon_n}{\omega_n^{4}}\;\sum_r \frac{\bar{f}^{\,\prime\,2}\,\Psi_G}{M_r^{2}\,\omega_r^{4}} \Bigg/ \Big\{\big[(1 - \omega_H^{2}/\omega_n^{2})^{2} + \eta_n^{2}\big]\big[(1 - \omega_H^{2}/\omega_r^{2})^{2} + (\eta_r' + \eta_r'')^{2}\big]\Big\}\]</span></p>
-<p>with <span class="math">\((mA/4)^{2}\tau_{ML} = \big(\rho_0 c_0 A / (2\omega_H)\big)^{2}\)</span>, <span class="math">\(A = L\,(L_p + 2a(\pi - \theta_0))\)</span> the transmitting area, and the generalized force of Eq. &#40;42&#41;, <span class="math">\(\Delta^{4} = \Delta A^{2}\)</span>:</p>
-<p><span class="math">\[\Psi_G(r, H) \;=\; \frac{\Delta^{4}}{2}\left[\Big(\sum A\,\psi\cos\varphi\Big)^{\!2} + \Big(\sum A\,\psi\sin\varphi\Big)^{\!2}\right]\]</span></p>
-<p><strong>Chain.</strong> <code>Blocked pressures &#43; structural modes &#43; cabin modes &#43; τ, η &#43; cabin inputs -&gt; PAIN main -&gt; interior tone and band SPL</code></p>
-<table><tr><th align="right">Block &#40;map id&#41;</th><th align="right">Inputs</th><th align="right">Outputs</th></tr><tr><td align="right">Cabin inputs &#40;<code>X_PAIN_IN</code>&#41;</td><td align="right">Grid cell area, wall mass, cavity length, interior c and ρ, options &#40;<code>tone_model</code>, <code>hf_model</code>, …&#41;</td><td align="right">The resolved input set</td></tr><tr><td align="right">Coupling / Eq. 8 &#40;<code>P_EQ8</code>&#41;</td><td align="right">Blocked field, structural and cabin modes, τ, η</td><td align="right">Ψ_G, tone pressures, band levels, noise reduction</td></tr></table>
-<div class="claim"><p class="claim-lead">Claim today:</p><div class="claim-body"><p> V-UNIT for every helper above; the sums are not validated against measurement here.</p></div></div>
-</div>
-  <p class="note">No case ending at this stage carries a verdict. The checks here compare with another method,
-an identity or a property of a printed table, so under the rule above they are verification, not validation.
-The evidence for this stage is in the cases that run through it to a later stage.</p>
-
-</section>
-<section class="stage" id="endtoend">
-  <header class="stage-head">
-    <h2 class="stage-title">Stage 7 — Interior SPL, end to end</h2>
-    <p class="stage-lead">The whole chain run against what NASA printed and what was measured. This is where PAIN's functionality stands or falls.</p>
-    <p class="scoreline"><b>4</b> cases with a verdict ·
-<span class="ok">2 met</span> · <span class="miss">2 not met</span></p>
-  </header>
-  <figure class="diagram"><pre class="mermaid">flowchart LR
-  S1[&quot;Blade and polars&quot;]
-  S2[&quot;Blade loads&quot;]
-  S3[&quot;Free field&quot;]
-  S4[&quot;Skin field&quot;]
-  S5[&quot;Wall modes&quot;]
-  S6[&quot;Cabin modes&quot;]
-  S7[&quot;Damping and trim&quot;]
-  S8[&quot;Interior tones&lt;br/&gt;&lt;small&gt;2 met · 1 not met&lt;/small&gt;&quot;]
-  S9[&quot;Bands and dB(A)&lt;br/&gt;&lt;small&gt;0 met · 1 not met&lt;/small&gt;&quot;]
-  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5 --&gt; S6 --&gt; S7 --&gt; S8 --&gt; S9
-  class S1 ext
-  class S2 ext
-  class S3 ext
-  class S4 here
-  class S5 here
-  class S6 here
-  class S7 here
-  class S8 here
-  class S9 here
-  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
-  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
-</pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
-  <div class="prose"><p><strong>Validation chunk: End-to-end comparisons</strong> &#40;map group <em>Validation comparisons</em>, blocks <em>vs NASA PAIN</em> and <em>vs measurement</em>&#41;. Whole-chain results are compared with NASA&#39;s PAIN predictions &#40;code against code&#41; and with measurement &#40;T1, T2 and the noise reductions&#41;. Cases that swap one block at a time to attribute a miss are diagnostics with no verdict.</p>
-<p><strong>What it does.</strong> Runs the chain &#40;free field, blocking, modes, trim, PAIN main&#41; on the stated inputs and reads the interior tone levels H1–H3, the 1/3-octave broadband levels, or the noise reduction.</p>
-<p><strong>Chain.</strong> <code>Free field -&gt; Blocking -&gt; PAIN main -&gt; interior SPL -&gt; comparison with NASA&#39;s prediction or with measurement</code></p>
-<table><tr><th align="right">Block &#40;map id&#41;</th><th align="right">Inputs</th><th align="right">Outputs</th></tr><tr><td align="right">vs NASA PAIN &#40;<code>P_REPRO</code>&#41;</td><td align="right">The chain run on NASA&#39;s printed inputs</td><td align="right">Differences from NASA&#39;s printed predictions &#40;dB&#41;</td></tr><tr><td align="right">vs measurement &#40;<code>P_MEAS</code>&#41;</td><td align="right">The chain run on the e11 free field or on a measured exterior</td><td align="right">Differences from measured interior levels or noise reduction &#40;dB&#41;</td></tr></table>
-<div class="claim"><p class="claim-lead">Claim today:</p><div class="claim-body"><p> none for T1 and T2; every comparison with a criterion is listed above with its result, and the causes are classed in <code>VALIDATION_GUIDELINE.md</code> §2.14. The notes below carry the baselines and the dated corrections.</p></div></div>
-</div>
-  <div class="cards"><article class="card" id="case-R172428_ETAT2">
-  <div class="card-head">
-    <code class="case-id">R172428_ETAT2</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Skin field → Interior tones · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">CR-172428 η_T = 2.0 run: default form vs NASA's Table 12 (94a)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>±3 dB of NASA's Table 12 prediction at ≥ 7 of 9 points (fixed 2026-10-29, before any run).<span class="dim"> — fixed 2026-10-29</span></dd>
-    <dt>Recorded</dt><dd>9/9 in tol (needs ≥ 7 of 9) · max |err| 1.3 dB · med 0.41 dB<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_NASA_PAIN_R172428_ETAT2.png" alt="figure recorded for R172428_ETAT2"></figure>
-</article>
-
-<article class="card" id="case-FLIGHT10_REPRO">
-  <div class="card-head">
-    <code class="case-id">FLIGHT10_REPRO</code>
-    <span class="chip chip-met">met</span>
-    <span class="grade">Skin field → Interior tones · NASA's printed prediction</span>
-  </div>
-  <h4 class="case-title">CR-172428 flight run 10 (Merlin IVC), H1–H5: this code against PAIN's printed cabin levels, both propellers (155)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>±3 dB of PAIN's printed space-average level per row (Phase 101b's tolerance); met if at least 4 of 5 rows are within it in each of downsweep (App. D), upsweep and both sides (Table 23). Fixed 2026-11-15 before any H1, H5 or upsweep run.<span class="dim"> — fixed 2026-11-15</span></dd>
-    <dt>Recorded</dt><dd>15/15 in tol · max |err| 2.8 dB · med 2.3 dB<span class="dim"> · run 2026-11-15</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_NASA_PAIN_FLIGHT10_REPRO.png" alt="figure recorded for FLIGHT10_REPRO"></figure>
-</article>
-
-<article class="card" id="case-NR_TP1964_XOVER">
-  <div class="card-head">
-    <code class="case-id">NR_TP1964_XOVER</code>
-    <span class="chip chip-not_met">not met</span>
-    <span class="grade">Skin field → Bands and dB(A) · measurement</span>
-  </div>
-  <h4 class="case-title">TP-1964 bare-cylinder NR with PAIN's changeover to Eqs. (19)–(23) (45a)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>Within ±5 dB in ≥ 75 % of 1/3-octave bands 100–5000 Hz vs measured.<span class="dim"> — fixed 2026-10-23</span></dd>
-    <dt>Recorded</dt><dd>9/18 in tol (needs ≥ 75 %) · max |err| 16.5 dB · med 5.2 dB<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_measurement_NR_TP1964_XOVER.png" alt="figure recorded for NR_TP1964_XOVER"></figure>
-</article>
-
-<article class="card" id="case-R172428_EXP">
-  <div class="card-head">
-    <code class="case-id">R172428_EXP</code>
-    <span class="chip chip-not_met">not met</span>
-    <span class="grade">Skin field → Interior tones · measurement</span>
-  </div>
-  <h4 class="case-title">CR-172428 reproduction vs measured space averages (44e)</h4>
-  <dl class="case-fields">
-    <dt>Criterion</dt><dd>Within ±4 dB of the measured space average at each of the 9 points.<span class="dim"> — fixed 2026-10-23</span></dd>
-    <dt>Recorded</dt><dd>5/9 in tol · max |err| 17.6 dB · med 2.2 dB<span class="dim"> · run 2026-11-12</span></dd>
-  </dl>
-  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_measurement_R172428_EXP.png" alt="figure recorded for R172428_EXP"></figure>
-</article>
-</div>
-</section>
-<section class="stage" id="metrics">
-  <header class="stage-head">
-    <h2 class="stage-title">Stage 8 — Metrics</h2>
-    <p class="stage-lead">A-weighting and SIL on the interior spectrum.</p>
-    
-  </header>
-  <figure class="diagram"><pre class="mermaid">flowchart LR
-  S1[&quot;Blade and polars&quot;]
-  S2[&quot;Blade loads&quot;]
-  S3[&quot;Free field&quot;]
-  S4[&quot;Skin field&quot;]
-  S5[&quot;Wall modes&quot;]
-  S6[&quot;Cabin modes&quot;]
-  S7[&quot;Damping and trim&quot;]
-  S8[&quot;Interior tones&quot;]
-  S9[&quot;Bands and dB(A)&quot;]
-  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5 --&gt; S6 --&gt; S7 --&gt; S8 --&gt; S9
-  class S1 ext
-  class S2 ext
-  class S3 ext
-  class S4 ext
-  class S5 ext
-  class S6 ext
-  class S7 ext
-  class S8 ext
-  class S9 here
-  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
-  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
-</pre><figcaption>generated from CASE_RECORDS.md — the chain spans the coverage chart reads</figcaption></figure>
-  <div class="prose"><p><strong>Validation chunk: Interior SPL and metrics</strong> &#40;map blocks <em>Interior SPL</em> and <em>Aircraft cabin</em>&#41;. There is no measurement of an aircraft interior, so the chunk is arithmetic checks only; the aircraft value stays X-EXTRAP.</p>
-<p><strong>What it does.</strong></p>
-<ul>
-<li><p>A-weighting and 1/3-octave band summation give dB&#40;A&#41; and SIL, with a ±3.5 dB band.</p>
-</li>
-<li><p>The point form of Eq. &#40;8&#41; gives the loudest interior point &#40;a derived output&#41;.</p>
-</li>
-<li><p>The aircraft example reports its interior band spectrum and overall dB&#40;A&#41;.</p>
-</li>
-</ul>
-<p><strong>Chain.</strong> <code>PAIN main &#40;tone and band SPL&#41; -&gt; Interior SPL -&gt; dB&#40;A&#41;, SIL -&gt; Aircraft cabin report</code></p>
-<table><tr><th align="right">Block &#40;map id&#41;</th><th align="right">Inputs</th><th align="right">Outputs</th></tr><tr><td align="right">Interior SPL &#40;<code>X_OUT</code>&#41;</td><td align="right">Tone and 1/3-octave levels from PAIN main; interior mode shapes</td><td align="right">Overall dB&#40;A&#41;, SIL, loudest-point dB&#40;A&#41;</td></tr><tr><td align="right">Aircraft cabin &#40;<code>A_CABIN</code>&#41;</td><td align="right">The aircraft run</td><td align="right">Band spectrum, A-weighted spectrum, overall dB&#40;A&#41; with the ±3.5 dB band</td></tr></table>
-</div>
-  <p class="note">No case ending at this stage carries a verdict. The checks here compare with another method,
-an identity or a property of a printed table, so under the rule above they are verification, not validation.
-The evidence for this stage is in the cases that run through it to a later stage.</p>
-
-</section>
-<section class="stage" id="limits">
-  <header class="stage-head">
-    <h2 class="stage-title">What this does not claim</h2>
-    <p class="stage-lead">The limits that travel with every number above.</p>
-  </header>
-  <div class="prose"><ul>
-<li><p>That F1A is better than Gutin, Hanson or ANOPP-style methods. The planned checks score CCBlade &#43; F1A against measurement only; a &quot;better&quot; claim needs the other methods run on the same cases and data &#40;<code>VALIDATION_GUIDELINE.md</code> §2.3.3&#41;.</p>
-</li>
-<li><p>That T1 or T2 validate the cabin model or GEXT. Both are in-sample. Circularity is not measured; the GEXT bound is an importance bound only.</p>
-</li>
-<li><p>That any GEXT or cabin result is free of refraction and scattering effects. Both stay V-ASSUMED, so every claim is conditional on them.</p>
-</li>
-<li><p>Full Peterson shell-floor Fourier matrices: addressed in 38g by <code>mrp_appd.jl</code> &#40;printed App. D&#41;; the calibrated <code>mrp.jl</code> surrogate still uses diagonal Donnell/Kirchhoff &#43; junction springs and remains the non-default path only.</p>
-</li>
-<li><p>CCBlade/F1A as a validated replacement for ANOPP. Source checks &#40;BBN 24c, Report 996 23c, Pereira 23d&#41; did not meet frozen §2.12 tolerances &#40;2026-10-21&#41;. The optional Table-8 peak calibration is an X-EXTRAP post-step only and must never be compared with Table 8 when enabled &#40;<code>anopp_table8_calibrate: false</code> for raw checks&#41;.</p>
-</li>
-<li><p>T2 above 2 kHz: Figs. E-9 and E-10 end near 2 kHz, so there are no measured means for 2.5–8 kHz.</p>
-</li>
-<li><p>The App. A multilayer transfer matrix against laboratory material coupons: the masses come from the App. E text and the insulation data from Fig. A-2 digitized at six frequencies &#40;±1 &#37; of full scale&#41;; the Phase III facing/septum loss factor, the G-10 wavespeed, the mechanical connections and the end-plate backing are V-ASSUMED &#40;register f&#41;.</p>
-</li>
-<li><p>Inheritance of NASA validation by the aircraft CCBlade path without a source check that supports it.</p>
-</li>
-<li><p>That the GUI Validation tab is a place to tune cases. Cases are registered and read-only; changing inputs after a result exists is labelled by how the change was made: calibrated, fixed using its own data, or &#40;for a fix from the sources&#41; no label &#40;CLAUDE.md, ISSUE-051&#41;.</p>
-</li>
-</ul>
-<ul>
-<li><p><strong>Parameters fitted or chosen with a target in view</strong> are listed in the parameter register &#40;<code>VALIDATION_GUIDELINE.md</code> §2.10&#41;. Any result that depends on them is a consistency check, not an independent validation.</p>
-</li>
-<li><p><strong>Rules for every comparison:</strong> no tuning to the cases; fix settings and pass criteria before comparing &#40;plan phase 23&#41;; calibrated checks are labelled as such.</p>
-</li>
-<li><p><strong>Refraction and fuselage scattering and reflection</strong> are V-ASSUMED and kept out of the falloff and source tests.</p>
-</li>
-</ul>
-</div>
-</section>
-
-<section class="stage" id="more">
-  <header class="stage-head">
-    <h2 class="stage-title">The full detail</h2>
-    <p class="stage-lead">This page is the read-through. Everything behind it stays in the repository.</p>
-  </header>
-  <div class="prose sources">
-    <table>
-      <tr><th>For</th><th>Read</th></tr>
-      <tr><td>Every verdict, and why each case that is not met misses</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/VALIDATION.md" class="filelink" target="_blank" rel="noopener">docs/VALIDATION.md</a></td></tr>
-      <tr><td>Every case record and its criterion</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener">docs/CASE_RECORDS.md</a></td></tr>
-      <tr><td>The cases with no verdict, and why each carries none</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/NO_VERDICT_CASES.md" class="filelink" target="_blank" rel="noopener">docs/NO_VERDICT_CASES.md</a></td></tr>
-      <tr><td>The full methodology, with implementation notes</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/METHODOLOGY.md" class="filelink" target="_blank" rel="noopener">docs/METHODOLOGY.md</a></td></tr>
-      <tr><td>The program run stage by stage on the test article</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/WALKTHROUGH.md" class="filelink" target="_blank" rel="noopener">docs/WALKTHROUGH.md</a></td></tr>
-      <tr><td>All the diagrams</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/flowchart.md" class="filelink" target="_blank" rel="noopener">docs/flowchart.md</a></td></tr>
-      <tr><td>How each check was planned, with its criteria dated before the run</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/COMPLETED_PHASES.md" class="filelink" target="_blank" rel="noopener">docs/COMPLETED_PHASES.md</a></td></tr>
-      <tr><td>Installing and running the program and the GUI</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/README.md" class="filelink" target="_blank" rel="noopener">README.md</a></td></tr>
-    </table>
-    <p class="dim">Built 2026-12-10 11:33 by <code>site/build_site.jl</code>. Nothing on this
-    page was computed by the build: the verdicts and figures are the recorded snapshot, and the prose is lifted
-    from the documents above.</p>
-  </div>
-</section>
-  </main>
 </div>
 <div id="lightbox" hidden>
   <button id="lb-close" type="button" aria-label="close">&times;</button>
@@ -957,6 +267,7 @@ The evidence for this stage is in the cases that run through it to a later stage
 </div>
 <script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id="MathJax-script" src="assets/mathjax-tex-svg.js"></script>
 <script src="assets/mermaid.min.js"></script>
+
 <script>(function(){
   var root=document.documentElement, btn=document.getElementById("themebtn");
   function isDark(){return root.getAttribute("data-theme")==="dark";}
@@ -1006,6 +317,7 @@ The evidence for this stage is in the cases that run through it to a later stage
       var a=links[en.target.id]; if(!a||a===current) return;
       if(current) current.classList.remove("active");
       a.classList.add("active"); current=a;
+      var d=a.closest("details"); if(d&&!d.open) d.open=true;
     });
   },{rootMargin:"0px 0px -75% 0px",threshold:0});
   targets.forEach(function(t){obs.observe(t);});
