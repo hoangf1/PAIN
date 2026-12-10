@@ -12,6 +12,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 |---|---|---|---|
 | 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | open 2026-12-10 |
 | 054 | Case IDs do not say which report they come from or what they are compared with | Code, docs | open 2026-12-10 |
+| 055 | The user guide starts with the method, not with how to use the program window | Docs, site | open 2026-12-10 |
 | 052 | MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1, the data it is compared with | Verdict, decision | closed 2026-12-01: MRP_APPD carries no verdict (calibrated); FLIGHT_MODES keeps the structural verdict |
 | 051 | "Post-hoc" is used for two things: a re-run after the result was known (timing) and a calibrated result; several labels say the wrong one | Labels, decision | closed 2026-12-01: new labels applied (calibrated, fixed using its own data, criteria set after results); no verdict changed by it |
 | 050 | SAE 830733 (a Commander 695 turboprop in flight, three propellers) is not read: it may print the blade or structure the four AC_C695A cases lack | Data | closed 2026-11-24: the author cannot get the paper; inputs could not be found |
@@ -389,6 +390,36 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 **Not done yet.** Nothing changed.
 
 ---
+
+## ISSUE-055: the user guide starts with the method, not with how to use the program window
+
+**Status:** open 2026-12-10 (author: "for user guide page i think sections 1.1-6 are all methodology oriented not really
+showing the user how to use the program i think step by stpes of using the gui should come first with figures like Every
+input and its source etc should be prioritized on how to input hsow pics and the sources of each as well and go down the
+pipeline"). Not assigned to a phase. No changes made yet (author: "i only want to flag issues").
+
+**What is wrong.** The user guide page (`site/build_site.jl`, `page_user_guide`) opens with "Running NASA's test
+article", sections 1.1 to 1.6, lifted from Part 1 of `docs/WALKTHROUGH.md`. Those sections explain the method stage by
+stage (grid, blocking, blocked pressure, modes, Eq. 8): that belongs with the methodology, not with how to use the
+program. How to use the window comes second, and only as the README's table of tabs, with no pictures. The table of
+every input and its source comes third.
+
+**Proposed action.**
+1. Put a step-by-step guide to the program window first, following the pipeline in order: open the window, then the
+   inputs for each stage (propeller and source, then blocking, cabin, structure, trim and loss), then run and read the
+   results.
+2. Show a screenshot of the window at each step, with the inputs on that tab marked.
+3. Under each step, give that tab's inputs with their units, defaults and sources, taken from the "Every input and its
+   source" table in `docs/INPUTS_AND_SETTINGS.md`, so the source sits next to where the input is typed. The full table
+   stays in one place, not repeated.
+4. Move "Running NASA's test article" (1.1 to 1.6) after the window guide, or to the methodology page if it repeats
+   what is there; do not keep it in both.
+5. Screenshots go in the repo as figures; decide how they are made so they can be taken again when the window changes.
+6. While there: the built-in project heading in `INPUTS_AND_SETTINGS.md` still says "Cabin_Noise's generic twin
+   turboprop", but Cabin_Noise was removed on 2026-11-30.
+
+**Done when.** The page opens with the window guide in pipeline order, every step has a screenshot and its inputs with
+sources, and no section repeats another page.
 
 ## ISSUE-054: case IDs do not say which report they come from or what they are compared with
 
