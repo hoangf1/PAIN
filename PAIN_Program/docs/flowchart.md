@@ -125,6 +125,8 @@ the methodology's stages.
 ```mermaid
 flowchart TB
   IN["Your inputs<br/>propeller, flight, placement, fuselage, structure, lining"]
+  POL["Airfoil polars c_l(α), c_d(α)<br/>a run: the built-in model<br/>(lift slope 2π, stall clamp, drag rise)"]
+  XF["XFOIL tables + Viterna extension<br/>c_l, c_d against α, Reynolds, Mach<br/>(Report 996 and Pereira cases only)"]
   S1["1 · Blade loads and radiated sound<br/>CCBlade blade-element momentum, then Farassat 1A"]
   S2["2 · Blocking, Eq. 43<br/>the skin raises the incoming pressure"]
   S3["3 · Cabin acoustic modes<br/>CYL2D, App. C"]
@@ -133,6 +135,9 @@ flowchart TB
   S6["6 · Coupling and sum, Eq. 8"]
   S8["8 · dB(A) and speech interference level"]
   IN --> S1
+  POL -->|"lift and drag of each blade section"| S1
+  XF -.->|"in place of the built-in model"| S1
+  style XF stroke-dasharray: 4 3
   S1 -->|"tone pressure at each skin point: amplitude, phase"| S2
   S2 -->|"pressure on the skin"| S6
   IN --> S3 -->|"cabin modes: frequency, shape"| S6

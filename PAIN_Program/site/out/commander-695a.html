@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander 695A in flight — PAIN recreation</title>
+<script>(function(){
+  var t=null;
+  try{t=localStorage.getItem("pain-site-theme")}catch(e){}
+  if(t!=="dark"&&t!=="light"){
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  }
+  document.documentElement.setAttribute("data-theme",t);
+  var n=null; try{n=localStorage.getItem("pain-site-nav")}catch(e){}
+  if(n==="hidden") document.documentElement.setAttribute("data-nav","hidden");
+})();
+</script>
+<style>:root{
+  --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
+  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:280px; --bar:54px;
+}
+:root[data-theme="dark"]{
+  --bg:#11161c; --fg:#e6edf3; --dim:#9fb0c0; --line:#263039; --soft:#171d24; --soft2:#1d252e;
+  --accent:#6ea8ff; --met:#49c08a; --miss:#f08a7a; --code:#1a212a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em;
+  font-family:"Cascadia Mono",Consolas,monospace}
+pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:.85em}
+
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;min-height:var(--bar);
+  padding:.4rem clamp(.8rem,2vw,1.4rem);background:var(--bg);border-bottom:1px solid var(--line)}
+#topbar .brand{font-weight:700;font-size:1.02rem;color:var(--fg);white-space:nowrap}
+#topbar .spacer{flex:1}
+#navbtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit;white-space:nowrap}
+#navbtn:hover{border-color:var(--accent);color:var(--accent)}
+:root[data-nav="hidden"] #outline{display:none}
+#shell{display:flex;min-height:calc(100vh - var(--bar))}
+#outline{width:var(--sidebar);flex:0 0 var(--sidebar);border-right:1px solid var(--line);background:var(--soft);
+  position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:1.2rem 1rem 3rem}
+.side-title{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+#content{flex:1;min-width:0;padding:2.5rem clamp(1rem,4vw,3rem) 6rem}   /* fills the window (author 2026-12-10) */
+.brand{font-weight:700;font-size:1.05rem;margin:0 0 .15rem}
+.brand small{display:block;font-weight:400;font-size:.76rem;color:var(--dim)}
+#navlist{list-style:none;margin:.5rem 0 0;padding:0;font-size:.9rem}
+#navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
+#navlist a:hover{background:var(--soft2);text-decoration:none}
+#navlist a.active{background:var(--accent);color:#fff}
+#navlist details > summary{list-style:none;display:flex;align-items:center;cursor:pointer}
+#navlist details > summary::-webkit-details-marker{display:none}
+#navlist details > summary::before{content:"\25B8";flex:0 0 1rem;font-size:.75rem;color:var(--dim);
+  transition:transform .15s;text-align:center}
+#navlist details[open] > summary::before{transform:rotate(90deg)}
+#navlist details > summary > a{flex:1}
+#navlist ul.sub{list-style:none;margin:.1rem 0 .4rem 1rem;padding:0 0 0 .4rem;border-left:1px solid var(--line);
+  font-size:.84rem}
+#navlist ul.sub a{padding:.2rem .5rem;color:var(--dim)}
+#navlist ul.sub a.active{color:#fff}
+#navlist ul.secs{list-style:none;margin:.1rem 0 .5rem .6rem;padding:0;font-size:.86rem}
+#navlist ul.secs > li > a{margin-left:1rem}
+#navlist li.pg > details > summary > a{font-weight:700}
+#navlist li.pg.here > details > summary > a{color:var(--accent)}
+#navlist li.pg{margin:.1rem 0}
+#content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
+#content img{max-width:100%;height:auto}
+.prose img{cursor:zoom-in;border-radius:6px}
+#themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
+  border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
+#themebtn:hover{border-color:var(--accent);color:var(--accent)}
+
+h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
+.page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
+.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:calc(var(--bar) + 1rem)}
+.page-sub + .stage{border-top:0;margin-top:1rem;padding-top:0}
+.stage-title{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .25rem}
+.stage-lead{color:var(--dim);margin:.1rem 0 .5rem}
+.scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
+.scoreline .ok{color:var(--met);font-weight:600} .scoreline .miss{color:var(--miss);font-weight:600}
+.prose p{margin:.75rem 0}
+.prose ul{margin:.6rem 0;padding-left:1.3rem}
+.prose h1,.prose h2,.prose h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
+.intro{}
+.note{background:var(--soft);border-left:3px solid var(--accent);padding:.75rem 1rem;border-radius:0 8px 8px 0;
+  font-size:.93rem}
+table{border-collapse:collapse;margin:1rem 0;font-size:.88rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft2);font-weight:650}
+tr:nth-child(even) td{background:var(--soft)}
+a.deadlink{color:var(--dim);text-decoration:underline dotted;cursor:help}
+a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6}
+
+.diagram{margin:1.4rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--soft);
+  overflow-x:auto}
+.diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
+.diagram pre.mermaid{background:none;padding:0;text-align:center}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
+  scroll-margin-top:calc(var(--bar) + 1rem)}
+.card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
+.grade{color:var(--dim);font-size:.73rem;margin-left:auto}
+.case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
+.chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
+.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
+a.chiplink{display:inline-block;margin:.1rem 0;font-family:"Cascadia Mono",Consolas,monospace;font-weight:600}
+a.chiplink:hover{text-decoration:none;background:var(--soft2)}
+.evidence-head{margin:0 0 .3rem;font-weight:700} .evidence{margin:.3rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0}
+.tile{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;background:var(--soft)}
+.tile .k{font-size:.8rem;color:var(--dim)} .tile .v{font-size:1.35rem;font-weight:700;line-height:1.3}
+.tile .s{font-size:.78rem;color:var(--dim)}
+.pagecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin:1rem 0}
+a.pagecard{display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--line);border-radius:12px;
+  padding:.9rem 1rem;background:var(--soft);color:var(--fg)}
+a.pagecard:hover{border-color:var(--accent);text-decoration:none}
+.pc-title{font-weight:700;font-size:1.05rem;color:var(--accent)} .pc-blurb{font-size:.92rem}
+.pc-secs{font-size:.78rem;color:var(--dim)}
+a.button{display:inline-block;padding:.5rem .9rem;border-radius:8px;border:1px solid var(--accent);font-weight:600}
+a.button:hover{background:var(--accent);color:#fff;text-decoration:none}
+.scroll{overflow-x:auto}
+table.threeway{display:table;font-size:.84rem}
+table.threeway td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.threeway td.in{color:var(--met)} table.threeway td.out{color:var(--miss);font-weight:600}
+td.where{font-size:.8rem} td.where-pain{color:var(--miss)} td.where-differs{color:var(--miss);font-weight:700}
+td.where-both{color:var(--met)}
+p.flag{border-left:3px solid var(--miss);padding:.4rem .8rem;background:var(--soft)}
+p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--soft)}
+ul.howto li{margin:.3rem 0}
+table.refs{display:table}
+.case-fig.wide img{max-width:100%}
+#content .gui-fig img{width:auto;max-width:100%}
+#content .gui-fig.small img{max-width:min(100%,420px)}
+.gui-step{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start;margin:.75rem 0 1.25rem}
+.gui-step>.gui-fig{flex:0 1 420px;margin:0}
+.gui-step>.gui-table{flex:1 1 460px;min-width:0;overflow-x:auto}
+.prose.wide{max-width:none}
+.foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
+.case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}
+.case-fields dt{color:var(--dim);white-space:nowrap}
+.case-fields dd{margin:0}
+.case-fig{margin:.75rem 0 0}
+.case-fig img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
+.case-fig img:hover{border-color:var(--accent)}
+
+/* claims: a callout, broken at the author's own run-ins, collapsed when long */
+.claim{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  background:var(--soft);padding:.8rem 1rem;margin:1.2rem 0}
+.claim-lead{margin:0 0 .4rem;font-weight:700;font-size:.95rem;letter-spacing:.01em}
+.claim-body{position:relative}
+.claim-body p{margin:.55rem 0}
+.claim-body p:first-child{margin-top:0}
+.claim-body.collapsed{max-height:10.5em;overflow:hidden}
+.claim-body.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.2em;
+  background:linear-gradient(to bottom,transparent,var(--soft))}
+.claim-more{margin-top:.5rem;font-size:.82rem;background:none;border:0;padding:0;color:var(--accent);
+  cursor:pointer;font-family:inherit}
+.claim-more:hover{text-decoration:underline}
+
+/* equations */
+.math{overflow-x:auto;max-width:100%}
+mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden}
+
+/* lightbox */
+.diagram svg{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;z-index:999;background:rgba(10,14,20,.92);display:flex;align-items:center;
+  justify-content:center;padding:2.5rem;cursor:zoom-out}
+#lightbox[hidden]{display:none}
+#lb-stage{max-width:96vw;max-height:88vh;display:flex;align-items:center;justify-content:center}
+#lb-stage img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:6px}
+#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:var(--bg);border-radius:6px;padding:1rem}
+#lb-cap{position:absolute;bottom:1rem;left:0;right:0;text-align:center;color:#dfe6ee;font-size:.82rem;
+  padding:0 2rem}
+#lb-close{position:absolute;top:1rem;right:1.2rem;background:none;border:0;color:#dfe6ee;font-size:2rem;
+  line-height:1;cursor:pointer;padding:.2rem .5rem}
+#lb-close:hover{color:#fff}
+.dim{color:var(--dim)}
+.sources{font-size:.9rem}
+
+@media (max-width:900px){
+  #topbar{position:static;flex-wrap:wrap}
+  #shell{display:block}
+  #outline{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  #content{padding:1.2rem 1rem 4rem}
+}
+@media print{#outline,#topbar{display:none}}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <button id="navbtn" type="button" aria-controls="outline" aria-expanded="true" title="Hide or show the contents">☰ Contents</button>
+  <a class="brand" href="index.html">PAIN recreated</a>
+  <span class="spacer"></span>
+  <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+</header>
+<div id="shell">
+  <nav id="outline" aria-label="Contents">
+    <ul id="navlist">
+<li class="pg"><details><summary><a href="index.html">Introduction</a></summary><ul class="secs"><li><details><summary><a href="index.html#start">Start here</a></summary><ul class="sub"><li><a href="index.html#start-what-pain-is">What PAIN is</a></li><li><a href="index.html#start-what-this-recreation-is">What this recreation is</a></li><li><a href="index.html#start-how-it-is-checked">How it is checked</a></li><li><a href="index.html#start-where-it-stands">Where it stands</a></li></ul></details></li><li><a href="index.html#contents">Table of contents</a></li><li><a href="index.html#documents">The documents behind it</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="getting-started.html">Getting started</a></summary><ul class="secs"><li><details><summary><a href="getting-started.html#install">Installation</a></summary><ul class="sub"><li><a href="getting-started.html#install-step-0---check-that-julia-is-installed">Step 0 - Check that Julia is installed</a></li><li><a href="getting-started.html#install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</a></li><li><a href="getting-started.html#install-step-2---install-the-julia-packages-first-time-only">Step 2 - Install the Julia packages &#40;first time only&#41;</a></li></ul></details></li><li><details><summary><a href="getting-started.html#first-run">First run</a></summary><ul class="sub"><li><a href="getting-started.html#first-run-step-3---open-the-program-window-gui">Step 3 - Open the program window &#40;GUI&#41;</a></li><li><a href="getting-started.html#first-run-from-the-julia-prompt">From the Julia prompt</a></li><li><a href="getting-started.html#first-run-optional-checks">Optional checks</a></li></ul></details></li><li><details><summary><a href="getting-started.html#glossary">Glossary</a></summary><ul class="sub"><li><a href="getting-started.html#glossary-sound-and-levels">Sound and levels</a></li><li><a href="getting-started.html#glossary-the-propeller-the-source">The propeller (the source)</a></li><li><a href="getting-started.html#glossary-the-fuselage-and-cabin">The fuselage and cabin</a></li><li><a href="getting-started.html#glossary-checks-and-verdicts">Checks and verdicts</a></li><li><a href="getting-started.html#glossary-case-ids">Case IDs</a></li></ul></details></li><li><a href="getting-started.html#references">References</a></li><li><a href="getting-started.html#troubleshoot">If something fails</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="user-guide.html">User guide</a></summary><ul class="secs"><li><details><summary><a href="user-guide.html#open">Open the window</a></summary><ul class="sub"><li><a href="user-guide.html#open-step-1-open-the-program-window">Step 1 — Open the program window</a></li><li><a href="user-guide.html#open-step-2-choose-how-many-tones">Step 2 — Choose how many tones</a></li></ul></details></li><li><details><summary><a href="user-guide.html#inputs">Enter the inputs, stage by stage</a></summary><ul class="sub"><li><a href="user-guide.html#inputs-step-3-the-propeller-and-how-it-flies-the-source">Step 3 — The propeller and how it flies &#40;the source&#41;</a></li><li><a href="user-guide.html#inputs-step-4-where-the-sound-meets-the-skin-grid-and-blocking">Step 4 — Where the sound meets the skin &#40;grid and blocking&#41;</a></li><li><a href="user-guide.html#inputs-step-5-the-cabin">Step 5 — The cabin</a></li><li><a href="user-guide.html#inputs-step-6-the-structure">Step 6 — The structure</a></li><li><a href="user-guide.html#inputs-step-7-damping-and-the-lining">Step 7 — Damping and the lining</a></li><li><a href="user-guide.html#inputs-step-8-coupling-the-two-and-summing-the-tones">Step 8 — Coupling the two and summing the tones</a></li><li><a href="user-guide.html#inputs-step-9-settings-that-are-not-in-the-window">Step 9 — Settings that are not in the window</a></li></ul></details></li><li><details><summary><a href="user-guide.html#results">Run and read the results</a></summary><ul class="sub"><li><a href="user-guide.html#results-step-10-press-run-and-read-the-results">Step 10 — Press Run and read the results</a></li><li><a href="user-guide.html#results-step-11-the-other-tabs">Step 11 — The other tabs</a></li><li><a href="user-guide.html#results-the-run-status-box">The run-status box</a></li></ul></details></li><li><a href="user-guide.html#atr">Example: ATR 72-500 in cruise</a></li><li><details><summary><a href="user-guide.html#reading-a-case">Reading a validation case</a></summary><ul class="sub"><li><a href="user-guide.html#reading-a-case-21-run-one">2.1 Run one</a></li><li><a href="user-guide.html#reading-a-case-22-its-table">2.2 Its table</a></li><li><a href="user-guide.html#reading-a-case-23-a-diagnostic">2.3 A diagnostic</a></li><li><a href="user-guide.html#reading-a-case-24-where-to-read-more">2.4 Where to read more</a></li></ul></details></li></ul></details></li>
+<li class="pg"><details><summary><a href="methodology.html">Methodology</a></summary><ul class="secs"><li><a href="methodology.html#pipeline">The pipeline at a glance</a></li><li><details><summary><a href="methodology.html#source">Stage 1 — The free-field source</a></summary><ul class="sub"><li><a href="methodology.html#source-on-nasas-test-article-the-run">On NASA's test article: The run</a></li><li><a href="methodology.html#source-on-nasas-test-article-the-grid-user-manual-fig-3">On NASA's test article: The grid (User Manual Fig. 3)</a></li></ul></details></li><li><details><summary><a href="methodology.html#blocking">Stage 2 — Blocking, Eq. (43)</a></summary><ul class="sub"><li><a href="methodology.html#blocking-on-nasas-test-article-blocking-eq-43">On NASA's test article: Blocking, Eq. (43)</a></li><li><a href="methodology.html#blocking-on-nasas-test-article-blocked-pressure-on-the-grid">On NASA's test article: Blocked pressure on the grid</a></li></ul></details></li><li><a href="methodology.html#cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</a></li><li><details><summary><a href="methodology.html#mrp">Stage 4 — Structural modes (MRP)</a></summary><ul class="sub"><li><a href="methodology.html#mrp-on-nasas-test-article-modes">On NASA's test article: Modes</a></li></ul></details></li><li><a href="methodology.html#trim">Stage 5 — Trim and loss</a></li><li><details><summary><a href="methodology.html#painmain">Stage 6 — PAIN main</a></summary><ul class="sub"><li><a href="methodology.html#painmain-on-nasas-test-article-tones-inside-the-cabin-eq-8">On NASA's test article: Tones inside the cabin, Eq. (8)</a></li></ul></details></li><li><a href="methodology.html#endtoend">Stage 7 — Interior SPL, end to end</a></li><li><a href="methodology.html#metrics">Stage 8 — Metrics</a></li><li><details><summary><a href="methodology.html#limits">What this does not claim</a></summary><ul class="sub"><li><a href="methodology.html#limits-conditions-that-apply-to-every-claim">Conditions that apply to every claim</a></li></ul></details></li></ul></details></li>
+<li class="pg"><details><summary><a href="validation.html">Validation</a></summary><ul class="secs"><li><details><summary><a href="validation.html#proof">What counts as proof</a></summary><ul class="sub"><li><a href="validation.html#proof-how-a-comparison-is-scored">How a comparison is scored</a></li></ul></details></li><li><a href="validation.html#status">Where it stands</a></li><li><details><summary><a href="validation.html#nasa">Against NASA's PAIN</a></summary><ul class="sub"><li><a href="validation.html#nasa-stage-3-cabin-acoustic-modes-cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</a></li><li><a href="validation.html#nasa-stage-4-structural-modes-mrp">Stage 4 — Structural modes (MRP)</a></li><li><a href="validation.html#nasa-stage-5-trim-and-loss">Stage 5 — Trim and loss</a></li><li><a href="validation.html#nasa-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</a></li></ul></details></li><li><details><summary><a href="validation.html#measured">Against measurement</a></summary><ul class="sub"><li><a href="validation.html#measured-stage-1-the-free-field-source">Stage 1 — The free-field source</a></li><li><a href="validation.html#measured-stage-2-blocking-eq-43">Stage 2 — Blocking, Eq. (43)</a></li><li><a href="validation.html#measured-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</a></li></ul></details></li><li><details><summary><a href="validation.html#three-way">Validation conclusion: the tool, NASA's PAIN and the measurement</a></summary><ul class="sub"><li><a href="validation.html#three-way-nasas-test-article-cr-172428-trim-loss-factor-013">NASA's test article, CR-172428 (trim loss factor 0.13)</a></li><li><a href="validation.html#three-way-nasas-test-article-cr-172428-trim-loss-factor-20">NASA's test article, CR-172428 (trim loss factor 2.0)</a></li></ul></details></li><li><a href="validation.html#misses">Why each case is not met</a></li><li><a href="validation.html#after-change">Verdicts reached after a change</a></li><li><details><summary><a href="validation.html#aircraft">Real aircraft, without a verdict</a></summary><ul class="sub"><li><a href="validation.html#aircraft-atr-72-500-in-cruise">ATR 72-500 in cruise</a></li><li><a href="validation.html#aircraft-commander-695a-in-flight">Commander 695A in flight</a></li></ul></details></li><li><a href="validation.html#more">The full record</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="roadmap.html">Roadmap</a></summary><ul class="secs"><li><a href="roadmap.html#where-it-stands">Where it stands (2026-12-10)</a></li><li><a href="roadmap.html#next-and-why">Next, and why</a></li><li><a href="roadmap.html#open-questions-for-the-author">Open questions for the author</a></li><li><a href="roadmap.html#decided-not-to-do-and-why">Decided not to do, and why</a></li><li><a href="roadmap.html#history">History</a></li></ul></details></li>
+<li class="pg here"><details open><summary><a href="#" aria-current="page">Commander 695A in flight</a></summary><ul class="secs"><li><a href="#about">What it is</a></li><li><a href="#coverage">What it covers</a></li><li><details><summary><a href="#inputs">Inputs and their sources</a></summary><ul class="sub"><li><a href="#inputs-printed-for-this-aircraft">Printed for this aircraft</a></li><li><a href="#inputs-assumed-not-printed-for-the-695a">Assumed (not printed for the 695A)</a></li></ul></details></li><li><a href="#tuning">Was anything tuned?</a></li><li><details><summary><a href="#results">Results</a></summary><ul class="sub"><li><a href="#results-commander-695a-cabin-dba-vs-cr-178004-flight-3-ac_c695a_dba">Commander 695A cabin dB(A) vs CR-178004 flight 3 (AC_C695A_DBA)</a></li><li><a href="#results-commander-695a-cabin-tones-vs-cr-178004-app-b-ac_c695a_tones">Commander 695A cabin tones vs CR-178004 App. B (AC_C695A_TONES)</a></li><li><a href="#results-commander-695a-cabin-tones-at-the-mic-seats-vs-cr-178004-app-b-ac_c695a_seat">Commander 695A cabin tones at the mic seats vs CR-178004 App. B (AC_C695A_SEAT)</a></li><li><a href="#results-commander-695a-exterior-tones-vs-cr-178004-app-a-ac_c695a_ext">Commander 695A exterior tones vs CR-178004 App. A (AC_C695A_EXT)</a></li></ul></details></li><li><a href="#sources">Sources</a></li></ul></details></li>
+    </ul>
+  </nav>
+  <main id="content">
+<h1 class="page-title">Commander 695A in flight</h1><div class="page-sub">A real aircraft run end to end: inputs and their sources, what was assumed, and the results.</div><section class="stage" id="about">
+  <header class="stage-head"><h2 class="stage-title">What it is</h2><p class="stage-lead">A real aircraft run end to end, with no verdict.</p></header>
+  <p>The tool run end to end on a real aircraft: a Gulfstream Commander 695A twin turboprop in flight, against NASA&#39;s flight measurements of it &#40;NASA CR-178004, Wilby, McDaniel and Wilby 1985, flight 3: bare cabin, no sidewall treatment&#41;. Four comparisons run the same model at Table 4&#39;s 18 flight conditions: the cabin&#39;s overall dB&#40;A&#41;, the propeller tones in the cabin &#40;as a cabin average and at the microphone seats&#41;, and the tones on the outside of the fuselage.</p>
+<p><strong>No verdict.</strong> The blade shape, the cabin&#39;s cross-section and the stiffener sections of the 695A are not printed, so they are assumed, and the real cabin is close to rectangular, which PAIN&#39;s cylinder with a floor cannot represent. Under the rule that a verdict needs every compared input printed or measured &#40;Phase 118&#41;, these comparisons carry none; they show how the tool behaves on an aircraft it was not built around.</p>
+<div class="tiles"><div class="tile"><div class="k">Commander 695A cabin dB(A) vs CR-178004 flight 3</div><div class="v">35 of 36</div><div class="s">within the form's tolerance · median gap 0.7 dB</div></div><div class="tile"><div class="k">Commander 695A cabin tones vs CR-178004 App. B</div><div class="v">34 of 108</div><div class="s">within the form's tolerance · median gap 5.9 dB</div></div><div class="tile"><div class="k">Commander 695A cabin tones at the mic seats vs CR-178004 App. B</div><div class="v">34 of 108</div><div class="s">within the form's tolerance · median gap 7.0 dB</div></div><div class="tile"><div class="k">Commander 695A exterior tones vs CR-178004 App. A</div><div class="v">53 of 101</div><div class="s">within the form's tolerance · median gap 4.0 dB</div></div></div><p class="dim">Counts from the recorded snapshot (2026-11-12); no verdict.</p>
+</section>
+
+<section class="stage" id="coverage">
+  <header class="stage-head"><h2 class="stage-title">What it covers</h2><p class="stage-lead">The part of the program each comparison runs.</p></header>
+  <p>Each bar spans the part of the program a comparison runs: the cabin dB(A) and the cabin tones run the whole chain from the blade, the outside tones stop at the skin. All four are compared with measurement and carry no verdict (drawn pale).</p><figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_c695.png" alt="coverage of the four Commander 695A comparisons"><figcaption>The four comparisons on the program's chain.</figcaption></figure>
+</section>
+
+<section class="stage" id="inputs">
+  <header class="stage-head"><h2 class="stage-title">Inputs and their sources</h2><p class="stage-lead">What is printed in CR-178004, and what had to be assumed.</p></header>
+  <h3 id="inputs-printed-for-this-aircraft">Printed for this aircraft</h3><table><tr><th align="right">Input</th><th align="right">Value</th><th align="right">Unit</th><th align="right">Source</th></tr><tr><td align="right">Blades</td><td align="right">3</td><td align="right"></td><td align="right">CR-178004 secs. 2.1–2.4</td></tr><tr><td align="right">Propeller diameter</td><td align="right">2.69</td><td align="right">m</td><td align="right">CR-178004 secs. 2.1–2.4</td></tr><tr><td align="right">Tip clearance from the fuselage</td><td align="right">0.36</td><td align="right">m</td><td align="right">CR-178004 secs. 2.1–2.4</td></tr><tr><td align="right">Skin thickness</td><td align="right">0.0016</td><td align="right">m</td><td align="right">CR-178004 secs. 2.1–2.4</td></tr><tr><td align="right">Frame spacing</td><td align="right">0.474</td><td align="right">m</td><td align="right">CR-178004 secs. 2.1–2.4</td></tr><tr><td align="right">Longeron waterlines</td><td align="right">-10, 28, 55</td><td align="right">in</td><td align="right">CR-178004 secs. 2.1–2.4</td></tr><tr><td align="right">Propeller plane station</td><td align="right">117</td><td align="right">in</td><td align="right">CR-178004 secs. 2.1–2.4</td></tr><tr><td align="right">Cabin front station</td><td align="right">60.5</td><td align="right">in</td><td align="right">CR-178004 secs. 2.1–2.4</td></tr><tr><td align="right">Rotation</td><td align="right">both propellers counter-clockwise seen from the rear</td><td align="right"></td><td align="right">CR-178004 secs. 2.1–2.4</td></tr><tr><td align="right">Altitude, airspeed, outside air temperature, cabin altitude, rpm and shaft power of each engine</td><td align="right">per condition</td><td align="right">—</td><td align="right">CR-178004 Table 4 &#40;18 conditions of flight 3&#41;</td></tr></table>
+<h3 id="inputs-assumed-not-printed-for-the-695a">Assumed (not printed for the 695A)</h3><table><tr><th align="right">Input</th><th align="right">What was assumed, and why</th></tr><tr><td align="right">Blade shape &#40;chord, twist&#41; and airfoil</td><td align="right">Aero Commander tip-A blade &#40;bbn_aerocommander_tipA.json, R 1.18 m, itself assumed from an unverified OCR of a Hartzell manual&#41; with radii and chords scaled by 1.345/1.18 to the printed 2.69 m diameter; twist unchanged; default clamped linear polar; loading only &#40;t/c 0&#41;, as that file</td></tr><tr><td align="right">Cabin cross-section</td><td align="right">circular, a &#61; 0.725 m: half the 1.45 m cabin height &#40;TM-85722 via IMPLEMENTATION_PLAN; width not printed&#41;</td></tr><tr><td align="right">Floor angle</td><td align="right">auto floor angle for a &#61; 0.725 m: 50.0 deg &#40;CR-172428 App. C Merlin IVC, a &#61; 0.84 m, nearest printed&#41;</td></tr><tr><td align="right">Barrel and cabin length</td><td align="right">5.33 m cabin length &#40;TM-85722 via IMPLEMENTATION_PLAN&#41;, cavity &#61; structure &#40;L_c &#61; L, d &#61; 0&#41;</td></tr><tr><td align="right">Hub distance from the fuselage axis</td><td align="right">a &#43; printed tip clearance &#43; printed tip radius &#61; 0.725 &#43; 0.36 &#43; 1.345 &#61; 2.43 m</td></tr><tr><td align="right">Hub angle around the fuselage</td><td align="right">90 deg: propeller axis level with the cabin axis &#40;not printed&#41;</td></tr><tr><td align="right">Propeller plane from the cabin front</td><td align="right">propeller plane &#40;station 117&#41; minus cabin front &#40;station 60.5&#41; &#61; 56.5 in &#61; 1.435 m</td></tr><tr><td align="right">Rotation sign in PAIN&#39;s convention</td><td align="right">the runner gives the port engine &#43;1 and the starboard engine -1: both turn the same way, so mirrored onto PAIN&#39;s one side they turn opposite ways; which sign is port is assumed</td></tr><tr><td align="right">Stringer spacing</td><td align="right">0.686 m: the upper longeron spacing &#40;WL 28 to 55 in&#41;; the lower spacing is 0.965 m &#40;WL -10 to 28&#41;</td></tr><tr><td align="right">Stiffener sections and material</td><td align="right">stringer, frame and floor-beam areas and inertias, floor thickness, E, nu and density: CR-3813 test-article values &#40;aircraft_scale_hartzell_cabin_full.json&#41;, not printed for the 695A</td></tr><tr><td align="right">Wall mass per area</td><td align="right">rho &#40;t_skin &#43; A_stringer/d_stringer &#43; A_frame/ell_frame&#41; &#61; 2780 &#40;0.0016 &#43; 1.05765e-5/0.686 &#43; 5.832e-5/0.474&#41; &#61; 4.83 kg/m2</td></tr><tr><td align="right">Cabin loss factor</td><td align="right">0.05 &#40;PAIN default; not measured for the 695A&#41;</td></tr><tr><td align="right">Tones computed</td><td align="right">10, the aircraft grid&#39;s default &#40;H10 at about 790 Hz&#41;</td></tr><tr><td align="right">Two engines</td><td align="right">one run per engine, interior band levels added in energy; single-engine conditions &#40;11, 12&#41; run the engine that is on</td></tr></table>
+<p>The case file, with every value tagged measured or assumed: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/PAIN.jl/examples/commander695a_cr178004.json" class="filelink" target="_blank" rel="noopener">PAIN.jl/examples/commander695a_cr178004.json</a>.</p>
+</section>
+
+<section class="stage" id="tuning">
+  <header class="stage-head"><h2 class="stage-title">Was anything tuned?</h2><p class="stage-lead">How each input was chosen, and the one fix made after a result was seen.</p></header>
+  <p><strong>No input was fitted to the measured levels.</strong> Each comparison&#39;s form &#40;what is compared, the tolerance, how many points must be within it&#41; was fixed and dated before its first run &#40;2026-11-03 and 2026-11-04&#41;. In detail:</p>
+<ul>
+<li><p><strong>Printed inputs</strong> are used as printed: the blade count, diameter, tip clearance, skin thickness, frame spacing, the propeller plane&#39;s position, the rotation, and each condition&#39;s altitude, airspeed, outside air temperature, cabin altitude, rpm and shaft power &#40;CR-178004 secs. 2.1–2.4, Table 4&#41;.</p>
+</li>
+<li><p><strong>The blade pitch is solved, not fitted:</strong> for each engine and condition, the pitch is set so the blade&#39;s computed shaft power equals the power CR-178004 prints. That matches a printed input; it does not look at any sound level.</p>
+</li>
+<li><p><strong>Assumed inputs</strong> were chosen before the first run, each for a stated reason &#40;the table below&#41;: a published blade of another Aero Commander scaled to the printed diameter, a circular section of the printed cabin height, the floor angle of the printed aircraft nearest in radius, NASA&#39;s test-article stiffener sections, PAIN&#39;s default cabin loss factor. None was changed after a result was seen.</p>
+</li>
+<li><p><strong>No scaling to NASA&#39;s Table 8:</strong> the case file turns it off &#40;<code>anopp_table8_calibrate &#61; false</code>, ISSUE-056&#41;.</p>
+</li>
+<li><p><strong>One fix after the first run.</strong> The first runs &#40;2026-11-03&#41; were 15 dB low in the cabin while the outside tones were 4 dB high, so the loss was in the wall. The cause was a code defect: only the 32 lowest wall modes were kept, and on this 5.33 m cabin they end at 105 Hz, below most tones. The fix keeps every mode up to twice the highest tone &#40;Phase 123&#41; and applies to every run; it rests on the convergence of the mode series, not on a fitted value. Because it was found from these comparisons&#39; own data, the later results are <strong>fixed using its own data</strong> &#40;labels of 2026-12-01&#41;: they cannot vouch for themselves, which is one more reason they carry no verdict.</p>
+</li>
+<li><p><strong>Disclosure.</strong> A different program had been run against the same measurements before these forms were written; no input of this tool was chosen from it.</p>
+</li>
+</ul>
+
+</section>
+
+<section class="stage" id="results">
+  <header class="stage-head"><h2 class="stage-title">Results</h2><p class="stage-lead">The four comparisons, each with its recorded figure.</p></header>
+  <h3 id="results-commander-695a-cabin-dba-vs-cr-178004-flight-3-ac_c695a_dba">Commander 695A cabin dB(A) vs CR-178004 flight 3 <span class="dim">(AC_C695A_DBA)</span></h3><p><strong>What it compares.</strong> PAIN&#39;s aircraft path, end to end, on a real aircraft: the overall cabin dB&#40;A&#41; it predicts for the Commander 695A at each of Table 4&#39;s 18 flight-3 conditions against the measured cabin dB&#40;A&#41;. Inputs: the printed ones &#40;3 blades, D &#61; 2.69 m, tip clearance 0.36 m, skin 1.6 mm, frame spacing 0.474 m, propeller 56.5 in aft of the cabin front, both propellers counter-clockwise from the rear, Table 4&#39;s altitude, airspeed, OAT, cabin altitude, rpm and power per engine&#41; and assumed ones &#40;<code>examples/commander695a_cr178004.json</code>: Aero Commander tip-A blade scaled to 2.69 m, circular section a &#61; 0.725 m, auto θ₀ &#61; 50°, L &#61; 5.33 m, test-article stiffener sections, η_n &#61; 0.05&#41;. Pitch is set per engine so the CCBlade torque equals the printed power / Ω; one run per engine, band levels added in energy.</p>
+<p><strong>The form, fixed before the first run.</strong> No verdict &#40;input-completeness rule, Phase 118: the blade, cabin section and stiffener sections are not printed&#41;. Recorded against the form fixed 2026-11-03: the measured dB&#40;A&#41; inside PAIN&#39;s stated ±3.5 dB &#40;1σ, <code>overall_dBA</code>&#41; band at ≥ 68 &#37; of the 36 points &#40;18 conditions × mics 3 and 6&#41;, dB&#40;A&#41; over 63–5000 Hz for both, A-weighting at PAIN&#39;s band centres.</p>
+<p><strong>Recorded.</strong> No verdict &#40;information&#41;. First run 2026-11-03 &#40;superseded by the rerun below&#41;: 0/36 within ±3.5 dB; PAIN − measured &#61; −18.2 to −12.9 dB, mean −15.4 dB &#40;PAIN 78.5–84.7 dB&#40;A&#41;, measured 92.2–100.4 dB&#40;A&#41;&#41;. A look at the bands after the result &#40;condition 1, mic 3, no change made&#41;: the BPF and 2×BPF tones are 6 dB under the measured bands &#40;100.5 vs 106.5 dB at 79 Hz&#41;; the measured dB&#40;A&#41; is set by broadband at 250 Hz–2 kHz &#40;85–91 dB&#40;A&#41; per band&#41;, where PAIN has only its tones below 1 kHz and its propeller-driven Eq. &#40;19&#41; broadband, 13–24 dB under the measurement, above. Record: <code>validation_reports/phase121_c695a_dba.md</code>. <strong>Rerun after the Phase 123 mode fix &#40;2026-11-04; the fix was found from the exterior/interior split, not fitted&#41;:</strong> 35/36 within ±3.5 dB; PAIN − measured −1.6 to &#43;3.8 dB, mean &#43;0.7 dB&#40;A&#41;. Partly compensation: H2 is about 8 dB high, H1 5.5 dB low, and the 250 Hz–2 kHz broadband is still missing. Record: <code>validation_reports/phase123_c695a_exterior.md</code>.</p>
+<p class="scoreline">Snapshot 2026-11-12: <b>35/36</b> within the form's tolerance · median gap 0.7 dB · largest 3.6 dB · no verdict</p><figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Aircraft_cabin_AC_C695A_DBA.png" alt="AC_C695A_DBA recorded figure"><figcaption>The recorded figure of AC_C695A_DBA.</figcaption></figure><h3 id="results-commander-695a-cabin-tones-vs-cr-178004-app-b-ac_c695a_tones">Commander 695A cabin tones vs CR-178004 App. B <span class="dim">(AC_C695A_TONES)</span></h3><p><strong>What it compares.</strong> Only what PAIN models: the propeller tones in the cabin. The AC_C695A_DBA runs &#40;one per engine, pitch for the printed power&#41; give each engine&#39;s cabin H1–H3; App. B prints each engine&#39;s component at mics 3 and 6 for the conditions where the two propellers turn at different rpm or one is off &#40;1–4, 9–12, 17, 18&#41;, so the tones are compared engine by engine, without the broadband PAIN leaves out. 108 points.</p>
+<p><strong>The form, fixed before the first run.</strong> No verdict &#40;input-completeness rule, Phase 118: the blade, cabin section and stiffener sections are assumed&#41;. Recorded against the form fixed 2026-11-03: each level within ±4 dB &#40;T1&#39;s gate width, 2026-10-20&#41; at ≥ 68 &#37; of the points. PAIN&#39;s level is the cabin space average; App. B&#39;s is at the microphone.</p>
+<p><strong>Recorded.</strong> No verdict &#40;information&#41;. First run 2026-11-03: 27/108 within ±4 dB; PAIN − measured &#61; −18.3 to &#43;12.2 dB, mean −6.7 dB &#40;H1 −5.7, H2 −7.4, H3 −7.0 dB; port engine −8.8, starboard −4.6 dB&#41;. Diagnostic after the result &#40;no change to the case&#41;: with the two rotation signs swapped, 30/108 and the same mean −6.7 dB; the port/starboard difference follows the sign, the overall shortfall does not. Record: <code>validation_reports/phase122_c695a_tones.md</code>. <strong>Rerun after the Phase 123 mode fix &#40;2026-11-04&#41;:</strong> 32/108 within ±4 dB; PAIN − measured −17.1 to &#43;22.1 dB, mean &#43;2.0 dB &#40;H1 −5.5, H2 &#43;8.2, H3 &#43;3.4 dB&#41;.</p>
+<p class="scoreline">Snapshot 2026-11-12: <b>34/108</b> within the form's tolerance · median gap 5.9 dB · largest 20.8 dB · no verdict</p><figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Aircraft_cabin_AC_C695A_TONES.png" alt="AC_C695A_TONES recorded figure"><figcaption>The recorded figure of AC_C695A_TONES.</figcaption></figure><h3 id="results-commander-695a-cabin-tones-at-the-mic-seats-vs-cr-178004-app-b-ac_c695a_seat">Commander 695A cabin tones at the mic seats vs CR-178004 App. B <span class="dim">(AC_C695A_SEAT)</span></h3><p><strong>What it compares.</strong> The like-for-like quantity: mics 3 and 6 are in the propeller plane at seated ear height &#40;Table 7&#41;, while AC_C695A_TONES compares PAIN&#39;s cabin space average. Here PAIN&#39;s Eq. &#40;8&#41; point form &#40;<code>point_tone_p2</code>, Phase 42&#41; gives each engine&#39;s H1–H3 at the interior node nearest the seat: z &#61; 1.435 m &#40;station 117 − 60.5 in&#41;, |X| &#61; 0.45 m, 1.0 m above PAIN&#39;s floor. 108 points, as AC_C695A_TONES.</p>
+<p><strong>The form, fixed before the first run.</strong> No verdict &#40;input-completeness rule, Phase 118&#41;. Recorded against AC_C695A_TONES&#39; form: within ±4 dB at ≥ 68 &#37; of the points. Disclosure: the seat position values were those of the 2026-11-03/04 condition-1 diagnostics, chosen before any seat level was seen; condition 1&#39;s seat levels were then seen.</p>
+<p><strong>Recorded.</strong> No verdict &#40;information&#41;. First run 2026-11-04: 43/108 within ±4 dB &#40;space average: 32/108&#41;; PAIN − measured mean −0.2 / &#43;9.3 / &#43;7.3 dB at H1 / H2 / H3 &#40;port &#43;4.1 dB H2, starboard &#43;14.4 dB H2&#41;; the seat is &#43;5.3 / &#43;1.1 / &#43;3.8 dB above the space average. Diagnostic after the result &#40;condition 1, no change&#41;: NASA&#39;s lower-quarter grid &#40;I-18&#41; evens the two engines but raises the port H2 by about 8 dB, so it is not the cause of the high H2. Record: <code>validation_reports/phase125_c695a_seat.md</code>.</p>
+<p class="scoreline">Snapshot 2026-11-12: <b>34/108</b> within the form's tolerance · median gap 7.0 dB · largest 24.8 dB · no verdict</p><figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Aircraft_cabin_AC_C695A_SEAT.png" alt="AC_C695A_SEAT recorded figure"><figcaption>The recorded figure of AC_C695A_SEAT.</figcaption></figure><h3 id="results-commander-695a-exterior-tones-vs-cr-178004-app-a-ac_c695a_ext">Commander 695A exterior tones vs CR-178004 App. A <span class="dim">(AC_C695A_EXT)</span></h3><p><strong>What it compares.</strong> The source alone: PAIN&#39;s blocked field on grid line ℓ &#61; 1 &#40;the propeller azimuth&#41;, interpolated in dB between k_p and k_p − 1 to 7.5 cm forward, from the AC_C695A_DBA runs, against the measured surface tones. 101 points &#40;port 11 and starboard 12 shut down; port 15 H1 illegible&#41;.</p>
+<p><strong>The form, fixed before the first run.</strong> No verdict &#40;input-completeness rule, Phase 118: the blade is assumed&#41;. Recorded against the form fixed 2026-11-03: each tone within ±4 dB &#40;T1&#39;s gate width&#41; at ≥ 68 &#37; of the points.</p>
+<p><strong>Recorded.</strong> No verdict &#40;information&#41;. First run 2026-11-03 &#40;before the Phase 123 mode fix, which does not change the exterior field&#41;: 53/101 within ±4 dB; PAIN − measured −2.0 to &#43;8.8 dB, mean &#43;4.0 dB &#40;H1 &#43;6.5, H2 &#43;3.3, H3 &#43;2.2 dB&#41;. The source is high, not low, so the cabin shortfall was in transmission: it led to the App. D mode-truncation fix &#40;32 modes ended at 105 Hz on the 5.33 m cabin&#41;.</p>
+<p class="scoreline">Snapshot 2026-11-12: <b>53/101</b> within the form's tolerance · median gap 4.0 dB · largest 8.8 dB · no verdict</p><figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Aircraft_cabin_AC_C695A_EXT.png" alt="AC_C695A_EXT recorded figure"><figcaption>The recorded figure of AC_C695A_EXT.</figcaption></figure>
+</section>
+
+<section class="stage" id="sources">
+  <header class="stage-head"><h2 class="stage-title">Sources</h2></header>
+  <ul>
+<li><p>NASA CR-178004: J. F. Wilby, C. D. McDaniel, E. G. Wilby, <em>In-flight acoustic measurements on a light twin-engined turboprop airplane</em>, 1985. Table 4 &#40;flight 3 conditions&#41;, App. A &#40;outside tones&#41;, App. B &#40;cabin tones per engine&#41;, App. E &#40;cabin 1/3-octave spectra&#41;, Tables 7 and 8 &#40;microphone positions&#41;, secs. 2.1–2.4 &#40;the aircraft&#41;.</p>
+</li>
+<li><p>NASA TM-85722 &#40;cabin height 1.45 m and length 5.33 m, through this project&#39;s plan&#41;.</p>
+</li>
+<li><p>NASA CR-3813 &#40;PAIN&#39;s method; the test-article stiffener sections&#41; and CR-172428 &#40;the floor angle of the Merlin IVC&#41;.</p>
+</li>
+<li><p>The blade: <code>PAIN.jl/examples/bbn_aerocommander_tipA.json</code>, an Aero Commander blade &#40;radius 1.18 m&#41; itself assumed from an unverified reading of a Hartzell manual.</p>
+</li>
+</ul>
+
+</section>
+
+  <footer class="foot dim">Built 2026-12-10 by <code>site/build_site.jl</code> from the
+  documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
+  recorded snapshot, and the text is lifted from the documents.</footer>
+  </main>
+</div>
+<div id="lightbox" hidden>
+  <button id="lb-close" type="button" aria-label="close">&times;</button>
+  <div id="lb-stage"></div>
+  <div id="lb-cap"></div>
+</div>
+<script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id="MathJax-script" src="assets/mathjax-tex-svg.js"></script>
+<script src="assets/mermaid.min.js"></script>
+
+<script>(function(){
+  var root=document.documentElement, btn=document.getElementById("themebtn");
+  function isDark(){return root.getAttribute("data-theme")==="dark";}
+  // The button names the mode it switches to.
+  function label(){
+    btn.textContent=isDark()?"☀ Light mode":"☾ Dark mode";
+    btn.setAttribute("aria-pressed",isDark()?"true":"false");
+  }
+  // The diagrams are drawn once per theme: keep each one's source so it can be redrawn in the other colours.
+  var diagrams=[].slice.call(document.querySelectorAll("pre.mermaid"));
+  diagrams.forEach(function(p){p.setAttribute("data-src",p.textContent);});
+  function drawDiagrams(){
+    if(!window.mermaid) return Promise.resolve();
+    diagrams.forEach(function(p){
+      p.removeAttribute("data-processed"); p.textContent=p.getAttribute("data-src");
+    });
+    window.mermaid.initialize({startOnLoad:false,theme:isDark()?"dark":"default",securityLevel:"loose",
+                               flowchart:{useMaxWidth:true}});
+    return window.mermaid.run({nodes:diagrams}).catch(function(e){console.error(e);});
+  }
+  function setTheme(t,remember){
+    root.setAttribute("data-theme",t);
+    if(remember){try{localStorage.setItem("pain-site-theme",t)}catch(e){}}
+    label(); drawDiagrams();
+  }
+  label();
+  btn.onclick=function(){setTheme(isDark()?"light":"dark",true);};
+  // Without a choice of their own, the page follows the computer when its setting changes.
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme: dark)");
+    var follow=function(e){
+      var saved=null; try{saved=localStorage.getItem("pain-site-theme")}catch(x){}
+      if(!saved) setTheme(e.matches?"dark":"light",false);
+    };
+    if(mq.addEventListener) mq.addEventListener("change",follow); else if(mq.addListener) mq.addListener(follow);
+  }
+
+  var navbtn=document.getElementById("navbtn");
+  function navLabel(){
+    var hidden=root.getAttribute("data-nav")==="hidden";
+    navbtn.textContent=hidden?"☰ Show contents":"☰ Hide contents";
+    navbtn.setAttribute("aria-expanded",hidden?"false":"true");
+  }
+  navLabel();
+  navbtn.onclick=function(){
+    var hide=root.getAttribute("data-nav")!=="hidden";
+    if(hide) root.setAttribute("data-nav","hidden"); else root.removeAttribute("data-nav");
+    try{localStorage.setItem("pain-site-nav",hide?"hidden":"shown")}catch(e){}
+    navLabel();
+  };
+
+  var links={},targets=[];
+  [].slice.call(document.querySelectorAll("#navlist li.here a")).forEach(function(a){
+    var h=a.getAttribute("href"); if(h.charAt(0)!=="#"||h.length<2) return;
+    var id=h.slice(1); links[id]=a;
+    var el=document.getElementById(id); if(el) targets.push(el);
+  });
+  var current=null;
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var a=links[en.target.id]; if(!a||a===current) return;
+      if(current) current.classList.remove("active");
+      a.classList.add("active"); current=a;
+      var d=a.closest("details"); if(d&&!d.open) d.open=true;
+    });
+  },{rootMargin:"0px 0px -75% 0px",threshold:0});
+  targets.forEach(function(t){obs.observe(t);});
+
+  // Figures load lazily and diagrams render asynchronously, so the page grows after the browser has jumped to
+  // #hash. Land on the target again once both have settled.
+  function reanchor(){
+    if(!location.hash) return;
+    var el=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(el) el.scrollIntoView({behavior:"auto",block:"start"});
+  }
+  window.addEventListener("load",function(){setTimeout(reanchor,0);});
+  window.addEventListener("hashchange",function(){setTimeout(reanchor,0);});
+
+  // Long claims collapse; the button only appears when there is something hidden.
+  [].slice.call(document.querySelectorAll(".claim-body")).forEach(function(b){
+    if(b.scrollHeight<=b.clientHeight+8 && b.scrollHeight<190) return;
+    b.classList.add("collapsed");
+    var btn=document.createElement("button");
+    btn.className="claim-more"; btn.type="button"; btn.textContent="Show the whole claim";
+    btn.onclick=function(){
+      var open=b.classList.toggle("collapsed");
+      btn.textContent=open?"Show the whole claim":"Show less";
+    };
+    b.parentNode.appendChild(btn);
+  });
+
+  // Click a figure or a diagram to fill the window with it.
+  var lb=document.getElementById("lightbox"),
+      stage=document.getElementById("lb-stage"),
+      cap=document.getElementById("lb-cap");
+  function openLb(node,caption){
+    stage.innerHTML=""; stage.appendChild(node);
+    cap.textContent=caption||"";
+    lb.hidden=false; document.body.style.overflow="hidden";
+  }
+  function closeLb(){lb.hidden=true; stage.innerHTML=""; document.body.style.overflow="";}
+  lb.addEventListener("click",closeLb);
+  document.getElementById("lb-close").addEventListener("click",closeLb);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
+  document.addEventListener("click",function(e){
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    if(img){
+      var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
+      var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";
+      openLb(big, t?t.textContent:img.alt);
+      return;
+    }
+    var fig=e.target.closest&&e.target.closest(".diagram");
+    if(fig&&fig.querySelector("svg")){
+      var clone=fig.querySelector("svg").cloneNode(true);
+      clone.removeAttribute("style"); clone.setAttribute("width","100%");
+      var fc=fig.querySelector("figcaption");
+      openLb(clone, fc?fc.textContent:"");
+    }
+  });
+
+  if(window.mermaid){
+    drawDiagrams().then(reanchor);
+  } else {
+    [].slice.call(document.querySelectorAll("pre.mermaid")).forEach(function(p){
+      p.insertAdjacentHTML("beforebegin",
+        '<p class="dim">Diagram not rendered: assets/mermaid.min.js is missing. Its source follows.</p>');
+    });
+  }
+})();
+</script>
+</body>
+</html>

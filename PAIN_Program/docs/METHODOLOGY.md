@@ -30,7 +30,7 @@ Each stage's section gives its knowns, what it solves for, what it passes on, an
 
 | Stage | What it does | What it passes on | Detail |
 |-------|--------------|-------------------|--------|
-| 1. Blade loads and radiated sound | CCBlade finds the loads along the blade (blade-element momentum, simple airfoil model); Farassat 1A turns them into the sound at each skin point | Amplitude and phase of each tone at each skin point | [§2.3](#23-airfoil-bemtf1a) |
+| 1. Blade loads and radiated sound | CCBlade finds the loads along the blade (blade-element momentum) from the airfoil polars: in a run the built-in model (lift slope 2π, stall clamp, drag rise); in the Report 996 and Pereira cases XFOIL tables extended past stall by Viterna. Farassat 1A turns the loads into the sound at each skin point | Amplitude and phase of each tone at each skin point | [§2.3](#23-airfoil-bemtf1a) |
 | 2. Skin grid and blocking (Eq. 43) | Lays out the skin points and raises the pressure there by how much the skin reflects it | The pressure on the skin, tone by tone | [§3](#3-stage-2-blocking-eq-43) |
 | 3. Cabin acoustic modes (CYL2D) | Finds how the cabin's air resonates: a finite-difference solve of the cross-section, then half-waves along the cabin | Each cabin mode's frequency, shape and normalisation; the cabin volume | [§4](#4-stage-3-cabin-acoustic-modes-cyl2d) |
 | 4. Wall vibration modes (App. D) | Finds how the stiffened shell and the floor vibrate (Rayleigh–Ritz) | Each wall mode's frequency, generalized mass and shape | [§5](#5-stage-4-structural-modes-mrp) |

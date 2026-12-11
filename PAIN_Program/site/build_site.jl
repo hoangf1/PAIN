@@ -782,6 +782,83 @@ function page_user_guide(state)
     return secs
 end
 
+# ---- Commander 695A page (2026-12-10, author: "needs something similar to the full atr 72-500 example inputs sources
+# and a coverage map should also explain if the inputs were tuned") ----------------------------------------------------
+const C695_CASES = ["AC_C695A_DBA", "AC_C695A_TONES", "AC_C695A_SEAT", "AC_C695A_EXT"]
+const C695_PAGE = Page("c695", "commander-695a.html", "Commander 695A in flight",
+                       "A real aircraft run end to end: inputs and their sources, what was assumed, and the results.")
+const C695_PRINTED = [   # key of the case file's printed_inputs => (what it is, unit)
+    "num_blades" => ("Blades", ""), "propeller_diameter_m" => ("Propeller diameter", "m"),
+    "tip_clearance_m" => ("Tip clearance from the fuselage", "m"), "skin_thickness_m" => ("Skin thickness", "m"),
+    "frame_spacing_m" => ("Frame spacing", "m"), "longeron_waterlines_in" => ("Longeron waterlines", "in"),
+    "propeller_plane_station_in" => ("Propeller plane station", "in"), "cabin_front_station_in" => ("Cabin front station", "in"),
+    "rotation" => ("Rotation", "")]
+const C695_ASSUMED = [   # key of the case file's assumptions => what it is
+    "blade" => "Blade shape (chord, twist) and airfoil", "cross_section" => "Cabin cross-section",
+    "theta0_deg" => "Floor angle", "L_m" => "Barrel and cabin length", "r_p_m" => "Hub distance from the fuselage axis",
+    "phi_p_deg" => "Hub angle around the fuselage", "z_p_m" => "Propeller plane from the cabin front",
+    "rotation_direction" => "Rotation sign in PAIN's convention", "d_stringer_m" => "Stringer spacing",
+    "stiffener_sections" => "Stiffener sections and material", "m_wall_kg_m2" => "Wall mass per area",
+    "eta_n_bare" => "Cabin loss factor", "n_harmonics" => "Tones computed", "two_engines" => "Two engines"]
+
+function page_commander695a(state, rec)
+    md = read(joinpath(SITE_DIR, "content", "commander695a.md"), String)
+    cfg = JSON3.read(read(joinpath(REA, "PAIN.jl", "examples", "commander695a_cr178004.json"), String))
+    secs = []
+    cases = [c for c in C695_CASES if haskey(rec, c)]
+    isempty(cases) && error("no Commander 695A case in the recorded snapshot")
+    f1(x) = @sprintf("%.1f", x)
+    tiles = "<div class=\"tiles\">" * join([begin
+            r = rec[c]
+            tile(esc(PAIN.case_plain_title(c)), "$(r.n_within) of $(r.n_rows)",
+                 "within the form's tolerance · median gap $(f1(r.median_abs)) $(esc(r.unit))")
+        end for c in cases]) * "</div>"
+    push!(secs, section("about", "What it is", render_md(state, md_block(md, "What it is")) * tiles *
+        "<p class=\"dim\">Counts from the recorded snapshot ($(esc(rec[cases[1]].run_date))); no verdict.</p>";
+        lead="A real aircraft run end to end, with no verdict."))
+
+    png = joinpath(state.outdir, "assets", "img", "chain_coverage_c695.png")
+    mkpath(dirname(png)); PAIN.plot_coverage_chart(png; rec, verdict_only=false, ids=cases)
+    push!(secs, section("coverage", "What it covers",
+        "<p>Each bar spans the part of the program a comparison runs: the cabin dB(A) and the cabin tones run the whole " *
+        "chain from the blade, the outside tones stop at the skin. All four are compared with measurement and carry no " *
+        "verdict (drawn pale).</p><figure class=\"case-fig wide\"><img loading=\"lazy\" src=\"assets/img/chain_coverage_c695.png\" " *
+        "alt=\"coverage of the four Commander 695A comparisons\"><figcaption>The four comparisons on the program's chain.</figcaption></figure>";
+        lead="The part of the program each comparison runs."))
+
+    pr = cfg.printed_inputs
+    prow = join(["| $(lab) | $(esc(string(haskey(pr, Symbol(k)) ? (pr[Symbol(k)] isa AbstractVector ? join(pr[Symbol(k)], ", ") : pr[Symbol(k)]) : "—"))) | $(u) | CR-178004 secs. 2.1–2.4 |"
+                 for (k, (lab, u)) in C695_PRINTED], "\n")
+    cond = "| Altitude, airspeed, outside air temperature, cabin altitude, rpm and shaft power of each engine | per condition | — | CR-178004 Table 4 (18 conditions of flight 3) |"
+    printed = "| Input | Value | Unit | Source |\n|---|---|---|---|\n" * prow * "\n" * cond
+    asm = cfg.assumptions
+    arow = join(["| $(lab) | $(replace(string(asm[Symbol(k)]), "|" => "\\|")) |" for (k, lab) in C695_ASSUMED if haskey(asm, Symbol(k))], "\n")
+    assumed = "| Input | What was assumed, and why |\n|---|---|\n" * arow
+    push!(secs, section("inputs", "Inputs and their sources",
+        "<h3>Printed for this aircraft</h3>" * render_md(state, printed) *
+        "<h3>Assumed (not printed for the 695A)</h3>" * render_md(state, assumed) *
+        "<p>The case file, with every value tagged measured or assumed: $(doc_link(state, "PAIN.jl/examples/commander695a_cr178004.json")).</p>";
+        lead="What is printed in CR-178004, and what had to be assumed."))
+
+    push!(secs, section("tuning", "Was anything tuned?", render_md(state, md_block(md, "Was anything tuned?"));
+        lead="How each input was chosen, and the one fix made after a result was seen."))
+
+    io = IOBuffer()
+    for c in cases
+        info = PAIN.CASE_INFO[c]; r = rec[c]
+        fig = asset!(state, PAIN.validation_figure_path(c))
+        print(io, "<h3>", esc(PAIN.case_plain_title(c)), " <span class=\"dim\">(", esc(c), ")</span></h3>",
+              render_md(state, "**What it compares.** " * info.verifies * "\n\n**The form, fixed before the first run.** " *
+                        info.meaning * "\n\n**Recorded.** " * info.recorded),
+              "<p class=\"scoreline\">Snapshot $(esc(r.run_date)): <b>$(r.n_within)/$(r.n_rows)</b> within the form's tolerance · ",
+              "median gap $(f1(r.median_abs)) $(esc(r.unit)) · largest $(f1(r.max_abs)) $(esc(r.unit)) · no verdict</p>",
+              isempty(fig) ? "" : "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"$(esc(c)) recorded figure\"><figcaption>The recorded figure of $(esc(c)).</figcaption></figure>")
+    end
+    push!(secs, section("results", "Results", String(take!(io)); lead="The four comparisons, each with its recorded figure."))
+    push!(secs, section("sources", "Sources", render_md(state, md_block(md, "Sources"))))
+    return secs
+end
+
 # ---- Methodology -----------------------------------------------------------------------------------------------------
 # ISSUE-055 (2026-12-10): WALKTHROUGH.md part 1 (the run on NASA's test article, stage by stage) is shown under the
 # stages it illustrates, not on the user guide; its "Things to try" (script edits) is not shown.
@@ -1030,7 +1107,8 @@ function page_validation(state, rec, method)
         "<h3>Commander 695A in flight</h3><p>The tool run end to end against NASA's flight measurements of a Commander 695A " *
         "(CR-178004). No verdict: the blade, the cabin cross-section and the stiffener sections are not printed, so they " *
         "are assumed, and the cabin is rectangular, which PAIN's cylinder with a floor cannot represent.</p>" *
-        (isempty(c695) ? "" : "<div class=\"cards\">" * join([case_card(state, c, "aircraft · no verdict", rec) for c in c695], "\n") * "</div>")
+        (isempty(c695) ? "" : "<div class=\"cards\">" * join([case_card(state, c, "aircraft · no verdict", rec) for c in c695], "\n") * "</div>") *
+        "<p><a class=\"button\" href=\"commander-695a.html\">Open the full Commander 695A page: inputs, sources, what was assumed, whether anything was tuned, and all four comparisons</a></p>"
     push!(secs, section("aircraft", "Real aircraft, without a verdict", aircraft,
         lead="Comparisons with measured aircraft whose inputs are not all published."))
 
@@ -1542,6 +1620,11 @@ function build(opts)
         write(joinpath(outdir, pg.file), shell(pg, secs, body, scripts, tree))
         println("  ", rpad(pg.file, 22), length(secs), " sections")
     end
+    c695 = page_commander695a(state, rec)   # its own page, linked from the Validation page (2026-12-10)
+    body = page_head(C695_PAGE.title, C695_PAGE.blurb) * join([s.html for s in c695], "\n")
+    body = resolve_internal(body, Set{String}(m.captures[1] for m in eachmatch(r"id=\"([^\"]+)\"", body)))
+    write(joinpath(outdir, C695_PAGE.file), shell(C695_PAGE, c695, body, scripts, vcat(tree, [(C695_PAGE, c695)])))
+    println("  ", rpad(C695_PAGE.file, 22), length(c695), " sections")
     copy_atr_page(outdir)
     index = joinpath(outdir, "index.html")
     println("wrote ", length(PAGES), " pages to ", outdir, " (", length(state.assets), " figures, ", sc.n, " cases with a verdict)")

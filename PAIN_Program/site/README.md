@@ -42,6 +42,11 @@ as committed and builds nothing, so the online page is always the last committed
 The ATR 72-500 example's own page (`example_cases/atr72_500/index.html`) is copied to `out/examples/`, with a link
 back and the site's light/dark choice.
 
+**The Commander 695A page** (`commander-695a.html`, 2026-12-10) is built like the six pages but sits outside the main
+list; the Validation page's aircraft section links to it. It is lifted from `site/content/commander695a.md` (what it
+is, whether anything was tuned, the sources), the case file `PAIN.jl/examples/commander695a_cr178004.json` (the printed
+and the assumed inputs), `CASE_RECORDS.md` and the recorded snapshot (the four comparisons and their figures).
+
 **Validation is split in two.** Being close to NASA's PAIN shows the tool does what PAIN does; it does not show the
 tool is right. So the cases compared with NASA's printout and the cases compared with measurement are shown apart, and
 where NASA printed both its prediction and the measurement for the same points (CR-172428's test article, two runs),
