@@ -13,6 +13,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 | 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | open 2026-12-10 |
 | 054 | Case IDs do not say which report they come from or what they are compared with | Code, docs | open 2026-12-10 |
 | 055 | The user guide starts with the method, not with how to use the program window | Docs, site | closed 2026-12-10 |
+| 056 | Every run scales the computed outside field to NASA's Table 8 peaks unless a project turns it off | Code, decision | open 2026-12-10 |
 | 052 | MRP_APPD's 32/32 rests on a floor form chosen by matching Table D-1, the data it is compared with | Verdict, decision | closed 2026-12-01: MRP_APPD carries no verdict (calibrated); FLIGHT_MODES keeps the structural verdict |
 | 051 | "Post-hoc" is used for two things: a re-run after the result was known (timing) and a calibrated result; several labels say the wrong one | Labels, decision | closed 2026-12-01: new labels applied (calibrated, fixed using its own data, criteria set after results); no verdict changed by it |
 | 050 | SAE 830733 (a Commander 695 turboprop in flight, three propellers) is not read: it may print the blade or structure the four AC_C695A cases lack | Data | closed 2026-11-24: the author cannot get the paper; inputs could not be found |
@@ -390,6 +391,31 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 **Not done yet.** Nothing changed.
 
 ---
+
+## ISSUE-056: every run scales the computed outside field to NASA's Table 8 peaks unless a project turns it off
+
+**Status:** open 2026-12-10, found while rewriting the methodology's Stage 1 (author: "the methodology steps need to be
+more thorough as to how things are calculated"). Not assigned to a phase. Nothing changed.
+
+**What is wrong.** `propeller_freefield_grid` (`src/propeller_ccblade.jl`) reads `anopp_table8_calibrate` from the
+project and defaults it to *true*; the window's field "Scale to ANOPP Table 8 peaks" defaults to on as well. When on,
+`apply_table8_calibration` multiplies each of the first five tones, at every skin point, by the factor that makes its
+peak on the line nearest the propeller equal the peak NASA measured for its 0.762 m test propeller (CR-3813 Table 8),
+up to ±20 dB. That matches the field to one propeller's measurement whatever propeller is run. The built-in project
+(the scale Hartzell project since 2026-12-10) does not turn it off, so the window's default run is scaled. The removed
+generic twin turboprop project turned it off.
+
+**Why it matters.** For any propeller but NASA's test propeller, the scaled field is not a prediction: its peak levels
+are NASA's measured ones. No case with a verdict runs this path (the aircraft runs carry no verdict), so no verdict is
+affected; the numbers a user sees in the window are.
+
+**Proposed actions (the author decides).**
+1. Default it to off in the code and the window; keep it as an option for reproducing NASA's test propeller.
+2. Keep it on but show it in the window's result ("scaled to NASA's Table 8"), so a user sees the levels are scaled.
+3. Remove it.
+
+**Test tied to this issue.** With the option at its new default, a run of a project that does not mention it must not
+call `apply_table8_calibration` (its notes carry no "Table8 peak-cal"); it fails if the scaling still applies.
 
 ## ISSUE-055: the user guide starts with the method, not with how to use the program window
 

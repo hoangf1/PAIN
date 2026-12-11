@@ -122,16 +122,22 @@ function coverage_json(; verdict_only::Bool=false, rec::AbstractDict=recorded_ca
 end
 
 """
-    plot_coverage_chart(path; rec=recorded_case_errors(), verdict_only=true) -> String
+    plot_coverage_chart(path; rec=recorded_case_errors(), verdict_only=true, compared_with=nothing, ids=nothing) -> String
 
 The chain coverage chart as a PNG: one row per case, its bar spanning its chain stages, coloured by what it is compared
-with; cases without a verdict drawn pale. The verdict and points are printed at the right. Returns `path`.
+with; cases without a verdict drawn pale. The verdict and points are printed at the right. `compared_with`, a
+`reference_label` such as "measurement", keeps only the cases compared with that, and `ids` only the cases named
+(2026-12-10, the website's per-section and per-run charts). Returns `path`.
 """
 plot_coverage_chart(path::AbstractString; kw...) = _with_cairomakie(_plot_coverage_chart_makie, path; kw...)
-function _plot_coverage_chart_makie(path::AbstractString; rec::AbstractDict=recorded_case_errors(), verdict_only::Bool=true)
+function _plot_coverage_chart_makie(path::AbstractString; rec::AbstractDict=recorded_case_errors(), verdict_only::Bool=true,
+                                    compared_with::Union{Nothing,AbstractString}=nothing, ids=nothing)
     rows = coverage_rows(; rec, verdict_only)
+    compared_with === nothing || (rows = [r for r in rows if reference_label(r.reference) == compared_with])
+    ids === nothing || (rows = [r for r in rows if r.id in ids])
+    isempty(rows) && error("no case to draw (compared_with = $(repr(compared_with)), ids = $(repr(ids)))")
     n = length(rows); ns = length(CHAIN_STAGES)
-    fig = Figure(size=(1250, 120 + 17 * max(n, 1)), fontsize=12)
+    fig = Figure(size=(1250, (n <= 2 ? 170 : 120) + 17 * max(n, 1)), fontsize=12)
     ax = Axis(fig[1, 1]; yreversed=true, xaxisposition=:top, xticks=(1:ns, collect(CHAIN_STAGES)),
               xticklabelrotation=0.0, xticklabelsize=11, yticks=(1:n, [r.id for r in rows]), yticklabelsize=10,
               xgridvisible=false, ygridvisible=false, limits=((0.5, ns + 2.9), (0.3, n + 0.7)))

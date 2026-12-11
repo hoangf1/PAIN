@@ -165,7 +165,7 @@ end
 
 @testset "GUI project open / save / defaults" begin
     obs = make_gui_observables()
-    @test occursin("built-in default", obs["project_note"][]) && isempty(PAIN.gui_unread_keys(PAIN.gui_base(obs)))
+    @test occursin("built-in default", obs["project_note"][])   # the scale Hartzell project since 2026-12-10
     hzp = joinpath(pkgdir(PAIN), "examples", "aircraft_scale_hartzell.json")
     @test occursin("does not read", PAIN._gui_project_note(hzp, PAIN._load_project_dict(hzp)))
     gui_set_input!(obs, "rpm", "2400"); gui_set_input!(obs, "num_blades", "4")
@@ -175,7 +175,7 @@ end
     gui_save_project!(obs, f)
     @test isfile(f) && PAIN._load_project_dict(f)["propeller"]["rpm"] == 2400.0 && obs["project_path"][] == f
     gui_reset_project!(obs)
-    @test PAIN.gui_values(obs)["rpm"] == "1183.33" && obs["project_path"][] == ""
+    @test PAIN.gui_values(obs)["rpm"] == "4000" && obs["project_path"][] == ""
     gui_open_project!(obs, f)
     # JSON3.pretty writes 2400.0 as 2400
     @test PAIN.gui_values(obs)["rpm"] == "2400" && PAIN.gui_values(obs)["num_blades"] == "4" && obs["project_path"][] == f

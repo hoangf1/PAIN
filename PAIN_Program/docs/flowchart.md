@@ -14,6 +14,8 @@ Colour key in diagrams: green = check exists and passes as stated; orange = plan
 
 - **2026-11-15 (Phase 155 closed):** run 10 field H1–H5 and the upsweep side (field mirrored about the propeller line, CR-172428 App. A item 5) in the CR-172428 flight case; flow unchanged.
 - **2026-11-14 (turboprop scan):** Phases 155–156 planned; flow unchanged.
+- **2026-12-10 (window default):** no flowchart change; the window opens on the scale Hartzell project (the generic twin turboprop project was removed).
+- **2026-12-10 (later):** no flowchart change; the window's blocking form moved to Numerics: Blocking and "Cabin blocks" became "Modes and broadband from" (Structure tab), labels only.
 - **2026-12-10 (ISSUE-055 closed):** no flowchart change; the GUI gains a picture-taking hook for the website (`main(; guide_dir)`), and the website's user guide follows this chain tab by tab.
 - **2026-12-01 (ISSUE-051 closed):** "post-hoc" replaced by the labels calibrated, fixed using its own data, and criteria set after results, in case labels and status pages; no verdict changed; flow unchanged.
 - **2026-12-01 (ISSUE-052 closed):** MRP_APPD carries no verdict (calibrated: the diagonal floor form was selected by matching Table D-1); the structural block keeps its verdict through FLIGHT_MODES; flow unchanged.
@@ -116,86 +118,31 @@ Colour key in diagrams: green = check exists and passes as stated; orange = plan
 
 ## 1. Overview
 
-Whole program (titles only). Same structure as the GUI `total` map.
+What a run of the program does, in order, with what each stage hands to the next (redrawn 2026-12-10 at the author's
+request: only the path the program runs; the NASA test-article path the validation cases use is §2). The numbers are
+the methodology's stages.
 
 ```mermaid
-flowchart LR
-  subgraph G_AIR["Airfoil BEMT+F1A"]
-    direction LR
-    A_GEO["Aircraft inputs"] --> A_LOADS["CCBlade BEMT"]
-    A_LOADS -->|L, D| X_F1A["F1A source"]
-    X_F1A -->|p| X_FF["Free field p"]
-  end
-
-  subgraph G_FF["Free field"]
-    direction LR
-    P_FF["e11 free field"] --> X_SRC["Source select"]
-    X_FF --> X_SRC
-  end
-
-  subgraph G_GRID["Grid and blocking"]
-    direction LR
-    P_GRID["160-point grid"] --> P_BLK["Blocking Eq. 43"]
-    P_BLK --> X_BLK_OUT["Blocked pressures"]
-  end
-
-  subgraph G_MRP["Structural modes"]
-    direction LR
-    X_MRP_IN["Structure inputs"] --> P_MRP["Structural modes"]
-    P_MRP --> X_MRP_OUT["Modes f_r, ψ_r"]
-  end
-
-  subgraph G_CYL["CYL2D"]
-    direction LR
-    X_CYL_IN["Cabin geometry"] --> P_CYL["CYL2D"]
-    P_CYL --> X_CYL_OUT["Modes Φ_G"]
-  end
-
-  subgraph G_TRIM["Trim and loss"]
-    direction LR
-    X_TRIM_IN["Trim stack"] --> P_TRIM["Trim and loss"]
-    P_TRIM --> X_TRIM_OUT["τ, η"]
-  end
-
-  subgraph G_PAIN["PAIN main"]
-    direction LR
-    X_PAIN_IN["Cabin inputs"] --> P_EQ8["Coupling / Eq. 8"]
-    P_EQ8 --> X_OUT["Interior SPL"]
-  end
-
-  subgraph G_VAL["Validation comparisons"]
-    direction TB
-    P_REPRO["vs NASA PAIN"]
-    P_MEAS["vs measurement"]
-    A_CABIN["Aircraft cabin"]
-  end
-
-  X_SRC --> P_GRID
-  X_BLK_OUT --> X_PAIN_IN
-  X_MRP_OUT --> X_PAIN_IN
-  X_CYL_OUT --> X_PAIN_IN
-  X_TRIM_OUT --> X_PAIN_IN
-  X_FF -.-> A_AMP["F1A amplitude"] & A_PHASE["F1A phase"] & A_FWD["Forward flight"] & A_SURF["Surface levels"]
-  X_OUT -.-> P_REPRO & P_MEAS & A_CABIN
-
-  style A_AMP fill:#fff4e8
-  style A_PHASE fill:#fff4e8
-  style A_FWD fill:#fff4e8
-  style A_SURF fill:#fff4e8
-  style P_REPRO fill:#fff4e8
-  style P_MEAS fill:#fff4e8
-  style A_CABIN fill:#f3e5f5
+flowchart TB
+  IN["Your inputs<br/>propeller, flight, placement, fuselage, structure, lining"]
+  S1["1 · Blade loads and radiated sound<br/>CCBlade blade-element momentum, then Farassat 1A"]
+  S2["2 · Blocking, Eq. 43<br/>the skin raises the incoming pressure"]
+  S3["3 · Cabin acoustic modes<br/>CYL2D, App. C"]
+  S4["4 · Wall vibration modes<br/>App. D"]
+  S5["5 · Lining and losses<br/>App. A, Eqs. 77–83"]
+  S6["6 · Coupling and sum, Eq. 8"]
+  S8["8 · dB(A) and speech interference level"]
+  IN --> S1
+  S1 -->|"tone pressure at each skin point: amplitude, phase"| S2
+  S2 -->|"pressure on the skin"| S6
+  IN --> S3 -->|"cabin modes: frequency, shape"| S6
+  IN --> S4 -->|"wall modes: frequency, shape, mass"| S6
+  IN --> S5 -->|"transmission, loss factors"| S6
+  S6 -->|"level of each tone in the cabin"| S8
 ```
 
-| Block | Status / evidence | Where |
-|-------|-------------------|-------|
-| Airfoil BEMT+F1A | Source path; X-EXTRAP for cabin | Diagram 3; map `G_AIR` |
-| e11 free field | Digitization QA; ANOPP H3/phases | E11_FREEFIELD |
-| Grid + blocking | Unit + Eq. 43 checks | UT_GRID, BLK_P68, E12_BLOCK |
-| Structural / CYL2D / trim | Table D-1 / C-1 / App. A | MRP_*, CYL2D_C1, UT_TRIM, E14/E15 |
-| PAIN main | Eq. 8 + HF | UT_EQ8; 38b–38c |
-| vs NASA PAIN / measurement | Code-on-code / in-sample | REPRO_18b, E18_TONES, T1, T2, E21_E22_NR |
-| Aircraft cabin | X-EXTRAP | A_CABIN |
+Stage 7 of the methodology is not a step of a run: it is the whole chain compared with NASA's printout and with
+measurement (the validation cases).
 
 ## 2. NASA validation (e11)
 

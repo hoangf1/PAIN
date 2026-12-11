@@ -144,48 +144,153 @@ published source runs through the whole chain (polars, loads, pressure, phase, f
 one piece and the cases are grouped by the map check block they belong to.
 
 **What it does.**
-- Airfoil polars come from XFOIL, with a Viterna post-stall extension, and are combined with the blade dimensions.
-- CCBlade (blade-element momentum, BEMT) computes the section lift and drag, hence the loads, along the blade.
-- AcousticAnalogies (Farassat F1A) computes the free-field pressure time history at each observer; a DC-removed FFT gives the
-  harmonic amplitudes and phases.
+- Turns the propeller's size, speed, blade shape and flight condition into the sound of each tone at every point of the
+  skin grid: its amplitude and phase. That is all Stage 2 needs.
+- The blade loads come from CCBlade (blade-element momentum, BEMT) with a simple airfoil model; the sound comes from
+  AcousticAnalogies (Farassat's formulation 1A).
+- A run from the window does not use XFOIL: it has no airfoil data for an arbitrary blade, so it uses the simple model
+  of Step 4. XFOIL polars, extended past stall by Viterna, are used only by the validation cases whose blade sections
+  are known (Report 996, Pereira), §2.4.
 
-**Steps.** The equations in the order the code applies them (2026-12-10). The symbols are those of CR-3813; the code that evaluates each is named.
+**Knowns and unknowns.** What goes in, what each step solves for, and what is handed to Stage 2 (2026-12-10).
 
-**Step 1 — the tones.** The blade-passage frequency and its harmonics, for $B$ blades at a shaft speed of $N$ rpm:
+```mermaid
+flowchart TB
+  K["Knowns<br/>blades B, rpm N<br/>tip and hub radius<br/>stations r, chord c, twist β, pitch offset<br/>flight speed V, air ρ, c0, μ<br/>propeller position r_p, φ_p, z_p<br/>skin points (Stage 2's grid)"]
+  A["Step 4 · airfoil model<br/>c_l(α), c_d(α)"]
+  B["Step 5 · BEMT<br/>solve the inflow angle φ<br/>at each station"]
+  F["Step 6 · F1A<br/>pressure p′(t)<br/>at each skin point"]
+  T["Step 7 · Fourier transform<br/>one tone at a time"]
+  C["Step 8 · scale to Table 8<br/>(only when on)"]
+  O["Passed on<br/>amplitude A_H and phase φ_H<br/>of each tone at each skin point"]
+  K --> A --> B -->|"loads N′, T′ per unit span"| F --> T --> C --> O
+```
 
-$$f_H \;=\; H\,\frac{B\,N}{60}, \qquad \omega_H = 2\pi f_H, \qquad H = 1, 2, \ldots$$
+| | Symbol | What it is | From |
+|---|---|---|---|
+| Known | $B$, $N$ | Number of blades, propeller rpm | Propeller tab |
+| Known | $R$, $R_{hub}$ | Tip radius, hub radius | Propeller tab |
+| Known | $r_i$, $c_i$, $\beta_i$ | Station radius, chord and twist; the pitch offset is added to every $\beta_i$ | Propeller tab |
+| Known | $V$, $\rho$, $c_0$, $\mu$ | Flight speed, air density, speed of sound, viscosity at the propeller | Flight tab |
+| Known | $r_p$, $\varphi_p$, $z_p$ | Hub distance from the fuselage axis, its angle around it, propeller plane station | Placement tab |
+| Known | $\mathbf{x}_{k\ell}$ | Position of each skin point | Stage 2's grid |
+| Solved for | $\phi_i$ | Inflow angle at each station: BEMT's one unknown per station | Step 5 |
+| Solved for | $a_i$, $a'_i$, $F_i$ | Axial and swirl induction, tip and hub loss at each station | Step 5 |
+| Solved for | $\alpha_i$, $W_i$ | Angle of attack and relative speed at each station | Step 5 |
+| Solved for | $N'_i$, $T'_i$ | Load per unit span along the axis and around it; summed, the thrust $T$ and torque $Q$ | Step 5 |
+| Solved for | $p'(\mathbf{x}_{k\ell}, t)$ | Pressure against time at each skin point | Step 6 |
+| Passed on | $f_H$ | Frequency of each tone | Step 1 |
+| Passed on | $A_H$, $\varphi_H$ | Amplitude and phase of each tone at each skin point | Steps 7–8, to Stage 2 |
 
-**Step 2 — the blade loads (BEMT).** CCBlade splits each blade into stations and, at each one, solves the blade-element
-momentum balance for the inflow angle $\phi$ (Ning, *A simple solution method for the blade element momentum equations
-with guaranteed convergence*, Wind Energy 17, 2014), with Prandtl's tip and hub loss. The section's angle of attack is
-the blade angle less $\phi$; the polar gives $c_l(\alpha)$ and $c_d(\alpha)$; the load per unit span is
-$\tfrac12 \rho W^2 c\,(c_l, c_d)$ resolved along and across the disk, $W$ being the section's relative speed
-(`_ccblade_setup`, `propeller_ccblade.jl`). Summed over the stations these give the thrust and the torque.
+**Steps.** The calculation in the order the code runs it (rewritten 2026-12-10 at the author's request: each step says
+what goes in and where it comes from, how it is computed, what comes out, and why). The code that does each is named.
 
-**Step 3 — the sound at each skin point (F1A).** Each station is a moving source element; AcousticAnalogies evaluates
-Farassat's formulation 1A at each of the 160 skin points (Farassat, NASA/TM-2007-214853, 2007), the loading term with
-$\ell_r$ the load on the medium in the observer direction, the thickness term only when a thickness is given:
+**Step 1 — the tones.** *In:* blades $B$ and rpm $N$ (Propeller tab). *Computed:*
+
+$$f_H \;=\; H\,\frac{B\,N}{60}, \qquad \omega_H = 2\pi f_H, \qquad \Omega = \frac{2\pi N}{60}, \qquad H = 1, 2, \ldots, n_H$$
+
+with $n_H$ the number of tones (Run tab). *Out:* $f_H$, $\Omega$. *Why:* a steadily turning propeller repeats its sound
+every blade passage, so its sound is a set of tones at these frequencies, and the cabin model works one tone at a time.
+
+**Step 2 — the listening points.** *In:* the skin points of Stage 2's grid (station $k$, line $\ell$, from the
+fuselage radius $a$, the propeller position $r_p$, $\varphi_p$, $z_p$ and the grid settings), and the flight speed $V$.
+*Computed:* each point's position relative to the hub, $\mathbf{x}_{k\ell} = (x_3, x_1, x_2)$, with $x_3$ along the
+flight direction (positive ahead of the propeller plane) and $x_1$, $x_2$ in the plane; each point moves with the
+aircraft at $(V, 0, 0)$ (`grid_observers`, `propeller_ccblade.jl`). A speed below 1 m/s is replaced by 20 m/s
+(Numerics: Source), because BEMT has no solution for a propeller standing still here. *Out:* one moving observer per
+skin point. *Why:* the sound must be computed where the cabin model needs it, on the skin, and in flight the skin moves
+with the propeller.
+
+**Step 3 — the blade stations.** *In:* station radii $r_i$, chords $c_i$, twists $\beta_i$ (Propeller tab; a project
+with no stations gets 12 stations, chord $0.08R$, twist 40° to 10°), the pitch offset $\Delta\beta$, hub and tip radius.
+*Computed:* each station's blade angle from the plane of rotation, $\theta_i = \beta_i + \Delta\beta$ (radians), and its
+two velocities: along the axis $V$ and around it $\Omega r_i$ (`_ccblade_setup`). *Out:* $r_i$, $c_i$, $\theta_i$, $V$,
+$\Omega r_i$ for every station. *Why:* BEMT treats the blade as independent strips, each seeing its own speed and angle.
+
+**Step 4 — the airfoil model.** *In:* the four Numerics: Source settings (lift slope $2\pi$, clamp 0.35 rad,
+$c_{d0} = 0.01$, $c_{d2} = 0.15$). *Computed,* for any angle of attack $\alpha$ the next step asks about:
+
+$$\alpha_c = \mathrm{clamp}(\alpha,\,\pm 0.35\ \mathrm{rad}), \qquad c_l \;=\; 2\pi\,\alpha_c, \qquad c_d \;=\; 0.01 + 0.15\,\alpha_c^2$$
+
+(`_default_af`, `propeller_ccblade.jl`). *Out:* $c_l(\alpha)$, $c_d(\alpha)$, the same at every station, independent
+of Reynolds and Mach number. *Why:* a run has no measured airfoil data for an arbitrary blade, so it uses thin-airfoil
+theory's lift slope, held at a stall angle, and a simple drag rise. The validation cases whose sections are known use
+XFOIL tables instead (§2.4): XFOIL gives $c_l$, $c_d$ against $\alpha$, Reynolds and Mach number for the actual
+section shape, but only where its solution converges, below stall; the Viterna extension continues each table to large
+angles, which the blade root and slow flight reach.
+
+**Step 5 — the blade loads (BEMT).** *In:* Steps 3–4, the air density $\rho$, viscosity $\mu$ and speed of sound $c_0$
+(Flight tab). *Computed* by CCBlade at each station (Ning, *A simple solution method for the blade element momentum
+equations with guaranteed convergence*, Wind Energy 17, 2014), with the inflow angle $\phi$ as the one unknown:
+
+$$\alpha = \theta - \phi, \qquad c_n = c_l\cos\phi - c_d\sin\phi, \qquad c_t = c_l\sin\phi + c_d\cos\phi$$
+
+$$\sigma' = \frac{B\,c}{2\pi r}, \qquad F = \frac{2}{\pi}\cos^{-1} e^{-f_{tip}}\cdot\frac{2}{\pi}\cos^{-1} e^{-f_{hub}}, \qquad
+f_{tip} = \frac{B}{2}\,\frac{R - r}{r\,|\sin\phi|}, \quad f_{hub} = \frac{B}{2}\,\frac{r - R_{hub}}{R_{hub}\,|\sin\phi|}$$
+
+$$a = \frac{k}{1 - k},\ \ k = \frac{\sigma' c_n}{4F\sin^2\phi}; \qquad a' = \frac{k'}{1 + k'},\ \ k' = \frac{\sigma' c_t}{4F\sin\phi\cos\phi}$$
+
+with $k$ replaced by Buhl's empirical form (times $F$) when $k < -2/3$ (heavy loading). $\phi$ is the root of
+
+$$R(\phi) \;=\; \frac{\sin\phi}{1 + a} \;-\; \frac{V}{\Omega r}\,\frac{\cos\phi}{1 - a'} \;=\; 0,$$
+
+that is, the angle for which $\tan\phi = V(1+a)/\big(\Omega r(1-a')\big)$ with the inductions that angle itself gives,
+found by bracketing a sign change, which always converges (checked against CCBlade's `residual_and_outputs`,
+2026-12-10). Then
+
+$$W^2 = \big(V(1+a)\big)^2 + \big(\Omega r(1-a')\big)^2, \qquad N' = \tfrac12\rho W^2 c\,c_n, \qquad T' = \tfrac12\rho W^2 c\,c_t$$
+
+and $T = B\!\int\! N'\,dr$, $Q = B\!\int\! T'\,r\,dr$ (`_ccblade_setup`, `CCBlade.solve`). $F$ is Prandtl's tip and hub
+loss (switched off by the Numerics: Source setting). *Out:* $N'_i$ (along the axis, thrust) and $T'_i$ (around it,
+torque) per unit span at each station; thrust $T$, torque $Q$. *Why:* the loads on the blade are what radiates the tones
+(loading noise); BEMT finds them by making the force each strip makes equal the momentum it gives the air passing
+through the disk.
+
+**Step 6 — the sound at each skin point (F1A).** *In:* the loads $N'_i$, $T'_i$, the stations, $\Omega$, $V$, $\rho$,
+$c_0$, the area of each section over its chord squared (Propeller tab; 0 leaves thickness noise out), and the observers
+of Step 2. *Computed:* each station of each blade becomes a compact source carrying its load times the strip width,
+turning at $\Omega$ and moving at $V$; it is sampled at $n_{src} = n_{rev}\,B\,n_t$ source times over $n_{rev} = 2$
+turns, $n_t = 64$ per blade passage (Numerics: Source; `f1a_source_elements_ccblade`, AcousticAnalogies). For each
+source time $\tau$ the sound reaches the observer at $t = \tau + r(\tau)/c_0$, and its pressure is Farassat's
+formulation 1A (Farassat, NASA/TM-2007-214853, 2007):
 
 $$p' = p'_T + p'_L, \qquad 4\pi\,p'_T(\mathbf{x},t) \;=\; \int_{f=0}\!\left[\frac{\rho_0(\dot U_n + U_{\dot n})}{r(1-M_r)^2} + \frac{\rho_0 U_n\big(r\dot M_r + c_0(M_r - M^2)\big)}{r^2(1-M_r)^3}\right]_{\mathrm{ret}}\!dS$$
 
 $$4\pi\,p'_L(\mathbf{x},t) \;=\; \int_{f=0}\!\left[\frac{\dot\ell_r}{c_0\,r(1-M_r)^2} + \frac{\ell_r - \ell_M}{r^2(1-M_r)^2} + \frac{\ell_r\big(r\dot M_r + c_0(M_r - M^2)\big)}{c_0\,r^2(1-M_r)^3}\right]_{\mathrm{ret}}\!dS$$
 
-($r$ the distance from the source to the observer, $M_r$ the source's Mach number towards the observer, $U_n$ the
-surface's normal velocity, all at the retarded time).
+($r$ the distance from source to observer, $M_r$ the source's Mach number toward the observer, $\ell_r$ the load on the
+air in the observer's direction, $U_n$ the surface's normal velocity, all at the emission time). The contributions of
+all sources are added on one reception window, exactly one blade passage long, with $n_t$ points (`combine`); the code
+stops if the window reaches outside the computed source span. *Out:* $p'(\mathbf{x}_{k\ell}, t)$ over one blade passage
+at each skin point. *Why:* F1A gives the sound a moving, loaded surface sends to a given point, with the blade's speed
+and the flight speed in it, so the pattern on the skin comes from the physics, not a fit; two turns of source time
+make sure every source that reaches the window has been computed.
 
-**Step 4 — amplitude and phase of each tone.** Over one blade passage $T = 1/f_1$, with the mean removed, the pressure is
-written as a sum of tones and each tone's amplitude and phase is read from the Fourier transform (`evaluate_propeller_source`):
+**Step 7 — amplitude and phase of each tone.** *In:* the $n$ samples of $p'$ at each skin point, starting at $t_0$.
+*Computed:* the mean is removed and the discrete Fourier transform taken; tone $H$ is bin $H+1$ (`_f1a_harmonics`):
 
-$$p'(t) \;=\; \sum_H A_H \cos(\omega_H t + \varphi_H), \qquad A_H = \frac{2\,|P_H|}{n}, \qquad \varphi_H = \arg P_H - \omega_H t_0$$
+$$A_H = \frac{2\,|P_H|}{n}, \qquad \varphi_H = \arg P_H - \omega_H t_0 \ \ (\text{wrapped to } (-\pi, \pi]), \qquad
+L_H = 20\log_{10}\!\frac{A_H}{\sqrt2\,p_{\mathrm{ref}}},\ \ p_{\mathrm{ref}} = 20\ \mu\mathrm{Pa}$$
 
-with $P_H$ the discrete Fourier coefficient at $f_H$ of the $n$ samples starting at $t_0$. The level is
-$L_H = 20\log_{10}\!\big(A_H/(\sqrt2\,p_{\mathrm{ref}})\big)$, $p_{\mathrm{ref}} = 20\ \mu\mathrm{Pa}$.
+*Out:* $A_H(k,\ell)$ and $\varphi_H(k,\ell)$ for every tone and skin point. *Why:* the cabin model takes each tone as an
+amplitude and a phase at every point; the phase matters because the pattern's shape along the skin decides which wall
+modes it drives, and subtracting $\omega_H t_0$ puts every point on the same time origin.
 
-**Chain.** `Aircraft inputs (XFOIL polars, dimensions) -> CCBlade (BEMT) -> AcousticAnalogies (F1A) -> free-field p at the 160 points`
+**Step 8 — scaling to NASA's Table 8 (only when "Scale to ANOPP Table 8 peaks" is on).** *In:* $A_H$ and the peak
+levels of CR-3813 Table 8 (or the file given). *Computed,* for the first five tones:
+
+$$s_H = \mathrm{clamp}\!\left(\frac{\max \hat p_{H,\mathrm{Table\,8}}}{\max_k A_H(k, \ell = 1)},\ 0.1,\ 10\right), \qquad A_H \leftarrow s_H\,A_H \ \text{at every point}$$
+
+(`apply_table8_calibration`; the line $\ell = 1$ is the one nearest the propeller; $\pm 20$ dB at most). *Out:* the
+scaled $A_H$; phases unchanged. *Why:* it makes the field match the peaks NASA measured for its 0.762 m test
+propeller; it is right for that propeller only. It is on unless a project turns it off, and the built-in project does
+not (2026-12-10: ISSUE-056).
+
+**Chain.** `Aircraft inputs (simple airfoil model, dimensions) -> CCBlade (BEMT) -> AcousticAnalogies (F1A) -> free-field p at the skin points` (XFOIL polars with the Viterna extension only in the Report 996 and Pereira validation cases)
 
 | Block (map id) | Inputs | Outputs |
 |----------------|--------|---------|
-| Aircraft inputs (`A_GEO`) | XFOIL section polars c_l, c_d (α, Re, M) with Viterna extension; blade chord, twist, thickness, hub and tip radius, blade count B; rpm, forward speed, air density and sound speed; propeller placement r_p, φ_p, z_p; the 160-point observer grid | One aircraft description for CCBlade and F1A (`polars.jl`, aircraft JSON) |
+| Aircraft inputs (`A_GEO`) | the airfoil model of Step 3 (XFOIL polars with the Viterna extension in the Report 996 and Pereira cases); blade chord, twist, thickness, hub and tip radius, blade count B; rpm, forward speed, air density and sound speed; propeller placement r_p, φ_p, z_p; the 160-point observer grid | One aircraft description for CCBlade and F1A (`polars.jl`, aircraft JSON) |
 | CCBlade BEMT (`A_LOADS`) | The aircraft description | Section normal and tangential loads along the blade; thrust T, torque Q, C_T, C_P |
 | AcousticAnalogies F1A (`X_F1A`) | Section loads and blade geometry, Ω, B, flight velocity, observer positions, sound speed, `thickness_over_chord` | Pressure time history p(t) at each observer; harmonic amplitude 2\|X\|/n and phase per harmonic |
 | Free field p (`X_FF`) | F1A amplitude and phase at the 160 points | Handed to Source select (blocking and the cabin chain) and to the checks below |
@@ -411,7 +516,7 @@ The grid cell area used by every later sum is $\Delta A = \Delta^2 = (\pi a/18)^
 | `BLK_P68` | `blocking.jl` against the printed F(γ) and ΔL on p. 68 | Blocking scales every skin pressure | within 0.06 dB (V-UNIT) | met |
 | `ISO_BLOCKING` | `apply_blocking` on all 160 points equals F(γ)·A; phases unchanged | Isolates the full grid from the cabin chain | ≤ 1e-12 relative | met 960/960 (2026-10-23) |
 | `E12_BLOCK` | Eq. (43) R1 on Table 8 against NASA's predicted blocked curve on ℓ = 1 | Checks blocking on the measured line before GEXT | within δ_dig + 0.5 = 3.41 dB | **not met** 29/31: two H3 aft points fail (4.3, 3.8 dB). No verdict since Phase 135f (R1, not the shipped R2). Phase 143 (2026-11-11): read from pixels, k = 11 is a reading error and k = 10 is NASA's drawn line, not explained by the documents (`phase143_e12_h3_aft.md`) |
-| `BLK_GAIN_MAP` | The blocked/free gain ΔL at every grid point, R1 and R2 | A rigid surface at most doubles the pressure | 0 ≤ ΔL ≤ 6.02 dB at every point | **not met** 1/2: R2 inside the bound; R1 reaches −49.3 dB where γ > 90° (Eq. 43 as printed) |
+| `BLK_GAIN_MAP` | The blocked/free gain ΔL at every grid point, R1 and R2 | A rigid surface at most doubles the pressure | 0 ≤ ΔL ≤ 6.02 dB at every point | No verdict (verification). Re-run 2026-12-10: both inside the bound, R1 0 to 5.996 dB and R2 0 to 4.057 dB, since R1 too is held at F ≥ 1 (Q95, 2026-11-02). The first record (2026-10-24, not met 1/2: R1 down to −49.3 dB past γ = 90°) was before that floor. |
 
 **Implementation notes and claims.**
 
@@ -976,7 +1081,7 @@ User-supplied for any aircraft run (working example diameter 2.64 m is not a fix
 
 **29b/29c (2026-10-22).** Aircraft JSON `cabin` (and 38f card keys) may give plain numbers or `{"value":v,"tag":…}`. Plain numbers that match a §2.10 NASA default are tagged `nasa_default`; others `assumed`. An aircraft run that still uses any test-article default warns once, sets `result.provenance.nasa_defaults`, and labels the printed-outputs header / GUI status (`uses NASA test-article defaults: …`; `NASA test article inputs used for: …, not the aircraft`). Fully specified example: `PAIN.jl/examples/aircraft_scale_hartzell_cabin_full.json`. Validation / `:e11` / `:synthetic` paths are bit-identical (no guard).
 
-**Phase 30 (2026-10-22) — parametric cabin blocks.** Selector `cabin_blocks=:parametric|:surrogate` (`:auto` → `:parametric` on `source=:aircraft`, `:surrogate` otherwise). `:parametric` uses App. D modes from the user geometry/skin/stringer/frame/floor (`structural_solver=:appd`), trim stacks from JSON when supplied (same `TrimStack`/`InsulationTable` objects as Phase III), and HF Eqs. (19)–(23) (`broadband_model=:eq19`: ᾱ from Eq. (24)/(78), average radiation loss factors Eqs. (84)–(85)); no η_r cap, no absorption curve, no `bb_j2_scale`. **Eq. 19–23 carries the open readings recorded as I-21** — the aircraft result is X-EXTRAP with the epistemic band of phase 31, not a prediction of accuracy. `:surrogate` keeps Table D-1 + absorption/`bb_j2_scale`. Test-article regression (no criterion): `scripts/run/parametric_regression.jl` → `docs/validation_reports/parametric_regression.md`.
+**Phase 30 (2026-10-22) — parametric cabin blocks.** Selector `cabin_blocks=:parametric|:surrogate` (`:auto` → `:parametric` on `source=:aircraft`, `:surrogate` otherwise). In the window it is "Modes and broadband from" on the Structure tab (renamed 2026-12-10). `:parametric` uses App. D modes from the user geometry/skin/stringer/frame/floor (`structural_solver=:appd`), trim stacks from JSON when supplied (same `TrimStack`/`InsulationTable` objects as Phase III), and HF Eqs. (19)–(23) (`broadband_model=:eq19`: ᾱ from Eq. (24)/(78), average radiation loss factors Eqs. (84)–(85)); no η_r cap, no absorption curve, no `bb_j2_scale`. **Eq. 19–23 carries the open readings recorded as I-21** — the aircraft result is X-EXTRAP with the epistemic band of phase 31, not a prediction of accuracy. `:surrogate` keeps Table D-1 + absorption/`bb_j2_scale`. Test-article regression (no criterion): `scripts/run/parametric_regression.jl` → `docs/validation_reports/parametric_regression.md`.
 
 **Phase 127 (2026-11-04) — inputs and run-path constants in the GUI.** Every input above is a Run-tab field, and so is
 every constant on the aircraft run path. That is 59 `PainSettings` fields: grid, F1A source, Eq. (43), CYL2D, the App. D
@@ -999,7 +1104,7 @@ reasons: `INPUTS_AND_SETTINGS.md`.
 
 **Phase 128 (2026-11-04) — the GUI default project.** The GUI opens on the generic twin turboprop of Cabin_Noise's
 default project (6 blades, 1181 rpm, 22.7 m cabin), values copied by hand. The inputs PAIN needs and Cabin_Noise lacks
-(blade shape, twist, a cylinder radius for a box cabin) are stated in `INPUTS_AND_SETTINGS.md`. The method is unchanged.
+(blade shape, twist, a cylinder radius for a box cabin) are stated in `INPUTS_AND_SETTINGS.md`. The method is unchanged. *Removed 2026-12-10 at the author's request; the window opens on the scale Hartzell project again.*
 
 **Phase 31 (2026-10-22) — epistemic uncertainty band.** Pre-registered before any run (`docs/specs/phase31_uncertainty.md`). OAT keep > 3 dB; MC N = 4000, seed 20261022, uniform primary + triangular; P5/P50/P95, never the mean. **31e `UNC_COVER` `:not_met`:** kept `freq_scale`, `eta_t`; uniform P5/P50/P95 H1 88.95/89.87/91.06 vs measured 90 (inside, margin +1.05 dB), H2 85.46/91.3/92.86 vs 80 (miss −5.46), H3 73.09/74.78/77.59 vs 65 (miss −8.09); nothing widened. **Aircraft band:** kept `eta_n_bare`; uniform H1 99.31/101.41/104.21, H2 58.47/59.07/59.94, H3 35.45/35.65/36.26; k = −2.09, B = 3; phase (i) spreads 2.45/3.7/2.08 dB — dominates H2 and H3, not H1; triangular narrower by ~0.2–0.6 dB on the edges. Runtimes ~784 s (test article) / ~727 s (aircraft). **31f:** test-article report points the Required statements at the aircraft band file; empty 1/3-octave cells print —. Code: `src/uncertainty.jl`; reports `uncertainty_budget_testarticle.md`, `uncertainty_aircraft_band.md`.
 

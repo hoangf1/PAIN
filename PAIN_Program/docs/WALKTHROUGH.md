@@ -41,8 +41,9 @@ The fuselage reflects the incoming sound, so the pressure on the skin is higher 
 free-field amplitude by F(γ) = 10^(0.3 − 0.000224 e^(0.08γ)), with γ the angle between the line from the propeller hub
 and the skin normal (CR-3813 p. 31). At normal incidence F = 2 (+6 dB); at γ = 90° F = 1. The right panel shows where
 this grid's 160 points fall on that curve: γ runs from 0.0° to 117.8° here, and
-64 of the 160 points sit past 90°, where the printed Eq. (43) keeps falling and so attenuates
-rather than reflects. The code applies the equation as printed, with no clamp at 90°; R2 alone is floored at F = 1.
+64 of the 160 points sit past 90°, where the printed Eq. (43) keeps falling below F = 1 and would
+lower the pressure rather than raise it. The code holds F at 1 there for both forms (CR-3813 p. 31, CR-172428 p. 68;
+decided 2026-11-02, Q95), so blocking never takes the pressure below the free field.
 
 ![Eq. (43) and the grid's incidence angles](figures/walkthrough/blocking_eq43.png)
 

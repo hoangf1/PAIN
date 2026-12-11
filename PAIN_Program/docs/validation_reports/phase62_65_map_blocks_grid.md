@@ -62,6 +62,8 @@ On 2026-10-23, 12 of the 30 blocks of the `total` map had no case. Each now has 
 | X_PAIN_IN | PAIN_INPUT_ECHO | met 5/5 | m_wall now from the printed App. E dimensions (review) |
 | A_CABIN | AC_CABIN_DEMO | met 1/1 | 91.6 dB(A), X-EXTRAP; IEC rows moved to the echo (review); see Q45 |
 
+*Note 2026-12-10:* since Q95 (2026-11-02) R1 is held at F ≥ 1 too, and a re-run puts both inside 0–6.02 dB (R1 0 to 5.996 dB, R2 0 to 4.057 dB). R2 is the default because it is the program NASA ran for CR-172428 (METHODOLOGY §3, Phase 144c), not because of this check.
+
 **CYL2D_WEYL diagnosis (post-hoc, 2026-10-24, after the result; criterion unchanged).** The App. C 5-point grid at NY = 10
 has h = 0.2a. In the near-circle limit (θ₀ = 2°) the k-th CYL2D mode against the k-th exact J′ zero is 0.98 at kh = 0.4,
 0.80 at kh = 2.4 and 0.73 at kh = 2.9; at NY = 20 mode 60 is 0.93 (kh = 1.5). Frequencies computed too low put extra modes

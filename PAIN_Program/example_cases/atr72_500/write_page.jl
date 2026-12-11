@@ -42,7 +42,7 @@ const SOURCES = [
     ("Brainscape flashcards (third party, low quality). Gives the fuselage outside width, 2.865 m.",
      "https://www.brainscape.com/flashcards/4648054/packs/6867476"),
     ("NASA CR-172428, Table 13 (PDF pp. 109–110). The structure card of a small turboprop fuselage 2.29 m across: not the ATR.", ""),
-    ("PAIN example aircraft_generic_twin_turboprop.json (in this repository). The HP_1650 blade and the sidewall trim: not the ATR's.", ""),
+    ("PAIN's former window project aircraft_generic_twin_turboprop.json (removed 2026-12-10; in the git history). The HP_1650 blade and the sidewall trim: not the ATR's.", ""),
     ("NASA CR-3813 (PAIN's theory manual). PAIN's default damping.", ""),
     ("ATR 72-600 Propellers type course, ATA 61 (training material, copy on Scribd). States 100 % NP = 1200 rpm, and 82 % NP for climb and cruise (100 % for takeoff and max continuous).",
      "https://www.scribd.com/document/810984971/Atr72-600-Propellers-Type-Course-Ata-61"),

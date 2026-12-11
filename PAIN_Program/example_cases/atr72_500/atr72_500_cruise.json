@@ -7,7 +7,7 @@
     "[3] RocketRoute, ATR 72-212 aircraft page, https://rocketroute.com/aircraft/atr-72-212 (third-party; read through a web search 2026-11-30): main cabin length 17.95 m.",
     "[4] Brainscape flashcards, https://www.brainscape.com/flashcards/4648054/packs/6867476 (low-quality third-party source; read through a web search 2026-11-30): fuselage outside width 2.865 m.",
     "[5] NASA CR-172428, Table 13 (PDF pp. 109-110): MRP card values of the small-body turboprop.",
-    "[6] PAIN example aircraft_generic_twin_turboprop.json: the HP_1650 blade and the sidewall trim.",
+    "[6] The HP_1650 blade and the sidewall trim of PAIN's former window project aircraft_generic_twin_turboprop.json (removed 2026-12-10; in the git history).",
     "[7] NASA CR-3813: PAIN's default damping (eta_n 0.05, C = 3).",
     "[8] ATR 72-600 Propellers type course, ATA 61 (training material, Scribd copy), https://www.scribd.com/document/810984971/Atr72-600-Propellers-Type-Course-Ata-61: 100 % NP = 1200 rpm; 82 % NP in climb and cruise, 100 % in takeoff and max continuous.",
     "[9] ATR 72 power plant training notes (PDFCoffee copy), https://pdfcoffee.com/atr72-power-plant-pdf-free.html: the same.",

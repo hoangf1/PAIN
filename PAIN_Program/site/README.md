@@ -34,9 +34,9 @@ as committed and builds nothing, so the online page is always the last committed
 |---|---|---|
 | Introduction (`index.html`) | Start here (what PAIN is, what this recreation is, how it is checked, where it stands); table of contents; the documents behind it | `site/content/introduction.md`; the counts from the case snapshot |
 | Getting started | Installation; first run; glossary; references; if something fails | `README.md` Steps 0–6 (the program window first, the tests and smoke checks as optional checks), the Julia prompt and "If something fails"; `docs/GLOSSARY.md` and `CASE_ID_GLOSSARY.md`; `references/SOURCES.md` (every report, with its official copy) |
-| User guide | Open the window; enter the inputs, stage by stage (a picture of each input tab and its inputs with unit, default and source); run and read the results (a picture of each page, the run-status box); the built-in project; the ATR 72-500 example; reading a validation case | `site/content/user_guide.md` (the steps); `docs/figures/gui/*.png` (the pictures, made by `PAIN.jl/scripts/run/capture_gui_guide.jl`); `docs/INPUTS_AND_SETTINGS.md` (each tab's rows of the inputs table, and the built-in project); `README.md` "The program window" (the pill table); `example_cases/atr72_500/results.json`; `docs/WALKTHROUGH.md` part 2 |
+| User guide | Open the window; enter the inputs, stage by stage (a picture of each input tab and its inputs with what each is, its unit, default and source); run and read the results (a picture of each page, the run-status box); the ATR 72-500 example; reading a validation case | `site/content/user_guide.md` (the steps); `docs/figures/gui/*.png` (the pictures, made by `PAIN.jl/scripts/run/capture_gui_guide.jl`); `docs/INPUTS_AND_SETTINGS.md` (each tab's rows of the inputs table: what it is, unit, default, source); `README.md` "The program window" (the pill table); `example_cases/atr72_500/results.json`; `docs/WALKTHROUGH.md` part 2 |
 | Methodology | The pipeline at a glance; stages 1–8, each with its flowchart, what it does, its key equation, its chain, its claim, its step-by-step equations with their sources, the run on NASA's test article where it shows that stage (grid, blocking, modes, Eq. 8), and the cases with a verdict on it (each a link to its card); what this does not claim | `docs/METHODOLOGY.md`, `docs/flowchart.md`, `docs/WALKTHROUGH.md` part 1, `CASE_RECORDS.md` chain spans |
-| Validation | What counts as proof; where it stands (with the coverage chart); against NASA's PAIN; against measurement; the tool, NASA's PAIN and the measurement side by side; why each case is not met; verdicts reached after a change; real aircraft without a verdict | the case snapshot and figures; `docs/validation_reports/three_way_comparison.csv`; `docs/VALIDATION.md` |
+| Validation | What counts as proof; where it stands (with the coverage chart of every case with a verdict); against NASA's PAIN and against measurement, each opening with the coverage chart of its own cases only (drawn by the build from the recorded snapshot); validation conclusion: the tool, NASA's PAIN and the measurement side by side; why each case is not met; verdicts reached after a change; real aircraft without a verdict | the case snapshot and figures; `docs/validation_reports/three_way_comparison.csv`; `docs/VALIDATION.md` |
 | Roadmap | Where it stands; next, and why; open questions; decided not to do, and why; history | `docs/ROADMAP.md` |
 
 The ATR 72-500 example's own page (`example_cases/atr72_500/index.html`) is copied to `out/examples/`, with a link
@@ -49,7 +49,7 @@ the three are put side by side with the gap between each pair. That table is rec
 `PAIN.jl/scripts/run/write_three_way.jl`; it gives no verdict of its own.
 
 **The window's pictures** on the user guide are taken by the window itself, offscreen, on the built-in project. Take
-them again when the window changes (it runs the project twice, about 15 minutes), then rebuild:
+them again when the window changes (it runs the project twice, a few minutes), then rebuild:
 
 ```
 julia --project=PAIN_Program/PAIN.jl PAIN_Program/PAIN.jl/scripts/run/capture_gui_guide.jl

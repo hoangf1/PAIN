@@ -44,6 +44,12 @@ end
     p = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov.png"); verdict_only=true)
     q = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_all.png"); verdict_only=false)
     @test filesize(p) > 0 && filesize(q) > filesize(p)              # every case draws more rows than the verdict cases
+    # 2026-12-10: one comparison only (the website's per-section charts): fewer rows than all; an unknown label is an error
+    m = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_meas.png"); verdict_only=true, compared_with="measurement")
+    @test 0 < filesize(m) < filesize(p)
+    @test_throws ErrorException PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_none.png"); compared_with="no such reference")
+    one = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_one.png"); ids=["R172428_ETAT2"])
+    @test 0 < filesize(one) < filesize(m)                            # one case: fewer rows than every measurement case
 end
 PAIN.load_plotting!()   # the next testset uses CairoMakie through PAIN (top level: next statement sees it)
 @testset "shading above the trim model's range" begin

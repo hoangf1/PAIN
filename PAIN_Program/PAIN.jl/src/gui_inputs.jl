@@ -8,9 +8,9 @@
 # project it was loaded from (a loaded value, with its provenance tag, is kept as it was), and a value equal to the code's
 # own default is not added. So the default project runs exactly as `run_pain_pipeline` does without the GUI.
 
-"""Path of the GUI's default project: the generic twin turboprop of Cabin_Noise's default project, values copied by
-hand (Phase 128; the two programs share no code or file). The scale Hartzell project stays in examples/."""
-gui_default_project_path() = normpath(joinpath(@__DIR__, "..", "examples", "aircraft_generic_twin_turboprop.json"))
+"""Path of the GUI's default project: the scale Hartzell project, a model of NASA's 0.762 m test propeller (estimated blade) on its test fuselage
+(author 2026-12-10, when the generic twin turboprop copied from Cabin_Noise was removed; it was the default from Phase 128)."""
+gui_default_project_path() = normpath(joinpath(@__DIR__, "..", "examples", "aircraft_scale_hartzell.json"))
 
 _F(key, group, label, unit, kind, path, default, tip; choices=String[], optional=false) =
     (; key=String(key), group=String(group), label=String(label), unit=String(unit), kind=kind,
@@ -28,6 +28,30 @@ const _APPD_LABELS = Dict(
     "Dp_stringers_Nm" => ("Card: D′ stringers", "N·m"), "Dp_frames_Nm" => ("Card: D′ frames", "N·m"),
     "t_floor_card_m" => ("Card: floor thickness", "m"), "m_floor_kg_m2" => ("Card: floor mass", "kg/m²"),
     "Dp_floor_beams_Nm" => ("Card: D′ floor beams", "N·m"), "Dp_floor_supports_Nm" => ("Card: D′ floor supports", "N·m"))
+
+# One short sentence per App. D structure input: what it is (2026-12-10, author: "max 1 sentence").
+const _APPD_TIPS = Dict(
+    "t_skin_m" => "Thickness of the fuselage skin.",
+    "t_floor_m" => "Thickness of the floor panel.",
+    "A_stringer_m2" => "Cross-section area of one stringer (the stiffeners along the fuselage).",
+    "d_stringer_m" => "Distance between stringers, around the fuselage.",
+    "I_stringer_m4" => "Bending stiffness of a stringer's cross-section (second moment of area).",
+    "A_frame_m2" => "Cross-section area of one frame (the rings around the fuselage).",
+    "ell_frame_m" => "Distance between frames, along the fuselage.",
+    "I_frame_m4" => "Bending stiffness of a frame's cross-section (second moment of area).",
+    "A_floor_beam_m2" => "Cross-section area of one floor beam.",
+    "I_floor_beam_m4" => "Bending stiffness of a floor beam's cross-section (second moment of area).",
+    "E_Pa" => "Stiffness of the structure's material (Young's modulus).",
+    "nu" => "Poisson's ratio of the structure's material.",
+    "rho_struc_kg_m3" => "Density of the structure's material.",
+    "t_shell_card_m" => "NASA's input form: the shell's equivalent thickness (give all eight card values or none).",
+    "m_shell_kg_m2" => "NASA's input form: the shell's mass per square metre with stiffeners.",
+    "Dp_stringers_Nm" => "NASA's input form: the stringers' bending stiffness spread over the shell.",
+    "Dp_frames_Nm" => "NASA's input form: the frames' bending stiffness spread over the shell.",
+    "t_floor_card_m" => "NASA's input form: the floor's equivalent thickness.",
+    "m_floor_kg_m2" => "NASA's input form: the floor's mass per square metre.",
+    "Dp_floor_beams_Nm" => "NASA's input form: the floor's lengthwise beams' stiffness spread over the floor.",
+    "Dp_floor_supports_Nm" => "NASA's input form: the floor's crosswise supports' stiffness spread over the floor.")
 
 _gstr(x) = x isa AbstractFloat ? repr(Float64(x)) : string(x)
 
@@ -48,127 +72,131 @@ or a list), :text, :elements (one trim element per line). The `PainSettings` fie
 function gui_input_specs()
     nd = NASA_DEFAULTS
     f = Any[
-        # Run
-        _F("blocking", "Run", "Blocking variant", "", :choice, ["run", "blocking"], "R2",
-           "Eq. 43 blocking: R2 = 0.8 × Eq. 43, at least 1 (CR-172428 §5.3.2); R1 = Eq. 43 itself"; choices=["R2", "R1"]),
+        # Run (2026-12-10: the blocking form moved to Numerics: Blocking and the mode source to Structure; author's
+        # request: neither is a choice a user makes for an aircraft run)
         _F("n_harmonics", "Run", "Harmonics", "", :int, ["run", "n_harmonics"], "5",
-           "Number of blade-passage harmonics H = 1…n."),
-        _F("cabin_blocks", "Run", "Cabin blocks", "", :choice, ["cabin", "cabin_blocks"], "auto",
-           "auto = parametric on the aircraft path (App. D modes, Eqs. 19–23 broadband); surrogate = Table D-1 path";
-           choices=["auto", "parametric", "surrogate"]),
+           "How many tones to compute: the blade-passing frequency and its multiples."),
         # Propeller
-        _F("num_blades", "Propeller", "Blades B", "", :int, ["propeller", "num_blades"], "6", "Number of blades."),
-        _F("rpm", "Propeller", "Shaft speed", "rpm", :float, ["propeller", "rpm"], "1181", "Propeller rpm; BPF = B·rpm/60."),
-        _F("tip_radius_m", "Propeller", "Tip radius", "m", :float, ["propeller", "tip_radius_m"], "1.7526", "Blade tip radius."),
-        _F("hub_radius_m", "Propeller", "Hub radius", "m", :float, ["propeller", "hub_radius_m"], "0.368", "Hub radius (BEMT hub loss)."),
+        _F("num_blades", "Propeller", "Blades B", "", :int, ["propeller", "num_blades"], "6", "Number of blades on the propeller."),
+        _F("rpm", "Propeller", "Shaft speed", "rpm", :float, ["propeller", "rpm"], "1181", "Propeller turns per minute."),
+        _F("tip_radius_m", "Propeller", "Tip radius", "m", :float, ["propeller", "tip_radius_m"], "1.7526", "Distance from the spin axis to the blade tip (half the diameter)."),
+        _F("hub_radius_m", "Propeller", "Hub radius", "m", :float, ["propeller", "hub_radius_m"], "0.368", "Distance from the spin axis to where the blade starts."),
         _F("pitch_offset_deg", "Propeller", "Pitch offset", "deg", :float, ["propeller", "pitch_offset_deg"], "0.0",
-           "Added to every section twist (blade pitch setting)."),
+           "Angle added to every station's twist, turning the whole blade to take a bigger or smaller bite of air."),
         _F("thickness_over_chord", "Propeller", "Thickness / chord", "", :float, ["propeller", "thickness_over_chord"], "0.0",
-           "Section t/c for the F1A thickness term (0 = loading only)."),
+           "Blade thickness over its width, for the thickness noise (0 leaves it out)."),
         _F("radii_m", "Propeller", "Station radii", "m", :list, ["propeller", "radii_m"], "",
-           "Blade station radii, hub to tip (comma-separated)."),
+           "Distances from the spin axis where the blade shape is given, hub to tip."),
         _F("chord_m", "Propeller", "Station chords", "m", :list, ["propeller", "chord_m"], "",
-           "Chord at each station (same count as the radii)."),
+           "Blade width, leading to trailing edge, at each station."),
         _F("twist_deg", "Propeller", "Station twist", "deg", :list, ["propeller", "twist_deg"], "",
-           "Twist at each station (same count as the radii)."),
+           "Angle of the blade section to the plane of rotation at each station."),
         _F("area_over_chord2", "Propeller", "Station area / chord²", "", :list, ["propeller", "area_over_chord2"], "",
-           "Per-station cross-section area / chord² for the thickness term; blank = t/c at every station."; optional=true),
+           "Blade section area over chord squared at each station, for the thickness noise."; optional=true),
         # Flight condition
         _F("forward_speed_mps", "Flight", "Flight speed", "m/s", :float, ["operating_point", "forward_speed_mps"], "20.0",
-           "Free-stream speed at the propeller (below the static guard it is replaced; Numerics: Source)."),
+           "Aircraft speed through the air."),
         _F("op_rho", "Flight", "Air density at the propeller", "kg/m³", :float, ["operating_point", "rho_kg_m3"], "1.225",
-           "Density for the BEMT loads and F1A."),
+           "Density of the outside air at altitude."),
         _F("op_c0", "Flight", "Sound speed at the propeller", "m/s", :float, ["operating_point", "c0_mps"], "340.0",
-           "Sound speed for F1A and the section Mach number."),
+           "Speed of sound in the outside air at altitude."),
         _F("mu_Pa_s", "Flight", "Air viscosity", "Pa·s", :float, ["operating_point", "mu_Pa_s"], _gstr(AIR_MU_PA_S),
-           "Dynamic viscosity for the section Reynolds number."),
+           "Viscosity of the outside air, for the blade sections' Reynolds number."),
         _F("anopp_table8_calibrate", "Flight", "Scale to ANOPP Table 8 peaks", "", :bool, ["anopp_table8_calibrate"], "true",
-           "Scale the free field so its ℓ = 1 peaks match CR-3813 Table 8 (the code's default when the project does not say)."),
+           "Scale the outside field to NASA's measured peaks for its test propeller (right for that propeller only)."),
         _F("anopp_table8_csv", "Flight", "Table 8 file", "", :text, ["anopp_table8_csv"], "",
-           "Peak levels to scale to; blank = data/cr3813/anopp_table8_spl_dB.csv."; optional=true),
+           "File of peak levels to scale to (blank = NASA's Table 8)."; optional=true),
         # Placement
         _F("r_p_m", "Placement", "Hub distance from axis r_p", "m", :float, ["cabin", "r_p_m"], _gstr(nd.r_p_m),
-           "Propeller hub to fuselage axis (User Manual: a + 0.457 m)."),
+           "Distance from the fuselage centreline to the propeller's spin axis."),
         _F("phi_p_deg", "Placement", "Hub azimuth φ_p", "deg", :float, ["cabin", "phi_p_deg"], _gstr(nd.phi_p_deg),
-           "Hub azimuth from the bottom centreline (90 = level with the axis)."),
+           "Angle around the fuselage from the bottom centreline to the hub (90° = level with the axis)."),
         _F("z_p_m", "Placement", "Propeller plane station z_p", "m", :float, ["cabin", "z_p_m"], _gstr(nd.z_p_m),
-           "Propeller plane from the forward end of the cabin."),
+           "Distance from the front of the cabin to the propeller's plane of rotation."),
         _F("rotation_direction", "Placement", "Rotation sense", "", :choice, ["cabin", "rotation_direction"], "1",
-           "User Manual card 36: +1 or −1."; choices=["1", "-1"]),
+           "Which way the propeller turns (+1 or −1, User Manual card 36)."; choices=["1", "-1"]),
         # Cabin
-        _F("L_m", "Cabin", "Structure length L", "m", :float, ["cabin", "L_m"], _gstr(test_article_length()), "Cylinder length."),
+        _F("L_m", "Cabin", "Structure length L", "m", :float, ["cabin", "L_m"], _gstr(test_article_length()), "Length of the fuselage barrel modelled as a cylinder."),
         _F("a_m", "Cabin", "Radius a", "m", :float, ["cabin", "a_m"], _gstr(nd.a_m), "Fuselage radius."),
         _F("theta0_deg", "Cabin", "Floor angle θ0", "deg", :text, ["cabin", "theta0_deg"], "auto",
-           "Floor angle from the bottom centreline; auto = the printed aircraft nearest in radius."),
+           "Angle from the bottom centreline to where the floor meets the wall (larger = higher floor)."),
         _F("L_c_m", "Cabin", "Cavity length L_c", "m", :float, ["cabin", "L_c_m"], "",
-           "Cabin cavity length; blank = L (card 9)."; optional=true),
+           "Length of the cabin's air space (blank = L)."; optional=true),
         _F("d_m", "Cabin", "Cavity offset d", "m", :float, ["cabin", "d_m"], _gstr(nd.d_m),
-           "Start of the structure from the start of the cavity (card 9)."),
+           "How far after the start of the cabin air space the structure starts."),
         _F("rho_kg_m3", "Cabin", "Air density ρ0", "kg/m³", :float, ["cabin", "rho_kg_m3"], _gstr(nd.rho_kg_m3),
            "Air density outside and inside unless set below."),
         _F("c0_mps", "Cabin", "Sound speed c0", "m/s", :float, ["cabin", "c0_mps"], _gstr(nd.c0_mps),
-           "Sound speed outside and inside unless set below."),
-        _F("rho_ext_kg_m3", "Cabin", "Outside density", "kg/m³", :float, ["cabin", "rho_ext_kg_m3"], "", "Blank = ρ0."; optional=true),
-        _F("c_ext_mps", "Cabin", "Outside sound speed", "m/s", :float, ["cabin", "c_ext_mps"], "", "Blank = c0."; optional=true),
-        _F("rho_int_kg_m3", "Cabin", "Cabin density", "kg/m³", :float, ["cabin", "rho_int_kg_m3"], "", "Blank = ρ0."; optional=true),
-        _F("c_int_mps", "Cabin", "Cabin sound speed", "m/s", :float, ["cabin", "c_int_mps"], "", "Blank = c0."; optional=true),
-        _F("NY", "Cabin", "CYL2D grid NY", "", :int, ["cabin", "NY"], string(nd.NY), "App. C finite-difference grid (card 7)."),
+           "Speed of sound outside and inside unless set below."),
+        _F("rho_ext_kg_m3", "Cabin", "Outside density", "kg/m³", :float, ["cabin", "rho_ext_kg_m3"], "", "Density of the air outside (blank = ρ0)."; optional=true),
+        _F("c_ext_mps", "Cabin", "Outside sound speed", "m/s", :float, ["cabin", "c_ext_mps"], "", "Speed of sound outside (blank = c0)."; optional=true),
+        _F("rho_int_kg_m3", "Cabin", "Cabin density", "kg/m³", :float, ["cabin", "rho_int_kg_m3"], "", "Density of the cabin air (blank = ρ0)."; optional=true),
+        _F("c_int_mps", "Cabin", "Cabin sound speed", "m/s", :float, ["cabin", "c_int_mps"], "", "Speed of sound in the cabin (blank = c0)."; optional=true),
+        _F("NY", "Cabin", "CYL2D grid NY", "", :int, ["cabin", "NY"], string(nd.NY), "Fineness of the cross-section grid for the cabin's acoustic modes (0 = NASA's rule)."),
         _F("q_max", "Cabin", "Axial cabin modes q_max", "", :int, ["cabin", "q_max"], "",
-           "Highest axial cabin mode; blank = automatic truncation."; optional=true),
+           "Most half-waves along the cabin for its acoustic modes (blank = automatic)."; optional=true),
         # Structure
+        _F("cabin_blocks", "Structure", "Modes and broadband from", "", :choice, ["cabin", "cabin_blocks"], "auto",
+           "Where the wall modes and broadband come from: auto or parametric = computed from this tab, surrogate = NASA's test article only.";
+           choices=["auto", "parametric", "surrogate"]),
         _F("structural_solver", "Structure", "Structural modes", "", :choice, ["cabin", "structural_solver"], "auto",
-           "auto = App. D on the parametric path; table_d1 = NASA's printed Table D-1; ritz = surrogate";
+           "Overrides the wall-mode source alone: appd = computed, table_d1 = NASA's test-article table, ritz = a Ritz estimate.";
            choices=["auto", "appd", "table_d1", "ritz"]),
         _F("m_wall_kg_m2", "Structure", "Wall mass per area", "kg/m²", :float, ["cabin", "m_wall_kg_m2"], "",
-           "Blank = smeared from the structure given here: skin + stringers + frames, or the card shell mass."; optional=true),
+           "Mass of one square metre of wall with its stiffeners (blank = worked out below)."; optional=true),
     ]
     for s in APPD_INPUT_SPECS
         lab, unit = _APPD_LABELS[s.name]
-        push!(f, _F(s.name, "Structure", lab, unit, :float, ["cabin", s.name], _gstr(s.nasa()), "App. D input (default: CR-3813 test article)."))
+        push!(f, _F(s.name, "Structure", lab, unit, :float, ["cabin", s.name], _gstr(s.nasa()), _APPD_TIPS[s.name]))
     end
     for s in APPD_DECK_SPECS
         lab, unit = _APPD_LABELS[s.name]
         push!(f, _F(s.name, "Structure", lab, unit, :float, ["cabin", s.name], "",
-                    "PAIN's own MRP card value (cards 10–15); give all eight to describe the structure as NASA's deck does."; optional=true))
+                    _APPD_TIPS[s.name]; optional=true))
     end
     append!(f, Any[
         # Damping & trim
         _F("eta_n_bare", "Damping and trim", "Cabin loss factor η_n (bare)", "", :float, ["cabin", "eta_n_bare"], _gstr(nd.η_n_bare),
-           "Acoustic loss factor of an untrimmed cabin."),
+           "How fast sound dies away in the cabin with no lining (loss factor)."),
         _F("C_struc", "Damping and trim", "Structural damping C (Eq. 80)", "", :float, ["cabin", "C_struc"], _gstr(nd.C_struc),
-           "η_r′ = C / f_r (CR-3813: C between 2 and 4)."),
+           "How fast the wall's vibration dies away; its loss factor is C over the mode frequency."),
         _F("trim", "Damping and trim", "Trim", "", :choice, ["cabin", "trim"], "auto",
-           "auto = bare on the aircraft path; phase3 = the CR-3813 Phase III treatment; stack = the layers below";
+           "The sidewall lining: bare, NASA's Phase III treatment, or the layers listed below.";
            choices=["auto", "bare", "phase3", "stack"]),
         _F("trim_insulation_table", "Damping and trim", "Stack: insulation table", "", :text, ["cabin", "trim_stack", "insulation_table"], "",
-           "Insulation property file (blank = PF-105, Fig. A-2)."; optional=true),
+           "File of the insulation blanket's properties (blank = PF-105 fibreglass)."; optional=true),
         _F("trim_sidewall", "Damping and trim", "Stack: sidewall elements", "", :elements, ["cabin", "trim_stack", "sidewall", "elements"],
            "insulation 0.0508\nlimp_mass 0.095 0.05",
-           "One per line, outside to inside: \"insulation <thickness m>\" or \"limp_mass <kg/m²> [η]\"."),
+           "Lining layers from the skin inward, one per line: insulation thickness or limp-mass sheet."),
         _F("trim_endplates", "Damping and trim", "Stack: end plate elements", "", :elements, ["cabin", "trim_stack", "endplates", "elements"], "",
-           "Same form; blank = one 13 mm insulation layer."; optional=true),
+           "Lining layers on the cabin's end walls (blank = 13 mm of insulation)."; optional=true),
         _F("trim_mech", "Damping and trim", "Stack: mechanical path", "", :bool, ["cabin", "trim_stack", "mechanical"], "false",
-           "Add the frame-to-trim mechanical path (Eqs. A.23–A.26)."),
-        _F("mech_m_t", "Damping and trim", "Mechanical: trim mass", "kg/m²", :float, ["cabin", "trim_stack", "mechanical", "m_t"], "0.1", ""),
-        _F("mech_h_t", "Damping and trim", "Mechanical: trim thickness", "m", :float, ["cabin", "trim_stack", "mechanical", "h_t"], "0.00079", ""),
-        _F("mech_c_t", "Damping and trim", "Mechanical: trim wave speed", "m/s", :float, ["cabin", "trim_stack", "mechanical", "c_t"], "3200.0", ""),
-        _F("mech_eta_t", "Damping and trim", "Mechanical: trim loss factor", "", :float, ["cabin", "trim_stack", "mechanical", "eta_t"], "0.05", ""),
-        _F("mech_N_points", "Damping and trim", "Mechanical: point mounts", "", :int, ["cabin", "trim_stack", "mechanical", "N_points"], "0", ""),
+           "Also carry sound from the frames into the trim panel through its mounts."),
+        _F("mech_m_t", "Damping and trim", "Mechanical: trim mass", "kg/m²", :float, ["cabin", "trim_stack", "mechanical", "m_t"], "0.1", "Mass of one square metre of the trim panel."),
+        _F("mech_h_t", "Damping and trim", "Mechanical: trim thickness", "m", :float, ["cabin", "trim_stack", "mechanical", "h_t"], "0.00079", "Thickness of the trim panel."),
+        _F("mech_c_t", "Damping and trim", "Mechanical: trim wave speed", "m/s", :float, ["cabin", "trim_stack", "mechanical", "c_t"], "3200.0", "Speed of waves in the trim panel's material."),
+        _F("mech_eta_t", "Damping and trim", "Mechanical: trim loss factor", "", :float, ["cabin", "trim_stack", "mechanical", "eta_t"], "0.05", "How fast the trim panel's vibration dies away (loss factor)."),
+        _F("mech_N_points", "Damping and trim", "Mechanical: point mounts", "", :int, ["cabin", "trim_stack", "mechanical", "N_points"], "0", "Number of point mounts holding the trim panel."),
         _F("mech_n_lines", "Damping and trim", "Mechanical: line mounts", "", :float, ["cabin", "trim_stack", "mechanical", "n_lines"], "0.0",
-           "Lines along the cabin length."),
+           "Number of mounting lines along the cabin."),
         # Bands (Phase 130: the broadband inputs are not GUI fields; GUI runs are tones only, see GUI_BROADBAND_SETTINGS)
         _F("allow_extrapolation", "Bands", "Extrapolate the insulation table", "", :bool, ["cabin", "allow_extrapolation"], "false",
-           "Continue the insulation properties beyond Fig. A-2."),
+           "Continue the insulation's properties below 100 Hz, where NASA did not measure them."),
         _F("bands_Hz", "Bands", "Band centres", "Hz", :list, ["bands_Hz"], "",
-           "1/3-octave centres to report (cards 3–6); blank = 63 Hz … 8 kHz."; optional=true),
+           "Centres of the 1/3-octave bands to report (blank = 63 Hz to 8 kHz)."; optional=true),
         _F("eta_r_band", "Bands", "η_r per band", "", :bandmap, ["eta_r_band"], "",
-           "Structural loss factor per band (cards 11–18), \"1000: 0.02, 1250: 0.03\" or one value per band centre above; blank = Eqs. 79–82."; optional=true),
+           "Measured wall loss factor per band, if any (blank = worked out)."; optional=true),
         _F("eta_n_band", "Bands", "η_n per band", "", :bandmap, ["eta_n_band"], "",
-           "Cabin loss factor per band, in the same form; blank = Eq. 77 or the bare value."; optional=true),
+           "Measured cabin loss factor per band, if any (blank = worked out)."; optional=true),
     ])
     base = PainSettings()
     for s in PAIN_SETTING_SPECS
         s.key in GUI_BROADBAND_SETTINGS && continue
+        if s.group == "Blocking" && !any(x -> x.key == "blocking", f)   # the form first, then its constants
+            push!(f, _F("blocking", "Numerics: Blocking", "Blocking form", "", :choice, ["run", "blocking"], "R2",
+                        "Form of the blocking rise: R2 (default) is NASA's fuselage form, at most +4.1 dB; R1 is Eq. 43 as printed, only to reproduce CR-3813's runs.";
+                        choices=["R2", "R1"]))
+        end
         v = getfield(base, s.key)
         push!(f, _F("settings." * String(s.key), "Numerics: " * s.group, s.label, s.unit, s.kind, ["settings", String(s.key)],
                     v isa Symbol ? String(v) : _gstr(v), s.tip; choices=s.choices))

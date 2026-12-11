@@ -1,6 +1,6 @@
 # Unit tests: src/gui_model.jl (Phase 64). The Observable layer behind the QML tabs; every figure the
 # tests make goes to UNIT_OUT (`figure_dir`), the Cabin-modes cache is the ignored gui/cache folder.
-# Runs use the scale Hartzell project (seconds); the GUI default (Phase 128) is a full-size turboprop (minutes).
+# Runs use the scale Hartzell project (seconds), the GUI default since 2026-12-10.
 const _HZ = joinpath(pkgdir(PAIN), "examples", "aircraft_scale_hartzell.json")
 @testset "formatting and card parsing" begin
     @test PAIN.validity_for_source(:aircraft) == "X-EXTRAP" && PAIN.validity_for_source(:e11) == "V-EXP"
@@ -16,36 +16,12 @@ fc=1000.0 Hz  no level"
     @test startswith(PAIN._format_sil(tones_only), "SIL: not given")
     full = Dict(500.0 => 60.0, 1000.0 => 56.0, 2000.0 => 52.0, 4000.0 => 48.0)
     @test PAIN._format_sil(full) == "SIL=54.0 dB"                             # (60 + 56 + 52 + 48) / 4, written out
-    obs = PAIN.make_gui_observables()   # the GUI default: Cabin_Noise's generic twin turboprop (Phase 128)
+    # 2026-12-10 (author: remove the Cabin_Noise-derived project): the window opens on the scale Hartzell project
+    obs = PAIN.make_gui_observables()
     vals = PAIN.gui_values(obs)
-    @test vals["num_blades"] == "6" && vals["rpm"] == "1183.33" && vals["tip_radius_m"] == "1.74994" && vals["z_p_m"] == "11.35"
-    @test vals["theta0_deg"] == "auto" && vals["anopp_table8_calibrate"] == "false" && obs["project_path"][] == ""
-    @test PAIN.gui_base(obs)["propeller"]["num_blades"] == 6 && obs["bpf_text"][] == "BPF = 118.33 Hz"
-    # HP_1650 geometry (39 stations from blade_form.csv) at helical tip Mach 0.85, from the field values themselves
-    @test length(split(vals["radii_m"], ",")) == 39 && length(split(vals["twist_deg"], ",")) == 39 && length(split(vals["area_over_chord2"], ",")) == 39
-    Vf, c0f, Rf, Ωf = parse(Float64, vals["forward_speed_mps"]), parse(Float64, vals["op_c0"]), parse(Float64, vals["tip_radius_m"]), 2π * parse(Float64, vals["rpm"]) / 60
-    @test isapprox(hypot(Vf, Ωf * Rf) / c0f, 0.85; atol=1e-4)
-    # Phase 133: the blade pitch makes CCBlade absorb the author's 2200 hp (1 hp = 745.69987 W) with forward thrust;
-    # the twist alone (pitch 0) windmills (thrust < 0, power < 0)
-    su = PAIN._ccblade_setup(PAIN.JSON3.read(PAIN.JSON3.write(PAIN.gui_base(obs))))
-    Tq = PAIN.CCBlade.thrusttorque(su.rotor, su.sections, su.outs)
-    @test vals["pitch_offset_deg"] == "15.98" && isapprox(Tq[2] * su.Ω, 2200 * 745.69987; rtol=1e-3) && Tq[1] > 0
-    # Phase 130: 290 KTAS at 25000 ft ISA (written out here: 1 kt = 1852/3600 m/s; T = 288.15 − 0.0065·7620, γR = 1.4·287.05287)
-    @test isapprox(Vf, 290 * 1852 / 3600; atol=0.02) && isapprox(c0f, sqrt(1.4 * 287.05287 * (288.15 - 0.0065 * 7620)); atol=0.01)
-    # Phase 130: structure = CR-172428 Table 13 small-body cards (as printed)
-    num(k) = parse(Float64, vals[k])
-    @test num.(["t_shell_card_m", "m_shell_kg_m2", "Dp_stringers_Nm", "Dp_frames_Nm"]) == [0.00193, 5.34, 1892.0, 43620.0]
-    @test num.(["t_floor_card_m", "m_floor_kg_m2", "Dp_floor_beams_Nm", "Dp_floor_supports_Nm"]) == [0.00191, 19.68, 1892.0, 43620.0]
-    # D' = E I / l from Table 13's own I and spacing (stringer 3.397e-9 m⁴ at 0.13 m, frame 1.988e-7 m⁴ at 0.33 m)
-    @test num("E_Pa") == 7.24e10 && isapprox(num("E_Pa") * 3.397e-9 / 0.13, num("Dp_stringers_Nm"); rtol=1e-3) &&
-          isapprox(num("E_Pa") * 1.988e-7 / 0.33, num("Dp_frames_Nm"); rtol=1e-3)
-    @test !haskey(vals, "settings.broadband") && !haskey(vals, "bb_alpha") && PAIN.gui_base(obs)["settings"]["broadband"] == false
-    # Q111 (2026-11-05): the converged grid, 40 × 19 with the plane at k = 20; every station on the 22.7 m cylinder
-    @test (vals["settings.grid_k_max"], vals["settings.grid_k_p"], vals["settings.grid_ell_max"]) == ("40", "20", "19")
-    gs = GridSpec(40, 19, 20); zs = [p.z for p in grid_points(FuselageGeometry(22.7, 1.32, 62.6), PropellerPlacement(4.1699, 90.0, 11.35), gs)]
-    @test 0 < minimum(zs) && maximum(zs) < 22.7 && isapprox(maximum(zs) - minimum(zs), 39 * π * 1.32 / 18; rtol=1e-12)
-    hz = PAIN.gui_values(PAIN.make_gui_observables(; default_project=_HZ))
-    @test hz["z_p_m"] == "0.662" && hz["rpm"] == "4000" && hz["num_blades"] == "3"
+    @test normpath(PAIN.gui_default_project_path()) == normpath(_HZ) && obs["project_path"][] == ""
+    @test vals["z_p_m"] == "0.662" && vals["rpm"] == "4000" && vals["num_blades"] == "3" && obs["bpf_text"][] == "BPF = 200.0 Hz"
+    @test !haskey(vals, "settings.broadband") && !haskey(vals, "bb_alpha")
     lines = split(PAIN._format_val_case_list(), '\n')
     @test length(lines) == length(PAIN.validation_map_case_order())
     @test all(length(split(l, '\t')) == 5 for l in lines)

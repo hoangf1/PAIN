@@ -420,7 +420,7 @@ struct Stage
     prose::Vector{Pair{String,Vector{String}}}   # METHODOLOGY heading => bold markers to keep
 end
 
-const PARTS = ["Validation chunk", "What it does", "Key equation", "Step", "Chain", "Claim"]   # "Step": the step-by-step equations (2026-12-10)
+const PARTS = ["Validation chunk", "What it does", "Knowns", "Key equation", "Step", "Chain", "Claim"]   # "Knowns": inputs, unknowns, outputs (2026-12-10)   # "Step": the step-by-step equations (2026-12-10)
 
 const STAGES = Stage[
     Stage("source", "Stage 1 — The free-field source",
@@ -703,13 +703,23 @@ function gui_fig(state, name, caption; small=false)
            "alt=\"$(esc(caption))\"><figcaption>$(esc(caption))</figcaption></figure>"
 end
 
-"""The rows of INPUTS_AND_SETTINGS.md's table of every input, by group (the first column dropped)."""
+"""The rows of INPUTS_AND_SETTINGS.md's table of every input, by group (the first column dropped). Warns when a row's
+"What it is" differs from the window's tooltip for that input, which it repeats."""
 function input_rows_by_group(inp)
+    tips = Dict(s.group * "|" * s.label => s.tip for s in PAIN.gui_input_specs())
+    for s in PAIN.PAIN_SETTING_SPECS
+        s.key in PAIN.GUI_BROADBAND_SETTINGS && (tips["Broadband (not a window field)|" * s.label] = s.tip)
+    end
     rows = Dict{String,Vector{String}}()
     for l in split(md_block(inp, "Every input and its source (2026-12-10)"), '\n')
         m = match(r"^\|\s*([^|]+?)\s*(\|.*)$", l)
         (m === nothing || m.captures[1] == "Group" || startswith(m.captures[1], "---")) && continue
-        push!(get!(rows, String(m.captures[1]), String[]), String(m.captures[2]))
+        g = String(m.captures[1])
+        cells = strip.(split(l, " | "))
+        tip = get(tips, g * "|" * cells[2], nothing)
+        (tip === nothing || replace(cells[3], "\\|" => "|") != tip) &&
+            @warn "INPUTS_AND_SETTINGS.md's explanation differs from the window's tooltip" g cells[2]
+        push!(get!(rows, g, String[]), String(m.captures[2]))
     end
     return rows
 end
@@ -720,7 +730,7 @@ function guide_step_extras(state, n, rows)
     for g in groups
         haskey(rows, g) || (@warn "no input rows for group" g; continue)
         pic = startswith(g, "Broadband") ? "" : gui_fig(state, "inputs_" * gui_slug(g), "The $(g) tab"; small=true)
-        tbl = "| Input | Unit | Default | Source of the default |\n|---|---|---|---|\n" * join(rows[g], "\n")
+        tbl = "| Input | What it is | Unit | Default | Source of the default |\n|---|---|---|---|---|\n" * join(rows[g], "\n")
         write(out, "<div class=\"gui-step\">", pic, "<div class=\"gui-table\">", render_md(state, tbl), "</div></div>")
     end
     for p in pics
@@ -763,10 +773,6 @@ function page_user_guide(state)
     end
     missing_groups = setdiff(keys(rows), used)
     isempty(missing_groups) || @warn "input groups not shown in the user guide" missing_groups
-    push!(secs, section("project", "The built-in project the window opens with",
-        render_md(state, md_block(inp, "Built-in project: a generic twin turboprop")) *
-        "<p>All the inputs in one table, the settings and what stays fixed: $(doc_link(state, "docs/INPUTS_AND_SETTINGS.md")).</p>",
-        lead="Where each of its values comes from."))
     push!(secs, section("atr", "Example: ATR 72-500 in cruise", atr_summary(state; full=true),
         lead="A real aircraft run end to end, with every input's source."))
     wt = read(joinpath(DOCS, "WALKTHROUGH.md"), String)
@@ -809,8 +815,12 @@ function render_stage(state, st::Stage, rec, method, wt)
         isempty(strip(part)) && continue
         write(prose, shape_claims(fix_refs(state, md2html(part))))
     end
-    diag = diagram_html(stage_diagram(st.chain, cases, rec),
-                        "generated from CASE_RECORDS.md — the chain spans the coverage chart reads")
+    # A ```mermaid block in the prose (the stage's knowns → steps → outputs) is drawn as a diagram; a stage with one
+    # does not get the whole-chain diagram, which showed every stage (author 2026-12-10)
+    prose_html = replace(String(take!(prose)), r"<pre><code class=\"language-mermaid\">(.*?)</code></pre>"s =>
+        s"<figure class=\"diagram\"><pre class=\"mermaid\">\1</pre><figcaption>knowns → steps → what is passed on</figcaption></figure>")
+    diag = occursin("class=\"mermaid\"", prose_html) ? "" :
+        diagram_html(stage_diagram(st.chain, cases, rec), "generated from CASE_RECORDS.md — the chain spans the coverage chart reads")
     evidence = if isempty(cases)
         """<p class="note">No case ending at this stage carries a verdict. The checks here compare with another method,
         an identity or a property of a printed table, so they are verification, not validation. The evidence for this
@@ -826,7 +836,7 @@ function render_stage(state, st::Stage, rec, method, wt)
     met = count(c -> rec[c[1]].verdict == "met", cases)
     score = isempty(cases) ? "" : """<p class="scoreline"><b>$(length(cases))</b> case$(length(cases) == 1 ? "" : "s") with a verdict ·
            <span class="ok">$(met) met</span> · <span class="miss">$(length(cases) - met) not met</span></p>"""
-    return section(st.id, st.title, diag * "<div class=\"prose\">$(String(take!(prose)))$(worked_example(state, st.id, wt))</div>" * evidence;
+    return section(st.id, st.title, diag * "<div class=\"prose\">$(prose_html)$(worked_example(state, st.id, wt))</div>" * evidence;
                    lead=esc(st.lead) * score)
 end
 
@@ -882,8 +892,22 @@ function three_way_html(state)
               <td class="num $(cls(tm, TOL_MEAS))">$(sg(tm))</td><td class="where where-$(where[1])">$(where[2])</td></tr>""")
         end
         k = length(rr)
+        # 2026-12-10 (author): say what the run covers, with its coverage strip and its case figure (all three series)
+        cid = String(r1["case"]); info = PAIN.CASE_INFO[cid]
+        strip_png = joinpath(state.outdir, "assets", "img", "chain_coverage_$(cid).png")
+        mkpath(dirname(strip_png)); PAIN.plot_coverage_chart(strip_png; verdict_only=false, ids=[cid])
+        fig = asset!(state, PAIN.validation_figure_path(cid))
+        rpms = unique(first(split(r["point"], " rpm")) for r in rr)
+        covers = """<p><b>What it covers.</b> The cabin half of the program, $(esc(PAIN.CHAIN_STAGES[info.span_from])) →
+          $(esc(PAIN.CHAIN_STAGES[info.span_to])): it starts from the outside pressure on the skin that NASA gave its
+          program and ends at the level of each tone in the cabin, for NASA's test article (a 1.83 m aluminium cylinder of
+          radius 0.508 m with a floor, CR-3813 App. E) at $(join(rpms, ", ")) rpm, $(k) points. The two runs differ only in
+          the trim panel's loss factor NASA gave PAIN.</p>
+          <figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_$(esc(cid)).png" alt="part of the program $(esc(cid)) covers"><figcaption>The part of the program this run covers.</figcaption></figure>
+          $(isempty(fig) ? "" : "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"the measured level, NASA's PAIN and this tool at each point\"><figcaption>The measured level, NASA's PAIN and this tool at each point (the case's recorded figure; its lower panel is the gap the case's own criterion judges).</figcaption></figure>")"""
         print(io, """
         <h3>$(esc(r1["title"]))</h3>
+        $(covers)
         <p class="dim">Data: $(esc(r1["source"])). Tool run: case $(case_chip_plain(r1["case"])), the code as it ships.</p>
         <p class="$(cal ? "flag" : "held")"><b>$(cal ? "Calibrated" : "Held out")</b> — $(esc(replace(r1["note"], r"^(calibrated|held out): " => "")))</p>
         <div class="scroll"><table class="threeway">
@@ -971,6 +995,14 @@ function page_validation(state, rec, method)
         cs = [c for c in verdict_cases(rec) if compared_with(c) == group]
         met = count(c -> rec[c].verdict == "met", cs)
         io = IOBuffer()
+        # 2026-12-10 (author): each section opens with the coverage chart of its own cases only, drawn from the
+        # recorded snapshot into the output folder
+        png = joinpath(state.outdir, "assets", "img", "chain_coverage_$(id).png")
+        mkpath(dirname(png))
+        PAIN.plot_coverage_chart(png; rec, verdict_only=true, compared_with=group)
+        print(io, "<figure class=\"case-fig wide\"><img loading=\"lazy\" src=\"assets/img/chain_coverage_$(id).png\" ",
+              "alt=\"coverage of the cases compared with $(esc(group))\"><figcaption>Coverage of the $(length(cs)) cases compared ",
+              "with $(esc(group)) only.</figcaption></figure>")
         for st in STAGES
             sub = [c for c in cs if site_stage_of(c) == st.id]
             isempty(sub) && continue
@@ -985,7 +1017,7 @@ function page_validation(state, rec, method)
             lead=esc(lead) * """<span class="scoreline"> <b>$(length(cs))</b> cases · <span class="ok">$(met) met</span> · <span class="miss">$(length(cs) - met) not met</span></span>"""))
     end
 
-    push!(secs, section("three-way", "The tool, NASA's PAIN and the measurement", three_way_html(state),
+    push!(secs, section("three-way", "Validation conclusion: the tool, NASA's PAIN and the measurement", three_way_html(state),
         lead="Is a miss the recreation's or PAIN's?"))
     push!(secs, section("misses", "Why each case is not met",
         render_md(state, md_block(vmd, "Why each case is not met"))))
@@ -1178,10 +1210,10 @@ ul.howto li{margin:.3rem 0}
 table.refs{display:table}
 .case-fig.wide img{max-width:100%}
 #content .gui-fig img{width:auto;max-width:100%}
-#content .gui-fig.small img{max-width:min(100%,520px)}
+#content .gui-fig.small img{max-width:min(100%,420px)}
 .gui-step{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start;margin:.75rem 0 1.25rem}
-.gui-step>.gui-fig{flex:0 1 520px;margin:0}
-.gui-step>.gui-table{flex:1 1 420px;min-width:0;overflow-x:auto}
+.gui-step>.gui-fig{flex:0 1 420px;margin:0}
+.gui-step>.gui-table{flex:1 1 460px;min-width:0;overflow-x:auto}
 .prose.wide{max-width:none}
 .foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
 .case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}
