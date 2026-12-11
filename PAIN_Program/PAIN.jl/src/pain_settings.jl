@@ -178,8 +178,8 @@ const PAIN_SETTING_SPECS = [
     (key=:block_floor, group="Blocking", label="Minimum F", unit="", kind=:float, choices=String[],
      tip="Lowest blocking factor allowed (1 = never below the free field)."),
     # CYL2D
-    (key=:cyl2d_n_modes, group="Cabin modes", label="CYL2D modes per parity", unit="", kind=:int, choices=String[],
-     tip="Cross-section acoustic modes found for each symmetry."),
+    (key=:cyl2d_n_modes, group="Cabin modes", label="CYL2D modes kept", unit="", kind=:int, choices=String[],
+     tip="How many cross-section acoustic modes are kept: the lowest, both symmetries together."),
     (key=:cyl2d_grid_rule, group="Cabin modes", label="CYL2D grid rule", unit="", kind=:choice, choices=["printed", "threshold"],
      tip="How the cross-section grid meets the curved wall (printed = NASA's rule)."),
     (key=:cyl2d_node_tol, group="Cabin modes", label="CYL2D node tolerance", unit="cell", kind=:float, choices=String[],

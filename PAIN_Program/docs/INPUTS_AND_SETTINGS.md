@@ -131,7 +131,7 @@ each validation case's inputs in its record (`CASE_RECORDS.md`, **Source**).
 | Numerics: Blocking | Eq. 43 constant c3 | Third constant of the blocking curve, per degree. | 1/deg | 0.08 | CR-3813 Eq. 43 |
 | Numerics: Blocking | R2 amplitude factor | Factor R2 multiplies the blocking rise by. | none | 0.8 | CR-172428 §5.3.2 |
 | Numerics: Blocking | Minimum F | Lowest blocking factor allowed (1 = never below the free field). | none | 1.0 | CR-172428 §5.3.2 (never below the free field; Q95) |
-| Numerics: Cabin modes | CYL2D modes per parity | Cross-section acoustic modes found for each symmetry. | count | 20 | this recreation's choice |
+| Numerics: Cabin modes | CYL2D modes kept | How many cross-section acoustic modes are kept: the lowest, both symmetries together. | count | 20 | this recreation's choice |
 | Numerics: Cabin modes | CYL2D grid rule | How the cross-section grid meets the curved wall (printed = NASA's rule). | choice | printed | CR-165869 pp. 60–62 (Phase 140) |
 | Numerics: Cabin modes | CYL2D node tolerance | For the threshold rule: how near the wall a node counts as on it. | cell | 0.4 | this recreation's choice: used only by the threshold rule |
 | Numerics: Cabin modes | CYL2D: extra NY tried | How many finer grids to try if the chosen one has no solution. | count | 10 | this recreation's choice (Q60) |
@@ -224,7 +224,7 @@ it is not converged there, so the built-in project uses 40 × 19 (COMPLETED_PHAS
 | Grid | k_max 16, ℓ_max 10, k_p 8, step 10° (ΔA = (a·step)²) — User Manual §3 |
 | Source | source times 64, source span 2 rev, static guard below 1 m/s → 20 m/s, Prandtl tip/hub loss on, default polar: lift slope 2π, α clamp 0.35 rad, c_d0 0.01, c_d2 0.15 |
 | Blocking | Eq. 43 constants 0.3, 0.000224, 0.08; R2 factor 0.8; minimum F 1 |
-| Cabin modes | CYL2D modes per parity 20, node tolerance 0.4, extra NY tried 10, 2-D mode speed 341 m/s |
+| Cabin modes | CYL2D modes kept 20 (both symmetries together; labelled "per parity" until 2026-12-10), node tolerance 0.4, extra NY tried 10, 2-D mode speed 341 m/s |
 | Structural modes | modes kept 32, App. D cutoff 2 × highest tone rounded up to 100 Hz, series start M 10 / n 12 / floor 5, convergence 1 % or 2 modes, cap 640 terms, terms kept per mode shell 5 / floor 3, floor cross terms off |
 | Coupling | q = 0 coupled off, η_n per mode on, η_n at band centre on, lowest η_n band 100 Hz, η_r over trimmed area on, per-band η_r is η_r′ off, floor sign +1, trim at band centre off, crossover band 0 (= Eq. 24), η_r cap 0 (= none), c_ω 0.232 |
 | Tones | tone model eq8 |

@@ -64,7 +64,7 @@ project file's `"settings"`.
 **Run** (under the inputs) runs the whole pipeline on the inputs on screen. On the built-in project it takes
 seconds; a full-size cabin takes minutes. The box at the top of the right panel says what you are
 looking at (READY, GENERATING, FRESH, or STALE once an input changes after the run); **Show log** opens the record of
-each stage. Below it are the cabin's dB(A) with a ±3.5 dB band (Phase 31's spread, not an accuracy), the speech interference level (given only when
+each stage. Below it are the cabin's dB(A) with a ±3.5 dB band (the spread the code attaches to an extrapolated result, not an accuracy), the speech interference level (given only when
 every octave from 500 to 4000 Hz has a level), the level of each tone and the 1/3-octave spectrum. The tag at the top
 right reads **X-EXTRAP** for a computed propeller: the run is outside what has been compared with data, so it is a
 prediction, not a validated level.
