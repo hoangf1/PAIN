@@ -226,10 +226,12 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
 <div class="prose"><p><strong>Steps.</strong> In the order a case runs them (each with what goes in, how it is computed, what comes out, and why).</p>
 <p><strong>Step 1 — run the chain.</strong> <em>In:</em> the case's printed or measured inputs. <em>Computed:</em> Stages 1 (or a printed free field) to 6 with the code as it ships, unless the case says otherwise and is then marked as not carrying a verdict. <em>Out:</em> <span class="math">\(L_k^{tool}\)</span>. <em>Why:</em> only a run of the shipped code on inputs that are printed or measured says something about the tool.</p>
 <p><strong>Step 2 — the difference at each compared point</strong> <span class="math">\(k\)</span>. <em>In:</em> <span class="math">\(L_k^{tool}\)</span>, <span class="math">\(L_k^{ref}\)</span>. <em>Computed,</em> in dB or in per cent as the case defines it:</p>
-<p><span class="math">\[\Delta_k \;=\; L_k^{\mathrm{tool}} - L_k^{\mathrm{ref}} \qquad \text{or} \qquad \Delta_k \;=\; 100\,\frac{X_k^{\mathrm{tool}} - X_k^{\mathrm{ref}}}{X_k^{\mathrm{ref}}}\]</span></p>
+<p><span class="math">\[\Delta_k \;=\; L_k^{\mathrm{tool}} - L_k^{\mathrm{ref}} \qquad \text{or} \qquad \Delta_k \;=\; 100\,\frac{X_k^{\mathrm{tool}} - X_k^{\mathrm{ref}}}{X_k^{\mathrm{ref}}} \tag{7.1}\]</span></p>
+<p><em>Source:</em> this recreation's scoring rule, the same for every case (<code>VALIDATION_GUIDELINE.md</code>).</p>
 <p><em>Out:</em> <span class="math">\(\Delta_k\)</span>. <em>Why:</em> each point is judged on its own, so a good average cannot hide a bad point.</p>
 <p><strong>Step 3 — the verdict.</strong> <em>In:</em> <span class="math">\(\Delta_k\)</span>, <span class="math">\(t\)</span>, <span class="math">\(n_{needed}\)</span>. <em>Computed:</em></p>
-<p><span class="math">\[n_{\mathrm{in}} \;=\; \#\{k : |\Delta_k| \le t\}, \qquad \text{met} \iff n_{\mathrm{in}} \ge n_{\mathrm{needed}}\]</span></p>
+<p><span class="math">\[n_{\mathrm{in}} \;=\; \#\{k : |\Delta_k| \le t\}, \qquad \text{met} \iff n_{\mathrm{in}} \ge n_{\mathrm{needed}} \tag{7.2}\]</span></p>
+<p><em>Source:</em> this recreation's verdict rule (<code>VALIDATION_GUIDELINE.md</code>); <span class="math">\(t\)</span> and <span class="math">\(n_{needed}\)</span> are each case's own, in <code>CASE_RECORDS.md</code>.</p>
 <p><em>Out:</em> met or not met. <em>Why:</em> the tolerance and the count were fixed and dated before the first run, so the result cannot be fitted to pass; a case compared with anything but a measurement or NASA's printout for NASA's inputs carries no verdict.</p>
 </div>
 

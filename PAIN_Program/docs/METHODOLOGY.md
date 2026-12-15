@@ -35,14 +35,16 @@ Each stage's section gives its knowns, what it solves for, what it passes on, an
 | 2. Skin grid and blocking (Eq. 43) | Lays out the skin points and raises the pressure there by how much the skin reflects it | The pressure on the skin, tone by tone | [§3](#3-stage-2-blocking-eq-43) |
 | 3. Cabin acoustic modes (CYL2D) | Finds how the cabin's air resonates: a finite-difference solve of the cross-section, then half-waves along the cabin | Each cabin mode's frequency, shape and normalisation; the cabin volume | [§4](#4-stage-3-cabin-acoustic-modes-cyl2d) |
 | 4. Wall vibration modes (App. D) | Finds how the stiffened shell and the floor vibrate (Rayleigh–Ritz) | Each wall mode's frequency, generalized mass and shape | [§5](#5-stage-4-structural-modes-mrp) |
-| 5. Lining and losses | What the sidewall lining passes and absorbs (App. A) and how fast each mode loses energy (Eqs. 77–83) | Loss factors of every cabin and wall mode; the lining's transmission | [§6.1](#61-trim-and-loss) |
-| 6. Coupling and sum (Eq. 8) | The force on each wall mode, how each wall mode drives each cabin mode, summed over every pair | The level of each tone in the cabin | [§6.2](#62-pain-main-coupling-eq-8-broadband) |
-| 7. Comparisons | How a validation case scores the whole chain against NASA's printout or a measurement (not a step of a run) | Met or not met | [§6.3](#63-end-to-end-comparisons) |
-| 8. dB(A) and speech interference | A-weighting and the overall level; the speech interference level | dB(A), SIL | [§7](#7-stage-6-metrics) |
+| 5. Lining and losses | What the sidewall lining passes and absorbs (App. A) and how fast each mode loses energy (Eqs. 77–83) | Loss factors of every cabin and wall mode; the lining's transmission | [§6.1](#61-stage-5-trim-and-loss) |
+| 6. Coupling and sum (Eq. 8) | The force on each wall mode, how each wall mode drives each cabin mode, summed over every pair | The level of each tone in the cabin | [§6.2](#62-stage-6-pain-main-coupling-eq-8-broadband) |
+| 7. Comparisons | How a validation case scores the whole chain against NASA's printout or a measurement (not a step of a run) | Met or not met | [§6.3](#63-stage-7-end-to-end-comparisons) |
+| 8. dB(A) and speech interference | A-weighting and the overall level; the speech interference level | dB(A), SIL | [§7](#7-stage-8-metrics) |
 
 The validation cases on NASA's test article start instead from NASA's measured outside pressure (CR-3813 Fig. E-11,
 extended over the skin), §2.2: a way to test Stages 2–6 against NASA's published results, not an input a user gives.
 The diagrams are in `flowchart.md`: §1 the run, §2 the NASA test-article path, §4 the shared cabin model.
+
+**How the equations are numbered and sourced.** Every displayed equation carries a number (s.n): s is the stage, n its place in that stage, so (2.4) is the fourth equation of Stage 2. Under each equation, or under a group that shares one, a *Source* line names where it comes from: a report and its own equation number (CR-3813 Eq. 43), a package and its function (CCBlade.jl's `viterna`), a standard, or *this recreation's rule* or *choice* when no source gives it. The reports' own numbers are named only in the Source lines, never used as the tag. Each stage ends with its references.
 
 **Methods and the packages that compute them.** Two methods of Stage 1 are computed by outside Julia packages; the
 method is named for what it computes, the package for the code that does it.
@@ -331,9 +333,11 @@ flowchart TB
 
 **Step 1 — the tones.** *In:* blades $B$ and rpm $N$ (Propeller tab). *Computed:*
 
-$$f_H \;=\; H\,\frac{B\,N}{60}, \qquad \omega_H = 2\pi f_H, \qquad \Omega = \frac{2\pi N}{60}, \qquad H = 1, 2, \ldots, n_H$$
+$$f_H \;=\; H\,\frac{B\,N}{60}, \qquad \omega_H = 2\pi f_H, \qquad \Omega = \frac{2\pi N}{60}, \qquad H = 1, 2, \ldots, n_H \tag{1.1}$$
 
-with $n_H$ the number of tones (Run tab). *Out:* $f_H$, $\Omega$. *Why:* a steadily turning propeller repeats its sound
+*Source:* the definition of the blade-passing frequency, $BN/60$, and its multiples.
+
+$n_H$ is the number of tones (Run tab). *Out:* $f_H$, $\Omega$. *Why:* a steadily turning propeller repeats its sound
 every blade passage, so its sound is a set of tones at these frequencies, and the cabin model works one tone at a time.
 
 **Step 2 — the listening points.** *In:* the skin points of Stage 2's grid (station $k$, line $\ell$, from the
@@ -360,24 +364,30 @@ depend on the section's lift and drag; how the polars are made is Stage 0.
 (Flight tab). *Computed* by CCBlade.jl at each station (Ning, *A simple solution method for the blade element momentum
 equations with guaranteed convergence*, Wind Energy 17, 2014), with the inflow angle $\phi$ as the one unknown:
 
-$$\alpha = \theta - \phi, \qquad c_n = c_l\cos\phi - c_d\sin\phi, \qquad c_t = c_l\sin\phi + c_d\cos\phi$$
+$$\alpha = \theta - \phi, \qquad c_n = c_l\cos\phi - c_d\sin\phi, \qquad c_t = c_l\sin\phi + c_d\cos\phi \tag{1.2}$$
 
 $$\sigma' = \frac{B\,c}{2\pi r}, \qquad F = \frac{2}{\pi}\cos^{-1} e^{-f_{tip}}\cdot\frac{2}{\pi}\cos^{-1} e^{-f_{hub}}, \qquad
-f_{tip} = \frac{B}{2}\,\frac{R - r}{r\,|\sin\phi|}, \quad f_{hub} = \frac{B}{2}\,\frac{r - R_{hub}}{R_{hub}\,|\sin\phi|}$$
+f_{tip} = \frac{B}{2}\,\frac{R - r}{r\,|\sin\phi|}, \quad f_{hub} = \frac{B}{2}\,\frac{r - R_{hub}}{R_{hub}\,|\sin\phi|} \tag{1.3}$$
 
-$$a = \frac{k}{1 - k},\ \ k = \frac{\sigma' c_n}{4F\sin^2\phi}; \qquad a' = \frac{k'}{1 + k'},\ \ k' = \frac{\sigma' c_t}{4F\sin\phi\cos\phi}$$
+$$a = \frac{k}{1 - k},\ \ k = \frac{\sigma' c_n}{4F\sin^2\phi}; \qquad a' = \frac{k'}{1 + k'},\ \ k' = \frac{\sigma' c_t}{4F\sin\phi\cos\phi} \tag{1.4}$$
 
-with $k$ replaced by Buhl's empirical form (times $F$) when $k < -2/3$ (heavy loading). $\phi$ is the root of
+*Source:* Ning (2014): the velocity triangle (1.2), the solidity and Prandtl's tip and hub loss (1.3) and the induction factors (1.4), as CCBlade.jl's `residual_and_outputs` computes them; Buhl (2005) for heavy loading.
 
-$$R(\phi) \;=\; \frac{\sin\phi}{1 + a} \;-\; \frac{V}{\Omega r}\,\frac{\cos\phi}{1 - a'} \;=\; 0,$$
+When $k < -2/3$ (heavy loading) $k$ is replaced by Buhl's empirical form (times $F$). $\phi$ is the root of
 
-that is, the angle for which $\tan\phi = V(1+a)/\big(\Omega r(1-a')\big)$ with the inductions that angle itself gives,
+$$R(\phi) \;=\; \frac{\sin\phi}{1 + a} \;-\; \frac{V}{\Omega r}\,\frac{\cos\phi}{1 - a'} \;=\; 0 \tag{1.5}$$
+
+*Source:* Ning (2014), the residual in the one unknown $\phi$; CCBlade.jl's `residual_and_outputs`.
+
+It is the angle for which $\tan\phi = V(1+a)/\big(\Omega r(1-a')\big)$ with the inductions that angle itself gives,
 found by bracketing a sign change, which always converges (checked against CCBlade.jl's `residual_and_outputs`).
 Then
 
-$$W^2 = \big(V(1+a)\big)^2 + \big(\Omega r(1-a')\big)^2, \qquad N' = \tfrac12\rho W^2 c\,c_n, \qquad T' = \tfrac12\rho W^2 c\,c_t$$
+$$W^2 = \big(V(1+a)\big)^2 + \big(\Omega r(1-a')\big)^2, \qquad N' = \tfrac12\rho W^2 c\,c_n, \qquad T' = \tfrac12\rho W^2 c\,c_t \tag{1.6}$$
 
-and $T = B\!\int\! N'\,dr$, $Q = B\!\int\! T'\,r\,dr$ (`_ccblade_setup`, `CCBlade.solve`). $F$ is Prandtl's tip and hub
+*Source:* Ning (2014): the relative speed and the loads per unit span; CCBlade.jl's `solve`.
+
+Summed over the blades, $T = B\!\int\! N'\,dr$, $Q = B\!\int\! T'\,r\,dr$ (`_ccblade_setup`, `CCBlade.solve`). $F$ is Prandtl's tip and hub
 loss (switched off by the Numerics: Source setting). *Out:* $N'_i$ (along the axis, thrust) and $T'_i$ (around it,
 torque) per unit span at each station; thrust $T$, torque $Q$. *Why:* the loads on the blade are what radiates the tones
 (loading noise); BEMT finds them by making the force each strip makes equal the momentum it gives the air passing
@@ -392,9 +402,11 @@ reads CCBlade.jl's rotor, sections and solved loads directly). For each
 source time $\tau$ the sound reaches the observer at $t = \tau + r(\tau)/c_0$, and its pressure is Farassat's
 formulation 1A (Farassat, NASA/TM-2007-214853, 2007):
 
-$$p' = p'_T + p'_L, \qquad 4\pi\,p'_T(\mathbf{x},t) \;=\; \int_{f=0}\!\left[\frac{\rho_0(\dot U_n + U_{\dot n})}{r(1-M_r)^2} + \frac{\rho_0 U_n\big(r\dot M_r + c_0(M_r - M^2)\big)}{r^2(1-M_r)^3}\right]_{\mathrm{ret}}\!dS$$
+$$p' = p'_T + p'_L, \qquad 4\pi\,p'_T(\mathbf{x},t) \;=\; \int_{f=0}\!\left[\frac{\rho_0(\dot U_n + U_{\dot n})}{r(1-M_r)^2} + \frac{\rho_0 U_n\big(r\dot M_r + c_0(M_r - M^2)\big)}{r^2(1-M_r)^3}\right]_{\mathrm{ret}}\!dS \tag{1.7}$$
 
-$$4\pi\,p'_L(\mathbf{x},t) \;=\; \int_{f=0}\!\left[\frac{\dot\ell_r}{c_0\,r(1-M_r)^2} + \frac{\ell_r - \ell_M}{r^2(1-M_r)^2} + \frac{\ell_r\big(r\dot M_r + c_0(M_r - M^2)\big)}{c_0\,r^2(1-M_r)^3}\right]_{\mathrm{ret}}\!dS$$
+$$4\pi\,p'_L(\mathbf{x},t) \;=\; \int_{f=0}\!\left[\frac{\dot\ell_r}{c_0\,r(1-M_r)^2} + \frac{\ell_r - \ell_M}{r^2(1-M_r)^2} + \frac{\ell_r\big(r\dot M_r + c_0(M_r - M^2)\big)}{c_0\,r^2(1-M_r)^3}\right]_{\mathrm{ret}}\!dS \tag{1.8}$$
+
+*Source:* Farassat (2007), formulation 1A: the thickness term (1.7) and the loading term (1.8); computed by AcousticAnalogies.jl for compact sources, one per blade station.
 
 ($r$ the distance from source to observer, $M_r$ the source's Mach number toward the observer, $\ell_r$ the load on the
 air in the observer's direction, $U_n$ the surface's normal velocity, all at the emission time). The contributions of
@@ -408,7 +420,9 @@ make sure every source that reaches the window has been computed.
 *Computed:* the mean is removed and the discrete Fourier transform taken; tone $H$ is bin $H+1$ (`_f1a_harmonics`):
 
 $$A_H = \frac{2\,|P_H|}{n}, \qquad \varphi_H = \arg P_H - \omega_H t_0 \ \ (\text{wrapped to } (-\pi, \pi]), \qquad
-L_H = 20\log_{10}\!\frac{A_H}{\sqrt2\,p_{\mathrm{ref}}},\ \ p_{\mathrm{ref}} = 20\ \mu\mathrm{Pa}$$
+L_H = 20\log_{10}\!\frac{A_H}{\sqrt2\,p_{\mathrm{ref}}},\ \ p_{\mathrm{ref}} = 20\ \mu\mathrm{Pa} \tag{1.9}$$
+
+*Source:* this recreation's rule: the discrete Fourier transform of one blade passage (`_f1a_harmonics`); the level is the r.m.s. pressure re 20 µPa, the standard reference in air.
 
 *Out:* $A_H(k,\ell)$ and $\varphi_H(k,\ell)$ for every tone and skin point. *Why:* the cabin model takes each tone as an
 amplitude and a phase at every point; the phase matters because the pattern's shape along the skin decides which wall
@@ -417,12 +431,24 @@ modes it drives, and subtracting $\omega_H t_0$ puts every point on the same tim
 **Step 8 — scaling to NASA's Table 8 (only when "Scale to ANOPP Table 8 peaks" is on).** *In:* $A_H$ and the peak
 levels of CR-3813 Table 8 (or the file given). *Computed,* for the first five tones:
 
-$$s_H = \mathrm{clamp}\!\left(\frac{\max \hat p_{H,\mathrm{Table\,8}}}{\max_k A_H(k, \ell = 1)},\ 0.1,\ 10\right), \qquad A_H \leftarrow s_H\,A_H \ \text{at every point}$$
+$$s_H = \mathrm{clamp}\!\left(\frac{\max \hat p_{H,\mathrm{Table\,8}}}{\max_k A_H(k, \ell = 1)},\ 0.1,\ 10\right), \qquad A_H \leftarrow s_H\,A_H \ \text{at every point} \tag{1.10}$$
+
+*Source:* the peak levels of CR-3813 Table 8; the ratio and its limits, 0.1 to 10, are this recreation's rule.
 
 (`apply_table8_calibration`; the line $\ell = 1$ is the one nearest the propeller; $\pm 20$ dB at most). *Out:* the
 scaled $A_H$; phases unchanged. *Why:* it makes the field match the peaks NASA measured for its 0.762 m test
 propeller; it is right for that propeller only. It is on unless a project turns it off, and the built-in project does
-not (2026-12-10: ISSUE-056).
+not.
+
+**References.**
+- Ning, A., *A simple solution method for the blade element momentum equations with guaranteed convergence*, Wind
+  Energy 17, 2014, pp. 1327–1345 (the method of CCBlade.jl).
+- Buhl, M. L., *A new empirical relationship between thrust coefficient and induction factor for the turbulent
+  windmill state*, NREL/TP-500-36834, 2005.
+- Farassat, F., *Derivation of formulations 1 and 1A of Farassat*, NASA/TM-2007-214853, 2007.
+- CCBlade.jl, github.com/byuflowlab/CCBlade.jl (`residual_and_outputs`, `solve`); AcousticAnalogies.jl,
+  github.com/OpenMDAO/AcousticAnalogies.jl (`f1a_source_elements_ccblade`).
+- Pope, Wilby, Wilby, *Propeller aircraft interior noise model*, NASA CR-3813, 1984 (Table 8).
 
 **Chain.** `Stage 0 polars + aircraft inputs -> BEMT (CCBlade.jl) -> F1A (AcousticAnalogies.jl) -> free-field p at the skin points`
 
@@ -644,24 +670,27 @@ flowchart TB
 $k = 1\ldots k_{max}$ and line $\ell = 1\ldots\ell_{max}$, with the step $\Delta$ in radians (π/18 for 10°; User
 Manual pp. 8–9; `grid_points`, `geometry.jl`):
 
-$$\alpha_\ell = (\ell - 1)\Delta, \qquad x_1 = (r_p - a) + a(1 - \cos\alpha_\ell), \qquad x_2 = -s\,a\sin\alpha_\ell, \qquad x_3 = a\Delta\,(k_p - k)$$
+$$\alpha_\ell = (\ell - 1)\Delta, \qquad x_1 = (r_p - a) + a(1 - \cos\alpha_\ell), \qquad x_2 = -s\,a\sin\alpha_\ell, \qquad x_3 = a\Delta\,(k_p - k) \tag{2.1}$$
 
-$$\theta_\ell = \varphi_p + s\,\alpha_\ell, \qquad z_k = z_p - x_3, \qquad \Delta A = (a\Delta)^2$$
+$$\theta_\ell = \varphi_p + s\,\alpha_\ell, \qquad z_k = z_p - x_3, \qquad \Delta A = (a\Delta)^2 \tag{2.2}$$
 
-($x_3$ along the fuselage, positive ahead of the propeller plane; $x_1$, $x_2$ in the plane, from the hub; $\theta$ from
-the bottom centreline; $z$ from the front of the cabin). Line $\ell = 1$ faces the hub; the lines run around the side
+*Source:* User Manual (CR-172425) pp. 8–9 and Fig. 3: the grid and its spacing; `grid_points`, `geometry.jl`.
+
+Here $x_3$ is along the fuselage, positive ahead of the propeller plane; $x_1$, $x_2$ in the plane, from the hub; $\theta$ from
+the bottom centreline; $z$ from the front of the cabin. Line $\ell = 1$ faces the hub; the lines run around the side
 nearest the propeller in the direction of rotation. A run warns when stations fall off the cylinder ($z < 0$ or
 $z > L$). *Out:* the points and $\Delta A$. *Why:* PAIN samples the outside pressure on a patch of skin near the
 propeller, where it is strongest; the spacing is the same along and around ($a\Delta$), so every point stands for an
-equal square of skin and the force on a mode is a plain sum (Stage 6). The patch does not grow with the cabin
-(ISSUE-053).
+equal square of skin and the force on a mode is a plain sum (Stage 6). The patch does not grow with the cabin.
 
 **Step 2 — the incidence angle.** *In:* each point's $\theta_\ell$, $z_k$ and the hub position. *Computed* with the
 fuselage axis along $z$, the hub at $(r_p\cos\varphi_p,\ r_p\sin\varphi_p,\ z_p)$ and the point at
 $(a\cos\theta,\ a\sin\theta,\ z)$, whose outward normal is $\hat{\mathbf n} = (\cos\theta, \sin\theta, 0)$
 (CR-3813 §3.4, Fig. 2; `incidence_angle_deg`):
 
-$$\cos\gamma \;=\; \hat{\mathbf n}\cdot\frac{\mathbf x_{hub} - \mathbf x_{point}}{|\mathbf x_{hub} - \mathbf x_{point}|}, \qquad \gamma = 0 \text{ when the sound meets the skin head-on}$$
+$$\cos\gamma \;=\; \hat{\mathbf n}\cdot\frac{\mathbf x_{hub} - \mathbf x_{point}}{|\mathbf x_{hub} - \mathbf x_{point}|}, \qquad \gamma = 0 \text{ when the sound meets the skin head-on} \tag{2.3}$$
+
+*Source:* CR-3813 §3.4 and Fig. 2 (the incidence angle); `incidence_angle_deg`.
 
 *Out:* $\gamma_{k\ell}$ in degrees. *Why:* how much a wall raises the pressure depends on the angle the sound arrives
 at: head-on it doubles, grazing it does nothing.
@@ -670,7 +699,9 @@ at: head-on it doubles, grazing it does nothing.
 CR-172428 §5.3.2; `blocking_factor`, `blocking.jl`):
 
 $$F(\gamma) \;=\; 10^{\,c_1 - c_2\,e^{c_3\gamma}} = 10^{\,0.3 - 0.000224\,e^{0.08\gamma}}, \qquad
-F_{R1} = \max(F_{min},\, F), \qquad F_{R2} = \max(F_{min},\, 0.8\,F), \qquad F_{min} = 1$$
+F_{R1} = \max(F_{min},\, F), \qquad F_{R2} = \max(F_{min},\, 0.8\,F), \qquad F_{min} = 1 \tag{2.4}$$
+
+*Source:* CR-3813 Eq. 43, p. 31 (R1); CR-172428 §5.3.2 (R2, the factor 0.8). The floor $F_{min} = 1$ is this recreation's reading of CR-3813 p. 31 and CR-172428 p. 68, which describe the curve as a rise that falls to nothing at 90°; `blocking_factor`, `blocking.jl`.
 
 *Out:* $F_{k\ell}$ ($F = 2$, +6 dB, head-on for R1; 1.6, +4.1 dB, for R2). *Why:* Eq. (43) is NASA's fit to the measured
 rise on a rigid surface beside a propeller (CR-159668 Fig. 21); R2 lowers it because a fuselage scatters less than a
@@ -679,10 +710,20 @@ flat wall (CR-172428 §5.3.2); the floor keeps the skin from lowering the pressu
 **Step 4 — the blocked field.** *In:* $A_H$, $\varphi_H$ from Stage 1 and $F$. *Computed* (`apply_blocking`,
 `blocked_amplitude`):
 
-$$A^{bl}_H(k,\ell) \;=\; F_{k\ell}\,A_H(k,\ell), \qquad \varphi^{bl}_H(k,\ell) = \varphi_H(k,\ell)$$
+$$A^{bl}_H(k,\ell) \;=\; F_{k\ell}\,A_H(k,\ell), \qquad \varphi^{bl}_H(k,\ell) = \varphi_H(k,\ell) \tag{2.5}$$
+
+*Source:* CR-3813 p. 31: Eq. 43 is a ratio of amplitudes, so it multiplies the free-field amplitude; leaving the phase as it is follows from that (CR-3813 gives no phase change); `apply_blocking`.
 
 *Out:* the pressure on the skin, tone by tone. *Why:* this, not the free field, is what pushes on the wall; the phase is
 kept because blocking changes the size of the pressure, not its timing.
+
+**References.**
+- Pope, Wilby, Wilby, *Propeller aircraft interior noise model*, NASA CR-3813, 1984 (§3.4, Eq. 43).
+- Pope, *Propeller aircraft interior noise model utilization study and validation*, NASA CR-172428, 1984 (§5.3.2, p. 68).
+- Wilby, Pope, *Propeller aircraft interior noise model: user's manual for computer program*, NASA CR-172425, 1985
+  (the grid, pp. 8–9 and Fig. 3).
+- Magliozzi, Brooks, *Advanced turbo-prop airplane interior noise reduction: source definition*, NASA CR-159668,
+  1979 (the measurements Eq. 43 was fitted to, Fig. 21).
 
 **Chain.** `160-point free field + γ -> Blocking Eq. 43 -> Blocked pressures -> PAIN main`
 
@@ -765,7 +806,9 @@ flowchart TB
 **Step 1 — the cross-section grid.** *In:* $\theta_0$, $NY$ and the grid rule. *Computed* on a cabin of unit radius,
 centre at the origin, the floor on the line $y = -\cos\theta_0$ (`_build_grid`, `cyl2d.jl`):
 
-$$h = \frac{1 + \cos\theta_0}{NY}, \qquad \text{node }(m, n) \text{ at } (x, y) = (m h,\ -\cos\theta_0 + n h), \quad m \ge 0$$
+$$h = \frac{1 + \cos\theta_0}{NY}, \qquad \text{node }(m, n) \text{ at } (x, y) = (m h,\ -\cos\theta_0 + n h), \quad m \ge 0 \tag{3.1}$$
+
+*Source:* CR-165869 pp. 60–62: the grid, its rule for $NY$ and its boundary points; `_build_grid`, `cyl2d.jl`.
 
 With $NY = 0$ the printed rule gives $NY = \lfloor 7(1 + \cos\theta_0)\rfloor$ (10 at 56.6°). A node is in the cabin when
 it lies inside the circle, and on each row and column the nearer to the wall of the last point inside and the first
@@ -777,9 +820,11 @@ them for any cabin by scaling the frequencies with $1/a$.
 **Step 2 — the eigenproblem.** *In:* the nodes. *Computed* for each symmetry separately (CR-3813 App. C;
 `_solve_parity`): at every cabin node the five-point form of the Helmholtz equation,
 
-$$\frac{P_E + P_W + P_N + P_S - 4P_C}{h^2} + k^2 P_C = 0 \qquad (\text{Eq. C.1})$$
+$$\frac{P_E + P_W + P_N + P_S - 4P_C}{h^2} + k^2 P_C = 0 \tag{3.2}$$
 
-and at every boundary node a zero pressure gradient along the wall's normal (rigid wall, Eq. C.2), written with the
+*Source:* CR-3813 App. C, Eq. C.1 (the Helmholtz equation in five-point form); the wall condition and the elimination are Eqs. C.2–C.6.
+
+At every boundary node the program sets a zero pressure gradient along the wall's normal (rigid wall, Eq. C.2), written with the
 points just outside; two more equations set the gradient along the wall to zero at the boundary points nearest
 $\theta = \pi/4$ and $3\pi/4$, so there are as many equations as unknowns. The outside points are eliminated,
 $P_E = -B_E^{-1}B_I\,P_I$ (Eqs. C.3–C.6), leaving an eigenproblem for the inside pressures $P_I$ with eigenvalue
@@ -791,10 +836,11 @@ mode is a pressure pattern that satisfies the wave equation in the air and pushe
 frequency and the lowest $n_{modes}$ kept; each shape is scaled so its largest value is +1 (`cyl2d_modes`):
 
 $$f_i = \frac{c_{2D}}{2\pi}\,\frac{\sqrt{\lambda_i}}{h}\ \ (\text{unit radius}), \qquad \Phi_{G,i} = h^2\sum_j C_j\,P_{i,j}^2, \qquad
-\varepsilon_i = \frac{\pi - \theta_0 + \cos\theta_0\sin\theta_0}{\Phi_{G,i}}$$
+\varepsilon_i = \frac{\pi - \theta_0 + \cos\theta_0\sin\theta_0}{\Phi_{G,i}} \tag{3.3}$$
 
-with $C_j = 1$ on boundary and centre-line nodes and 2 inside (Eq. C.10; the half grid counts twice), and $\varepsilon_i$
-of Eq. (C.11), the cross-section area over the mean square of the shape. The shape's values on the wall (by angle
+*Source:* CR-3813 App. C: the frequency from the eigenvalue $\lambda = (kh)^2$, $\Phi_G$ by Eq. C.10 and $\varepsilon$ by Eq. C.11; `cyl2d_modes`.
+
+Here $C_j = 1$ on boundary and centre-line nodes and 2 inside (the half grid counts twice), and $\varepsilon_i$ is the cross-section area over the mean square of the shape. The shape's values on the wall (by angle
 $\theta$, mirrored to the other side by symmetry) and on the floor (by position $x$) are kept for the coupling.
 *Out:* $f_i$, $\varepsilon_i$, $\phi_i(\theta)$, $\phi_i(x)$. *Why:* the coupling (Stage 6) needs each mode's values
 where it touches the wall and the floor, and $\varepsilon$ makes modes of different shapes comparable.
@@ -804,14 +850,23 @@ $\omega_{max}$. *Computed* for $q = 0, 1, \ldots, q_{max}$ half-waves along the 
 `cabin_modes_3d`, `cabin_frequency_3d`, `cabin_eps_3d`):
 
 $$\phi_n = \phi_i\cos\frac{q\pi z}{L_c}, \qquad f_n \;=\; \sqrt{\Big(\frac{c_{2D}}{2\pi}\Big)^{2}\frac{\lambda_i}{h^2 a^{2}} \;+\; \Big(\frac{q\,c_0}{2L_c}\Big)^{2}}, \qquad
-\varepsilon_n = \begin{cases}\varepsilon_i & q = 0\\ 2\varepsilon_i & q > 0\end{cases}$$
+\varepsilon_n = \begin{cases}\varepsilon_i & q = 0\\ 2\varepsilon_i & q > 0\end{cases} \tag{3.4}$$
 
-$$q_{max} = \Big\lceil \frac{2\,\omega_{max} L_c}{\pi c_0} \Big\rceil \ (\text{unless set on the Cabin tab}), \qquad V = a^2 L_c\big(\pi - \theta_0 + \cos\theta_0\sin\theta_0\big)$$
+*Source:* CR-3813 App. C, Eqs. C.7, C.9 and C.12; `cabin_modes_3d`, `cabin_frequency_3d`, `cabin_eps_3d`.
+
+$$q_{max} = \Big\lceil \frac{2\,\omega_{max} L_c}{\pi c_0} \Big\rceil \ (\text{unless set on the Cabin tab}), \qquad V = a^2 L_c\big(\pi - \theta_0 + \cos\theta_0\sin\theta_0\big) \tag{3.5}$$
+
+*Source:* this recreation's choice for $q_{max}$ (CR-3813 states none); $V$ is the volume of the cylinder above the floor.
 
 *Out:* every cabin mode $n = (q, i)$ with $f_n$, $\varepsilon_n$ and its shape; $V$. *Why:* a real cabin also resonates
 along its length; the cross-section part keeps CYL2D's 341 m/s because NASA's program printed it that way whatever the
-cabin's speed of sound (Phase 106); the cut-off keeps modes up to an axial frequency twice the highest tone, an
+cabin's speed of sound; the cut-off keeps modes up to an axial frequency twice the highest tone, an
 assumption of this recreation (CR-3813 does not state one).
+
+**References.**
+- Pope, Wilby, Wilby, *Propeller aircraft interior noise model*, NASA CR-3813, 1984 (App. C).
+- Pope, Wilby, *Analytical prediction of the interior noise for cylindrical models of aircraft fuselages for
+  prescribed exterior noise fields, Phase II*, NASA CR-165869, 1982 (pp. 60–62, the grid).
 
 **Chain.** `Cabin geometry -> CYL2D -> Modes (ω_n, φ_n, Φ_G, ε_n)`
 
@@ -958,12 +1013,14 @@ flowchart TB
 **Step 1 — smeared properties.** *In:* the Structure tab. *Computed* (CR-3813 Eqs. D.24–D.26, p. D-10;
 `_appd_shell_props`, `_appd_floor_props`):
 
-$$t_{eq} = t_s + \frac{A_s}{d_s} + \frac{A_r}{\ell_r}, \qquad k = \frac{E\,t_{eq}}{1-\nu^2}, \qquad D(t) = \frac{E\,t^3}{12(1-\nu^2)}, \qquad m_s = \rho\,t_{eq}$$
+$$t_{eq} = t_s + \frac{A_s}{d_s} + \frac{A_r}{\ell_r}, \qquad k = \frac{E\,t_{eq}}{1-\nu^2}, \qquad D(t) = \frac{E\,t^3}{12(1-\nu^2)}, \qquad m_s = \rho\,t_{eq} \tag{4.1}$$
 
-$$D_{xs} = D(t_s) + \frac{E I_s}{d_s}, \qquad D_{\theta R} = D(t_s) + \frac{E I_r}{\ell_r}$$
+$$D_{xs} = D(t_s) + \frac{E I_s}{d_s}, \qquad D_{\theta R} = D(t_s) + \frac{E I_r}{\ell_r} \tag{4.2}$$
 
 $$L_p = 2a\sin\theta_0, \qquad t_{eq,f} = t_f + \frac{A_b}{\ell_r}, \qquad D_x = D(t_{eq,f}) + \frac{2 E I_b}{L_p}, \qquad
-D_y = D(t_{eq,f}) + \frac{E I_b}{\ell_r}, \qquad H = D(t_{eq,f}), \qquad m_f = \rho\,t_{eq,f}$$
+D_y = D(t_{eq,f}) + \frac{E I_b}{\ell_r}, \qquad H = D(t_{eq,f}), \qquad m_f = \rho\,t_{eq,f} \tag{4.3}$$
+
+*Source:* CR-3813 App. D, Eqs. D.24–D.26, p. D-10; `_appd_shell_props`, `_appd_floor_props`.
 
 With NASA's eight card values the thickness and mass are given and the cards' $D'$ are added to the sheet's own $D$.
 *Out:* the stiffness and mass per unit area of the shell and the floor. *Why:* stringers and frames are many and
@@ -975,7 +1032,9 @@ $n$ up to 12, floor terms up to 5). *Computed* for each number of half-waves $M$
 (Eqs. D.3, 46–49; `_appd_basis`): the shell's three displacements as Fourier series around it and the floor's as a
 series across it, all times $\sin(M\pi x/L)$ or its cosine,
 
-$$w_s = \sin\frac{M\pi x}{L}\sum_{n} W_n\cos n\theta\ (\text{or }\sin n\theta), \qquad w_f = \sin\frac{M\pi x}{L}\sum_{p} W_p\cos\frac{p\pi y}{L_p}\ (\text{or }\sin)$$
+$$w_s = \sin\frac{M\pi x}{L}\sum_{n} W_n\cos n\theta\ (\text{or }\sin n\theta), \qquad w_f = \sin\frac{M\pi x}{L}\sum_{p} W_p\cos\frac{p\pi y}{L_p}\ (\text{or }\sin) \tag{4.4}$$
+
+*Source:* CR-3813 Eq. D.3 and Eqs. 46–49; `_appd_basis`.
 
 *Out:* one set of unknown coefficients per $(M,\text{symmetry})$. *Why:* a barrel supported at its ends vibrates in
 whole half-waves along its length, so each $M$ can be solved on its own; the series around and across describe any
@@ -994,21 +1053,27 @@ the same axial displacement, the same displacement in both directions of the sec
 D.17). The coefficients are confined to the null space of $\mathbf C$, $\mathbf c = \mathbf E\,\mathbf c^{ind}$
 (Eqs. D.18–D.21; `_appd_constraint_matrix`, `_appd_reduce`):
 
-$$\mathbf K_r = \mathbf E^{\mathsf T}\mathbf K\,\mathbf E, \qquad \mathbf M_r = \mathbf E^{\mathsf T}\mathbf M\,\mathbf E$$
+$$\mathbf K_r = \mathbf E^{\mathsf T}\mathbf K\,\mathbf E, \qquad \mathbf M_r = \mathbf E^{\mathsf T}\mathbf M\,\mathbf E \tag{4.5}$$
+
+*Source:* CR-3813 App. D, Eqs. D.18–D.21; `_appd_constraint_matrix`, `_appd_reduce`.
 
 *Out:* the reduced matrices. *Why:* the shell and floor move together where they meet.
 
 **Step 5 — the eigenproblem.** *In:* $\mathbf K_r$, $\mathbf M_r$. *Computed* (Eqs. D.20–D.26; `_appd_family`):
 
-$$\big(\mathbf K_r - \omega_r^{2}\,\mathbf M_r\big)\,\mathbf c_r^{ind} = 0, \qquad f_r = \frac{\omega_r}{2\pi}, \qquad \mathbf c_r = \mathbf E\,\mathbf c_r^{ind}$$
+$$\big(\mathbf K_r - \omega_r^{2}\,\mathbf M_r\big)\,\mathbf c_r^{ind} = 0, \qquad f_r = \frac{\omega_r}{2\pi}, \qquad \mathbf c_r = \mathbf E\,\mathbf c_r^{ind} \tag{4.6}$$
+
+*Source:* CR-3813 App. D, Eqs. D.20–D.26; `_appd_family`.
 
 The families are merged and sorted by frequency. *Out:* $f_r$ and the full coefficient vector of each mode. *Why:* the
 modes are the free vibrations of the joined structure.
 
-**Step 6 — how many modes.** *In:* $f_{max}$, the cutoff settings. *Computed* (Phase 123; `appd_cut_frequency`,
+**Step 6 — how many modes.** *In:* $f_{max}$, the cutoff settings. *Computed* (`appd_cut_frequency`,
 `appd_modes_to_cutoff`):
 
-$$f_{cut} = 100\ \mathrm{Hz}\times\Big\lceil \frac{2\,f_{max}}{100\ \mathrm{Hz}} \Big\rceil$$
+$$f_{cut} = 100\ \mathrm{Hz}\times\Big\lceil \frac{2\,f_{max}}{100\ \mathrm{Hz}} \Big\rceil \tag{4.7}$$
+
+*Source:* this recreation's choice: CR-3813 keeps a fixed 32 modes and states no cutoff.
 
 The series limits along and around are doubled until doubling adds no more than 1 % (at least 2) to the number of
 modes below $f_{cut}$; every mode below it is kept, and at least the 32 lowest. *Out:* the mode set. *Why:* a tone is
@@ -1019,13 +1084,20 @@ than NASA's fixed 32 (on the Commander 695A the 32 lowest end at 105 Hz).
 scaled so its largest normal displacement, over the whole shell and the floor, is 1 (p. D-10), and the generalized mass
 is the kinetic-energy integral of the scaled shape,
 
-$$M_r = \frac{\mathbf c_r^{\mathsf T}\mathbf M\,\mathbf c_r}{\max|w|^2}$$
+$$M_r = \frac{\mathbf c_r^{\mathsf T}\mathbf M\,\mathbf c_r}{\max|w|^2} \tag{4.8}$$
 
-then only the 5 largest shell and 3 largest floor coefficients are kept (NASA's MRPMOD does the same; Numerics:
+*Source:* CR-3813 App. D, p. D-10 (the scaling to a largest displacement of 1); the generalized mass of a Rayleigh–Ritz mode; `_appd_extract_shapes`.
+
+Then only the 5 largest shell and 3 largest floor coefficients are kept (NASA's MRPMOD does the same; Numerics:
 Structural modes), $C_n$ around the shell and $D_p$ across the floor, in App. D's sign convention (θ from the top).
 *Out:* $f_r$, $M_r$, $M$, $C_n$, $D_p$ for every mode. *Why:* the coupling (Stage 6) needs each mode's shape on the
 wall and the floor, and its mass to turn a force into a response; keeping NASA's term budget reproduces what NASA's
 program handed on.
+
+**References.**
+- Pope, Wilby, Wilby, *Propeller aircraft interior noise model*, NASA CR-3813, 1984 (App. D; App. E p. E-3).
+- Wilby, Pope, *Propeller aircraft interior noise model: user's manual for computer program*, NASA CR-172425, 1985
+  (programs MRP and MRPMOD: the series limits and the terms kept per mode, pp. 19–26).
 
 **Chain.** `Structure inputs -> Structural modes -> Modes (f_r, ψ_r, generalized mass)`
 
@@ -1070,12 +1142,12 @@ A Rayleigh-Ritz model with Fourier shapes, sorted and truncated, giving the gene
   greedy matching. Live code **29/32** within 5 % at L = 1.83 m (I-22 re-record 2026-10-22; was 26/32 at 1.803 m). Registry `MRP_RITZ` is always `no_verdict` — a calibrated regression guard, not evidence. **Claim: V-CODE
   (partial), calibrated.** It is not an experimental modal survey.
 
-## 6. Stage 5: PAIN core and the end-to-end tests
+## 6. Stages 5–7: PAIN core and the end-to-end tests
 
 Layout: [`METHODOLOGY_STRUCTURE.md`](METHODOLOGY_STRUCTURE.md). Stage 5 is three chunks, then the existing notes: 5a trim and loss,
 5b PAIN main, 5c the end-to-end comparisons.
 
-### 6.1 Trim and loss
+### 6.1 Stage 5: trim and loss
 
 **Validation chunk: Trim and loss** (map group *Trim and loss*). NASA published the trim result only as calculated and measured
 curves (Figs. E-13 to E-15) and, in CR-172428, a second trim stack, so the chunk is checked against closed forms first, then
@@ -1130,9 +1202,11 @@ blanket's acoustics are measured data that change with frequency; NASA's model t
 first (Eqs. A.10–A.12; `element_matrix`, `stack_matrix`):
 
 $$\text{insulation of thickness } d: \begin{bmatrix}\cosh\gamma d & i\omega W\sinh\gamma d\\ -\dfrac{i\sinh\gamma d}{\omega W} & \cosh\gamma d\end{bmatrix},\ \ \gamma = \alpha - \frac{2\pi i}{\lambda},\ W = \lvert W\rvert e^{i\phi_W}; \qquad
-\text{limp mass: } \begin{bmatrix}1 & \omega^2 m_l(1 + i\eta_l)\\ 0 & 1\end{bmatrix}$$
+\text{limp mass: } \begin{bmatrix}1 & \omega^2 m_l(1 + i\eta_l)\\ 0 & 1\end{bmatrix} \tag{5.1}$$
 
-$$\begin{bmatrix}a_{11} & a_{12}\\ a_{21} & a_{22}\end{bmatrix} = \mathbf T_N\cdots\mathbf T_2\,\mathbf T_1$$
+$$\begin{bmatrix}a_{11} & a_{12}\\ a_{21} & a_{22}\end{bmatrix} = \mathbf T_N\cdots\mathbf T_2\,\mathbf T_1 \tag{5.2}$$
+
+*Source:* CR-3813 App. A, Eqs. A.10–A.12; `element_matrix`, `stack_matrix`.
 
 *Out:* the lining's transfer matrix. *Why:* each layer relates the pressure and velocity on one face to those on the
 other, so the lining is the product of its layers.
@@ -1141,7 +1215,9 @@ other, so the lining is the product of its layers.
 on. *Computed* (Eqs. A.6, A.8, A.14–A.17, A.19–A.22; `trim_tau`, `trim_Cw`, `trim_admittance`):
 
 $$\tau_t = \lvert a_{11}\rvert^{-2} + \tau_t^{m}, \qquad C_w = -\frac{a_{12}\,a_{22}}{1 + a_{12}\,a_{21}}, \qquad
-\beta = \rho_0 c_0\,\frac{-\omega^2 a_{21}Z_1 + i\omega a_{22}}{i\omega a_{11}Z_1 + a_{12}},\ \ Z_1 = \rho_0 c_0 - i\omega m, \qquad \xi = \mathrm{Re}\,\beta$$
+\beta = \rho_0 c_0\,\frac{-\omega^2 a_{21}Z_1 + i\omega a_{22}}{i\omega a_{11}Z_1 + a_{12}},\ \ Z_1 = \rho_0 c_0 - i\omega m, \qquad \xi = \mathrm{Re}\,\beta \tag{5.3}$$
+
+*Source:* CR-3813 App. A, Eqs. A.6, A.8, A.14–A.17 and A.19–A.22; `trim_tau`, `trim_Cw`, `trim_admittance`.
 
 $\tau_t^m$ is the path through the frames into the trim panel (Eqs. A.19–A.21, only when switched on); the end plates
 use the rigid-backing limit $\beta_e = i\omega\rho_0 c_0\,a_{21}/a_{11}$, $\xi_e = \mathrm{Re}\,\beta_e$. *Out:* $\tau_t$,
@@ -1151,11 +1227,13 @@ $\xi$ how much sound it absorbs from the cabin.
 **Step 4 — cabin-mode loss.** *In:* $\xi$, $\xi_e$, the cabin mode, $V$, $L_c$, $a$, $c_0$. *Computed* (Eq. 77;
 `acoustic_loss_modal`), with $\varepsilon_q = 2$ for $q = 0$ and 1 otherwise and the sum over the mode's wall segments:
 
-$$\eta_n \;=\; \frac{\omega\,c_0\,\varepsilon_n}{\omega_n^{2}\,V}\left\{\xi\,\frac{L_c}{2}\,\varepsilon_q\,a\sum_j \phi_i^{2}(j)\,(\theta_{2j} - \theta_{1j}) \;+\; 2\,\xi_e\,a^{2}\,\Phi_G(i)\right\}$$
+$$\eta_n \;=\; \frac{\omega\,c_0\,\varepsilon_n}{\omega_n^{2}\,V}\left\{\xi\,\frac{L_c}{2}\,\varepsilon_q\,a\sum_j \phi_i^{2}(j)\,(\theta_{2j} - \theta_{1j}) \;+\; 2\,\xi_e\,a^{2}\,\Phi_G(i)\right\} \tag{5.4}$$
 
-kept as $N = \eta_n\omega_n^2$, which stays finite for the uniform mode. By default each mode gets one value, with
+*Source:* CR-3813 Eq. 77; `acoustic_loss_modal`.
+
+It is kept as $N = \eta_n\omega_n^2$, which stays finite for the uniform mode. By default each mode gets one value, with
 $\omega$ and $\xi$, $\xi_e$ at the centre of the 1/3-octave band holding the mode, and no lower than the 100 Hz band
-(NASA's program, Phases 93 and 96; Numerics: Coupling). Bare: $\eta_n = \eta_{n,bare}$. A measured value per band
+(read from NASA's printed run, CR-172428 App. B; Numerics: Coupling). Bare: $\eta_n = \eta_{n,bare}$. A measured value per band
 (Bands tab) replaces it. *Out:* $\eta_n$ of every cabin mode. *Why:* a cabin mode loses energy where its pressure meets
 the absorbing wall, so the loss is the wall's conductance weighted by the mode's pressure there.
 
@@ -1163,9 +1241,11 @@ the absorbing wall, so the loss is the wall's conductance weighted by the mode's
 `structural_loss_total`, `structural_loss_with_trim`):
 
 $$\eta_r = \frac{C}{f_r} + \frac{2\rho_0\,\omega\,\bar A}{\pi\,m\,c_0}\,j_r^{2}(\omega), \qquad
-\eta_r' = \left\{\frac{\lvert C_w\rvert^{2}}{\bar m^{2}\omega_r^{4}} - \frac{2\,\mathrm{Im}\,C_w\,\eta_r}{\bar m\,\omega_r^{2}} + \eta_r^{2}\right\}^{1/2}$$
+\eta_r' = \left\{\frac{\lvert C_w\rvert^{2}}{\bar m^{2}\omega_r^{4}} - \frac{2\,\mathrm{Im}\,C_w\,\eta_r}{\bar m\,\omega_r^{2}} + \eta_r^{2}\right\}^{1/2} \tag{5.5}$$
 
-with $\bar A = 2\pi a L$, $j_r^2$ the mode's joint acceptance in its own radiated field, and $\bar m = m M_r/M_r^X$ (the
+*Source:* CR-3813 Eqs. 79–82; `structural_loss_total`, `structural_loss_with_trim`.
+
+Here $\bar A = 2\pi a L$, $j_r^2$ the mode's joint acceptance in its own radiated field, and $\bar m = m M_r/M_r^X$ (the
 lining's damping spread over the part of the mode on the sidewall, CR-172428 App. A; $\bar m = m$ when that rule is off,
 Numerics: Coupling). Bare: $\eta_r' = \eta_r$. A measured value per band replaces $\eta_r$. *Out:* $\eta_r'$ of every
 wall mode. *Why:* the wall loses energy in its own material, by radiating outside, and into the lining.
@@ -1173,10 +1253,17 @@ wall mode. *Why:* the wall loses energy in its own material, by radiating outsid
 **Step 6 — loss into the cabin.** *In:* each pair of a wall mode $r$ and a cabin mode $n$, and their coupling $f'$
 (Stage 6, Step 2). *Computed* (Eq. 83; `structural_loss_coupled`):
 
-$$\eta_r'' \;=\; \frac{\rho_0\,c_0^{2}\,A^{2}\,\varepsilon_n\,f'^{\,2}}{M_r\,V}\;\frac{N}{(\omega_n^{2} - \omega_r^{2})^{2} + N^{2}}$$
+$$\eta_r'' \;=\; \frac{\rho_0\,c_0^{2}\,A^{2}\,\varepsilon_n\,f'^{\,2}}{M_r\,V}\;\frac{N}{(\omega_n^{2} - \omega_r^{2})^{2} + N^{2}} \tag{5.6}$$
+
+*Source:* CR-3813 Eq. 83; `structural_loss_coupled`.
 
 *Out:* $\eta_r''$ for each pair, added to $\eta_r'$ in Stage 6. *Why:* a wall mode that drives a cabin mode near its own
 frequency also loses energy into it.
+
+**References.**
+- Pope, Wilby, Wilby, *Propeller aircraft interior noise model*, NASA CR-3813, 1984 (App. A; Eqs. 77–83; Fig. A-2).
+- Pope, *Propeller aircraft interior noise model utilization study and validation*, NASA CR-172428, 1984 (App. A,
+  the lining's damping spread over the sidewall; App. B, NASA's printed run).
 
 **Chain.** `Trim stack -> Trim and loss -> τ, η`
 
@@ -1207,7 +1294,7 @@ frequencies only.
 **Claim today:** V-UNIT for the algebra; V-CODE against Fig. E-14 with the criterion not met; E-15 is V-EXP information.
 Remaining misses are classed in `VALIDATION_GUIDELINE.md` §2.14.
 
-### 6.2 PAIN main (coupling, Eq. 8, broadband)
+### 6.2 Stage 6: PAIN main (coupling, Eq. 8, broadband)
 
 **Validation chunk: PAIN main** (map group *PAIN main*). The core sums modal contributions into interior levels. NASA gives no
 isolated intermediate values for it, so the chunk is checked by independent re-implementations and hand evaluations of each
@@ -1252,7 +1339,9 @@ The code is `tone_mean_square_pressure`, `pain_core.jl`.
 there, $\psi_r(\theta, z) = \sin(M\pi z/L)\sum_n C_n(-1)^n\cos n\theta$ (sine for an antisymmetric mode; Eqs. 46–47).
 *Computed* (Eq. 42; `generalized_force`):
 
-$$\Psi_G(r, H) \;=\; \frac{\Delta A^{2}}{2}\left[\Big(\sum_{k,\ell} A^{bl}_H\,\psi_r\cos\varphi_H\Big)^{2} + \Big(\sum_{k,\ell} A^{bl}_H\,\psi_r\sin\varphi_H\Big)^{2}\right]$$
+$$\Psi_G(r, H) \;=\; \frac{\Delta A^{2}}{2}\left[\Big(\sum_{k,\ell} A^{bl}_H\,\psi_r\cos\varphi_H\Big)^{2} + \Big(\sum_{k,\ell} A^{bl}_H\,\psi_r\sin\varphi_H\Big)^{2}\right] \tag{6.1}$$
+
+*Source:* CR-3813 Eq. 42, with the shell shape of Eqs. 46–47; `generalized_force`.
 
 *Out:* $\Psi_G$ for every wall mode. *Why:* a mode is driven by the part of the pressure pattern that matches its own
 shape; the cosine and sine sums keep the timing (phase) of the pattern, so parts pushing out of step cancel.
@@ -1261,14 +1350,18 @@ shape; the cosine and sine sums keep the timing (phase) of the pattern, so parts
 of their shapes along the cabin (Eq. 57; for a cabin that does not span the barrel exactly, the overlap integral of
 CR-159363 Eq. 25; `axial_coupling`),
 
-$$f_{qM} \;=\; \frac{1}{L}\int_0^{L}\cos\frac{q\pi x}{L}\,\sin\frac{M\pi x}{L}\,dx$$
+$$f_{qM} \;=\; \frac{1}{L}\int_0^{L}\cos\frac{q\pi x}{L}\,\sin\frac{M\pi x}{L}\,dx \tag{6.2}$$
 
-and around the section, on the wall and on the floor (Eq. 52 with Eqs. 53–56, as NASA's corrected program forms it,
-CR-172428 App. A item 2: plus sign on the floor term; `coupling_factor`),
+*Source:* CR-3813 Eq. 57; for a cabin that does not span the barrel exactly, CR-159363 Eq. 25; `axial_coupling`.
 
-$$\bar f'(n,r) \;=\; \frac{f_{qM}}{L_p + 2a(\pi - \theta_0)}\left[\sqrt{\tau_t}\int_{\theta_0}^{2\pi-\theta_0} a\,\psi_s\,\phi_i\,d\theta \;+\; \int_{-L_p/2}^{L_p/2}\psi_p\,\phi_i\,dy\right]$$
+The match around the section, on the wall and on the floor (Eq. 52 with Eqs. 53–56, as NASA's corrected program forms it,
+CR-172428 App. A item 2: plus sign on the floor term; `coupling_factor`), is
 
-with $\tau_t$ at the tone. A pair with $q = 0$ is skipped by default (NASA's CR-172428 program; Numerics: Coupling).
+$$\bar f'(n,r) \;=\; \frac{f_{qM}}{L_p + 2a(\pi - \theta_0)}\left[\sqrt{\tau_t}\int_{\theta_0}^{2\pi-\theta_0} a\,\psi_s\,\phi_i\,d\theta \;+\; \int_{-L_p/2}^{L_p/2}\psi_p\,\phi_i\,dy\right] \tag{6.3}$$
+
+*Source:* CR-3813 Eq. 52 with Eqs. 53–56, with the floor term's sign of CR-172428 App. A item 2.
+
+$\tau_t$ is taken at the tone. A pair with $q = 0$ is skipped by default (NASA's CR-172428 program; Numerics: Coupling).
 The code stops if the bare factor ($\tau_t = 1$) exceeds 1, which only a shape error could cause. *Out:* $\bar f'$, and
 the bare $f'$ for Step 3. *Why:* a wall mode feeds a cabin mode only as far as their shapes overlap where they touch;
 the shell part goes through the lining, so it is weighted by what the lining lets through.
@@ -1276,24 +1369,36 @@ the shell part goes through the lining, so it is weighted by what the lining let
 **Step 3 — the losses of the pair.** *In:* $N$ of the cabin mode at the tone, $\eta_r'$ (Stage 5), the bare $f'$.
 *Computed:* $\eta_r''$ of Eq. (83) (Stage 5, Step 6), then the two resonance denominators
 
-$$D_n = (\omega_n^{2} - \omega_H^{2})^{2} + N^{2}, \qquad D_r = (\omega_r^{2} - \omega_H^{2})^{2} + \big((\eta_r' + \eta_r'')\,\omega_r^{2}\big)^{2}$$
+$$D_n = (\omega_n^{2} - \omega_H^{2})^{2} + N^{2}, \qquad D_r = (\omega_r^{2} - \omega_H^{2})^{2} + \big((\eta_r' + \eta_r'')\,\omega_r^{2}\big)^{2} \tag{6.4}$$
+
+*Source:* the two resonance factors of CR-3813 Eq. 8.
 
 *Out:* $D_n$, $D_r$. *Why:* each mode answers strongly near its own frequency, and its loss sets how high it peaks.
 
 **Step 4 — the tone in the cabin.** *In:* Steps 1–3, the transmitting area $A = L\,(L_p + 2a(\pi - \theta_0))$, $V$.
 *Computed:* Eq. (8) summed over the cabin modes by Eq. (3), in the form the code evaluates:
 
-$$\langle p^{2}\rangle_H \;=\; \Big(\frac{c_{int}}{V}\Big)^{2}\big(\rho_{ext}\,c_{ext}\,A\big)^{2}\,\omega_H^{4}\sum_{n}\ \sum_{r} \frac{\varepsilon_n\,\bar f'(n,r)^{2}\,\Psi_G(r,H)}{M_r^{2}\,D_n\,D_r}$$
+$$\langle p^{2}\rangle_H \;=\; \Big(\frac{c_{int}}{V}\Big)^{2}\big(\rho_{ext}\,c_{ext}\,A\big)^{2}\,\omega_H^{4}\sum_{n}\ \sum_{r} \frac{\varepsilon_n\,\bar f'(n,r)^{2}\,\Psi_G(r,H)}{M_r^{2}\,D_n\,D_r} \tag{6.5}$$
 
-$$L_H \;=\; 10\log_{10}\frac{\langle p^{2}\rangle_H}{p_{\mathrm{ref}}^{2}}, \qquad p_{\mathrm{ref}} = 20\ \mu\mathrm{Pa}$$
+$$L_H \;=\; 10\log_{10}\frac{\langle p^{2}\rangle_H}{p_{\mathrm{ref}}^{2}}, \qquad p_{\mathrm{ref}} = 20\ \mu\mathrm{Pa} \tag{6.6}$$
 
-over $q = 0 \ldots q_{max}$, every cross-section mode and every wall mode. *Out:* the level of each tone averaged over
+*Source:* CR-3813 Eq. 8, summed over the cabin modes by Eq. 3 (6.5), in the form the code evaluates (`tone_mean_square_pressure`); the level is re 20 µPa (6.6).
+
+The sums run over $q = 0 \ldots q_{max}$, every cross-section mode and every wall mode. *Out:* the level of each tone averaged over
 the cabin. *Why:* the skin pressure drives each wall mode, each wall mode drives each cabin mode it overlaps, and the
 cabin's mean-square pressure is the sum of every such path; Eq. (8) adds the
 paths' mean squares, without cross terms between pairs.
 
 Above the crossover band (at least 10 cabin modes in the band, Eq. 24) the expected-value forms of Eqs. (11)–(16) and the
 broadband of Eqs. (19)–(23) can replace Eq. (8); the shipped default keeps Eq. (8) for the tones.
+
+**References.**
+- Pope, Wilby, Wilby, *Propeller aircraft interior noise model*, NASA CR-3813, 1984 (Eqs. 3, 8, 42, 46–47, 52–57;
+  Eqs. 11–24 for the high-frequency forms).
+- Pope, Rennison, Wilby, *Analytical prediction of the interior noise for cylindrical models of aircraft fuselages
+  for prescribed exterior noise fields, Phase I*, NASA CR-159363, 1980 (Eq. 25).
+- Pope, *Propeller aircraft interior noise model utilization study and validation*, NASA CR-172428, 1984 (App. A
+  item 2, the corrected floor term).
 
 **Chain.** `Blocked pressures + structural modes + cabin modes + τ, η + cabin inputs -> PAIN main -> interior tone and band SPL`
 
@@ -1320,7 +1425,7 @@ bridge option. No measurement isolates these helpers.
 
 **Claim today:** V-UNIT for every helper above; the sums are not validated against measurement here.
 
-### 6.3 End-to-end comparisons
+### 6.3 Stage 7: end-to-end comparisons
 
 **Validation chunk: End-to-end comparisons** (map group *Validation comparisons*, blocks *vs NASA PAIN* and *vs measurement*).
 Whole-chain results are compared with NASA's PAIN predictions (code against code) and with measurement (T1, T2 and the noise
@@ -1361,17 +1466,24 @@ the tool.
 **Step 2 — the difference at each compared point** $k$. *In:* $L_k^{tool}$, $L_k^{ref}$. *Computed,* in dB or in per
 cent as the case defines it:
 
-$$\Delta_k \;=\; L_k^{\mathrm{tool}} - L_k^{\mathrm{ref}} \qquad \text{or} \qquad \Delta_k \;=\; 100\,\frac{X_k^{\mathrm{tool}} - X_k^{\mathrm{ref}}}{X_k^{\mathrm{ref}}}$$
+$$\Delta_k \;=\; L_k^{\mathrm{tool}} - L_k^{\mathrm{ref}} \qquad \text{or} \qquad \Delta_k \;=\; 100\,\frac{X_k^{\mathrm{tool}} - X_k^{\mathrm{ref}}}{X_k^{\mathrm{ref}}} \tag{7.1}$$
+
+*Source:* this recreation's scoring rule, the same for every case (`VALIDATION_GUIDELINE.md`).
 
 *Out:* $\Delta_k$. *Why:* each point is judged on its own, so a good average cannot hide a bad point.
 
 **Step 3 — the verdict.** *In:* $\Delta_k$, $t$, $n_{needed}$. *Computed:*
 
-$$n_{\mathrm{in}} \;=\; \#\{k : |\Delta_k| \le t\}, \qquad \text{met} \iff n_{\mathrm{in}} \ge n_{\mathrm{needed}}$$
+$$n_{\mathrm{in}} \;=\; \#\{k : |\Delta_k| \le t\}, \qquad \text{met} \iff n_{\mathrm{in}} \ge n_{\mathrm{needed}} \tag{7.2}$$
+
+*Source:* this recreation's verdict rule (`VALIDATION_GUIDELINE.md`); $t$ and $n_{needed}$ are each case's own, in `CASE_RECORDS.md`.
 
 *Out:* met or not met. *Why:* the tolerance and the count were fixed and dated before the first run, so the result
 cannot be fitted to pass; a case compared with anything but a measurement or NASA's printout for NASA's inputs carries
-no verdict (rules of 2026-10-29 and 2026-11-09).
+no verdict.
+
+**References.**
+- `VALIDATION_GUIDELINE.md` (the scoring and verdict rules) and `CASE_RECORDS.md` (each case's tolerance and count).
 
 **Chain.** `Free field -> Blocking -> PAIN main -> interior SPL -> comparison with NASA's prediction or with measurement`
 
@@ -1434,7 +1546,7 @@ Measurements carry wide scatter: the Fig. E-16 envelopes are wide (H1 spans 65�
 **Claim today:** none for T1 and T2; every comparison with a criterion is listed above with its result, and the causes are classed
 in `VALIDATION_GUIDELINE.md` §2.14. The notes below carry the baselines and the dated corrections.
 
-### 6.4 Implementation notes and claims (stage 5)
+### 6.4 Implementation notes and claims (stages 5–7)
 
 
 **Sub-functions.**
@@ -1467,7 +1579,7 @@ through the grid-mean H = 3 amplitude², which `bb_j2_scale` absorbs, so **T2 ca
 +4.3 dB, σ 2.4–4.1 dB. All of these used +4 dB (R2-style) on the ANOPP free field, not the original +6 dB. After an R2-style
 exterior, treat the prediction as an estimate with about 3.5 dB one-sigma for flight comparisons.
 
-## 7. Stage 6: metrics
+## 7. Stage 8: metrics
 
 Layout: [`METHODOLOGY_STRUCTURE.md`](METHODOLOGY_STRUCTURE.md).
 
@@ -1506,14 +1618,18 @@ and why). The code is `metrics.jl`.
 **Step 1 — A-weighting.** *In:* each band centre $f_b$ (or each tone frequency when there are no bands). *Computed*
 (IEC 61672-1; `a_weight_dB`):
 
-$$R_A(f) \;=\; \frac{12194^{2} f^{4}}{(f^{2} + 20.6^{2})\sqrt{(f^{2} + 107.7^{2})(f^{2} + 737.9^{2})}\,(f^{2} + 12194^{2})}, \qquad A(f) = 20\log_{10}R_A(f) + 2.00$$
+$$R_A(f) \;=\; \frac{12194^{2} f^{4}}{(f^{2} + 20.6^{2})\sqrt{(f^{2} + 107.7^{2})(f^{2} + 737.9^{2})}\,(f^{2} + 12194^{2})}, \qquad A(f) = 20\log_{10}R_A(f) + 2.00 \tag{8.1}$$
+
+*Source:* IEC 61672-1, the A-weighting curve; `a_weight_dB`.
 
 *Out:* $A(f_b)$. *Why:* the ear is less sensitive at low frequencies; A-weighting is the standard correction for
 loudness.
 
 **Step 2 — overall level.** *In:* $L_b$, $A(f_b)$. *Computed:* the energy sum of the weighted bands (`overall_dBA`):
 
-$$L_A \;=\; 10\log_{10}\sum_b 10^{\,(L_b + A(f_b))/10}$$
+$$L_A \;=\; 10\log_{10}\sum_b 10^{\,(L_b + A(f_b))/10} \tag{8.2}$$
+
+*Source:* the energy sum of levels, a definition; `overall_dBA`.
 
 The result is shown with a ±3.5 dB band, the one-standard-deviation spread the code attaches to an extrapolated
 (X-EXTRAP) result, citing CR-172428 §6.1; it is not an accuracy for the aircraft run. *Out:* $L_A$. *Why:* one number
@@ -1522,10 +1638,16 @@ for the whole cabin noise, comparable with a measured dB(A).
 **Step 3 — speech interference level.** *In:* the band levels. *Computed:* the 1/3-octave bands are summed by energy
 into the octaves at 500, 1000, 2000 and 4000 Hz, and the four are averaged (`sil_from_third_octave`, `sil_dB`):
 
-$$\mathrm{SIL} \;=\; \tfrac14\big(L_{500} + L_{1000} + L_{2000} + L_{4000}\big)$$
+$$\mathrm{SIL} \;=\; \tfrac14\big(L_{500} + L_{1000} + L_{2000} + L_{4000}\big) \tag{8.3}$$
+
+*Source:* ANSI S3.14, the speech interference level of the four octaves 500 to 4000 Hz; `sil_dB`.
 
 The window gives it only when all four octaves have a level; a tones-only run usually leaves some empty. *Out:* SIL.
 *Why:* it measures how much the noise masks speech, the band where speech is.
+
+**References.**
+- IEC 61672-1, *Electroacoustics — Sound level meters — Part 1: Specifications* (the A-weighting curve).
+- ANSI S3.14, *Rating noise with respect to speech interference* (the speech interference level).
 
 **Chain.** `PAIN main (tone and band SPL) -> Interior SPL -> dB(A), SIL -> Aircraft cabin report`
 

@@ -544,19 +544,19 @@ const STAGES = Stage[
     Stage("trim", "Stage 5 — Trim and loss",
           "What the sidewall treatment transmits and what the structure and cabin absorb.",
           [7],
-          ["6.1 Trim and loss" => PARTS]),
+          ["6.1 Stage 5: trim and loss" => PARTS]),
     Stage("painmain", "Stage 6 — PAIN main",
           "Coupling the two mode sets and summing the tones: Eq. (8).",
           [8],
-          ["6.2 PAIN main (coupling, Eq. 8, broadband)" => PARTS]),
+          ["6.2 Stage 6: PAIN main (coupling, Eq. 8, broadband)" => PARTS]),
     Stage("endtoend", "Stage 7 — Interior SPL, end to end",
           "The whole chain run against what NASA printed and what was measured. This is where PAIN's functionality stands or falls.",
           [4, 5, 6, 7, 8, 9],
-          ["6.3 End-to-end comparisons" => PARTS]),
+          ["6.3 Stage 7: end-to-end comparisons" => PARTS]),
     Stage("metrics", "Stage 8 — Metrics",
           "A-weighting and SIL on the interior spectrum.",
           [9],
-          ["7. Stage 6: metrics" => PARTS]),
+          ["7. Stage 8: metrics" => PARTS]),
 ]
 
 """The stage a case is counted under: "endtoend" for a case that runs from the skin field or earlier to the interior
@@ -1165,7 +1165,7 @@ function page_validation(state, rec, method)
       results</b>. Definitions are in the <a href="getting-started.html#glossary">glossary</a>.</p>
       $(fix_refs(state, md2html(join(table_lines, "\n"))))
       <h3>How a comparison is scored</h3>
-      <div class="prose">$(fix_refs(state, md2html(extract_parts(get(method, "6.3 End-to-end comparisons", ""), ["Step"]))))</div>
+      <div class="prose">$(fix_refs(state, md2html(extract_parts(get(method, "6.3 Stage 7: end-to-end comparisons", ""), ["Step"]))))</div>
       """))
 
     cov = asset!(state, joinpath(DOCS, "validation_reports", "figures", "coverage", "chain_coverage_verdict.png"))
