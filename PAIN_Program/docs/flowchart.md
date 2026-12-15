@@ -14,6 +14,7 @@ Colour key in diagrams: green = check exists and passes as stated; orange = plan
 
 - **2026-11-15 (Phase 155 closed):** run 10 field H1–H5 and the upsweep side (field mirrored about the propeller line, CR-172428 App. A item 5) in the CR-172428 flight case; flow unchanged.
 - **2026-11-14 (turboprop scan):** Phases 155–156 planned; flow unchanged.
+- **2026-12-14:** §1: the polar boxes are Stage 0 (the XFOIL box says its tables are made ahead of time); Stage 1 names the methods with their packages, BEMT (CCBlade.jl) and F1A (AcousticAnalogies.jl); §3 labels the same way.
 - **2026-12-10 (window default):** no flowchart change; the window opens on the scale Hartzell project (the generic twin turboprop project was removed).
 - **2026-12-10 (later):** no flowchart change; the window's blocking form moved to Numerics: Blocking and "Cabin blocks" became "Modes and broadband from" (Structure tab), labels only.
 - **2026-12-10 (ISSUE-055 closed):** no flowchart change; the GUI gains a picture-taking hook for the website (`main(; guide_dir)`), and the website's user guide follows this chain tab by tab.
@@ -118,16 +119,16 @@ Colour key in diagrams: green = check exists and passes as stated; orange = plan
 
 ## 1. Overview
 
-What a run of the program does, in order, with what each stage hands to the next (redrawn 2026-12-10 at the author's
-request: only the path the program runs; the NASA test-article path the validation cases use is §2). The numbers are
-the methodology's stages.
+What a run of the program does, in order, with what each stage hands to the next: only the path the program runs; the
+NASA test-article path the validation cases use is §2. The numbers are the methodology's stages; each package is named
+after the method it computes.
 
 ```mermaid
 flowchart TB
   IN["Your inputs<br/>propeller, flight, placement, fuselage, structure, lining"]
-  POL["Airfoil polars c_l(α), c_d(α)<br/>a run: the built-in model<br/>(lift slope 2π, stall clamp, drag rise)"]
-  XF["XFOIL tables + Viterna extension<br/>c_l, c_d against α, Reynolds, Mach<br/>(Report 996 and Pereira cases only)"]
-  S1["1 · Blade loads and radiated sound<br/>CCBlade blade-element momentum, then Farassat 1A"]
+  POL["0 · Airfoil polars c_l(α), c_d(α)<br/>a run: the built-in model<br/>(lift slope 2π, stall clamp, drag rise)"]
+  XF["0 · XFOIL tables + Viterna extension<br/>c_l, c_d against α, Reynolds, Mach<br/>made ahead of time<br/>(Report 996 and Pereira cases only)"]
+  S1["1 · Blade loads and radiated sound<br/>BEMT (CCBlade.jl), then F1A (AcousticAnalogies.jl)"]
   S2["2 · Blocking, Eq. 43<br/>the skin raises the incoming pressure"]
   S3["3 · Cabin acoustic modes<br/>CYL2D, App. C"]
   S4["4 · Wall vibration modes<br/>App. D"]
@@ -151,7 +152,7 @@ measurement (the validation cases).
 
 ## 2. NASA validation (e11)
 
-Purpose: cabin model vs NASA published results. No CCBlade/F1A.
+Purpose: cabin model vs NASA published results. No BEMT + F1A.
 
 ```mermaid
 flowchart LR
@@ -213,8 +214,8 @@ flowchart LR
   subgraph FWD["Airfoil BEMT+F1A"]
     direction TB
     A1["aircraft.json"]
-    A2["CCBlade BEMT"]
-    A3["F1A free-field p"]
+    A2["BEMT (CCBlade.jl)"]
+    A3["F1A free-field p (AcousticAnalogies.jl)"]
     A1 -->|geo| A2
     A2 -->|L, D| A3
   end
@@ -249,7 +250,7 @@ flowchart LR
 | Block | Status / evidence | Where |
 |-------|-------------------|-------|
 | Polars | Viterna fixed pre-comparison; truncated entries regenerated 2026-10-22; display of curves + measured overlay + coverage (`POLAR_R996` panel 4: one colour per α) | UT_POLAR, POLAR_R996, POLAR_PER |
-| CCBlade BEMT | T, Q / C_T, C_P | R996_LOADS, PER_LOADS |
+| BEMT (CCBlade.jl) | T, Q / C_T, C_P | R996_LOADS, PER_LOADS |
 | F1A free-field p | Shared `evaluate_propeller_source` | `propeller_ccblade.jl` |
 | BBN phase | Common time base; I-19 pair φ_b−φ_a (post-hoc) | BBN_KIN, BBN_CIRC, BBN_LONG |
 | Report 996 | Amplitude matrix; A_rms convention | R996_FIG*; F1A_GUTIN |

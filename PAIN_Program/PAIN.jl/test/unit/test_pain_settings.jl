@@ -112,6 +112,13 @@ end
     @test av["L_m"] == "2.0" && av["rotation_direction"] == "-1" && av["L_c_m"] == "2.5"
     av["L_c_m"] = ""
     @test PAIN._path_get(gui_build_project(alt, av), ["fuselage", "L_c_m"]) === nothing    # removed where the code reads it
+    # the propeller's blades, rpm and radii have no code default: blank is "not given", a typed value is written, and a
+    # run without them names what is missing (2026-12-14)
+    @test av["num_blades"] == "" && !haskey(gui_build_project(alt, av), "propeller")
+    av["num_blades"] = "4"
+    @test gui_build_project(alt, av)["propeller"]["num_blades"] == 4
+    err = try gui_run_args(alt, av); "" catch e; sprint(showerror, e) end
+    @test occursin("Shaft speed: a value is needed to run", err) && !occursin("Blades B", err)
     # trim stack fields
     tv = copy(vals); tv["trim"] = "stack"; tv["trim_sidewall"] = "insulation 0.05\nlimp_mass 1.2 0.1"; tv["trim_mech"] = "true"
     ts = gui_build_project(base, tv)["cabin"]["trim_stack"]

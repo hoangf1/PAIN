@@ -24,9 +24,9 @@ report is named.
 | Term | Meaning |
 |---|---|
 | Free field | The sound of the propeller alone, with no fuselage in the way. |
-| BEMT (blade element momentum theory) | Splits the blade into strips and finds the lift and drag on each from the flow it meets; gives the blade loads, thrust and power. Here it is the CCBlade package. |
+| BEMT (blade element momentum theory) | Splits the blade into strips and finds the lift and drag on each from the flow it meets; gives the blade loads, thrust and power. Here it is computed by the CCBlade.jl package. |
 | Polar | A blade section's lift and drag against its angle to the flow. This recreation makes them with XFOIL or takes measured ones. |
-| F1A (Farassat's formulation 1A) | Computes the sound a moving blade radiates from its loads and its thickness. Here it is the AcousticAnalogies package. |
+| F1A (Farassat's formulation 1A) | Computes the sound a moving blade radiates from its loads and its thickness. Here it is computed by the AcousticAnalogies.jl package, which reads CCBlade.jl's solution directly. |
 | ANOPP | NASA's Aircraft Noise Prediction Program; CR-3813 prints its free field for the test article (Table 8). |
 
 ## The fuselage and cabin

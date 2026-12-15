@@ -8,8 +8,7 @@
 # project it was loaded from (a loaded value, with its provenance tag, is kept as it was), and a value equal to the code's
 # own default is not added. So the default project runs exactly as `run_pain_pipeline` does without the GUI.
 
-"""Path of the GUI's default project: the scale Hartzell project, a model of NASA's 0.762 m test propeller (estimated blade) on its test fuselage
-(author 2026-12-10, when the generic twin turboprop copied from Cabin_Noise was removed; it was the default from Phase 128)."""
+"""Path of the GUI's default project: the scale Hartzell project, a model of NASA's 0.762 m test propeller (estimated blade) on its test fuselage."""
 gui_default_project_path() = normpath(joinpath(@__DIR__, "..", "examples", "aircraft_scale_hartzell.json"))
 
 _F(key, group, label, unit, kind, path, default, tip; choices=String[], optional=false) =
@@ -76,11 +75,13 @@ function gui_input_specs()
         # request: neither is a choice a user makes for an aircraft run)
         _F("n_harmonics", "Run", "Harmonics", "", :int, ["run", "n_harmonics"], "5",
            "How many tones to compute: the blade-passing frequency and its multiples."),
-        # Propeller
-        _F("num_blades", "Propeller", "Blades B", "", :int, ["propeller", "num_blades"], "6", "Number of blades on the propeller."),
-        _F("rpm", "Propeller", "Shaft speed", "rpm", :float, ["propeller", "rpm"], "1181", "Propeller turns per minute."),
-        _F("tip_radius_m", "Propeller", "Tip radius", "m", :float, ["propeller", "tip_radius_m"], "1.7526", "Distance from the spin axis to the blade tip (half the diameter)."),
-        _F("hub_radius_m", "Propeller", "Hub radius", "m", :float, ["propeller", "hub_radius_m"], "0.368", "Distance from the spin axis to where the blade starts."),
+        # Propeller. The first four have no code default: blank is "not given" (a project can be saved without them),
+        # and a run needs them (`gui_run_args`). Until 2026-12-14 they showed the removed generic twin turboprop's
+        # values as defaults.
+        _F("num_blades", "Propeller", "Blades B", "", :int, ["propeller", "num_blades"], "", "Number of blades on the propeller."; optional=true),
+        _F("rpm", "Propeller", "Shaft speed", "rpm", :float, ["propeller", "rpm"], "", "Propeller turns per minute."; optional=true),
+        _F("tip_radius_m", "Propeller", "Tip radius", "m", :float, ["propeller", "tip_radius_m"], "", "Distance from the spin axis to the blade tip (half the diameter)."; optional=true),
+        _F("hub_radius_m", "Propeller", "Hub radius", "m", :float, ["propeller", "hub_radius_m"], "", "Distance from the spin axis to where the blade starts."; optional=true),
         _F("pitch_offset_deg", "Propeller", "Pitch offset", "deg", :float, ["propeller", "pitch_offset_deg"], "0.0",
            "Angle added to every station's twist, turning the whole blade to take a bigger or smaller bite of air."),
         _F("thickness_over_chord", "Propeller", "Thickness / chord", "", :float, ["propeller", "thickness_over_chord"], "0.0",
@@ -114,7 +115,7 @@ function gui_input_specs()
         _F("z_p_m", "Placement", "Propeller plane station z_p", "m", :float, ["cabin", "z_p_m"], _gstr(nd.z_p_m),
            "Distance from the front of the cabin to the propeller's plane of rotation."),
         _F("rotation_direction", "Placement", "Rotation sense", "", :choice, ["cabin", "rotation_direction"], "1",
-           "Which way the propeller turns (+1 or −1, User Manual card 36)."; choices=["1", "-1"]),
+           "Which way the propeller turns: +1 counter-clockwise about the fuselage axis z as drawn in the User Manual's Fig. 3, −1 clockwise."; choices=["1", "-1"]),
         # Cabin
         _F("L_m", "Cabin", "Structure length L", "m", :float, ["cabin", "L_m"], _gstr(test_article_length()), "Length of the fuselage barrel modelled as a cylinder."),
         _F("a_m", "Cabin", "Radius a", "m", :float, ["cabin", "a_m"], _gstr(nd.a_m), "Fuselage radius."),
@@ -525,6 +526,9 @@ function gui_bpf_text(values::AbstractDict)
     return "BPF = $(round(B * n / 60; digits=2)) Hz"
 end
 
+"""Fields with no code default that a run needs (a project may be saved without them)."""
+const GUI_RUN_NEEDS = ("num_blades", "rpm", "tip_radius_m", "hub_radius_m")
+
 """
     gui_run_args(base, values) -> (; project, path, kwargs)
 
@@ -532,6 +536,8 @@ Build the project, write it to a temporary file (removed by the caller) and retu
 """
 function gui_run_args(base::AbstractDict, values::AbstractDict)
     proj = gui_build_project(base, values)
+    need = [s.label for s in gui_input_specs() if s.key in GUI_RUN_NEEDS && _path_get(proj, s.path) === nothing]
+    isempty(need) || error("Input errors:\n" * join(("$(l): a value is needed to run" for l in need), "\n"))
     st = get!(proj, "settings", Dict{String,Any}())
     st["broadband"] = false                         # Phase 130: GUI runs are tones only (GUI_BROADBAND_SETTINGS)
     run = get(proj, "run", Dict{String,Any}())

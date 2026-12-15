@@ -14,13 +14,13 @@ cabin (as a cabin average and at the microphone seats), and the tones on the out
 
 **No verdict.** The blade shape, the cabin's cross-section and the stiffener sections of the 695A are not printed, so
 they are assumed, and the real cabin is close to rectangular, which PAIN's cylinder with a floor cannot represent. Under
-the rule that a verdict needs every compared input printed or measured (Phase 118), these comparisons carry none; they
+the rule that a verdict needs every compared input printed or measured, these comparisons carry none; they
 show how the tool behaves on an aircraft it was not built around.
 
 ## Was anything tuned?
 
 **No input was fitted to the measured levels.** Each comparison's form (what is compared, the tolerance, how many points
-must be within it) was fixed and dated before its first run (2026-11-03 and 2026-11-04). In detail:
+must be within it) was fixed and dated before its first run. In detail:
 
 - **Printed inputs** are used as printed: the blade count, diameter, tip clearance, skin thickness, frame spacing,
   the propeller plane's position, the rotation, and each condition's altitude, airspeed, outside air temperature, cabin
@@ -31,13 +31,12 @@ must be within it) was fixed and dated before its first run (2026-11-03 and 2026
   another Aero Commander scaled to the printed diameter, a circular section of the printed cabin height, the floor angle
   of the printed aircraft nearest in radius, NASA's test-article stiffener sections, PAIN's default cabin loss factor.
   None was changed after a result was seen.
-- **No scaling to NASA's Table 8:** the case file turns it off (`anopp_table8_calibrate = false`, ISSUE-056).
-- **One fix after the first run.** The first runs (2026-11-03) were 15 dB low in the cabin while the outside tones
+- **No scaling to NASA's Table 8:** the case file turns it off (`anopp_table8_calibrate = false`).
+- **One fix after the first run.** The first runs were 15 dB low in the cabin while the outside tones
   were 4 dB high, so the loss was in the wall. The cause was a code defect: only the 32 lowest wall modes were kept,
   and on this 5.33 m cabin they end at 105 Hz, below most tones. The fix keeps every mode up to twice the highest tone
-  (Phase 123) and applies to every run; it rests on the convergence of the mode series, not on a fitted value. Because
-  it was found from these comparisons' own data, the later results are **fixed using its own data** (labels of
-  2026-12-01): they cannot vouch for themselves, which is one more reason they carry no verdict.
+  and applies to every run; it rests on the convergence of the mode series, not on a fitted value. Because
+  it was found from these comparisons' own data, the later results are **fixed using its own data**: they cannot vouch for themselves, which is one more reason they carry no verdict.
 - **Disclosure.** A different program had been run against the same measurements before these forms were written; no
   input of this tool was chosen from it.
 

@@ -13,7 +13,8 @@ cabin's dB(A).
 ## What this recreation is
 
 A reimplementation of PAIN in Julia, written from those reports. The propeller source is new: blade loads from
-CCBlade and the radiated sound from Farassat's formulation 1A (AcousticAnalogies), so any propeller can be run, not
+blade-element momentum theory (computed by the CCBlade.jl package) and the radiated sound from Farassat's Formulation 1A
+(computed by the AcousticAnalogies.jl package, which reads CCBlade.jl's solution directly), so any propeller can be run, not
 only the field NASA measured. Everything after the source follows the printed equations, with the corrections NASA
 made in CR-172428. It runs from a script, from the Julia prompt, or from a window with every input as a field.
 

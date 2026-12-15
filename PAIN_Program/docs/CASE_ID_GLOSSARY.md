@@ -56,5 +56,5 @@ What the parts of a validation case's ID mean (Phase 146d, 2026-11-10). A case's
 | `PAIRS` | Pair-by-pair contributions to a tone |
 | `CONV` | A grid convergence check |
 | `EXT` | With an extrapolated exterior spectrum |
-| `18b` | Phase 18b's run (CR-3813 Fig. E-16) |
+| `18b` | The run that reproduces CR-3813 Fig. E-16 (named after the work item that first ran it) |
 | `FIGn` | Figure n of the source report |

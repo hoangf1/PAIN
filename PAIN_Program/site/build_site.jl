@@ -58,6 +58,103 @@ end
 # ---- markdown helpers -----------------------------------------------------------------------------------------
 esc(s) = replace(String(s), "&" => "&amp;", "<" => "&lt;", ">" => "&gt;", "\"" => "&quot;")
 
+# ---- no dates or work-item numbers in the pages -----------------------------------------------------------------
+# The author: the pages are for readers of the tool, so they carry no dates and no issue, phase, question, plan or
+# commit numbers. The documents keep them: there they record when each criterion was fixed and what changed. This
+# pass removes them from the text of a built page; tags, code, preformatted blocks (the diagrams), equations,
+# scripts and styles are left as they are.
+const _MD_DATE = raw"\d{4}-\d{2}-\d{2}(?:/\d{2})?"
+const _MD_DATES = "$(_MD_DATE)(?:(?:\\s*,\\s*|\\s+and\\s+|\\s+or\\s+|\\s*/\\s*|\\s*–\\s*)$(_MD_DATE))*"
+const _MD_ITEMS = join([
+    raw"ISSUE-\d+(?:\s*(?:,|and)\s*\d{3}(?!\d))*",
+    raw"(?:plan\s+)?[Pp]hases?\s+\d+[a-z]*(?:-\d+)?(?:\s*(?:[–-]|,|and)\s*\d+[a-z]*(?:-\d+)?)*(?!\.\d|°|\d)(?:['’]s\b)?",
+    raw"\bQ\d+\b",
+    raw"\bplan\s+(?:§\s?\w+|I-\d+|\d+[a-z]*\b)",
+    raw"\bcommits?\s+[0-9a-f]{7}\b",
+    raw"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7}\b",   # a bare commit hash
+    raw"\bI-\d+\b",
+], "|")
+const _MD_TOKEN = Regex("$(_MD_DATES)|$(_MD_ITEMS)")
+const _MD_FILLER = Set(split("""fixed dated rule rules checked decided author author's the of on in and at by since from
+    note stated once rewritten re-stated restated see commit commits registered pre-registered downloaded digitized
+    closed corrected status built recorded run re-run rerun re-recorded generated as a an with request plan criterion
+    until added later adds option label item committed written approved wording made issue phase phases tolerance"""))
+
+"""Outside brackets, and inside a bracket piece that is kept: a date goes with the word that introduces it, and a
+work-item number goes."""
+function _strip_inline(s::AbstractString)
+    s = replace(s, Regex("(?:\\s+(?:on|of|from|since|dated|until|by))?\\s+$(_MD_DATES)") => "")
+    s = replace(s, Regex("$(_MD_DATES)\\s*:?\\s*") => "")
+    return replace(s, Regex("(?:\\s+(?:in|since|from|after|until))?\\s*(?:$(_MD_ITEMS))") => "")
+end
+
+function _strip_meta_text(s::AbstractString)
+    s = replace(s, Regex("\\s*\\(author\\s+$(_MD_DATES)[^()]*\\)") => "")
+    s = replace(s, r",?\s+at the author's request" => "")
+    s = replace(s, Regex("(?:;\\s*)?\\bcriterion dated\\s+$(_MD_DATES)") => "")
+    s = replace(s, Regex("\\bagainst the form fixed\\s+$(_MD_DATES)") => "against that form")
+    s = replace(s, Regex("\\b(fixed|dated|registered|pre-registered|written|set|committed|stated)((?:\\s+and\\s+committed)?)" *
+                         "\\s+(?:on\\s+)?$(_MD_DATES)(?:\\s*,?\\s*(?:\\(?commit\\s+[0-9a-f]{7}\\)?))?\\s*,?\\s+(before|after)\\b") =>
+                    s"\1\2 \3")
+    s = replace(s, r"\s*\(\d{2,3}[a-z]{1,2}(?:-\d)?\)" => "", r"\bFrozen \d{2}[a-z]:\s*" => "")
+    # parentheticals, innermost first: drop the pieces that are only a date or a number, and the whole if nothing is left
+    while (m = match(r"(\s*)\(([^()]*)\)", s)) !== nothing
+        inner = m.captures[2]
+        rep = if occursin(_MD_TOKEN, inner)
+            parts = split(inner, r"(?<=[;,])\s+")
+            kept = String[]
+            for p in parts
+                if occursin(_MD_TOKEN, p)
+                    rest = strip(_strip_inline(" " * p))
+                    words = [lowercase(w.match) for w in eachmatch(r"[A-Za-z][A-Za-z'’-]*", replace(rest, r"\x01\d+\x02" => " "))]
+                    if !occursin('\x05', rest) && (isempty(words) || all(in(_MD_FILLER), words))
+                        # a dropped piece keeps its tags (empty pairs are removed later), so no tag is left open
+                        tags = join(t.match for t in eachmatch(r"\x01\d+\x02", rest))
+                        isempty(tags) || push!(kept, tags)
+                        continue
+                    end
+                    # "(…, Phase 118: the blade …)": the colon now follows the piece before
+                    startswith(rest, ':') && !isempty(kept) && (kept[end] = rstrip(kept[end], [',', ';', ' ']))
+                    p = rest
+                end
+                push!(kept, p)
+            end
+            body = rstrip(join(kept, " "), [',', ';', ' ', ':'])
+            isempty(body) ? "" : m.captures[1] * "\x03" * body * "\x04"
+        else
+            m.captures[1] * "\x03" * inner * "\x04"
+        end
+        s = s[1:prevind(s, m.offset)] * rep * s[m.offset + ncodeunits(m.match):end]
+    end
+    s = replace(s, '\x03' => '(', '\x04' => ')')
+    return _tidy(_strip_inline(s))
+end
+
+_tidy(s) = replace(s, r"\(\s+" => "(", r"\s+\)" => ")", r"\(\s*[,;:]?\s*\)" => "", r"\(\s*[,;:]\s*" => "(",
+                   r"\bsee\s*(?=[,;.)])" => "",
+                   r"\s*[,;]\s*\)" => ")", r"\s+([,;.:])(?=\s|$|\x01)" => s"\1", r"([,;])\s*[,;]" => s"\1", r"  +" => " ")
+
+"""A built page with its dates and work-item numbers removed from the text (`_strip_meta_text`). Every tag (held as
+`\\x01n\\x02`), and the contents of code, preformatted blocks, scripts, styles and equations (held as `\\x05n\\x06`), are
+set aside first and put back after; a tag pair left empty by the pass is removed with it."""
+function strip_meta(html::AbstractString)
+    keep = String[]
+    hold(a, b) = m -> (push!(keep, m); "$(a)$(length(keep))$(b)")
+    content(s) = replace(replace(s, r"<(script|style|pre|code)\b.*?</\1>"s => hold('\x05', '\x06')),
+                         r"\\\(.*?\\\)"s => hold('\x05', '\x06'), r"\$\$.*?\$\$"s => hold('\x05', '\x06'),
+                         r"\\\[.*?\\\]"s => hold('\x05', '\x06'))
+    back(s) = replace(s, r"[\x01\x05](\d+)[\x02\x06]" => m -> keep[parse(Int, m[2:end-1])])
+    s = replace(content(html), r"<[^>]*>" => hold('\x01', '\x02'))
+    # the Markdown renderer writes brackets and apostrophes as character codes; in text they are plain characters
+    s = replace(s, "&#40;" => "(", "&#41;" => ")", "&#39;" => "'", "&#37;" => "%", "&#43;" => "+", "&#61;" => "=")
+    s = replace(s, r"&[#\w]+;" => hold('\x01', '\x02'))   # any other entity is set aside, so its ";" is not punctuation
+    s = back(_strip_meta_text(s))
+    # tag pairs the pass left empty, then the brackets and punctuation they leave
+    s = content(replace(s, r"<(a|b|i|em|strong|span)\b[^>]*>\s*</\1>" => ""))
+    s = replace(replace(s, r"<[^>]*>" => hold('\x01', '\x02')), r"&[#\w]+;" => hold('\x01', '\x02'))
+    return back(_tidy(s))
+end
+
 """Strip inline markdown so a heading can be slugged and shown in the nav."""
 function plain_heading(s::AbstractString)
     t = String(s)
@@ -316,7 +413,7 @@ function md_block(md::AbstractString, heading::AbstractString; keep_heading::Boo
     buf = String[]
     level = 0
     in_fence = false
-    for line in split(String(md), '\n')
+    for line in split(replace(String(md), "\r\n" => "\n"), '\n')   # a Windows checkout has CRLF line ends
         fence = occursin(r"^\s*```", line)
         m = (in_fence || fence) ? nothing : match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
         fence && (in_fence = !in_fence)
@@ -420,12 +517,16 @@ struct Stage
     prose::Vector{Pair{String,Vector{String}}}   # METHODOLOGY heading => bold markers to keep
 end
 
-const PARTS = ["Validation chunk", "What it does", "Knowns", "Key equation", "Step", "Chain", "Claim"]   # "Knowns": inputs, unknowns, outputs (2026-12-10)   # "Step": the step-by-step equations (2026-12-10)
+const PARTS = ["Validation chunk", "What it does", "Knowns", "Key equation", "Step", "How it reaches", "References", "Chain", "Claim"]   # "Knowns": inputs, unknowns, outputs (2026-12-10)   # "Step": the step-by-step equations (2026-12-10)
 
 const STAGES = Stage[
+    Stage("polars", "Stage 0 — Airfoil polars (XFOIL)",
+          "The lift and drag of each blade section: what goes into XFOIL, how it is run, and how its tables reach the blade solver.",
+          [1],
+          ["Stage 0: airfoil polars (XFOIL and the Viterna extension)" => PARTS]),
     Stage("source", "Stage 1 — The free-field source",
           "Where the sound starts: blade loads to the pressure at 160 points on the fuselage skin.",
-          [1, 2, 3],
+          [2, 3],
           ["2.3 Airfoil BEMT+F1A" => PARTS,
            "2.2 NASA measured data (validation test only)" => PARTS]),
     Stage("blocking", "Stage 2 — Blocking, Eq. (43)",
@@ -503,8 +604,8 @@ function case_card(state, cid, tag, rec)
       <h4 class="case-title">$(esc(PAIN.case_plain_title(cid)))</h4>
       <dl class="case-fields">
         <dt>Source</dt><dd>$(md_inline(PAIN.CASE_INFO[cid].source))</dd>
-        <dt>Criterion</dt><dd>$(esc(c.criterion_text))<span class="dim"> — fixed $(esc(c.criterion_date))</span></dd>
-        <dt>Recorded</dt><dd>$(esc(rec[cid].text))<span class="dim"> · run $(esc(String(rec[cid].run_date)))</span></dd>
+        <dt>Criterion</dt><dd>$(esc(c.criterion_text))</dd>
+        <dt>Recorded</dt><dd>$(esc(rec[cid].text))</dd>
       </dl>
       $(isempty(fig) ? "" : "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"figure recorded for $(esc(cid))\"></figure>")
     </article>
@@ -600,7 +701,7 @@ function page_getting_started(state)
         "<h3>Optional checks</h3><p>To confirm the installation works before using it, or after changing the code.</p>" *
         render_md(state, join(step.(["Step 4 - Run the tests (optional check)",
                                      "Step 5 - Run the full pipeline and validation checks (optional check)",
-                                     "Step 6 - Run the CCBlade + F1A smoke test (optional check)"]), "\n\n"); base=REA, shift=1),
+                                     "Step 6 - Run the BEMT + F1A smoke test (optional check)"]), "\n\n"); base=REA, shift=1),
         lead="Open the program window, or use it from the Julia prompt; the checks are optional."))
 
     gl = h2_sections(read(joinpath(DOCS, "GLOSSARY.md"), String))
@@ -711,7 +812,9 @@ function input_rows_by_group(inp)
         s.key in PAIN.GUI_BROADBAND_SETTINGS && (tips["Broadband (not a window field)|" * s.label] = s.tip)
     end
     rows = Dict{String,Vector{String}}()
-    for l in split(md_block(inp, "Every input and its source (2026-12-10)"), '\n')
+    blk = md_block(inp, "Every input and its source")
+    i = findfirst("\n| Group |", blk)       # the table of every input; the reports' table above it is skipped
+    for l in split(i === nothing ? blk : blk[first(i):end], '\n')
         m = match(r"^\|\s*([^|]+?)\s*(\|.*)$", l)
         (m === nothing || m.captures[1] == "Group" || startswith(m.captures[1], "---")) && continue
         g = String(m.captures[1])
@@ -739,6 +842,16 @@ function guide_step_extras(state, n, rows)
     return String(take!(out))
 end
 
+"""The key to the source column, lifted from INPUTS_AND_SETTINGS.md: the reports it names, with links, and what a User
+Manual "card" is (from "**The reports named in the sources.**" to the table of every input)."""
+function sources_key(state, inp)
+    blk = md_block(inp, "Every input and its source")
+    i = findfirst("**The reports named in the sources.**", blk)
+    j = findfirst("\n| Group |", blk)
+    (i === nothing || j === nothing) && (@warn "INPUTS_AND_SETTINGS.md: the key to the sources was not found"; return "")
+    return "<h3>The reports named in the source column</h3>" * render_md(state, strip(blk[nextind(blk, last(i)):first(j)]))
+end
+
 function page_user_guide(state)
     guide = read(joinpath(SITE_DIR, "content", "user_guide.md"), String)
     readme = read(joinpath(REA, "README.md"), String)
@@ -759,7 +872,10 @@ function page_user_guide(state)
         for ch in chunks
             write(html, render_md(state, ch))
             m = match(r"^### Step (\d+)\b", ch)
-            m === nothing && continue
+            if m === nothing
+                id == "inputs" && write(html, sources_key(state, inp))
+                continue
+            end
             n = parse(Int, m.captures[1])
             foreach(g -> push!(used, g), first(get(GUIDE_STEPS, n, (String[], String[]))))
             write(html, guide_step_extras(state, n, rows))
@@ -814,7 +930,7 @@ function page_commander695a(state, rec)
                  "within the form's tolerance · median gap $(f1(r.median_abs)) $(esc(r.unit))")
         end for c in cases]) * "</div>"
     push!(secs, section("about", "What it is", render_md(state, md_block(md, "What it is")) * tiles *
-        "<p class=\"dim\">Counts from the recorded snapshot ($(esc(rec[cases[1]].run_date))); no verdict.</p>";
+        "<p class=\"dim\">Counts from the recorded snapshot; no verdict.</p>";
         lead="A real aircraft run end to end, with no verdict."))
 
     png = joinpath(state.outdir, "assets", "img", "chain_coverage_c695.png")
@@ -850,7 +966,7 @@ function page_commander695a(state, rec)
         print(io, "<h3>", esc(PAIN.case_plain_title(c)), " <span class=\"dim\">(", esc(c), ")</span></h3>",
               render_md(state, "**What it compares.** " * info.verifies * "\n\n**The form, fixed before the first run.** " *
                         info.meaning * "\n\n**Recorded.** " * info.recorded),
-              "<p class=\"scoreline\">Snapshot $(esc(r.run_date)): <b>$(r.n_within)/$(r.n_rows)</b> within the form's tolerance · ",
+              "<p class=\"scoreline\">Snapshot: <b>$(r.n_within)/$(r.n_rows)</b> within the form's tolerance · ",
               "median gap $(f1(r.median_abs)) $(esc(r.unit)) · largest $(f1(r.max_abs)) $(esc(r.unit)) · no verdict</p>",
               isempty(fig) ? "" : "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"$(esc(c)) recorded figure\"><figcaption>The recorded figure of $(esc(c)).</figcaption></figure>")
     end
@@ -944,7 +1060,6 @@ function three_way_html(state)
     lines = [l for l in readlines(p) if !startswith(l, "#") && !isempty(strip(l))]
     hdr = csv_fields(lines[1])
     rows = [Dict(zip(hdr, csv_fields(l))) for l in lines[2:end]]
-    stamp = match(r"generated (\d{4}-\d{2}-\d{2})", first(readlines(p)))
     io = IOBuffer()
     num(x) = parse(Float64, x)
     sg(x) = @sprintf("%+.1f", x)
@@ -1013,7 +1128,7 @@ function three_way_html(state)
     gives no verdict of its own. Both runs below compare with the same measured levels: only NASA's input, the trim
     panel's loss factor, changes. NASA's own reports print all three for these runs only; where a source prints no
     PAIN prediction, as for the propeller and aircraft data, the source of a miss cannot be separated this way.
-    $(stamp === nothing ? "" : "Recorded $(stamp.captures[1]) by <code>scripts/run/write_three_way.jl</code>.")</p>
+    Recorded by <code>scripts/run/write_three_way.jl</code>.</p>
     $(String(take!(io)))
     """
 end
@@ -1536,7 +1651,7 @@ function shell(pg::Page, secs, body, scripts, tree)
       </nav>
       <main id="content">
     $(body)
-      <footer class="foot dim">Built $(Dates.format(now(), "yyyy-mm-dd")) by <code>site/build_site.jl</code> from the
+      <footer class="foot dim">Built by <code>site/build_site.jl</code> from the
       documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
       recorded snapshot, and the text is lifted from the documents.</footer>
       </main>
@@ -1617,13 +1732,13 @@ function build(opts)
         body = page_head(pg.id == "intro" ? "PAIN, recreated" : pg.title, sub) * join([s.html for s in secs], "\n")
         ids = Set{String}(m.captures[1] for m in eachmatch(r"id=\"([^\"]+)\"", body))
         body = resolve_internal(body, ids)
-        write(joinpath(outdir, pg.file), shell(pg, secs, body, scripts, tree))
+        write(joinpath(outdir, pg.file), strip_meta(shell(pg, secs, body, scripts, tree)))
         println("  ", rpad(pg.file, 22), length(secs), " sections")
     end
     c695 = page_commander695a(state, rec)   # its own page, linked from the Validation page (2026-12-10)
     body = page_head(C695_PAGE.title, C695_PAGE.blurb) * join([s.html for s in c695], "\n")
     body = resolve_internal(body, Set{String}(m.captures[1] for m in eachmatch(r"id=\"([^\"]+)\"", body)))
-    write(joinpath(outdir, C695_PAGE.file), shell(C695_PAGE, c695, body, scripts, vcat(tree, [(C695_PAGE, c695)])))
+    write(joinpath(outdir, C695_PAGE.file), strip_meta(shell(C695_PAGE, c695, body, scripts, vcat(tree, [(C695_PAGE, c695)]))))
     println("  ", rpad(C695_PAGE.file, 22), length(c695), " sections")
     copy_atr_page(outdir)
     index = joinpath(outdir, "index.html")

@@ -1,6 +1,6 @@
 # User guide: the program window, step by step
 
-Read by `site/build_site.jl` for the website's user guide (ISSUE-055, 2026-12-10). Each `###` step gets the window's
+Read by `site/build_site.jl` for the website's user guide. Each `###` step gets the window's
 pictures and its inputs' table (what it is, unit, default, source) from `build_site.jl` (`GUIDE_STEPS`); the pictures are made by
 `PAIN.jl/scripts/run/capture_gui_guide.jl`, the table rows come from `docs/INPUTS_AND_SETTINGS.md`.
 
@@ -32,8 +32,7 @@ The propeller's size, speed and blade shape, the flight condition, and where the
 
 ### Step 4 — Where the sound meets the skin (grid and blocking)
 
-The patch of skin where the outside pressure is sampled (NASA's 16 × 10 by default; a long cabin needs more,
-ISSUE-053), and how much the skin raises that pressure (Eq. 43).
+The patch of skin where the outside pressure is sampled (NASA's 16 × 10 by default; a long cabin needs more), and how much the skin raises that pressure (Eq. 43).
 
 ### Step 5 — The cabin
 
