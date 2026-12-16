@@ -42,6 +42,15 @@ as committed and builds nothing, so the online page is always the last committed
 The ATR 72-500 example's own page (`example_cases/atr72_500/index.html`) is copied to `out/examples/`, with a link
 back and the site's light/dark choice.
 
+**Search across the pages.** The browser's own find (Ctrl+F) looks only through the page that is open, so every page
+has a search box in the top bar (the / key goes to it). The build writes `out/assets/search-index.js`: the visible
+text of every page built with the site's frame, cut at each section, subheading and case card, without equations,
+diagram sources or scripts. The box loads it the first time it is used and lists every place that holds all the words
+typed, with the words marked in a short extract. Choosing one opens that page at that place with the words marked
+(the whole phrase where the page holds it); the bar at the bottom steps through them or clears them. It is a script
+rather than a JSON file so the search also works with the pages opened from the disk. The ATR example's copied page is
+not searched.
+
 **The Commander 695A page** (`commander-695a.html`, 2026-12-10) is built like the six pages but sits outside the main
 list; the Validation page's aircraft section links to it. It is lifted from `site/content/commander695a.md` (what it
 is, whether anything was tuned, the sources), the case file `PAIN.jl/examples/commander695a_cr178004.json` (the printed

@@ -11,7 +11,8 @@
 #   validation.html       the cases with a verdict, split into against NASA's PAIN and against measurement; the
 #                         three-way view (docs/validation_reports/three_way_comparison.csv); docs/VALIDATION.md
 #   roadmap.html          docs/ROADMAP.md
-# and a copy of example_cases/atr72_500/index.html under examples/.
+# and a copy of example_cases/atr72_500/index.html under examples/, and assets/search-index.js: the text of every page,
+# for the search box in the top bar (the browser's own find sees only the page that is open).
 #
 # Read-only on the repository: it renders what the documents and the recorded snapshots already say. It runs no
 # validation case and writes only under the output directory.
@@ -1341,6 +1342,31 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;fo
   border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
 #themebtn:hover{border-color:var(--accent);color:var(--accent)}
 
+/* search across the pages: the box in the top bar, its list of places, and the marks on the page opened */
+#find{position:relative;flex:1 1 16rem;max-width:30rem;min-width:10rem}
+#findbox{width:100%;padding:.4rem .7rem;font:inherit;font-size:.88rem;line-height:1.4;border:1px solid var(--line);
+  border-radius:6px;background:var(--soft);color:var(--fg)}
+#findbox:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--bg)}
+#findres{position:absolute;top:calc(100% + .35rem);left:0;width:min(40rem,calc(100vw - 2rem));max-height:70vh;
+  overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.3rem;z-index:60;
+  box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#findres[hidden]{display:none}
+.find-sum{padding:.35rem .6rem;font-size:.8rem;color:var(--dim)}
+a.find-hit{display:block;padding:.45rem .6rem;border-radius:6px;color:var(--fg)}
+a.find-hit:hover,a.find-hit.sel{background:var(--soft2);text-decoration:none}
+.find-where{display:block;font-size:.78rem;font-weight:650;color:var(--accent)}
+.find-snip{display:block;font-size:.84rem;line-height:1.5;overflow-wrap:anywhere}
+mark{background:#ffe58a;color:#1b2430;border-radius:2px;padding:0 .05em}
+mark.findhit.cur{background:#ffa94d;box-shadow:0 0 0 2px #ffa94d}
+#findbar{position:fixed;right:1rem;bottom:1rem;z-index:70;display:flex;align-items:center;gap:.4rem;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;font-size:.84rem;
+  box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:calc(100vw - 2rem)}
+#findbar[hidden]{display:none}
+#findcount{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#findbar button{padding:.2rem .55rem;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);
+  color:var(--fg);cursor:pointer}
+#findbar button:hover{border-color:var(--accent);color:var(--accent)}
+
 h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
 .page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
 .stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:calc(var(--bar) + 1rem)}
@@ -1455,8 +1481,9 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
   #shell{display:block}
   #outline{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}
   #content{padding:1.2rem 1rem 4rem}
+  #find{order:5;flex-basis:100%;max-width:none}
 }
-@media print{#outline,#topbar{display:none}}
+@media print{#outline,#topbar,#findbar{display:none}}
 """
 
 # Runs in <head>, before anything is drawn, so a dark-mode reader never sees the light page flash first. A choice
@@ -1547,12 +1574,14 @@ const JS = raw"""
   // Figures load lazily and diagrams render asynchronously, so the page grows after the browser has jumped to
   // #hash. Land on the target again once both have settled.
   function reanchor(){
+    if(stick&&Date.now()>stickUntil) stick=false;
+    if(stick&&cur>=0){pageHits[cur].scrollIntoView({behavior:"instant",block:"center"}); return;}   // a search result
     if(!location.hash) return;
     var el=document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if(el) el.scrollIntoView({behavior:"auto",block:"start"});
   }
   window.addEventListener("load",function(){setTimeout(reanchor,0);});
-  window.addEventListener("hashchange",function(){setTimeout(reanchor,0);});
+  window.addEventListener("hashchange",function(){stick=false; setTimeout(reanchor,0);});
 
   // Long claims collapse; the button only appears when there is something hidden.
   [].slice.call(document.querySelectorAll(".claim-body")).forEach(function(b){
@@ -1566,6 +1595,216 @@ const JS = raw"""
     };
     b.parentNode.appendChild(btn);
   });
+
+  // Search across every page. The index (assets/search-index.js, written by the build) is loaded the first time the
+  // box is used. A result opens its page at its section and marks the words there; the bar at the bottom steps
+  // through them.
+  var box=document.getElementById("findbox"), res=document.getElementById("findres"),
+      bar=document.getElementById("findbar"), count=document.getElementById("findcount"),
+      index=null, loading=false, hits=[], sel=-1, pageHits=[], cur=-1, query="", stick=false, stickUntil=0, nextFrom=0;
+  function escHtml(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function terms(q){return q.toLowerCase().split(/\s+/).filter(function(w){return w.length>0;});}
+  function occurrences(low,w){var n=0,i=low.indexOf(w); while(i>=0&&n<20){n++; i=low.indexOf(w,i+w.length);} return n;}
+  // s with every occurrence of the words marked (of the whole phrase, where s holds it), cut to about n characters
+  // around the first one.
+  function snippet(s,words,n){
+    var low=s.toLowerCase(), spans=[], phrase=words.join(" ");
+    if(words.length>1&&low.indexOf(phrase)>=0) words=[phrase];
+    words.forEach(function(w){var i=low.indexOf(w); while(i>=0){spans.push([i,i+w.length]); i=low.indexOf(w,i+w.length);}});
+    spans.sort(function(a,b){return a[0]-b[0];});
+    var from=0, to=s.length;
+    if(s.length>n){
+      var c=spans.length?spans[0][0]:0;
+      from=Math.max(0,c-Math.round(n*0.3)); to=Math.min(s.length,from+n);
+      if(from>0){var a=s.indexOf(" ",from); if(a>=0&&a<c) from=a+1;}
+      if(to<s.length){var b=s.lastIndexOf(" ",to); if(b>c) to=b;}
+    }
+    var out="", at=from;
+    spans.forEach(function(sp){
+      var a=Math.max(sp[0],at), b=Math.min(sp[1],to); if(b<=a) return;
+      out+=escHtml(s.slice(at,a))+"<mark>"+escHtml(s.slice(a,b))+"</mark>"; at=b;
+    });
+    return (from>0?"… ":"")+out+escHtml(s.slice(at,to))+(to<s.length?" …":"");
+  }
+  // Every place that holds all the words, those with the words in their heading first, then the most occurrences.
+  function search(q){
+    var words=terms(q), phrase=words.join(" "), found=[];
+    index.forEach(function(e){
+      if(e.low===undefined){e.low=e.t.toLowerCase(); e.lowh=(e.h||e.s).toLowerCase();}
+      var score=0;
+      for(var k=0;k<words.length;k++){
+        var inH=e.lowh.indexOf(words[k])>=0, n=occurrences(e.low,words[k]);
+        if(!inH&&!n) return;
+        score+=(inH?25:0)+n;
+      }
+      if(words.length>1&&e.low.indexOf(phrase)>=0) score+=30;
+      found.push({e:e,score:score});
+    });
+    found.sort(function(a,b){return b.score-a.score;});
+    return found;
+  }
+  function plural(n,one,many){return n+" "+(n===1?one:many);}
+  function show(){
+    var q=box.value.trim();
+    if(q.length<2){res.hidden=true; hits=[]; return;}
+    var found=search(q), pages={};
+    found.forEach(function(f){pages[f.e.f]=1;});
+    hits=found.slice(0,60); sel=-1; box.removeAttribute("aria-activedescendant");
+    var sum=found.length?plural(found.length,"place","places")+" on "+plural(Object.keys(pages).length,"page","pages")+
+            (found.length>hits.length?", the first "+hits.length+" shown":"")
+          :"Nothing found for “"+escHtml(q)+"”.";
+    res.innerHTML='<div class="find-sum">'+sum+'</div>'+hits.map(function(f,i){
+      var e=f.e, where=[e.p,e.s,e.h].filter(function(x){return x;}).join(" › ");
+      return '<a class="find-hit" role="option" id="find-'+i+'" href="'+escHtml(e.f+(e.a?"#"+e.a:""))+'">'+
+             '<span class="find-where">'+escHtml(where)+'</span><span class="find-snip">'+snippet(e.t,terms(q),190)+'</span></a>';
+    }).join("");
+    res.hidden=false;
+  }
+  function withIndex(then){
+    if(index){then(); return;}
+    if(window.PAIN_SEARCH_INDEX){index=window.PAIN_SEARCH_INDEX; then(); return;}
+    if(loading) return;
+    loading=true;
+    var s=document.createElement("script"); s.src="assets/search-index.js"; s.charset="utf-8";
+    s.onload=function(){loading=false; index=window.PAIN_SEARCH_INDEX||[]; show();};
+    s.onerror=function(){
+      loading=false; res.hidden=false;
+      res.innerHTML='<div class="find-sum">The search could not load assets/search-index.js. Rebuild the site.</div>';
+    };
+    document.head.appendChild(s);
+  }
+  box.addEventListener("input",function(){withIndex(show);});
+  box.addEventListener("focus",function(){withIndex(show);});
+  box.addEventListener("keydown",function(e){
+    if((e.key==="ArrowDown"||e.key==="ArrowUp")&&!res.hidden&&hits.length){
+      e.preventDefault();
+      var down=e.key==="ArrowDown";
+      sel=sel<0?(down?0:hits.length-1):(sel+(down?1:hits.length-1))%hits.length;
+      [].slice.call(res.querySelectorAll("a.find-hit")).forEach(function(a,i){a.classList.toggle("sel",i===sel);});
+      document.getElementById("find-"+sel).scrollIntoView({block:"nearest"});
+      box.setAttribute("aria-activedescendant","find-"+sel);
+    } else if(e.key==="Enter"){
+      var a=!res.hidden&&document.getElementById("find-"+Math.max(sel,0));
+      if(a){e.preventDefault(); a.click();}
+    } else if(e.key==="Escape"){
+      res.hidden=true; box.blur();
+    }
+  });
+  document.addEventListener("click",function(e){if(!(e.target.closest&&e.target.closest("#find"))) res.hidden=true;});
+  document.addEventListener("keydown",function(e){
+    var t=e.target, typing=t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable;
+    if(e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault(); box.focus(); box.select();}
+    else if(e.key==="Escape"&&!typing&&!bar.hidden&&lb.hidden) clearMarks();
+  });
+
+  // The marks on the page that is open.
+  function clearMarks(){
+    pageHits.forEach(function(m){
+      var p=m.parentNode; if(!p) return;
+      p.replaceChild(document.createTextNode(m.textContent),m); p.normalize();
+    });
+    pageHits=[]; cur=-1; bar.hidden=true; stick=false;
+  }
+  function markPage(q,t){
+    clearMarks(); query=q;
+    var words=terms(q).map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");});
+    if(!words.length) return;
+    // The whole phrase where the place chosen holds it; otherwise each word.
+    if(words.length>1){markWith(new RegExp(words.join("\\s+"),"gi")); if(!inPlace(t).length) clearMarks();}
+    if(!pageHits.length) markWith(new RegExp(words.sort(function(a,b){return b.length-a.length;}).join("|"),"gi"));
+  }
+  function markWith(re){
+    var nodes=[], walk=document.createTreeWalker(document.getElementById("content"),NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      return n.parentNode.closest("script,style,svg,mjx-container,.math,pre.mermaid,.foot")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
+    }});
+    while(walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(function(n){
+      var s=n.nodeValue, m, at=0; re.lastIndex=0;
+      if(!re.test(s)) return;
+      re.lastIndex=0;
+      var frag=document.createDocumentFragment();
+      while((m=re.exec(s))){
+        frag.appendChild(document.createTextNode(s.slice(at,m.index)));
+        var mk=document.createElement("mark"); mk.className="findhit"; mk.textContent=m[0];
+        frag.appendChild(mk); pageHits.push(mk); at=m.index+m[0].length;
+      }
+      frag.appendChild(document.createTextNode(s.slice(at)));
+      n.parentNode.replaceChild(frag,n);
+    });
+  }
+  // Open what hides a mark: a collapsed claim, a closed drop-down.
+  function reveal(mk){
+    var c=mk.closest(".claim-body.collapsed");
+    if(c){c.classList.remove("collapsed"); var b=c.parentNode.querySelector(".claim-more"); if(b) b.textContent="Show less";}
+    for(var d=mk.closest("details"); d; d=d.parentNode.closest("details")) d.open=true;
+  }
+  function goTo(k,smooth){
+    if(!pageHits.length){bar.hidden=true; return;}
+    if(cur>=0) pageHits[cur].classList.remove("cur");
+    cur=(k+pageHits.length)%pageHits.length;
+    var mk=pageHits[cur]; reveal(mk); mk.classList.add("cur");
+    mk.scrollIntoView({behavior:smooth?"smooth":"instant",block:"center"});
+    count.textContent=(cur+1)+" of "+pageHits.length+" on this page for “"+query+"”";
+    bar.hidden=false;
+  }
+  // The marks in the place a result names: from its anchor to the next place's (the index cuts the text the same way).
+  function inPlace(t){
+    if(!t) return pageHits.slice();
+    var F=Node.DOCUMENT_POSITION_FOLLOWING, next=null,
+        places=document.querySelectorAll("section.stage[id], #content h3[id], article.card[id]");
+    for(var i=0;i<places.length;i++) if(places[i]!==t&&(t.compareDocumentPosition(places[i])&F)){next=places[i]; break;}
+    return pageHits.filter(function(m){return (t.compareDocumentPosition(m)&F)&&(!next||(m.compareDocumentPosition(next)&F));});
+  }
+  // The first mark at or after a place on the page.
+  function firstFrom(el){
+    for(var i=0;i<pageHits.length;i++)
+      if(el.compareDocumentPosition(pageHits[i])&Node.DOCUMENT_POSITION_FOLLOWING) return i;
+    return 0;
+  }
+  function land(q,hash){
+    var t=(hash&&document.getElementById(hash))||null;
+    markPage(q,t);
+    stick=true; stickUntil=Date.now()+4000;
+    var here=inPlace(t);
+    if(here.length){goTo(pageHits.indexOf(here[0])); return;}
+    // The words are on the page but not marked in the place itself (split by a tag, say): open the place, and let the
+    // bar step from there.
+    if(t) t.scrollIntoView({behavior:"instant",block:"start"});
+    if(pageHits.length){
+      nextFrom=t?firstFrom(t):0;
+      count.textContent=pageHits.length+" on this page for “"+q+"”"; bar.hidden=false;
+    }
+  }
+  // Pictures load lazily and move the text under them: land again as each one arrives, for a few seconds and only
+  // until the reader moves the page.
+  [].slice.call(document.querySelectorAll("#content img")).forEach(function(im){
+    im.addEventListener("load",function(){if(stick) reanchor();});
+  });
+  ["wheel","touchstart","mousedown"].forEach(function(t){
+    window.addEventListener(t,function(e){if(!(e.target.closest&&e.target.closest("#find,#findbar"))) stick=false;},{passive:true});
+  });
+  window.addEventListener("keydown",function(e){if(e.target!==box) stick=false;});
+  document.getElementById("findnext").onclick=function(){stick=false; goTo(cur<0?nextFrom:cur+1,true);};
+  document.getElementById("findprev").onclick=function(){stick=false; goTo(cur<0?nextFrom-1:cur-1,true);};
+  document.getElementById("findclear").onclick=clearMarks;
+  var herePage=location.pathname.split("/").pop()||"index.html";
+  res.addEventListener("click",function(e){
+    var a=e.target.closest("a.find-hit"); if(!a) return;
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;   // a new tab or window: leave this one
+    var q=box.value.trim(), href=a.getAttribute("href"), at=href.indexOf("#"),
+        file=at<0?href:href.slice(0,at), hash=at<0?"":href.slice(at+1);
+    res.hidden=true;
+    if(file===herePage){
+      e.preventDefault(); box.blur();
+      if(hash&&location.hash!=="#"+hash) history.pushState(null,"","#"+hash);
+      land(q,hash);
+    } else {
+      try{sessionStorage.setItem("pain-site-find",q)}catch(x){}
+    }
+  });
+  var pending=null;
+  try{pending=sessionStorage.getItem("pain-site-find"); sessionStorage.removeItem("pain-site-find");}catch(x){}
+  if(pending){box.value=pending; land(pending,decodeURIComponent(location.hash.slice(1)));}
 
   // Click a figure or a diagram to fill the window with it.
   var lb=document.getElementById("lightbox"),
@@ -1597,6 +1836,9 @@ const JS = raw"""
     }
   });
 
+  // Equations change the page's height as they are drawn: land on a search result again once they are.
+  if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise)
+    window.MathJax.startup.promise.then(function(){if(stick) reanchor();});
   if(window.mermaid){
     drawDiagrams().then(reanchor);
   } else {
@@ -1608,11 +1850,81 @@ const JS = raw"""
 })();
 """
 
+# ---- search across the pages -------------------------------------------------------------------------------------
+# The browser's own find looks only through the page that is open. The build writes the text of every page, cut at
+# its sections, subheadings and case cards, to assets/search-index.js; the search box in the top bar loads it the
+# first time it is used and lists every place the words appear, on any page. A script rather than a JSON file, so the
+# search also works when the pages are opened straight from the disk (a browser will not fetch a file for a file://
+# page, but it will load a script).
+
+const HTML_ENTITIES = Dict("amp" => "&", "lt" => "<", "gt" => ">", "quot" => "\"", "apos" => "'", "nbsp" => " ",
+                           "times" => "×", "rarr" => "→", "larr" => "←", "mdash" => "—", "ndash" => "–", "hellip" => "…")
+
+function unescape_html(s::AbstractString)
+    return replace(String(s), r"&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);" => function (m)
+        k = m[2:end-1]
+        startswith(k, "#x") && return string(Char(parse(Int, k[3:end]; base=16)))
+        startswith(k, "#") && return string(Char(parse(Int, k[2:end])))
+        return get(HTML_ENTITIES, k, m)
+    end)
+end
+
+"""The words of an HTML fragment as a reader sees them: no tags, scripts or diagram sources, and no equations (LaTeX
+is not something a reader types)."""
+function visible_text(html::AbstractString)
+    t = replace(String(html), r"<(script|style)\b.*?</\1>"s => " ")
+    t = replace(t, r"<pre class=\"mermaid\".*?</pre>"s => " ")
+    t = replace(t, r"<span class=\"math\">.*?</span>"s => " ")
+    t = replace(t, r"</?(a|b|i|em|strong|code|span|sub|sup|small|abbr|kbd|u|s)\b[^>]*>" => "")   # inline: no gap
+    t = replace(t, r"<[^>]+>" => " ")
+    return String(strip(replace(unescape_html(t), r"\s+" => " ")))
+end
+
+"""
+The places of a built page a search can land on, each with its text up to the next place: the top of the page, each
+section, each subheading and each case card. Each entry: f (the page's file), a (the anchor), p (the page's title),
+s (the section's title), h (the subheading or card) and t (the text).
+"""
+function search_entries(file::AbstractString, title::AbstractString, page_html::AbstractString)
+    i = findfirst("<main id=\"content\">", page_html)
+    j = findfirst("<footer class=\"foot", page_html)
+    (i === nothing || j === nothing) && error("search index: $(file) has no main content")
+    main = page_html[nextind(page_html, last(i)):prevind(page_html, first(j))]
+    cuts = [(firstindex(main), "", :top)]
+    for m in eachmatch(r"<section class=\"stage\" id=\"([^\"]+)\"|<h3\b[^>]*?\sid=\"([^\"]+)\"|<article class=\"card\" id=\"([^\"]+)\"", main)
+        kind = m.captures[1] !== nothing ? :section : m.captures[2] !== nothing ? :head : :card
+        push!(cuts, (m.offset, String(something(m.captures...)), kind))
+    end
+    entries = Dict{String,String}[]
+    sec = ""
+    for (k, (from, anchor, kind)) in enumerate(cuts)
+        seg = main[from:(k < length(cuts) ? prevind(main, cuts[k+1][1]) : lastindex(main))]
+        head = ""
+        if kind === :section
+            hm = match(r"<h2 class=\"stage-title\">(.*?)</h2>"s, seg)
+            sec = hm === nothing ? "" : visible_text(hm.captures[1])
+        elseif kind === :head
+            hm = match(r"<h3[^>]*>(.*?)</h3>"s, seg)
+            head = hm === nothing ? "" : visible_text(hm.captures[1])
+        elseif kind === :card
+            hm = match(r"<h4 class=\"case-title\">(.*?)</h4>"s, seg)
+            head = replace(anchor, r"^case-" => "") * (hm === nothing ? "" : ": " * visible_text(hm.captures[1]))
+        end
+        text = visible_text(seg)
+        isempty(text) || push!(entries, Dict("f" => file, "a" => anchor, "p" => title, "s" => sec, "h" => head, "t" => text))
+    end
+    return entries
+end
+
+write_search_index(outdir, entries) =
+    write(joinpath(outdir, "assets", "search-index.js"), "window.PAIN_SEARCH_INDEX=" * JSON3.write(entries) * ";\n")
+
 # ---- build ------------------------------------------------------------------------------------------------------
 """
 The page around a body. One contents panel on the left lists every page; the page being read is open to its sections,
 and each section with subheadings opens to them, every level a drop-down. The top bar holds only the site name, the
-button that hides or shows the panel, and the light/dark switch (2026-12-10: the page tabs on top repeated the panel).
+button that hides or shows the panel, the search across every page, and the light/dark switch (2026-12-10: the page
+tabs on top repeated the panel).
 """
 function shell(pg::Page, secs, body, scripts, tree)
     function sec_item(s, base)
@@ -1640,6 +1952,11 @@ function shell(pg::Page, secs, body, scripts, tree)
     <header id="topbar">
       <button id="navbtn" type="button" aria-controls="outline" aria-expanded="true" title="Hide or show the contents">☰ Contents</button>
       <a class="brand" href="index.html">PAIN recreated</a>
+      <div id="find" role="search">
+        <input id="findbox" type="search" placeholder="Search all pages" autocomplete="off" spellcheck="false"
+               aria-label="Search all pages" aria-controls="findres" title="Search every page of the site (press / to come here)">
+        <div id="findres" role="listbox" aria-label="Places found" hidden></div>
+      </div>
       <span class="spacer"></span>
       <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
     </header>
@@ -1660,6 +1977,12 @@ function shell(pg::Page, secs, body, scripts, tree)
       <button id="lb-close" type="button" aria-label="close">&times;</button>
       <div id="lb-stage"></div>
       <div id="lb-cap"></div>
+    </div>
+    <div id="findbar" role="status" hidden>
+      <output id="findcount"></output>   <!-- not an empty span: strip_meta drops those -->
+      <button id="findprev" type="button" aria-label="previous place on this page">↑</button>
+      <button id="findnext" type="button" aria-label="next place on this page">↓</button>
+      <button id="findclear" type="button" aria-label="clear the marks">✕</button>
     </div>
     $(scripts)
     <script>$(JS)</script>
@@ -1727,19 +2050,26 @@ function build(opts)
                       "A Julia recreation of NASA's Propeller Aircraft Interior Noise program, checked against NASA's own printouts and against measurements.")
 
     tree = [(p, built[p.id][1]) for p in PAGES]
+    found = Dict{String,String}[]   # the search index: every page's text, written once all pages are built
     for pg in PAGES
         secs, sub = built[pg.id]
         body = page_head(pg.id == "intro" ? "PAIN, recreated" : pg.title, sub) * join([s.html for s in secs], "\n")
         ids = Set{String}(m.captures[1] for m in eachmatch(r"id=\"([^\"]+)\"", body))
         body = resolve_internal(body, ids)
-        write(joinpath(outdir, pg.file), strip_meta(shell(pg, secs, body, scripts, tree)))
+        html = strip_meta(shell(pg, secs, body, scripts, tree))
+        write(joinpath(outdir, pg.file), html)
+        append!(found, search_entries(pg.file, pg.title, html))
         println("  ", rpad(pg.file, 22), length(secs), " sections")
     end
     c695 = page_commander695a(state, rec)   # its own page, linked from the Validation page (2026-12-10)
     body = page_head(C695_PAGE.title, C695_PAGE.blurb) * join([s.html for s in c695], "\n")
     body = resolve_internal(body, Set{String}(m.captures[1] for m in eachmatch(r"id=\"([^\"]+)\"", body)))
-    write(joinpath(outdir, C695_PAGE.file), strip_meta(shell(C695_PAGE, c695, body, scripts, vcat(tree, [(C695_PAGE, c695)]))))
+    html = strip_meta(shell(C695_PAGE, c695, body, scripts, vcat(tree, [(C695_PAGE, c695)])))
+    write(joinpath(outdir, C695_PAGE.file), html)
+    append!(found, search_entries(C695_PAGE.file, C695_PAGE.title, html))
     println("  ", rpad(C695_PAGE.file, 22), length(c695), " sections")
+    write_search_index(outdir, found)
+    println("  ", rpad("search index", 22), length(found), " places to search")
     copy_atr_page(outdir)
     index = joinpath(outdir, "index.html")
     println("wrote ", length(PAGES), " pages to ", outdir, " (", length(state.assets), " figures, ", sc.n, " cases with a verdict)")
