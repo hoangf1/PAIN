@@ -1,0 +1,32 @@
+# Asks GitHub Copilot code review to review every pull request that is opened, reopened or marked ready for review.
+# Needs Copilot code review enabled for the organization/enterprise, and a seat for the user who owns the token.
+# Optional secret COPILOT_REVIEW_TOKEN: a personal access token (classic: repo; fine-grained: Pull requests read/write)
+# of a user with a Copilot licence. Without it the workflow falls back to the built-in token, which GitHub may refuse.
+name: Copilot review
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to review
+        required: true
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: copilot-review-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+jobs:
+  request:
+    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request Copilot review
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_REVIEW_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+        run: |
+          gh api --method POST "repos/$REPO/pulls/$PR/requested_reviewers" \
+            -f 'reviewers[]=copilot-pull-request-reviewer[bot]'
