@@ -447,12 +447,11 @@ call `apply_table8_calibration` (its notes carry no "Table8 peak-cal"); it fails
 
 ## ISSUE-055: the user guide starts with the method, not with how to use the program window
 
-**Status:** open 2026-12-10 (author: "for user guide page i think sections 1.1-6 are all methodology oriented not really
-showing the user how to use the program i think step by stpes of using the gui should come first with figures like Every
-input and its source etc should be prioritized on how to input hsow pics and the sources of each as well and go down the
-pipeline"). Not assigned to a phase. **Closed 2026-12-10** (author: "step 4 should either be yes combine to methodology if
-not in methodology or just ocmplete removal can you complete this issue"); what was done is in `COMPLETED_PHASES.md`
-§8da. Step 4: the run on NASA's test article was not on the methodology page (it had no figures), so it moved there,
+**Status:** closed 2026-12-10 (author: "step 4 should either be yes combine to methodology if not in methodology
+or just ocmplete removal can you complete this issue"); what was done is in `COMPLETED_PHASES.md` §8da. Opened the same
+day (author: "for user guide page i think sections 1.1-6 are all methodology oriented not really showing the user how to
+use the program i think step by stpes of using the gui should come first with figures like Every input and its source etc
+should be prioritized on how to input hsow pics and the sources of each as well and go down the pipeline"). Step 4: the run on NASA's test article was not on the methodology page (it had no figures), so it moved there,
 under the stages it shows; its "Things to try" (edits to a script) was dropped from the site.
 
 **What is wrong.** The user guide page (`site/build_site.jl`, `page_user_guide`) opens with "Running NASA's test
@@ -620,7 +619,11 @@ closed form, CHECK or IDENTITY a property or an input check, DISPLAY no comparis
 
 ## ISSUE-053: the skin grid's length is set by hand; nothing checks that a long cabin is covered
 
-**Status:** open 2026-12-10 (author: "flag that in one of the issues that needs to be addressed"). Not assigned to a phase.
+**Status:** closed 2026-12-16 by option 2, the check only (`COMPLETED_PHASES.md` §8di); its step 3 was done on 2026-12-17:
+on the ATR 72-500 baseline the 40 × 19 grid holds (8.89 m of the 17.95 m cabin and 180°; the skin past the aft edge,
+38.8 dB below the peak, could add at most 0.004 dB to H1, against the 0.5 dB limit; both engines alike; no warning).
+Option 1, extending the grid by itself, was not chosen; it stays on the roadmap. Opened 2026-12-10 (author: "flag that in
+one of the issues that needs to be addressed").
 
 **What is wrong.** PAIN samples the outside pressure on a patch of the skin around the propeller: 16 stations along the
 fuselage and 10 lines around it, at a spacing of πa/18 and 10° (User Manual §3). The modes and their coupling already

@@ -22,7 +22,7 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 
 | Item | Why | State |
 |---|---|---|
-| Extend the skin grid automatically on a long cabin | PAIN samples the outside pressure on a fixed patch around the propeller, as NASA did; every run now reports what the patch covers and warns when the skin outside it may matter (2026-12-16), but the patch is still extended by hand at the same spacing | Open (ISSUE-053's option 1, not chosen yet) |
+| Extend the skin grid automatically on a long cabin | PAIN samples the outside pressure on a fixed patch around the propeller, as NASA did; every run now reports what the patch covers and warns when the skin outside it may matter (2026-12-16), but the patch is still extended by hand at the same spacing | Not chosen (ISSUE-053's option 1). The check of option 2 is in place; on the ATR 72-500 it shows the 40 × 19 grid holds (2026-12-17) |
 | A three-way view of every comparison that NASA printed a prediction for | Being close to NASA's PAIN does not show the tool is right; putting the tool, NASA's PAIN and the measurement side by side shows whether a miss is the recreation's or PAIN's | On the Validation page for CR-172428's test article; other sources are added when they print all three |
 
 ## Open questions for the author
