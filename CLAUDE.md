@@ -12,7 +12,7 @@ Before a code change is accepted or built on, whoever made it (any agent or sess
 1. Diff: review every changed file; revert any edit outside the files the task names.
 2. Rules: confirm no criterion, tolerance, reference/digitized data file, recorded result or fitted parameter changed unless the task named it, and that any re-stated check carries a dated label from the rule above (calibrated, fixed using its own data, or criteria set after results).
 3. Run: run the affected checks (listed below) and read the output.
-4. Numbers: spot-check reported numbers against the recorded results (PAIN_Program\docs\validation_reports).
+4. Numbers: spot-check reported numbers against the recorded results (PAIN_Program\docs\validation_reports\case_error_summary.csv and the reports in PAIN_Program\docs\history\reports).
 5. Docs: confirm the project's documents listed here were updated for the change.
 6. Substance: for every new or changed test, confirm it would fail if the behaviour were wrong (no test that compares a function with itself or passes by construction); for physics changes, confirm the change has the intended physical effect.
 7. Labels: check that every user-facing label, unit and verdict text says what the number is (criterion vs no criterion, units from the case's own definition).
@@ -30,8 +30,9 @@ Compact the context after every phase or issue: close it, update the documents, 
 For every PAIN code change update all documents:
 PAIN_Program\README.md
 PAIN_Program\docs\flowchart.md
-PAIN_Program\docs\IMPLEMENTATION_PLAN.md
-Once task is completed mark as done and move the completed phase to the bottom of PAIN_Program\docs\COMPLETED_PHASES.md with the rest of the other phases (its queue row to that file's §3); IMPLEMENTATION_PLAN.md keeps only the rules, the open queue and the references.
+PAIN_Program\docs\history\IMPLEMENTATION_PLAN.md
+Once task is completed mark as done and move the completed phase to the bottom of PAIN_Program\docs\history\COMPLETED_PHASES.md with the rest of the other phases (its queue row to that file's §3); IMPLEMENTATION_PLAN.md keeps only the rules, the open queue and the references.
+Issue tickets: PAIN_Program\docs\history\ISSUES.md. Dated reports: PAIN_Program\docs\history\reports (the figures and the recorded snapshot stay in PAIN_Program\docs\validation_reports). docs\ holds the current documents, docs\history\ the project's record (ISSUE-058, 2026-12-17).
 PAIN_Program\docs\METHODOLOGY.md
 PAIN_Program\docs\VALIDATION_GUIDELINE.md (the criteria)
 PAIN_Program\docs\CASE_RECORDS.md (one record per case; split from the guideline 2026-11-11, Phase 148)

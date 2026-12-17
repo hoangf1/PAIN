@@ -1237,7 +1237,7 @@ function page_validation(state, rec, method)
         render_md(state, md_block(vmd, "Why each case is not met"))))
     push!(secs, section("after-change", "Verdicts reached after a change",
         render_md(state, md_block(vmd, "Verdicts reached after a change")) *
-        "<p>The record: $(doc_link(state, "docs/validation_reports/phase145_independence_records.md", "the independence records"))</p>"))
+        "<p>The record: $(doc_link(state, "docs/history/reports/phase145_independence_records.md", "the independence records"))</p>"))
 
     c695 = [c for c in ("CR178004_C695A_CABIN_DBA_VS_MEAS", "CR178004_C695A_CABIN_TONES_VS_MEAS") if haskey(rec, c) && haskey(PAIN.VALIDATION_CASES, c)]
     aircraft = "<h3>ATR 72-500 in cruise</h3>" * atr_summary(state; full=false) *
@@ -1256,7 +1256,7 @@ function page_validation(state, rec, method)
         <tr><td>The cases with no verdict, and why each carries none</td><td>$(doc_link(state, "docs/NO_VERDICT_CASES.md"))</td></tr>
         <tr><td>The status page these numbers come from</td><td>$(doc_link(state, "docs/VALIDATION.md"))</td></tr>
         <tr><td>The criteria, and the rules for setting them</td><td>$(doc_link(state, "docs/VALIDATION_GUIDELINE.md"))</td></tr>
-        <tr><td>How each check was planned, with its criteria dated before the run</td><td>$(doc_link(state, "docs/COMPLETED_PHASES.md"))</td></tr>
+        <tr><td>How each check was planned, with its criteria dated before the run</td><td>$(doc_link(state, "docs/history/COMPLETED_PHASES.md"))</td></tr>
       </table>"""))
     return secs
 end
@@ -1298,7 +1298,7 @@ function page_intro(state, rec, others)
             <tr><td>All the diagrams</td><td>$(doc_link(state, "docs/flowchart.md"))</td></tr>
             <tr><td>The program run stage by stage</td><td>$(doc_link(state, "docs/WALKTHROUGH.md"))</td></tr>
             <tr><td>Installing and running the program</td><td>$(doc_link(state, "README.md"))</td></tr>
-            <tr><td>The work queue and the finished phases</td><td>$(doc_link(state, "docs/IMPLEMENTATION_PLAN.md")) · $(doc_link(state, "docs/COMPLETED_PHASES.md"))</td></tr>
+            <tr><td>The work queue and the finished phases</td><td>$(doc_link(state, "docs/history/IMPLEMENTATION_PLAN.md")) · $(doc_link(state, "docs/history/COMPLETED_PHASES.md"))</td></tr>
           </table>"""),
     ]
 end

@@ -1,6 +1,6 @@
 # XFOIL polars (phase 11)
 
-Generated 2026-10-20 with `xfoil_polars.py` (Python 3, standard library; stock Windows XFOIL 6.99). Settings and results: `docs/IMPLEMENTATION_PLAN.md` (Phase 11, completed section) and the `VALIDATION_GUIDELINE.md` §2.10 register.
+Generated 2026-10-20 with `xfoil_polars.py` (Python 3, standard library; stock Windows XFOIL 6.99). Settings and results: `docs/history/IMPLEMENTATION_PLAN.md` (Phase 11, completed section) and the `VALIDATION_GUIDELINE.md` §2.10 register.
 
 - `python data/polars/xfoil_polars.py report996` writes `data/report996/polars_forced_merged.json` from `data/report996/polars_forced_sibling.json` and `data/report996/xfoil_sections/*.dat`.
 - `python data/polars/xfoil_polars.py pereira ncrit9|ncrit5|xtr005` writes `data/pereira/naca4412_xfoil_<setting>.json`.
@@ -22,4 +22,4 @@ The forced-transition set `../report996/polars_forced_merged.json` is kept uncha
 
 ## ISSUE-047 (2026-11-22): published 16-series sections
 
-Since 2026-11-22 `../report996/xfoil_sections/` holds the ten Report 996 sections regenerated from the published definitions (`xfoil_r1377.py` `contour()`, 161 points), and `../report996/polars_phase69_ncrit8.json` is the Phase 69 grid and fill on them (`xfoil_phase69.py grid 8`, `fill 8`). The 2026-10-28 files are `../report996/xfoil_sections_pre047/` and `../report996/polars_phase69_ncrit8_pre047.json`; `xfoil_polars.py report996` and `xfoil_regen_2026_10_22.py` point at the old sections, which their records were made from. TN 1546 N_crit runs on the new sections: `issue047_tn1546_ncrit.json`, fit `issue047_ncrit_fit.md` (still N_crit 8). Report: `docs/validation_reports/issue047_r996_sections.md`.
+Since 2026-11-22 `../report996/xfoil_sections/` holds the ten Report 996 sections regenerated from the published definitions (`xfoil_r1377.py` `contour()`, 161 points), and `../report996/polars_phase69_ncrit8.json` is the Phase 69 grid and fill on them (`xfoil_phase69.py grid 8`, `fill 8`). The 2026-10-28 files are `../report996/xfoil_sections_pre047/` and `../report996/polars_phase69_ncrit8_pre047.json`; `xfoil_polars.py report996` and `xfoil_regen_2026_10_22.py` point at the old sections, which their records were made from. TN 1546 N_crit runs on the new sections: `issue047_tn1546_ncrit.json`, fit `issue047_ncrit_fit.md` (still N_crit 8). Report: `docs/history/reports/issue047_r996_sections.md`.

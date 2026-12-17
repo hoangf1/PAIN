@@ -10,6 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | open 2026-12-17 |
 | 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | open 2026-12-17: author's decisions recorded |
 | 057 | NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz: the lining is not defined across the top default band | Code, decision | closed 2026-12-16: read per band (option 1) |
 | 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | closed 2026-12-16: a check after each run (option 2); ATR 72-500 grid holds (2026-12-17) |
@@ -100,7 +101,7 @@ Asked and answered in the sessions of 2026-11-09 and 2026-11-10. Quoted words ar
 | 18 | CR172428_APPB_WALL_ETA_VS_PAIN and CR3813_FIGE14_CABIN_LOSS_VS_PAIN after Phase 139 (2026-11-10) | "there must be something wrong with this function methodlogical wise this needs further investigation" | 032 | — |
 | 19 | CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN's cause (2026-11-10) | "i guess it would be both": approximation in this recreation, and unexplained; a ticket of its own | 033 | 135 |
 
-Open for the author when written; all since settled: the CLAUDE.md update list (Phase 148a), the plain titles of the cases (Phase 146c) and Markdown-file deletion (Phase 149a), done 2026-11-11 (`COMPLETED_PHASES.md`); the two questions of ISSUE-031, closed 2026-11-12 (status corrected 2026-11-22). Settled on 2026-11-10 under the author's delegation (`validation_reports/phase135_151_decisions.md`): the unscaled loads are shown as a second line on the existing cases, not as new cases (decision 7, Phase 141c); no further held-out printout exists (Phase 136e); R2 on run 10's printed field stays a unit test (Phase 144a).
+Open for the author when written; all since settled: the CLAUDE.md update list (Phase 148a), the plain titles of the cases (Phase 146c) and Markdown-file deletion (Phase 149a), done 2026-11-11 (`COMPLETED_PHASES.md`); the two questions of ISSUE-031, closed 2026-11-12 (status corrected 2026-11-22). Settled on 2026-11-10 under the author's delegation (`history/reports/phase135_151_decisions.md`): the unscaled loads are shown as a second line on the existing cases, not as new cases (decision 7, Phase 141c); no further held-out printout exists (Phase 136e); R2 on run 10's printed field stays a unit test (Phase 144a).
 
 ## Sources found (2026-11-09)
 
@@ -110,7 +111,7 @@ A web search for reports that could settle open questions of these issues. The l
 
 ## ISSUE-041: Held-out test of the ISSUE-032 fix: the Merlin IVC loss factors of CR-172428 App. C
 
-**Status:** closed 2026-11-12 (Claude, under the author's authority of 2026-11-11; report `validation_reports/issue041_merlin_loss_factors.md`). The column was transcribed after the criterion below was committed (d0f6a07), in two passes, 8 against 0 settled by glyph shape against the page's known digits. New case `CR172428_MERLIN_WALL_ETA_VS_PAIN`, one run: **met, 218/221** within ±25 % (median 8.3 %). The form before ISSUE-032 gives 64/221 on the same modes, so the test separates the two. Was: open, not assigned to a phase. Recorded 2026-11-12 while closing ISSUE-032, by Claude, under the author's authority of 2026-11-11 ("fix all the issues"; "make decisions logically like i do").
+**Status:** closed 2026-11-12 (Claude, under the author's authority of 2026-11-11; report `history/reports/issue041_merlin_loss_factors.md`). The column was transcribed after the criterion below was committed (d0f6a07), in two passes, 8 against 0 settled by glyph shape against the page's known digits. New case `CR172428_MERLIN_WALL_ETA_VS_PAIN`, one run: **met, 218/221** within ±25 % (median 8.3 %). The form before ISSUE-032 gives 64/221 on the same modes, so the test separates the two. Was: open, not assigned to a phase. Recorded 2026-11-12 while closing ISSUE-032, by Claude, under the author's authority of 2026-11-11 ("fix all the issues"; "make decisions logically like i do").
 
 **Why.** The ISSUE-032 fix (a card structural loss factor is η_r^struc; radiation is added) was located with App. B's η_r′, so CR172428_APPB_WALL_ETA_VS_PAIN cannot test it. CR-172428 App. C prints a LOSS FACTOR column beside the Merlin IVC's 221 structural modes (PDF pp. 223–226), from a different deck (App. D, flight run 10: η_r = 2/f per band, its own trim). It has not been transcribed.
 
@@ -129,7 +130,7 @@ A web search for reports that could settle open questions of these issues. The l
 Was: open, not assigned to a phase. Recorded 2026-11-11 while closing Phase 150, by Claude under the author's authority of 2026-11-11. Organisation; no verdict, criterion or result is involved.
 
 **What is left.**
-1. Phase 150b: case runners in `src/cases/<stage>.jl` and testsets in `test/cases/<stage>.jl`, one move commit, no edit inside a function, testset counts and R11 baselines equal before and after. The mapping is in `validation_reports/phase150_layout_and_cases.md`; 13 of 26 files span more than one stage, so files are split function by function.
+1. Phase 150b: case runners in `src/cases/<stage>.jl` and testsets in `test/cases/<stage>.jl`, one move commit, no edit inside a function, testset counts and R11 baselines equal before and after. The mapping is in `history/reports/phase150_layout_and_cases.md`; 13 of 26 files span more than one stage, so files are split function by function.
 2. The 44 cases ISSUE-029 marks "test": off the GUI list, the records and the CSV, with their tests kept. The registry rule "every registered case is listed" becomes "listed or test-only", and the unit tests that use these cases as stand-ins (CR3813_TABLED1_TRANSCRIPTION, CR3813_CABIN_GEOMETRY_VS_HAND, MANUAL_FIG3_GRID_CHECK and others) are moved to other ids.
 
 **Why not in Phase 150.** Each needs its own full run of the affected testsets (about two hours here) and changes nothing a reader of the chart sees; the retirements, which do, were done first.
@@ -149,7 +150,7 @@ Was: open, not assigned to a phase. Recorded 2026-11-11 while closing Phase 142.
 
 **Decided as a ticket** by Claude under the author's authority of 2026-11-10 and 2026-11-11, following the author's choice for CR172428_APPB_WALL_ETA_VS_PAIN after Phase 139 (ISSUE-032): the phase's test found no cause, and the search goes on outside it.
 
-**What is known** (`validation_reports/phase142_flight_modes.md`).
+**What is known** (`history/reports/phase142_flight_modes.md`).
 - 21 of 221 modes are outside the rule: one in frequency (mode 29, −5.2 %), twenty in generalized mass (10–113 %).
 - For the twenty, the shell and plate normal-displacement parts match NASA's printed SHELL W and PLATE W. The difference is in total − shell − plate, the in-plane part.
 - The in-plane part is too large in ten modes and too small in ten. One missing term would give one sign.
@@ -289,14 +290,14 @@ Both change only the damping. Nothing held out tests the q = 0 choice or the for
 
 ## ISSUE-033: CYL2D at 62.6°: this code rejects NASA's grid where NASA's program solved it
 
-**Status:** closed 2026-11-12 (Claude, under the author's authority of 2026-11-11; report `validation_reports/issue033_cyl2d_small_diameter.md`). The diagnostic of question 3 was run: on NASA's 10-interval grid, with the real parts taken, ε(0,0) is NASA's 0.96858, all 53 mode types are NASA's, and every frequency is 0.30–0.31 % low. So the check was what kept the code off NASA's grid. Since NASA's program has no such rejection (User Manual §5.1, EIGRF) and printed modes for this grid, the code now uses the real parts on NASA's printed grid; the 0.001 threshold is unchanged and still applies to every other grid. `CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN` stays not met (0.30 % against 0.1 %); the common factor is not explained by the documents, and no input was chosen from it. Was: open, not assigned to a phase. Recorded 2026-11-10. Investigation. No criterion, tolerance, threshold or verdict changes.
+**Status:** closed 2026-11-12 (Claude, under the author's authority of 2026-11-11; report `history/reports/issue033_cyl2d_small_diameter.md`). The diagnostic of question 3 was run: on NASA's 10-interval grid, with the real parts taken, ε(0,0) is NASA's 0.96858, all 53 mode types are NASA's, and every frequency is 0.30–0.31 % low. So the check was what kept the code off NASA's grid. Since NASA's program has no such rejection (User Manual §5.1, EIGRF) and printed modes for this grid, the code now uses the real parts on NASA's printed grid; the 0.001 threshold is unchanged and still applies to every other grid. `CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN` stays not met (0.30 % against 0.1 %); the common factor is not explained by the documents, and no input was chosen from it. Was: open, not assigned to a phase. Recorded 2026-11-10. Investigation. No criterion, tolerance, threshold or verdict changes.
 
 **Author (2026-11-10).** On CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN's cause: "i guess it would be both create a new issue ticket for this case since our code isnt relating to nasas in this aspect". The cause record (Phase 135d) is "approximation in this recreation", with the unexplained part stated in its sentence.
 
 **What is wrong.** On NASA's printed grid rule (CR-165869 pp. 60–61, adopted in Phase 140) CYL2D reproduces PAIN's printed cabin modes for the narrow body (73.7°, 61/61 within 0.1 %) and the Merlin IVC (50°, 51/51). For the small-diameter aircraft (62.6°, a = 1.145 m, NASA's grid of 10 intervals) it does not run on NASA's grid at all:
 - App. C's one-sided curved-wall rows (Eq. C.2) make the matrix non-symmetric, so some eigenvalues come in complex pairs (Phase 79b diagnosis).
 - This recreation added a check in Phase 79b (2026-10-28): the kept modes must be real within |Im|/|Re| ≤ 0.001, or the grid is rejected (`src/cyl2d.jl`, `_solve_parity`). At 62.6° the worst kept mode is 0.0012.
-- The code then falls back to the next grid that solves, 12 intervals (Q60, 2026-10-29). On it: 0/53 frequencies within 0.1 %, mode types 37/53 (`validation_reports/phase140_cyl2d_printed_rule.md`).
+- The code then falls back to the next grid that solves, 12 intervals (Q60, 2026-10-29). On it: 0/53 frequencies within 0.1 %, mode types 37/53 (`history/reports/phase140_cyl2d_printed_rule.md`).
 - NASA's program printed modes for this grid (CR-172428 App. C, deck p. 210), so it solved it. The documents do not say how it treated complex eigenvalues.
 
 **Why it matters beyond the case.** The GUI's automatic floor angle picks 62.6° for a 2.5–2.7 m fuselage (Phase 120), so every prediction in that size class runs on the fallback grid, not NASA's.
@@ -316,7 +317,7 @@ Both change only the damping. Nothing held out tests the q = 0 choice or the for
 
 ## ISSUE-032: CR172428_APPB_WALL_ETA_VS_PAIN and CR3813_FIGE14_CABIN_LOSS_VS_PAIN: the loss factors disagree with NASA's by up to a factor of two; look for an error in the method
 
-**Status:** closed 2026-11-12 (Claude, under the author's authority of 2026-11-11 ("fix all the issues"; "make decisions logically like i do"); report `validation_reports/issue032_structural_loss_card.md`).
+**Status:** closed 2026-11-12 (Claude, under the author's authority of 2026-11-11 ("fix all the issues"; "make decisions logically like i do"); report `history/reports/issue032_structural_loss_card.md`).
 
 **Cause found and fixed.** A per-band structural loss factor from cards 12–14 is η_r^struc of CR-3813 Eq. (79): "either a measured value or an estimate" (p. 42), with Eq. (80) the estimate when none is given; the external radiation loss of Eq. (81) is added to it. The User Manual (§5.4.3) prints the input structural and the external radiation loss factors as separate items. This code let the card replace the radiation loss too, so shell modes, whose η_r is mostly radiation above 470 Hz, came out at 0.51–0.80 of NASA's. Eqs. (82), (A.8), (A.10), (A.11) and the ETASTR change (CR-172428 p. 178) were checked against the pages first and match.
 
@@ -330,7 +331,7 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Investigation. No crite
 
 **Author (2026-11-10).** "there must be something wrong with this function methodlogical wise this needs further investigation".
 
-**How large the misses are** (`validation_reports/phase139b_band_centre.md`, Phase 139a):
+**How large the misses are** (`history/reports/phase139b_band_centre.md`, Phase 139a):
 
 | Case | Where it agrees | Where it misses |
 |---|---|---|
@@ -391,6 +392,20 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 - PEREIRA_FIG8_DIRECTIVITY_VS_MEAS: the CFD misses are taken from the case text; the rule of step 3 needs them computed from the digitized file and set against the same ±1.7 dB and ±3 dB gates.
 
 **Not done yet.** Nothing changed.
+
+---
+
+## ISSUE-059: three cases cite a report that was never written
+
+**Status:** open 2026-12-17, found by Claude while moving the reports to `docs/history/reports/` (ISSUE-058); not
+caused by the move (none of the three files was in the repository before it). Not assigned to a phase.
+
+**What is wrong.** A case result carries the path of the report that records it (`report_path`). Three runners in
+`PAIN.jl/src/cases_core.jl` name a file that does not exist: `README.md` (line 604), `polar_display_r996.md` (line 2150)
+and `polar_display_pereira.md` (line 2285). The window's "report" link for those cases points nowhere.
+
+**Proposed action (the author decides).** 1. Point each at the report that does record it (the Phase 67 polar-display
+report for the two polar cases), or 2. give no report for them. No number, criterion or verdict is involved.
 
 ---
 
@@ -815,7 +830,7 @@ So it is not a source for the AC_C695A cases. A near-field comparison of its own
 
 ## ISSUE-049: Report 1377 ground rows, static thrust at part power and the higher harmonics behind the disk
 
-**Status:** closed 2026-11-23: cannot be tested on these data (below). Recorded 2026-11-23 by Claude, from the ISSUE-048 ground-test diagnostic (`validation_reports/issue048_r1377_ground.md`). Nothing was tested. Both findings come from a run whose rule asked another question, so neither carries a verdict.
+**Status:** closed 2026-11-23: cannot be tested on these data (below). Recorded 2026-11-23 by Claude, from the ISSUE-048 ground-test diagnostic (`history/reports/issue048_r1377_ground.md`). Nothing was tested. Both findings come from a run whose rule asked another question, so neither carries a verdict.
 
 **What was found.**
 - **Thrust.** With the blade angle set so that the computed shaft power equals the printed engine power, the code's static thrust over the printed thrust is:
@@ -845,7 +860,7 @@ A stated limit: on Report 1377's data the static loads cannot be checked, and th
 
 ## ISSUE-048: in flight, the code is a median 6 dB above Report 1377's measured harmonic levels
 
-**Status:** closed 2026-11-23: inputs could not be found to settle it (decision at the end of this entry); the ground-test diagnostic was run the same day and does not settle the question by its rule. Recorded 2026-11-22 by Claude (Phase 156b, under the author's authority of 2026-11-15 and the go-ahead of 2026-11-22). Report: `validation_reports/phase156_r1377_flight.md`.
+**Status:** closed 2026-11-23: inputs could not be found to settle it (decision at the end of this entry); the ground-test diagnostic was run the same day and does not settle the question by its rule. Recorded 2026-11-22 by Claude (Phase 156b, under the author's authority of 2026-11-15 and the go-ahead of 2026-11-22). Report: `history/reports/phase156_r1377_flight.md`.
 
 **What was found.** The one run of `R1377_FLIGHT` (not a case: no verdict by the input rule) puts this code a median 6.2 dB above the measured level of harmonics 1–5 at the boom microphone, 0.655 D from the axis (0.53 m from the blade tip): tapered blades +7.0 dB, rectangular +3.0 dB; 43 of 179 levels within ±3 dB. On the 117 levels of rows whose computed thrust is within 10 % of the printed thrust the code is still a median 6.3 dB high, so the blade-angle setting alone does not explain it. Thrust at the printed power, code / printed: 0.86–0.90 at M∞ 0.21–0.22, 1.04–1.10 at about 1,000 hp and M∞ 0.5, 0.26–0.52 on four tapered rows at part power or the highest propeller speed.
 
@@ -873,7 +888,7 @@ A stated limit: on Report 1377's data the static loads cannot be checked, and th
 - **Reported without a rule:** the rectangular rows; D on the rows whose computed thrust is within 10 % of the printed static thrust; computed against printed thrust; and the level along the traverse.
 - **Not modelled:** a ground reflection. A reflection would raise the measured level, so it can only lower D; a small D is therefore weaker evidence than a large one.
 
-**Ground-test result (2026-11-23; one run; `validation_reports/issue048_r1377_ground.md`).**
+**Ground-test result (2026-11-23; one run; `history/reports/issue048_r1377_ground.md`).**
 - **Answer by the rule: not settled.** D = +1.81 dB over 99 tapered levels, inside the "flight-only" band. The power +5 % check puts D at +2.06 dB, 0.06 dB outside it.
   - The other checks: four-digit sections +0.79 dB; power −5 % +1.32 dB.
 - **Reported without a rule:**
@@ -896,7 +911,7 @@ A stated limit: on Report 1377's data the static loads cannot be checked, and th
 
 ## ISSUE-047: the Report 996 section files differ from the published NACA 16-series sections
 
-**Status:** closed 2026-11-22: measured, then re-run on the published sections at the author's decision of that day ("go for it", on the recommendation to re-run); no verdict changed (report `validation_reports/issue047_r996_sections.md`). Recorded 2026-11-22 by Claude during Phase 156b (checking the section generator for `R1377_FLIGHT`). A decision for the author: a fix changes the polars of cases with a verdict after their results are known, so any re-run is post-hoc.
+**Status:** closed 2026-11-22: measured, then re-run on the published sections at the author's decision of that day ("go for it", on the recommendation to re-run); no verdict changed (report `history/reports/issue047_r996_sections.md`). Recorded 2026-11-22 by Claude during Phase 156b (checking the section generator for `R1377_FLIGHT`). A decision for the author: a fix changes the polars of cases with a verdict after their results are known, so any re-run is post-hoc.
 
 **What is wrong.** The ten contours in `data/report996/xfoil_sections/` came from the sibling repository's NACA 16 code (METHODOLOGY §polars). Measured from the files, with the published definitions (16-series thickness and the a = 1.0 mean line, reproduced to TR 824's printed 16-009 ordinates and a = 1.0 table):
 
@@ -921,7 +936,7 @@ Two files match; the others are off by 1–14 % in thickness and up to 30 % in c
 
 **Measurement (fixed 2026-11-22, at the author's go-ahead of that day, before any run).** Diagnostic only: no verdict changes, no recorded result, polar file or section file in the repository is replaced, and the outputs stay in the scratch folder; the report keeps the numbers. Steps: (1) the ten contours from the published definitions (`xfoil_r1377.contour`, 161 points like the old files); (2) the Phase 69 grid and fill pass unchanged (N_crit 8; `xfoil_phase69.py` with only the section folder changed); (3) the TN 1546 N_crit runs (1–12) on the new 16-312, 16-506, 16-509 and the Phase 69b fit rule unchanged: does it still choose 8; (4) the Report 996 loads (`run_report996_loads.jl`), scaled acoustics (`run_report996_acoustics.jl`, scale factors from the new loads) and unscaled acoustics (`run_report996_unscaled.jl`) with only the polar file and the section folder changed, as four runs: old inputs (must reproduce the recorded CSVs), new section areas only, new polars only, both; (5) the other cases on this polar file (`TN1546_SECTION_POLARS_VS_MEAS`, `PROP_BB_FIG14`, `PROP_BB_FIG17`, `T2_PRED_BB`) on the new polars. Reported: the change of c_l and c_d at matched points, of C_T and C_P (%), and of every compared sound level (dB), with the count of each case's own criterion on the new inputs as information. 16-507 and 16-508 already match the published shape, so their polar change measures what a new contour of the same shape changes by itself. What the numbers mean for the records is the author's decision; this measurement fixes no threshold.
 
-**Result (2026-11-22; `validation_reports/issue047_r996_sections.md`; sections, polars and fit table first kept in a folder used by no case; after the re-run below they are `data/report996/xfoil_sections`, `polars_phase69_ncrit8.json` and `data/polars/issue047_ncrit_fit.md`).** The run on the old inputs reproduces the three recorded CSVs exactly. Deviation from the plan, decided 2026-11-22 by Claude: the sections, polars and fit table were kept in the repository after all, labelled "used by no case", so that a re-run would not need the 4.5 hours of XFOIL again. Nothing a case reads was changed.
+**Result (2026-11-22; `history/reports/issue047_r996_sections.md`; sections, polars and fit table first kept in a folder used by no case; after the re-run below they are `data/report996/xfoil_sections`, `polars_phase69_ncrit8.json` and `data/polars/issue047_ncrit_fit.md`).** The run on the old inputs reproduces the three recorded CSVs exactly. Deviation from the plan, decided 2026-11-22 by Claude: the sections, polars and fit table were kept in the repository after all, labelled "used by no case", so that a re-run would not need the 4.5 hours of XFOIL again. Nothing a case reads was changed.
 - **Correction to the plan above:** 16-507 and 16-508 are not a control. The old 16-507 is 7.4 % thick, and the old 16-508 closes the trailing edge where the published form is open by 0.16 % of the chord. Their c_l changes (median +0.04) are real shape differences, so all ten files differ from the published shapes, not eight ("Two files match" above holds only for thickness and camber).
 - **Section data:** median c_l change −0.02 to +0.07 by section; c_d +2 to +6 %.
 - **N_crit fit:** still 8. Held-out 16-312 at 19/26, still not met.
@@ -939,7 +954,7 @@ Two files match; the others are off by 1–14 % in thickness and up to 30 % in c
 
 ## ISSUE-046: no forward-flight propeller case at turboprop size and tip Mach with the blade printed
 
-**Status:** closed 2026-11-22 (Phase 156): NACA Report 1377 compared once; no verdict by the input rule fixed beforehand, so not registered; the limit is stated in README and METHODOLOGY; the level difference is ISSUE-048. Recorded 2026-11-14 by Claude, at the author's request of 2026-11-14 ("do another scan of the validation coverage and check whats needed so i can prove that the tool is viable for turboprops"). Report: `validation_reports/turboprop_viability_scan.md`.
+**Status:** closed 2026-11-22 (Phase 156): NACA Report 1377 compared once; no verdict by the input rule fixed beforehand, so not registered; the limit is stated in README and METHODOLOGY; the level difference is ISSUE-048. Recorded 2026-11-14 by Claude, at the author's request of 2026-11-14 ("do another scan of the validation coverage and check whats needed so i can prove that the tool is viable for turboprops"). Report: `history/reports/turboprop_viability_scan.md`.
 
 **What is missing.** The propeller half of the chain is validated only statically on a 1.2 m two-blade propeller (Report 996, near field on scaled loads; loads not met) and at low speed on a 0.3 m propeller (Pereira). Report 1012's forward-flight loads carry no verdict (ISSUE-042, 043). No in-flight fuselage pressure with a printed blade is held: the Commander 695A (CR-178004) and the OV-10A (TM-102285) lack it as far as known.
 
@@ -1006,7 +1021,7 @@ They stay as they are. The partial 695A structure above (skin, height, stiffener
 
 ## ISSUE-045: the Merlin IVC's measured cabin levels in flight are not compared with this code
 
-**Status:** closed 2026-11-15 by Phase 155 (`validation_reports/phase155_merlin_flight.md`). H1 and H5 of run 10 are transcribed and checked against the print's own lower quarter and the deck cards. The upsweep side is the full mirror of the field; checked against Table 23, it follows PAIN's printed change within 0.4 dB. New case **CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN met 15/15** (12 rows held out; the code is 0.9–2.8 dB below PAIN). Against the measured levels, information only: code − measured −1.0, +3.5, +0.2, +8.4, −1.3 dB, where PAIN had +1.7, +5.9, +1.9, +9.5, +1.0 dB. CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN's stale note is corrected. Was: open, Phase 155. Recorded 2026-11-14 by Claude, at the author's request of 2026-11-14 ("do another scan of the validation coverage and check whats needed so i can prove that the tool is viable for turboprops"). Report: `validation_reports/turboprop_viability_scan.md`.
+**Status:** closed 2026-11-15 by Phase 155 (`history/reports/phase155_merlin_flight.md`). H1 and H5 of run 10 are transcribed and checked against the print's own lower quarter and the deck cards. The upsweep side is the full mirror of the field; checked against Table 23, it follows PAIN's printed change within 0.4 dB. New case **CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN met 15/15** (12 rows held out; the code is 0.9–2.8 dB below PAIN). Against the measured levels, information only: code − measured −1.0, +3.5, +0.2, +8.4, −1.3 dB, where PAIN had +1.7, +5.9, +1.9, +9.5, +1.0 dB. CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN's stale note is corrected. Was: open, Phase 155. Recorded 2026-11-14 by Claude, at the author's request of 2026-11-14 ("do another scan of the validation coverage and check whats needed so i can prove that the tool is viable for turboprops"). Report: `history/reports/turboprop_viability_scan.md`.
 
 **What is missing.** CR-172428 §5.4 compares PAIN with the measured space-average cabin levels of a turboprop in flight (Merlin IVC, runs 10–12, Table 23; NASA's statistics in Table 24). This code reproduces PAIN's run 10 (CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN, a diagnostic, H2–H4; 1.3–2.4 dB below PAIN since ISSUE-032) but has never been set against the measurement. That would be the record's only turboprop cabin case against measurement.
 
@@ -1028,7 +1043,7 @@ They stay as they are. The partial 695A structure above (skin, height, stiffener
 
 ## ISSUE-044: the Report 996 blade input differs from the NACA blade-form figures near the root and the tip
 
-**Status:** closed 2026-11-14 by Phase 154 (`validation_reports/phase154_r996_blade_angle.md`): the Report 996 cases run on Report 996 Fig. 3(c)'s blade angle; NACA996_THRUST_TORQUE_VS_MEAS stays not met 24/32, FIG12, FIG13A and FIG14 stay met, all post-hoc. Decided 2026-11-14 (Claude, under the author's authority of 2026-11-14 ("do thats right")): Phase 154 takes the blade angle from Report 996 Fig. 3(c) and keeps the root at r/R 0.271; re-runs are post-hoc. Was: open, not assigned to a phase. Recorded 2026-11-14 by Claude from ISSUE-043. A decision for the author: it would change the inputs of cases with a verdict after the results below were seen, so any re-run is post-hoc.
+**Status:** closed 2026-11-14 by Phase 154 (`history/reports/phase154_r996_blade_angle.md`): the Report 996 cases run on Report 996 Fig. 3(c)'s blade angle; NACA996_THRUST_TORQUE_VS_MEAS stays not met 24/32, FIG12, FIG13A and FIG14 stay met, all post-hoc. Decided 2026-11-14 (Claude, under the author's authority of 2026-11-14 ("do thats right")): Phase 154 takes the blade angle from Report 996 Fig. 3(c) and keeps the root at r/R 0.271; re-runs are post-hoc. Was: open, not assigned to a phase. Recorded 2026-11-14 by Claude from ISSUE-043. A decision for the author: it would change the inputs of cases with a verdict after the results below were seen, so any re-run is post-hoc.
 
 **What differs.** The Report 996 cases build the blade from `blade_form.csv` (CR-196702 App. B-1, a 1996 tabulation of the NACA blade-form curves) from r/R 0.271, with a spinner radius of 0.1651 m that `propeller.yaml` calls an approximation.
 - Report 1012 Fig. 2 and Report 996 Fig. 3(c) both draw the blade angle straight to the tip. By script on Report 1012 Fig. 2, the table has more pitch beyond r/R 0.9: +0.44° at 0.95 R and +0.84° at the tip, relative to 0.75 R. Elsewhere the two agree within 0.25°.
@@ -1042,7 +1057,7 @@ They stay as they are. The partial 695A structure above (skin, height, stiffener
 
 ## ISSUE-043: forward-flight loads lie about 3 % higher in advance ratio than NACA Report 1012's
 
-**Status:** closed 2026-11-14 (Claude, at the author's request of 2026-11-14 ("Yes, look for it"); report `validation_reports/issue043_cause.md`). **Most of the displacement comes from two inputs in which the code's blade differs from the blade Report 1012 prints in its Fig. 2, not from the loads model.** (1) The code integrates the blade from r/R 0.271; Fig. 2 marks the spinner at r/R 0.331. (2) Beyond r/R 0.9 Fig. 2 has less pitch than the CR-196702 table (−0.44° at 0.95 R, −0.84° at the tip, relative to 0.75 R). With both as Fig. 2 prints them, the shift in J falls from 3.6 % to 1.0 % on the loaded side and from 3.1 % to 1.4 % on the falling side. It no longer grows with blade angle, and C_T is +4.4 % (loaded) and +11.1 % (falling) at the median. Unexplained: a uniform 1–1.5 % shift (about 0.3°) and an efficiency about 0.01–0.015 low. Nothing was changed or adopted. Whether the Report 996 cases should take these inputs is ISSUE-044. Was: open, not assigned to a phase. Recorded 2026-11-14 by Claude from Phase 153. No verdict, criterion or code changes. **The diagnostic's answer (2026-11-14, `validation_reports/issue043_loaded_side.md`): present on the loaded side too.** On 23 loaded-side points C_T is a median 11.1 % high and C_P 14.6 %. The advance-ratio displacement is the same as on the falling part (3.6 % against 3.1 %), and the air state does not explain it there (Reynolds ±20 % moves values by under 2.5 % at 21 of 23 points). What is still open is the cause.
+**Status:** closed 2026-11-14 (Claude, at the author's request of 2026-11-14 ("Yes, look for it"); report `history/reports/issue043_cause.md`). **Most of the displacement comes from two inputs in which the code's blade differs from the blade Report 1012 prints in its Fig. 2, not from the loads model.** (1) The code integrates the blade from r/R 0.271; Fig. 2 marks the spinner at r/R 0.331. (2) Beyond r/R 0.9 Fig. 2 has less pitch than the CR-196702 table (−0.44° at 0.95 R, −0.84° at the tip, relative to 0.75 R). With both as Fig. 2 prints them, the shift in J falls from 3.6 % to 1.0 % on the loaded side and from 3.1 % to 1.4 % on the falling side. It no longer grows with blade angle, and C_T is +4.4 % (loaded) and +11.1 % (falling) at the median. Unexplained: a uniform 1–1.5 % shift (about 0.3°) and an efficiency about 0.01–0.015 low. Nothing was changed or adopted. Whether the Report 996 cases should take these inputs is ISSUE-044. Was: open, not assigned to a phase. Recorded 2026-11-14 by Claude from Phase 153. No verdict, criterion or code changes. **The diagnostic's answer (2026-11-14, `history/reports/issue043_loaded_side.md`): present on the loaded side too.** On 23 loaded-side points C_T is a median 11.1 % high and C_P 14.6 %. The advance-ratio displacement is the same as on the falling part (3.6 % against 3.1 %), and the air state does not explain it there (Reynolds ±20 % moves values by under 2.5 % at 21 of 23 points). What is still open is the cause.
 
 **What was seen.** On 38 points of Report 1012 Fig. 5 (Mach 0.165–0.675, blade angles 30°–60°), this code's C_T and C_P are both high at every point, and the efficiency stays close (median 0.897 against 0.913). The code gives the measured C_T at an advance ratio 0.5 % to 4.9 % higher (median 3.1 %), roughly one degree of blade angle. On the falling part of the curves that is +7 % to +83 % in C_T.
 
@@ -1066,7 +1081,7 @@ They stay as they are. The partial 695A structure above (skin, height, stiffener
 
 ## ISSUE-042: forward-flight thrust and power of the Report 996 blade, a second test of the blade loads
 
-**Status:** closed 2026-11-14 (Claude, under the author's authority of 2026-11-14; Phase 153, report `validation_reports/phase153_forward_flight_loads.md`). One run: C_T 5/38 and C_P 5/38 within ±15 %, the code high at every point (+6.5 % to +83 %). A ±20 % change of the Reynolds number moves a compared value by up to 24.1 % (limit fixed beforehand: 5 %), so the comparison carries **no verdict** and is **not registered as a case**; its runner was removed, the data and the digitizer are kept. What it shows is ISSUE-043. Recorded 2026-11-14 by Claude (found while searching for ISSUE-030's data).
+**Status:** closed 2026-11-14 (Claude, under the author's authority of 2026-11-14; Phase 153, report `history/reports/phase153_forward_flight_loads.md`). One run: C_T 5/38 and C_P 5/38 within ±15 %, the code high at every point (+6.5 % to +83 %). A ±20 % change of the Reynolds number moves a compared value by up to 24.1 % (limit fixed beforehand: 5 %), so the comparison carries **no verdict** and is **not registered as a case**; its runner was removed, the data and the digitizer are kept. What it shows is ISSUE-043. Recorded 2026-11-14 by Claude (found while searching for ISSUE-030's data).
 
 **What is missing.** The blade loads are tested against measurement once, statically (`NACA996_THRUST_TORQUE_VS_MEAS`, not met 24/32). In forward flight, where the tool is used, the loads are shown at Pereira's one condition without a criterion (`PEREIRA_THRUST_TORQUE_VS_MEAS`).
 
@@ -1095,11 +1110,11 @@ They stay as they are. The partial 695A structure above (skin, height, stiffener
 
 ## ISSUE-030: NACA996_THRUST_TORQUE_VS_MEAS (24/32) misses because XFOIL's section drag is low; the fix needs more measured section data or CFD
 
-**Status:** closed 2026-11-14 (Claude, under the author's authority of 2026-11-14 ("if its not the exact data then just say inputs couldnt be found and move on")): **the inputs could not be found.** Searched: TN 1546 (nothing under 6 % thick or below Mach 0.3), TN 976, Korkan's data bank (a fit, not measurements), RM L9G06a and Report 1012 (propeller loads, not section data); no CFD polars are published. `NACA996_THRUST_TORQUE_VS_MEAS` stays not met 24/32 with its recorded cause. Report: `validation_reports/phase152_coverage_scan.md`. The forward-flight loads are a new test, ISSUE-042. Was: on hold, not assigned to a phase (author 2026-11-10: "hold off on creating a phase plan as this requires further cfd/digitization"). Recorded 2026-11-10. No criterion, tolerance or verdict changes.
+**Status:** closed 2026-11-14 (Claude, under the author's authority of 2026-11-14 ("if its not the exact data then just say inputs couldnt be found and move on")): **the inputs could not be found.** Searched: TN 1546 (nothing under 6 % thick or below Mach 0.3), TN 976, Korkan's data bank (a fit, not measurements), RM L9G06a and Report 1012 (propeller loads, not section data); no CFD polars are published. `NACA996_THRUST_TORQUE_VS_MEAS` stays not met 24/32 with its recorded cause. Report: `history/reports/phase152_coverage_scan.md`. The forward-flight loads are a new test, ISSUE-042. Was: on hold, not assigned to a phase (author 2026-11-10: "hold off on creating a phase plan as this requires further cfd/digitization"). Recorded 2026-11-10. No criterion, tolerance or verdict changes.
 
 **What is wrong.** `NACA996_THRUST_TORQUE_VS_MEAS` is not met: 24/32 within ±15 % (thrust 11/14, power 13/18), worst 39 %. Section lift is not the cause: a lift shift of the size measured moves thrust by at most 7.9 % (Phase 73). XFOIL's drag is about 25 % below NACA TN 1546's measured drag and accounts for about half the torque gap (ISSUE-027). It is the only not-met case on the chart that traces to the polars.
 
-**What was tried.** Coverage of the blade by TN 1546's measured sections (Phase 141d, `validation_reports/phase141d_tn1546_coverage.md`): 0.30, 0.53, 0.67 and 0.72–0.76 of the span at tip Mach 0.45, 0.60, 0.75 and 0.90. The three digitized sections have design lift 0.3 and 0.5 only; the blade's inner and tip sections run 0.13–0.3.
+**What was tried.** Coverage of the blade by TN 1546's measured sections (Phase 141d, `history/reports/phase141d_tn1546_coverage.md`): 0.30, 0.53, 0.67 and 0.72–0.76 of the span at tip Mach 0.45, 0.60, 0.75 and 0.90. The three digitized sections have design lift 0.3 and 0.5 only; the blade's inner and tip sections run 0.13–0.3.
 
 **What it needs before a phase can be planned.**
 1. Digitizing TN 1546 Figs. 3(b), 3(c), 3(d), 3(f) and 3(g) (design lift 0.1 and 0.2, 6–15 % thick) by the procedure of `IMPLEMENTATION_PLAN.md` §2.2; or
@@ -1518,7 +1533,7 @@ Each change above was a documented defect fix or a documented input, not a fit, 
 
 **Status:** closed 2026-11-11 by Phase 145 (`COMPLETED_PHASES.md` §8ci; `phase145_summary_writer.md`, `phase145_independence_records.md`). Recorded 2026-11-09. Documentation. No verdict changes. Solution: Phases 135 and 145.
 
-**Summary.** The cause of a not-met case is written in §2.14 (2026-10-24, amended four times), in `validation_reports/phase118_full_input_misses.md` (points from the 2026-10-30 snapshot) and inside each case's "Recorded outcome". They differ, and four current not-met cases are in none of the tables.
+**Summary.** The cause of a not-met case is written in §2.14 (2026-10-24, amended four times), in `history/reports/phase118_full_input_misses.md` (points from the 2026-10-30 snapshot) and inside each case's "Recorded outcome". They differ, and four current not-met cases are in none of the tables.
 
 **Evidence.**
 - **Missing.** `CR172428_DB_PRINTED_FORM_VS_PAIN`, `CR172428_DBA_PRINTED_FORM_VS_PAIN`, `CR172428_DB_VS_MEAS`, `CR172428_DBA_VS_MEAS` (Phase 124, 2026-11-04) have no cause class anywhere. §2.14 has no row for CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN, CR172428_MERLIN_STRUCT_MODES_VS_PAIN or CR172428_APPB_CABIN_ETA_VS_PAIN.
@@ -1700,9 +1715,9 @@ Single cases: NACA996_P12_PHASE_VS_MEAS, CR3813_FIGE12_BLOCKED_SPL_VS_PAIN, CR17
 - Tried and not adopted: q = 0 excluded (Phases 88, 92; Q22: would give 8/9, diagnostic only, no documentary basis); 300 structural modes (`R172428_CODE_DECK`, 4/9); per-mode η_n (`R172428_CODE_ETAN`, 5/9, not adopted); band-centre η_n (Phase 96); the default form (`CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN`, 9/9, but it is post-hoc and the form was inferred from a different case).
 
 **Evidence that points at the code, not the inputs.**
-- The inputs are NASA's printed values, so every input-side change was already tested (`docs/validation_reports/phase118_full_input_misses.md`: CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN judged on the fixed CR-3813 tone form, no input miss found).
+- The inputs are NASA's printed values, so every input-side change was already tested (`docs/history/reports/phase118_full_input_misses.md`: CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN judged on the fixed CR-3813 tone form, no input miss found).
 - The misses are not one sign or one band. H1 at 3000 and 5000 rpm and H3 at 4000 rpm are the largest; the 4000 rpm H2/H3 agree within 2 dB after the Phase 44f change.
-- The largest single contributor is the (0,1) × mode 8 pair at H1, which is an open item (Q22) with no documentary explanation (`docs/COMPLETED_PHASES.md` Q22).
+- The largest single contributor is the (0,1) × mode 8 pair at H1, which is an open item (Q22) with no documentary explanation (`docs/history/COMPLETED_PHASES.md` Q22).
 
 **Affected cases.**
 - CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN (the case in question; not met, 5/9).
@@ -1710,7 +1725,7 @@ Single cases: NACA996_P12_PHASE_VS_MEAS, CR3813_FIGE12_BLOCKED_SPL_VS_PAIN, CR17
 
 **Investigation plan.**
 1. **Localise by stage.** For each of the nine points, split the chain into its stages (blocked field, modal coupling per mode, modal radiation/transmission into the cabin, tone sum) and compare each stage with the matching stage in NASA's App. B tables where NASA prints them (App. B p. 206 and the per-mode pair tables `appB_contributors_*rpm.csv`). The first stage whose value departs from NASA's printed value is the candidate cause. Use only the printed NASA values; do not tune to the nine final levels.
-2. **Test the candidate on a different reference, not on the nine points.** Any cause found must be checked on a held-out printed quantity: the per-mode pair values at 5000 rpm (already used as held out in Phase 44f, state which points are used) or the Table 12 / E-series cases in `docs/validation_reports/phase94_table12_eta_T2.md`. The pass criterion for that check is written and dated before the run.
+2. **Test the candidate on a different reference, not on the nine points.** Any cause found must be checked on a held-out printed quantity: the per-mode pair values at 5000 rpm (already used as held out in Phase 44f, state which points are used) or the Table 12 / E-series cases in `docs/history/reports/phase94_table12_eta_T2.md`. The pass criterion for that check is written and dated before the run.
 3. **Record every hypothesis, including those that fail.** Each one gets a row: what is changed, the criterion date, the result on the held-out check, and whether it is post-hoc. Do not change the CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN criterion (±3 dB, ≥ 7/9) to make a result pass.
 4. **Check for a documentary basis.** For any change to a formula or sign, cite the equation in CR-3813 or CR-172428 that supports it (the Q22 review found CR-3813 Eq. (57) and CR-159363 Eq. 25 both give f₀M = 2/(Mπ) ≠ 0, so the documents do not yet explain NASA's q = 0 output). A change without a documentary basis is a candidate only.
 
@@ -1987,9 +2002,9 @@ This is raised as a question. No change is made.
 
 **Evidence.**
 - `PAIN.jl/src/validation_case_extras.jl` lines 34–93 (`_run_e12_block`): ΔL from `delta_L_blocking_dB(…; variant=R1)` at ℓ = 1 grid points; reference is `e12_predicted_A.csv` only (line 36); `tol = 3.41` fixed in code (line 55); verdict `:met` only if all 31 points pass (line 89).
-- `docs/validation_reports/e12_blocking.md` lines 7 and 16–17: report says the digitized curves are "the mean of two passes", but the code reads pass A only. δ_dig (predicted) = 2.91 dB at H2. The E-11 digitization gate (≤ 1.0 dB) is **not met**; the criterion was kept and the larger δ_dig reported.
+- `docs/history/reports/e12_blocking.md` lines 7 and 16–17: report says the digitized curves are "the mean of two passes", but the code reads pass A only. δ_dig (predicted) = 2.91 dB at H2. The E-11 digitization gate (≤ 1.0 dB) is **not met**; the criterion was kept and the larger δ_dig reported.
 - Same report, lines 55 and 45–48: "29 of 31 within 3.41 dB; largest |difference| 4.3 dB", with the two H3 aft failures at +4.3 and +3.8 dB. All other points are within +2.1 dB.
-- `docs/validation_reports/e12_a3b_linefit.md` (diagnostic, 2026-10-28, no criterion): NASA's E-12 − E-11 step at H1/H2 matches ΔL within about ±1.5 dB. At H3 k10 the pixel-read step is 2.3 dB against ΔL = 5.98 dB, and the pixel residual is +4.9 dB (the largest in that table). H3 k11 is not in the A3b table.
+- `docs/history/reports/e12_a3b_linefit.md` (diagnostic, 2026-10-28, no criterion): NASA's E-12 − E-11 step at H1/H2 matches ΔL within about ±1.5 dB. At H3 k10 the pixel-read step is 2.3 dB against ΔL = 5.98 dB, and the pixel residual is +4.9 dB (the largest in that table). H3 k11 is not in the A3b table.
 - `docs/VALIDATION_GUIDELINE.md` line 4042 (class): CR3813_FIGE12_BLOCKED_SPL_VS_PAIN (29/31) is classed **I, N**. Re-classed 2026-10-28: the fore/aft pattern is read as by-eye digitization of steep slopes (I), but H3 k10 "is not explained by the documents" (N).
 - Measured curve (V-EXP, no pass mark): Eq. (43) on the digitized E-11 line is 5–7 dB above the measured E-12 circles at H1, and 1–7 dB overall (`e12_blocking.md` lines 57–79). NASA reports predicted minus measured of 0–5 dB near the plane of rotation.
 - **Number conflict:** `docs/validation_reports/case_error_summary.csv` line 10 and `VALIDATION_GUIDELINE.md` lines 192 and 224 give **max |err| 4.0 dB, median 0.99 dB** (csv dated 2026-11-02). `e12_blocking.md` gives max **4.3 dB** (H3 k10). The two cannot both describe the same reference curve; the likely difference is the choice of digitization pass (A only vs mean), which the code and report disagree on.
@@ -2024,7 +2039,7 @@ This is raised as a question. No change is made.
 - `PAIN.jl/src/validation_case_iso90.jl` line 33: `g2 = delta_L_blocking_dB(γ; variant=R2)`; line 35 stores it; line 43 plots it as information; line 46 sets the verdict from `g1` (R1) only.
 - Lines 4–6: γ, and so F, are the same for the circular wall whatever its radius.
 - Line 47: the circular reason string reads "the circular wall's radius is not stated"; line 69 gives "No criterion (the circular wall's radius is not stated)".
-- `docs/validation_reports/phase90_r996_fig10_blocking.md` line 21 repeats "radius not stated".
+- `docs/history/reports/phase90_r996_fig10_blocking.md` line 21 repeats "radius not stated".
 - Recorded flat-wall R2 values, information only: 4.03–4.06 dB against the measured 4.56–7.30 dB (`VALIDATION_GUIDELINE.md` line 3677).
 - `docs/NO_VERDICT_CASES.md` line 127: `NACA996_FIG10_BLOCKING_CIRC_VS_MEAS`, 1/5 rows within the band (not a pass), max |err| 5.3 dB, median 1.8 dB, no criterion.
 - `PAIN.jl/test/runtests.jl` lines 3280–3290: the test runs both cases and checks the flat/circular split; it does not test R2 at either wall.
@@ -2036,7 +2051,7 @@ This is raised as a question. No change is made.
 2. **Circular-wall criterion.** Register a criterion for `NACA996_FIG10_BLOCKING_CIRC_VS_MEAS` (for example Eq. 43 R1 against the measured circular-wall increase), fixed and dated before the comparison. Its γ is the same as the flat wall's, so the case tests Eq. (43) on a second measured data set rather than a new geometry input. Do not use the radius as a reason to withhold it.
 3. Correct the circular reason text (`validation_case_iso90.jl` line 47 and line 69) to match the registered criterion. This is a code change and needs its own task.
 4. Keep the R2 line on the plot only if it is labelled with its own case ID and criterion once step 1 is done.
-5. Update `docs/VALIDATION_GUIDELINE.md` (the NACA996_FIG10_BLOCKING_CIRC_VS_MEAS entry, around line 3683), `docs/validation_reports/phase90_r996_fig10_blocking.md` and `docs/NO_VERDICT_CASES.md` when each case gets its criterion and status.
+5. Update `docs/VALIDATION_GUIDELINE.md` (the NACA996_FIG10_BLOCKING_CIRC_VS_MEAS entry, around line 3683), `docs/history/reports/phase90_r996_fig10_blocking.md` and `docs/NO_VERDICT_CASES.md` when each case gets its criterion and status.
 
 **Not done yet.** No criterion has been registered for R2 or for the circular wall, and the reason text has not been changed.
 
@@ -2065,7 +2080,7 @@ This is raised as a question. No change is made.
 **Evidence.**
 - `PAIN_Program`: 138 `.md` files (file search found 138; 38 not listed in the first 100 results). These include one validation report per phase in `docs/validation_reports/` (roughly 100 files named `phaseNN_*.md`), per-phase specs in `docs/specs/`, data-folder READMEs and notes, and `docs/extracted/` text extractions.
 - `Cabin_Noise`: 7 `.md` files at the top level and under `references/`, plus LaTeX copies of each in `docs/latex/`. `CLAUDE.md` requires regenerating those copies after every `.md` change.
-- Overlapping topics: `docs/METHODOLOGY.md` and `docs/METHODOLOGY_STRUCTURE.md`; `docs/COMPLETED_PHASES.md`, `docs/IMPLEMENTATION_PLAN.md` and `docs/flowchart.md` all track phase status.
+- Overlapping topics: `docs/METHODOLOGY.md` and `docs/METHODOLOGY_STRUCTURE.md`; `docs/history/COMPLETED_PHASES.md`, `docs/history/IMPLEMENTATION_PLAN.md` and `docs/flowchart.md` all track phase status.
 - `CLAUDE.md` (PAIN rules) requires each PAIN code change to update at least `README.md`, `flowchart.md`, `IMPLEMENTATION_PLAN.md`, `METHODOLOGY.md` and `VALIDATION_GUIDELINE.md`, plus the `COMPLETED_PHASES.md` row. That is five or more files per change.
 - Recorded results live in the per-phase reports. CLAUDE.md step 4 spot-checks numbers against those reports, so the reports are evidence, not just notes.
 
@@ -2092,10 +2107,10 @@ This is raised as a question. No change is made.
 **Summary.** The Pereira forward-flight cases (PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS, PEREIRA_FIG8_DIRECTIVITY_VS_MEAS, PEREIRA_FIG9_HARMONICS_VS_MEAS) are reported with different results in different documents. The 23d criterion is frozen, but the recorded counts do not come from one run. The verdict path also uses loads scaled to Pereira's measured Table 3 thrust and torque, which is the same calibration pattern as ISSUE-001.
 
 **Evidence.**
-- `docs/validation_reports/pereira_forward_flight.md` (re-run 2026-10-28, criterion 23d): H1 within ±1.7 dB **9/9**; H2 within ±3 dB **6/9**; ψ₁(φ)−ψ₁(0°) **not computed** ("Fig.7 fit deferred; levels only", line 13).
+- `docs/history/reports/pereira_forward_flight.md` (re-run 2026-10-28, criterion 23d): H1 within ±1.7 dB **9/9**; H2 within ±3 dB **6/9**; ψ₁(φ)−ψ₁(0°) **not computed** ("Fig.7 fit deferred; levels only", line 13).
 - `docs/VALIDATION_GUIDELINE.md` §23d recorded result (line 942): H1 **0/9** FAIL; H2 6/9; `PEREIRA_FIG8_DIRECTIVITY_VS_MEAS` not met (H1 1/7, H2 6/7); `PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS` **not met** (Δψ₁ 2/3 within ±5°).
 - `docs/VALIDATION_GUIDELINE.md` registry table (lines 120–122, 188–190) and the verdict table (lines 206–208): `PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS` **met 3/3** (max 3.4°); `PEREIRA_FIG8_DIRECTIVITY_VS_MEAS` not met 10/14; `PEREIRA_FIG9_HARMONICS_VS_MEAS` not met 15/18.
-- `docs/ISSUES.md` ISSUE-001 table: `PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS/8/9` met 3/3; not met 10/14, 15/18.
+- `docs/history/ISSUES.md` ISSUE-001 table: `PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS/8/9` met 3/3; not met 10/14, 15/18.
 - The 23d counts in §23d do not add up to the registry counts: H1 0/9 plus H2 6/9 is 6/18, not 15/18; and PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS cannot be both met 3/3 and not met on Δψ₁ 2/3, since the report says Δψ₁ was not computed.
 - Verdict path is **ScaledLoads**: `s_T` 0.99–1.08 (`pereira_forward_flight.md` lines 22–27), scaled so the loads reproduce Table 3 measured T and Q (line 29). This is a scaling to measured loads of the kind described in ISSUE-001.
 - Polar variant: the report lists `ncrit9`, `ncrit5` and `xtr005` (lines 22–27, 49–76). It does not say which variant feeds the registry verdict. ISSUE-001 names the N_crit = 8 set as the one used by the Report 996 cases. The SPL spread between variants is about 0.01 dB at H1, so polar choice matters mainly through the loads scale.
@@ -2128,8 +2143,8 @@ This is raised as a question. No change is made.
 **Summary.** `COMPLETED_PHASES.md` (phase 27) still reads "23c scaled ±2 dB **FAIL** (5/24)" for Fig. 13a. The 2026-10-28 re-run in `report996_acoustics.md` (line 72) gives 14/14 within ±2 dB. Both are about the scaled Fig. 13a load path, so the older FAIL is not visibly superseded.
 
 **Evidence.**
-- `docs/COMPLETED_PHASES.md` row 27: "23c scaled ±2 dB **FAIL** (5/24)" for the I-07 + I-08 re-run of 2026-10-21.
-- `docs/validation_reports/report996_acoustics.md` line 72: "23c scaled pressure (Fig.13a sample): 14/14 within ±2 dB."
+- `docs/history/COMPLETED_PHASES.md` row 27: "23c scaled ±2 dB **FAIL** (5/24)" for the I-07 + I-08 re-run of 2026-10-21.
+- `docs/history/reports/report996_acoustics.md` line 72: "23c scaled pressure (Fig.13a sample): 14/14 within ±2 dB."
 - The Fig. 13a path uses the `scaled_RM_L51C27` load scale (see ISSUE-001), so the 14/14 result inherits the scaling caveat.
 
 **Affected cases.** NACA996_FIG13A_H1_VS_MEAS.
@@ -2152,9 +2167,9 @@ This is raised as a question. No change is made.
 **Summary.** The page-12 (Fig. 12) phase check for Report 996 is recorded with three different computed phase values, so the reported miss from the 155° reference is not consistent across the record.
 
 **Evidence.**
-- `docs/COMPLETED_PHASES.md` row 27: page-12 phase **FAIL (103.8° vs 155°)**, from the I-07 + I-08 re-run of 2026-10-21.
-- `docs/validation_reports/report996_acoustics.md` line 20 (re-run 2026-10-28, criterion VALIDATION_GUIDELINE §2.12 / 23c, frozen 2026-10-21): |Δφ − 155°| = 42.2° → FAIL (±15°). This implies a phase of about 112.8° (or 197.2°), not 103.8°.
-- `docs/ISSUES.md` ISSUE-001 table, NACA996_P12_PHASE_VS_MEAS: **not met (109°)**.
+- `docs/history/COMPLETED_PHASES.md` row 27: page-12 phase **FAIL (103.8° vs 155°)**, from the I-07 + I-08 re-run of 2026-10-21.
+- `docs/history/reports/report996_acoustics.md` line 20 (re-run 2026-10-28, criterion VALIDATION_GUIDELINE §2.12 / 23c, frozen 2026-10-21): |Δφ − 155°| = 42.2° → FAIL (±15°). This implies a phase of about 112.8° (or 197.2°), not 103.8°.
+- `docs/history/ISSUES.md` ISSUE-001 table, NACA996_P12_PHASE_VS_MEAS: **not met (109°)**.
 - `docs/VALIDATION_GUIDELINE.md` line 941 (23c / 27, polar re-run 2026-10-22): page-12 |Δφ−155°| = 51.2° (which matches 103.8°, not 42.2°), and phase **109.0° (was 103.8°)**. The same paragraph therefore gives two different Δφ values for two different phase values.
 
 **Affected cases.** NACA996_P12_PHASE_VS_MEAS (page-12 phase). Fig. 12 phase check (23c).
@@ -2188,7 +2203,7 @@ The current recorded value is 112.8° (miss 42.2°, not met). The 109° in ISSUE
 **Evidence.**
 - `PAIN.jl/src/validation_case_extras.jl` (around lines 687–694): the NACA996_FIG14_HARMONICS_VS_MEAS, NACA996_FIG12_HARMONICS_VS_MEAS and NACA996_FIG13A_H1_VS_MEAS replays read scaled loads; NACA996_FIG13A_H1_VS_MEAS uses the `scaled_RM_L51C27` load scale.
 - `data/report996/scale_factors.csv`: each row gives `s_T = T_meas / T_ccb` and `s_Q = Q_meas / Q_ccb`. The `T_meas` / `Q_meas` columns come from the RM L8H25a measurements.
-- `docs/validation_reports/report996_acoustics.md` (section "Fig. 14 (scaled to table C_T/C_Q)"): the Fig. 14 scaling is to the table's C_T / C_Q.
+- `docs/history/reports/report996_acoustics.md` (section "Fig. 14 (scaled to table C_T/C_Q)"): the Fig. 14 scaling is to the table's C_T / C_Q.
 - `docs/VALIDATION_GUIDELINE.md` line 919 and the NACA996_FIG14_HARMONICS_VS_MEAS entry: after the Phase 69 polar change, NACA996_FIG14_HARMONICS_VS_MEAS stayed 20/24 (unchanged), and NACA996_FIG12_HARMONICS_VS_MEAS moved only 22/40 → 21/40, while the loads themselves changed.
 - Scale factors at M_t 0.75 / 0.90 moved from 1.364 / 1.521 to 1.275 / 1.316 after the polar re-run, so the scaling does absorb polar changes.
 

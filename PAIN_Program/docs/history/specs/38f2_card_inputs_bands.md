@@ -1,6 +1,6 @@
 # Task 38f-2 — Manual cards: user 1/3-octave band set, per-band structural and bare acoustic loss-factor input
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md`, `rea-work/docs/IMPLEMENTATION_PLAN.md` §8 Phase 38 ("Plan for 38f–38h", agreed 2026-10-22; the
+Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 Phase 38 ("Plan for 38f–38h", agreed 2026-10-22; the
 38f-1 result paragraph) and `rea-work/docs/validation_reports/cr3813_completeness_audit.md` (card table: cards 3–6 band set, cards 11–18 per-band loss factors).
 Source text: `rea-work/references/Pain User Manual.pdf` §5.4 (read the pages for those cards yourself; render with the repo's Poppler helper if needed) and CR-3813 §3.8
 (Eqs. 74–83) in `rea-work/references/Pain Methodology.pdf`. Implement as printed; state every reading you decided. Inputs only, no comparison criterion. Defaults must reproduce

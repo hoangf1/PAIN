@@ -1,5 +1,5 @@
 # CR-3813 §3.2 high-frequency tone formulation, Eqs. (11)–(16), pages 17–21
-# (PDF pages 27–31). Transcribed from `docs/specs/cr3813_pages/cr3813_pdf027.png` …
+# (PDF pages 27–31). Transcribed from `docs/history/specs/cr3813_pages/cr3813_pdf027.png` …
 # `pdf031.png`. No parameter is chosen from REPRO_18b / T1 / E-16.
 
 # =============================================================================

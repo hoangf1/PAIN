@@ -7,7 +7,7 @@ using JSON3
 const ROOT = joinpath(@__DIR__, "..", "..", "..")
 const DATA = joinpath(ROOT, "data", "pereira")
 const CHORD = joinpath(DATA, "pereira_fig1b_chord_twist.csv")
-const OUT_MD = joinpath(ROOT, "docs", "validation_reports", "pereira_forward_flight.md")
+const OUT_MD = joinpath(ROOT, "docs", "history", "reports", "pereira_forward_flight.md")
 const OUT_CSV = joinpath(DATA, "pereira_results.csv")
 const OUT_JSON = joinpath(@__DIR__, "..", "..", "examples", "pereira_apc9x6_scaled.json")
 const FIG9 = joinpath(DATA, "pereira_fig9_harmonics.csv")

@@ -2,7 +2,7 @@
 
 This document explains the pipeline stage by stage and states, at each stage, what the recreation claims and at what grade.
 It replaces `CLAIMS.md`. The evidence and pass criteria are in [`VALIDATION_GUIDELINE.md`](VALIDATION_GUIDELINE.md), the build
-order is in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md), and the diagrams are in [`flowchart.md`](flowchart.md).
+order is in [`IMPLEMENTATION_PLAN.md`](history/IMPLEMENTATION_PLAN.md), and the diagrams are in [`flowchart.md`](flowchart.md).
 The layout each pipeline chunk follows (name, function, inputs and outputs, sources, cases with criteria) is in
 [`METHODOLOGY_STRUCTURE.md`](METHODOLOGY_STRUCTURE.md); §2.3 is the first chunk written that way.
 
@@ -581,7 +581,7 @@ QUIT
 
 | Set (file) | Geometry | Panels | Transition | Re grid | M grid | α requested |
 |---|---|---|---|---|---|---|
-| Report 996 (`data/report996/polars_forced_merged.json`) | 10 NACA 16-series sections (`data/report996/xfoil_sections_pre047/*.dat`, 160 points each, generated with the sibling repository's NACA 16 code, not from Report 996 coordinates; these old files differ from the published 16-series shapes, ISSUE-047; since 2026-11-22 `xfoil_sections` holds the published shapes, 161 points, and the Phase 69 set `polars_phase69_ncrit8.json` is on them: `validation_reports/issue047_r996_sections.md`) | 240 (new entries); not recorded for the 200 inherited sibling entries (Linux double-precision build) | forced, x_tr = 0.02 upper and lower | 3·10⁵, 5·10⁵, 1·10⁶, 2·10⁶, 4·10⁶ | 0.1, 0.2, 0.4, 0.55, 0.65, 0.72 | −6° to 14°, 0.5° steps |
+| Report 996 (`data/report996/polars_forced_merged.json`) | 10 NACA 16-series sections (`data/report996/xfoil_sections_pre047/*.dat`, 160 points each, generated with the sibling repository's NACA 16 code, not from Report 996 coordinates; these old files differ from the published 16-series shapes, ISSUE-047; since 2026-11-22 `xfoil_sections` holds the published shapes, 161 points, and the Phase 69 set `polars_phase69_ncrit8.json` is on them: `history/reports/issue047_r996_sections.md`) | 240 (new entries); not recorded for the 200 inherited sibling entries (Linux double-precision build) | forced, x_tr = 0.02 upper and lower | 3·10⁵, 5·10⁵, 1·10⁶, 2·10⁶, 4·10⁶ | 0.1, 0.2, 0.4, 0.55, 0.65, 0.72 | −6° to 14°, 0.5° steps |
 | Pereira N_crit 9, primary (`data/pereira/naca4412_xfoil_ncrit9.json`) | XFOIL built-in NACA 4412 | 180 | free, N_crit 9 | 2·10⁴, 3·10⁴, 5·10⁴, 7.5·10⁴, 1·10⁵, 1.5·10⁵, 2·10⁵, 3·10⁵ | 0, 0.1, 0.2, 0.3, 0.4 | −10° to 10° in 0.5°, 10° to 20° in 0.25° |
 | Pereira N_crit 5, bracket (`..._ncrit5.json`) | same | 180 | free, N_crit 5 | same | same | same |
 | Pereira x_tr 0.05, bracket (`..._xtr005.json`) | same | 180 | forced, x_tr = 0.05 | same | same | same |
@@ -759,7 +759,7 @@ R2 limits the maximum to about 4 dB (information: 20 log₁₀ 1.6 = 4.06 dB; no
 
 **Why R2 is the default (2026-11-10, Phase 144c).** R2 (0.8 × F, not below 1; CR-172428 §5.3.2) is the blocking of the program NASA ran for CR-172428, the latest PAIN release, and the defaults are that program (Phase 93); it was not chosen from a comparison.
 
-**Where the curve's shape comes from (added 2026-11-10, Phase 144e).** NASA CR-159668 (Magliozzi and Brooks, 1979, report pp. 13–15, Table VI and Fig. 21) measured the pressure doubling on a rigid semicylinder beside a model prop-fan at 21 microphones. The report says "There is much scatter in this data" and "no clear trend is shown by the data", and that its curve is an exponential fit through 0 dB at 0° and 6 dB at 60°. It is cited here as the source of the curve's shape only: no case is built on it, because the scatter is as large as the effect, and it gives no support for a 4 dB maximum, so the default R2 rests on CR-172428 §5.3.2 alone. **Drawn 2026-11-11 (Phase 144e):** the fit is printed on Fig. 21 as ΔdB = 6[1 − exp(−0.08φ)], φ from the wall; with γ = 90° − φ it is Eq. (43) exactly (6 e^(−7.2)/20 = 0.000224), within 0.0006 dB over 0–90°. So Eq. (43) R1 is that fit; R2's 4 dB maximum is not in it (`validation_reports/phase144_blocking_r2.md`, document against document, no verdict).
+**Where the curve's shape comes from (added 2026-11-10, Phase 144e).** NASA CR-159668 (Magliozzi and Brooks, 1979, report pp. 13–15, Table VI and Fig. 21) measured the pressure doubling on a rigid semicylinder beside a model prop-fan at 21 microphones. The report says "There is much scatter in this data" and "no clear trend is shown by the data", and that its curve is an exponential fit through 0 dB at 0° and 6 dB at 60°. It is cited here as the source of the curve's shape only: no case is built on it, because the scatter is as large as the effect, and it gives no support for a 4 dB maximum, so the default R2 rests on CR-172428 §5.3.2 alone. **Drawn 2026-11-11 (Phase 144e):** the fit is printed on Fig. 21 as ΔdB = 6[1 − exp(−0.08φ)], φ from the wall; with γ = 90° − φ it is Eq. (43) exactly (6 e^(−7.2)/20 = 0.000224), within 0.0006 dB over 0–90°. So Eq. (43) R1 is that fit; R2's 4 dB maximum is not in it (`history/reports/phase144_blocking_r2.md`, document against document, no verdict).
 
 **Claim: V-UNIT / V-CODE.** The implementation matches the CR-172428 p.68 narrative within 0.06 dB (R1; R2 maximum about 4 dB, information).
 Caveat from the same report: scale-model blocked measurements show 3–4 dB near the propeller plane and the reflection dies away
@@ -928,7 +928,7 @@ GUI default (a = 0.508 m) resolves to the test article's 56.6°, so its run is u
 |---|---|---|---|---|---|
 | Spread over nine grids (dB) | 0.6 | 3.1 | 9.9 | 4.8 | 6.3 |
 
-The grid is therefore an uncertainty of the aircraft path above H1. It is stated as a bounding input of the aircraft uncertainty band (`cyl2d_grid`, not sampled). No grid was chosen from the run. Report: `validation_reports/phase140c_grid_bound.md`.
+The grid is therefore an uncertainty of the aircraft path above H1. It is stated as a bounding input of the aircraft uncertainty band (`cyl2d_grid`, not sampled). No grid was chosen from the run. Report: `history/reports/phase140c_grid_bound.md`.
 
 **Implementation notes and claims.**
 
@@ -1711,7 +1711,7 @@ User-supplied for any aircraft run (working example diameter 2.64 m is not a fix
 
 **29b/29c (2026-10-22).** Aircraft JSON `cabin` (and 38f card keys) may give plain numbers or `{"value":v,"tag":…}`. Plain numbers that match a §2.10 NASA default are tagged `nasa_default`; others `assumed`. An aircraft run that still uses any test-article default warns once, sets `result.provenance.nasa_defaults`, and labels the printed-outputs header / GUI status (`uses NASA test-article defaults: …`; `NASA test article inputs used for: …, not the aircraft`). Fully specified example: `PAIN.jl/examples/aircraft_scale_hartzell_cabin_full.json`. Validation / `:e11` / `:synthetic` paths are bit-identical (no guard).
 
-**Phase 30 (2026-10-22) — parametric cabin blocks.** Selector `cabin_blocks=:parametric|:surrogate` (`:auto` → `:parametric` on `source=:aircraft`, `:surrogate` otherwise). In the window it is "Modes and broadband from" on the Structure tab (renamed 2026-12-10). `:parametric` uses App. D modes from the user geometry/skin/stringer/frame/floor (`structural_solver=:appd`), trim stacks from JSON when supplied (same `TrimStack`/`InsulationTable` objects as Phase III), and HF Eqs. (19)–(23) (`broadband_model=:eq19`: ᾱ from Eq. (24)/(78), average radiation loss factors Eqs. (84)–(85)); no η_r cap, no absorption curve, no `bb_j2_scale`. **Eq. 19–23 carries the open readings recorded as I-21** — the aircraft result is X-EXTRAP with the epistemic band of phase 31, not a prediction of accuracy. `:surrogate` keeps Table D-1 + absorption/`bb_j2_scale`. Test-article regression (no criterion): `scripts/run/parametric_regression.jl` → `docs/validation_reports/parametric_regression.md`.
+**Phase 30 (2026-10-22) — parametric cabin blocks.** Selector `cabin_blocks=:parametric|:surrogate` (`:auto` → `:parametric` on `source=:aircraft`, `:surrogate` otherwise). In the window it is "Modes and broadband from" on the Structure tab (renamed 2026-12-10). `:parametric` uses App. D modes from the user geometry/skin/stringer/frame/floor (`structural_solver=:appd`), trim stacks from JSON when supplied (same `TrimStack`/`InsulationTable` objects as Phase III), and HF Eqs. (19)–(23) (`broadband_model=:eq19`: ᾱ from Eq. (24)/(78), average radiation loss factors Eqs. (84)–(85)); no η_r cap, no absorption curve, no `bb_j2_scale`. **Eq. 19–23 carries the open readings recorded as I-21** — the aircraft result is X-EXTRAP with the epistemic band of phase 31, not a prediction of accuracy. `:surrogate` keeps Table D-1 + absorption/`bb_j2_scale`. Test-article regression (no criterion): `scripts/run/parametric_regression.jl` → `docs/history/reports/parametric_regression.md`.
 
 **Phase 127 (2026-11-04) — inputs and run-path constants in the GUI.** Every input above is a Run-tab field, and so is
 every constant on the aircraft run path. That is 59 `PainSettings` fields: grid, F1A source, Eq. (43), CYL2D, the App. D
@@ -1730,13 +1730,13 @@ reasons: `INPUTS_AND_SETTINGS.md`.
 
 **Phase 130 (2026-11-04) — GUI default inputs and wall mass.** When a project gives structure inputs (App. D sections or the eight MRP card values) and no wall mass, the wall mass m of the trim conductance and Eqs. (81)–(82) is smeared from those inputs: ρ(t_skin + A_s/d_s + A_f/ℓ_f), or the card shell mass. Before, it was always the CR-3813 test article's 3.2 kg/m² (MRP_* constants), whatever the structure. Runs that give no structure, or give m itself (every validation case and both aircraft examples), are unchanged. The GUI no longer offers the broadband path, which has no met comparison with data: GUI runs are tones only. The GUI default's structure is CR-172428 Table 13's small-body turboprop.
 
-**Phase 31 (2026-10-22) — epistemic uncertainty band.** Pre-registered before any run (`docs/specs/phase31_uncertainty.md`). OAT keep > 3 dB; MC N = 4000, seed 20261022, uniform primary + triangular; P5/P50/P95, never the mean. **31e `UNC_COVER` `:not_met`:** kept `freq_scale`, `eta_t`; uniform P5/P50/P95 H1 88.95/89.87/91.06 vs measured 90 (inside, margin +1.05 dB), H2 85.46/91.3/92.86 vs 80 (miss −5.46), H3 73.09/74.78/77.59 vs 65 (miss −8.09); nothing widened. **Aircraft band:** kept `eta_n_bare`; uniform H1 99.31/101.41/104.21, H2 58.47/59.07/59.94, H3 35.45/35.65/36.26; k = −2.09, B = 3; phase (i) spreads 2.45/3.7/2.08 dB — dominates H2 and H3, not H1; triangular narrower by ~0.2–0.6 dB on the edges. Runtimes ~784 s (test article) / ~727 s (aircraft). **31f:** test-article report points the Required statements at the aircraft band file; empty 1/3-octave cells print —. Code: `src/uncertainty.jl`; reports `uncertainty_budget_testarticle.md`, `uncertainty_aircraft_band.md`.
+**Phase 31 (2026-10-22) — epistemic uncertainty band.** Pre-registered before any run (`docs/history/specs/phase31_uncertainty.md`). OAT keep > 3 dB; MC N = 4000, seed 20261022, uniform primary + triangular; P5/P50/P95, never the mean. **31e `UNC_COVER` `:not_met`:** kept `freq_scale`, `eta_t`; uniform P5/P50/P95 H1 88.95/89.87/91.06 vs measured 90 (inside, margin +1.05 dB), H2 85.46/91.3/92.86 vs 80 (miss −5.46), H3 73.09/74.78/77.59 vs 65 (miss −8.09); nothing widened. **Aircraft band:** kept `eta_n_bare`; uniform H1 99.31/101.41/104.21, H2 58.47/59.07/59.94, H3 35.45/35.65/36.26; k = −2.09, B = 3; phase (i) spreads 2.45/3.7/2.08 dB — dominates H2 and H3, not H1; triangular narrower by ~0.2–0.6 dB on the edges. Runtimes ~784 s (test article) / ~727 s (aircraft). **31f:** test-article report points the Required statements at the aircraft band file; empty 1/3-octave cells print —. Code: `src/uncertainty.jl`; reports `uncertainty_budget_testarticle.md`, `uncertainty_aircraft_band.md`.
 
 ## 9. Claim register
 
 | Claim | Grade | Evidence |
 |-------|-------|----------|
-| Blocking Eq. (43) R1 matches CR-172428 p.68 within 0.06 dB; R2 maximum about 4 dB | V-UNIT | `validation_reports/blocking_p68.md` |
+| Blocking Eq. (43) R1 matches CR-172428 p.68 within 0.06 dB; R2 maximum about 4 dB | V-UNIT | `history/reports/blocking_p68.md` |
 | `apply_blocking` full grid = F(γ)·A, phases unchanged (40a `CR3813_EQ43_BLOCKING_GRID_IDENTITY`) | V-UNIT | first run 2026-10-23, met |
 | Free-field SPL↔peak Pa (I-17) and e11 ℓ=1 loader (40b `CODE_FREEFIELD_CONVERSION_IDENTITY`); Table-8 cal identity (40d `CR3813_TABLE8_SCALING_IDENTITY`) | V-UNIT | first run 2026-10-23, met |
 | 160-point grid geometry matches the User Manual contract | V-UNIT | tests |
@@ -1870,7 +1870,7 @@ Preferred cabin path (calibrated): `data/cr3813/e11_freefield_measured_A.csv` (w
 | How to run it | `../README.md` |
 | Testset titles / filter / typical times (P1) | `PAIN.jl/test/README.md` |
 | Persistent Julia for checks (DaemonMode; not a PAIN dep) | `PAIN.jl/scripts/devtools/README.md` |
-| Validation reports | `validation_reports/` |
+| Validation reports | `history/reports/` (the figures and the recorded snapshot: `validation_reports/`) |
 | Digitized data and READMEs with uncertainties | `../data/` (`cr3813/` for E-11/T1/T2/E-14/E-15/…, `report996/`, `pereira/`; see `data/README.md`) |
 | Scripts by purpose (R1) | `PAIN.jl/scripts/{run,checks,digitize,setup,smoke}/` (`scripts/README.md`) |
 | Case registry + runners | `PAIN.jl/src/validation_cases.jl`, `validation_case_extras.jl` |

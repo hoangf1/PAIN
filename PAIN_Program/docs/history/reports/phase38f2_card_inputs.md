@@ -1,6 +1,6 @@
 # Phase 38f-2 — Manual cards 3–6 / 11–18 (band set, per-band η_r / η_n)
 
-**Date:** 2026-10-22. **Spec:** `docs/specs/38f2_card_inputs_bands.md`.  
+**Date:** 2026-10-22. **Spec:** `docs/history/specs/38f2_card_inputs_bands.md`.  
 **Criterion:** none (input plumbing). Defaults must reproduce prior outputs exactly.
 
 ## Readings decided

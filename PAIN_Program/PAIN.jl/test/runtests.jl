@@ -2471,10 +2471,12 @@ _run_if("Validation map errors (V-UNIT)") do
     end
 
     # Running a case must not write the snapshot (or any tracked report file).
-    rep_dir = abspath(joinpath(@__DIR__, "..", "..", "docs", "validation_reports"))
-    function _report_mtimes(dir)
+    # the snapshot and figures (docs/validation_reports) and the reports (docs/history/reports since 2026-12-17)
+    rep_dir = [abspath(joinpath(@__DIR__, "..", "..", "docs", "validation_reports")),
+               abspath(joinpath(@__DIR__, "..", "..", "docs", "history", "reports"))]
+    function _report_mtimes(dirs)
         d = Dict{String,Float64}()
-        for (root, _, files) in walkdir(dir)
+        for dir in dirs, (root, _, files) in walkdir(dir)
             for f in files
                 p = joinpath(root, f)
                 d[p] = mtime(p)

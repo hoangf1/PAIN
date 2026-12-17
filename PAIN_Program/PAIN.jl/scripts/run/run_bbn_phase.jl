@@ -10,7 +10,7 @@ using Printf
 const ROOT = joinpath(@__DIR__, "..", "..", "..")
 const D158 = joinpath(ROOT, "data", "cr158919")
 const D159 = joinpath(ROOT, "data", "cr159124")
-const OUT_MD = joinpath(ROOT, "docs", "validation_reports", "bbn_phase.md")
+const OUT_MD = joinpath(ROOT, "docs", "history", "reports", "bbn_phase.md")
 const OUT_CSV = joinpath(D158, "bbn_results.csv")
 
 const PAIRS_VERDICT = ((4, 3), (5, 3), (4, 5))  # 23a; 5-6 reported only

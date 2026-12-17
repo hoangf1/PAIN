@@ -7,7 +7,7 @@ using PAIN
 using Printf
 
 const DATA = joinpath(@__DIR__, "..", "..", "..", "data", "cr3813")
-const OUT = joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "trim_loss_e13_e14_e15.md")
+const OUT = joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports", "trim_loss_e13_e14_e15.md")
 
 a, L, θ0d = 0.508, test_article_length(), 56.6
 θ0 = deg2rad(θ0d)

@@ -2,7 +2,7 @@
 # Phase 80f (COMPLETED_PHASES.md §8x), report only, no verdict: each of the 16 App. D inputs of the 2.64 m working
 # example (`examples/aircraft_scale_hartzell_cabin_full.json`, parametric path) varied by ±20 % one at a time; change of
 # the 32 lowest structural frequencies and of the H1–H3 interior levels. Nothing is chosen from the result; defaults,
-# criteria and records are not changed. Writes docs/validation_reports/phase80_mrp_sensitivity.md.
+# criteria and records are not changed. Writes docs/history/reports/phase80_mrp_sensitivity.md.
 ENV["QT_QPA_PLATFORM"] = get(ENV, "QT_QPA_PLATFORM", "offscreen")
 using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
@@ -40,7 +40,7 @@ function main()
                              df[1], sum(abs, df) / 32, h[1] - h0[1], h[2] - h0[2], h[3] - h0[3]))
         println(rows[end])
     end
-    out = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "phase80_mrp_sensitivity.md"))
+    out = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports", "phase80_mrp_sensitivity.md"))
     open(out, "w") do io
         println(io, "# Phase 80f: App. D input sensitivity for a new fuselage (report only, no verdict)\n")
         println(io, "Generated $(Dates.today()) by `scripts/run/phase80_mrp_sensitivity.jl`. Fuselage: the 2.64 m working example ",

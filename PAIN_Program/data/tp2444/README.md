@@ -50,4 +50,4 @@ Tone peaks against H·BPF:
 - Fig. 17 interior: H1–H3 within 4 Hz.
 - Fig. 14: 9–22 Hz low.
 
-Details: `docs/validation_reports/t2_measured_exterior.md`.
+Details: `docs/history/reports/t2_measured_exterior.md`.

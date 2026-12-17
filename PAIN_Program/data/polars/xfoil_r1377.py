@@ -1,6 +1,6 @@
 """Phase 156b (2026-11-22): sections and XFOIL polars for the NACA Report 1377 blades (case R1377_FLIGHT, ISSUE-046).
 
-Rules fixed in docs/ISSUES.md (ISSUE-046, 2026-11-22) before any polar was run:
+Rules fixed in docs/history/ISSUES.md (ISSUE-046, 2026-11-22) before any polar was run:
   sections   NACA 16-series thickness and a = 1.0 mean line by their published definitions (TR 824; thickness form of
              NASA TM-4741), or, for the airfoil-family check, the NACA four-digit thickness (open trailing edge) with the
              parabolic camber line of maximum at mid-chord, camber = design lift / 4 pi. One section per polar station at

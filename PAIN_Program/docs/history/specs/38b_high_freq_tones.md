@@ -1,6 +1,6 @@
 # Task 38b — CR-3813 §3.2 high-frequency tone formulation (Eqs. 11–16) and the crossover band
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/IMPLEMENTATION_PLAN.md` §8 Phase 38 row 38b and
+Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 Phase 38 row 38b and
 issue I-18 (criteria **dated 2026-10-21, before any run; do not change them**). Implement the text as printed. No tuning: no parameter
 is chosen by looking at REPRO_18b / T1 / E-16. No commit. Never open a GUI window. Do not write IMPLEMENTATION_PLAN entries (the
 reviewer does); update README / flowchart / METHODOLOGY / VALIDATION_GUIDELINE for what you add.

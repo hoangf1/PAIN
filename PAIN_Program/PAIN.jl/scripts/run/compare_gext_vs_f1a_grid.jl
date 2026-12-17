@@ -46,6 +46,6 @@ for k in 1:16
     println(io)
 end
 println(io, "\nNo pass mark. Shows how much the assumed cosine falloff contributed.\n")
-out = joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "gext_vs_f1a_grid.md")
+out = joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports", "gext_vs_f1a_grid.md")
 write(out, String(take!(io)))
 println("wrote $out wall=$(round(wall;digits=1))s")

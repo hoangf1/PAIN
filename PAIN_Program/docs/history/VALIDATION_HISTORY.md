@@ -7,7 +7,7 @@ Moved word for word from `VALIDATION_GUIDELINE.md` §2.14–§2.56 on 2026-11-11
 *Phase 118a (2026-11-02): T1, T1_FROM_E12, T1_MEAS_DAMPING, T1_F1A_FILL, UNC_COVER, REPRO_18b, E18_TONES, T2_EQ19,
 T2_MEAS_EXT, T2_MEAS_EXT_BR, T2_PRED_BB, PROP_BB_FIG14, PROP_BB_FIG17 and CR158919_CIRC_PHASE_VS_MEAS carry no verdict since then (an input
 is not printed or measured, §2.40); their rows below are kept as the record of why they missed. The full-input cases
-still not met are re-listed with their tested causes in `validation_reports/phase118_full_input_misses.md`.*
+still not met are re-listed with their tested causes in `history/reports/phase118_full_input_misses.md`.*
 
 Written after Phases 62–67. Every registered case that is **not met** is listed with the class of its cause and the
 evidence. Classes: **M** limitation of PAIN's method as printed (CR-3813 / User Manual); **A** limitation of a
@@ -186,7 +186,7 @@ Set pair by pair against CR-172428's printed largest contributors, this code agr
 q = 0 cabin modes, which NASA never lists, carry 70–92 % of three tones. The held-out test of "q = 0 adds nothing"
 (3000 rpm, fixed before the run) missed by 0.09 dB at H3 (R172428_CODE_Q0, not met). Post-hoc, q = 0 off with η_n per
 mode puts all nine printed levels within ±2.4 dB (R172428_CODE_Q0_ETAN). Inferred from NASA's output, not documented: no
-verdict; Phase 93 then made both the default (§2.25). Record: `validation_reports/phase92_appb_pairs.md`.
+verdict; Phase 93 then made both the default (§2.25). Record: `history/reports/phase92_appb_pairs.md`.
 
 ## 2.25 Phases 93–94: NASA's latest program as the default; held-out Table 12 (2026-10-29)
 
@@ -195,7 +195,7 @@ App. A corrections and the two behaviours inferred in Phase 92 (q = 0 cabin mode
 PAIN run no phase had used, CR-172428 Table 12 (η_T = 2.0), it is within ±1.7 dB at all nine points (CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN,
 **met**) and reproduces the three printed η_n within 2 % (CR172428_P85_CABIN_ETA_ETAT2_VS_PAIN, **met**); criteria fixed before the run.
 CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN keeps CR-3813's tone sum and its not-met verdict. Changed recorded results:
-`validation_reports/phase94_table12_eta_T2.md`.
+`history/reports/phase94_table12_eta_T2.md`.
 
 ## 2.26 Phases 95–96: NASA's band-centre η_n rule (2026-10-30)
 
@@ -203,7 +203,7 @@ NASA's printed cabin-mode η_n follow Eq. (77) evaluated at the nominal 1/3-octa
 and the trim conductance (45/46 App. B modes with NASA's admittance). This is now the default. On held-out NASA output
 it reproduces the three η_n of the η_T = 2.0 run (CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN, **met**), and Table 12 stays **met** 9/9. The
 remaining η_n differences (up to 29 % at 188–218 Hz) follow this code's trim conductance at the 200 Hz trim resonance.
-Record: `validation_reports/phase95_96_eta_n_band_rule.md`.
+Record: `history/reports/phase95_96_eta_n_band_rule.md`.
 
 ## 2.27 Phases 97–98: the remaining damping gaps (2026-10-30, diagnostics)
 
@@ -216,7 +216,7 @@ figure could not resolve (QA failed). No code change.
 
 Refuted on held-out data: with the band-centre η_n the pre-correction form moves by at most 0.6 dB against E-16 and E-18
 (BAND_REPRO_18b 1/3, BAND_E18 2/3). The H3 excess of 11–14 dB over those predictions is not from the damping rule.
-Record: `validation_reports/phase99_band_rule_cr3813.md`.
+Record: `history/reports/phase99_band_rule_cr3813.md`.
 
 ## 2.29 Phase 100: NASA's per-band PF-105 table (2026-10-30)
 
@@ -224,24 +224,24 @@ CR-172428 App. D prints NASA's PF-105 input per 1/3-octave band (50–5000 Hz). 
 (CR172428_APPD_DECK_TRIM_VS_PAIN): the App. B admittances are reproduced at 84/84 values and the trim factor within 0.001 dB, including
 the 200 Hz trim resonance and NASA's λ typo at 1600 Hz. The held-out CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN and CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN stay met. The
 CR-172428 inputs now take this table by default. The earlier η_n gap near 200 Hz is closed (CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN 45/46 within
-10 %); CR172428_APPB_WALL_ETA_VS_PAIN's gap above 470 Hz remains. Record: `validation_reports/phase100_pf105_deck.md`.
+10 %); CR172428_APPB_WALL_ETA_VS_PAIN's gap above 470 Hz remains. Record: `history/reports/phase100_pf105_deck.md`.
 
 ## 2.30 Phase 101: CR-172428 flight run 10 (2026-10-30)
 
 CR-172428 prints PAIN's complete flight-test run 10. The MRP solver on NASA's Merlin IVC deck reproduces PAIN's
 printed frequencies (219/221 within 2 %) but not enough generalized masses (CR172428_MERLIN_STRUCT_MODES_VS_PAIN not met, 197/221). The scan
 cuts the bottom phase rows of the H1 and H5 fields, so the run itself was not reproduced and the trim per band (101d)
-stays untested. Record: `validation_reports/phase101_flight_run10.md`.
+stays untested. Record: `history/reports/phase101_flight_run10.md`.
 
 ## 2.31 Phase 102: flight run 10, H2–H4 (2026-10-30, diagnostic)
 
 From PAIN's printed deck and field, the code as it ships is within 1.7 dB of PAIN's printed run 10 levels at H2 and H3
 and 4.7 dB low at H4 (CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN, no verdict). Taking the trim at the band centre moves them by at most 0.4 dB, so
-the trim per band is not supported. Record: `validation_reports/phase102_flight_run10_h234.md`.
+the trim per band is not supported. Record: `history/reports/phase102_flight_run10_h234.md`.
 
 ## 2.32 Phase 103: flight run 10, H4 diagnosis (2026-10-30, diagnostic) and the criteria planned from it
 
-Five findings (`validation_reports/phase103_run10_h4_diagnosis.md`, generated by `scripts/checks/diag_run10_h4.jl`): run
+Five findings (`history/reports/phase103_run10_h4_diagnosis.md`, generated by `scripts/checks/diag_run10_h4.jl`): run
 10's printed θ is from the bottom centreline and Phase 102's input flipped it; NASA's CYL2D grid at θ₀ = 50° is NY = 11
 with the node rule r ≤ 1 + th, t = 0.43–0.50 (the code uses 0.40); PAIN keeps CYL2D's 2-D frequencies at 341 m/s and adds
 the axial term at card 2's c; MRPMOD hands PAIN 5 shell / 3 floor terms (the solver path passes 8 / 5); NASA's run-10
@@ -271,28 +271,28 @@ against PAIN's 96.59 / 88.06 / 83.92 dB.
 CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN (P) is not met: the rule "0.45h, NY = 10 else the next grid that solves" gives NY = 12 at the
 small-diameter (62.6°) and narrow-body (73.7°) floor angles, where NASA printed other grids. NASA's narrow-body grid is
 NY = 8 (0.40h–0.55h); no App. C grid reproduces the small-diameter list. The rule is not adopted; defaults are
-unchanged. Record: `validation_reports/phase105_cyl2d_printed.md`.
+unchanged. Record: `history/reports/phase105_cyl2d_printed.md`.
 
 ## 2.35 Phases 106–107: PAIN's cabin-mode frequency and MRPMOD's term budget (2026-10-30)
 
 Phase 106: CYL2D's 2-D frequencies are taken at its own 341 m/s and the axial term at the deck's c, as PAIN prints them;
 CR172428_CABIN_FREQ_341MPS_VS_PAIN (P) is met (App. B 47/47, held out). Phase 107: the solver path keeps MRPMOD's 5 shell / 3 floor terms.
 Recorded results that moved are marked "After Phase 106 (post-hoc)" in their records; the first runs stay on record.
-CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN is now met (16/19). Records: `validation_reports/phase106_cabin_freq_printed.md`, `validation_reports/phase107_mrpmod_terms.md`.
+CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN is now met (16/19). Records: `history/reports/phase106_cabin_freq_printed.md`, `history/reports/phase107_mrpmod_terms.md`.
 
 ## 2.36 Phases 108–109: run 10's floor sign and residuals (2026-10-30, diagnostics)
 
 FLIGHT10_FLOOR_SIGN (diagnostic): on the 10 held-out H1/H5 pairs, run 10's printed η_r″ follow the pre-correction floor
 sign (8/10 against 5/10), so run 10 is reproduced with that sign as an input of NASA's run; App. B and every user path keep
 the corrected sign. CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN is then −1.99 / −0.62 / −0.03 dB from PAIN at H2–H4 (post-hoc, no verdict). Records:
-`validation_reports/phase108_run10_floor_sign.md`, `validation_reports/phase109_run10_residuals.md`.
+`history/reports/phase108_run10_floor_sign.md`, `history/reports/phase109_run10_residuals.md`.
 
 ## 2.37 Phase 110: CR172428_MERLIN_STRUCT_MODES_VS_PAIN second pass (2026-10-30)
 
 The checked transcription of App. C's Merlin mode list corrects two first-pass misreads; CR172428_MERLIN_STRUCT_MODES_VS_PAIN re-run on it
 (FLIGHT_MODES_P2, post-hoc) is 199/221 (90.0 %). CR172428_MERLIN_STRUCT_MODES_VS_PAIN' first-pass verdict (not met) stays. The shell and plate
 normal-displacement parts of the generalized mass match NASA's printed SHELL W and PLATE W; the total-mass misses are in
-the in-plane part. Record: `validation_reports/phase110_flight_modes_pass2.md`.
+the in-plane part. Record: `history/reports/phase110_flight_modes_pass2.md`.
 
 ## 2.38 Phase 111: NASA's CYL2D grid rule (2026-10-30, closed)
 
@@ -309,7 +309,7 @@ printed mass kind meets H_M) and not the cabin damping. The candidate read after
 cavity when L > L_c, is post-hoc; the author kept the 38f-1
 normalization by L (Q99, 2026-11-02), so run 10's 0.65 stays a recorded difference. On the way, `axial_coupling`'s sign of the cavity offset d
 was fixed to Manual card 9 and CR-159363 Eq. (25), with a unit test against Eq. (25) as printed; every recorded case has
-d = 0, so no recorded value moves. Record: `validation_reports/phase117_run10_eta_rpp.md`.
+d = 0, so no recorded value moves. Record: `history/reports/phase117_run10_eta_rpp.md`.
 
 ## 2.40 Phase 118: input completeness, the missing inputs, the full-input misses, Q95 (2026-11-02)
 
@@ -331,11 +331,11 @@ this code from such inputs. Applied by kind to the 51 cases with a verdict: 14 f
 All 14 were not met; no met case failed the rule, and the other 37 verdicts are unchanged (re-run 2026-11-02). Their runs,
 tables and recorded outcomes stay (`original_verdict`); none is a pass. The map now holds 37 cases: 14 met, 23 not met.
 
-**118b. The missing inputs** (`validation_reports/phase118_input_search.md`). Found: CR-172428 App. B's blocked field for
+**118b. The missing inputs** (`history/reports/phase118_input_search.md`). Found: CR-172428 App. B's blocked field for
 the same article, propeller and rpm at all 16 × 19 points (H1–H3), a printed field for the T1 family, used in Phase 119 (§2.41). Not printed: the field of CR-3813's own runs, the test-propeller blade, the full Aero Commander blade, and the
 test article's exterior broadband above 1250 Hz.
 
-**118c. The 23 full-input misses** (`validation_reports/phase118_full_input_misses.md`). Every cause the documents name
+**118c. The 23 full-input misses** (`history/reports/phase118_full_input_misses.md`). Every cause the documents name
 was already tested except CR3813_FIGE14_CABIN_LOSS_VS_PAIN's coarse Fig. A-2 digitization. Run once against CR3813_FIGE14_CABIN_LOSS_VS_PAIN's criterion with NASA's
 per-band PF-105 table (`phase118_e14_deck.md`): 6/18 against 7/18, not supported.
 
@@ -364,7 +364,7 @@ With the printed field the T1 family's H3 excess disappears (77–79 → 65.4–
 field. CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS's H2 is 4.7 dB under the measured mean and passes through gate B (0.2 dB from NASA's E-16 prediction),
 which is part of T1's registered criterion. Not held out in full: CR-172428's measured 4000 rpm levels are E-16's means,
 and CR172428_LEVELS_VS_MEAS had set App. B's field against them with CR-172428's cabin. UNC_COVER and T1_FROM_E12 were not re-run
-(their designs rest on the E-11 field and the E-12 line). Record: `validation_reports/phase119_t1_appb.md`.
+(their designs rest on the E-11 field and the E-12 line). Record: `history/reports/phase119_t1_appb.md`.
 
 ## 2.42 Phase 120: the auto floor angle (2026-11-03, no comparison)
 
@@ -379,7 +379,7 @@ printed inputs plus assumed blade, cabin section and stiffener sections (case `C
 before the run; no verdict under the Phase 118 input rule). PAIN is 12.9–18.2 dB(A) under the measured cabin levels at
 all 36 points (mean −15.4 dB). The tones at BPF and 2×BPF are about 6 dB low; most of the gap is broadband at 250 Hz–2 kHz
 that PAIN does not model (only the propeller drives its cabin; its broadband starts at 1 kHz). Record:
-`validation_reports/phase121_c695a_dba.md`.
+`history/reports/phase121_c695a_dba.md`.
 
 ## 2.44 Phase 122: Commander 695A cabin tones against CR-178004 App. B (2026-11-03, information)
 
@@ -387,7 +387,7 @@ The tones alone, which is what PAIN models (case `CR178004_C695A_CABIN_TONES_VS_
 Each engine's cabin H1–H3 against App. B's printed component at mics 3 and 6: 27/108 within ±4 dB, PAIN low by 6.7 dB on
 average (H1 −5.7, H2 −7.4, H3 −7.0 dB). So of CR178004_C695A_CABIN_DBA_VS_MEAS's −15 dB(A), about 6–7 dB is PAIN's propeller tones being low
 and the rest is the broadband PAIN does not model. The assumed rotation signs move the port/starboard split but not the
-mean (post-hoc diagnostic). Record: `validation_reports/phase122_c695a_tones.md`.
+mean (post-hoc diagnostic). Record: `history/reports/phase122_c695a_tones.md`.
 
 ## 2.45 Phase 123: the 695A source, and App. D modes up to the tones (2026-11-04)
 
@@ -395,19 +395,19 @@ The exterior tones (`CR178004_C695A_EXTERIOR_TONES_VS_MEAS`, information) are 4.
 cabin shortfall of Phases 121–122 was transmission. Cause: the aircraft pipeline kept the 32 lowest App. D modes
 (105 Hz on the 5.33 m cabin). Since Phase 123 it keeps every mode up to twice the highest tone, with the series
 converged (`appd_modes_to_cutoff`, rule fixed before use). Reruns are post-hoc: CR178004_C695A_CABIN_DBA_VS_MEAS 35/36, mean +0.7 dB(A);
-CR178004_C695A_CABIN_TONES_VS_MEAS mean +2.0 dB. Record: `validation_reports/phase123_c695a_exterior.md`.
+CR178004_C695A_CABIN_TONES_VS_MEAS mean +2.0 dB. Record: `history/reports/phase123_c695a_exterior.md`.
 
 ## 2.46 Phase 124: interior dB and dB(A) against NASA PAIN and the measurement (2026-11-04)
 
 On CR-172428's test article, the H1–H3 energy sums (dB and dB(A)): the frozen CR-3813 tone sum misses NASA's printout
 (0/3 each); against the measurement the code meets 1/3, as NASA's own printout does. The code as it ships is within
 0.9 dB(A) of NASA's sums, which is not independent (Phase 93 took that form from these printouts). Record:
-`validation_reports/phase124_r172428_dba.md`.
+`history/reports/phase124_r172428_dba.md`.
 
 ## 2.47 Phase 125: the 695A tones at the mic seats (2026-11-04, information)
 
 The mics are in the propeller plane, so `CR178004_C695A_SEAT_TONES_VS_MEAS` compares PAIN's Eq. (8) point form at that seat with App. B:
-43/108 within ±4 dB (space average: 32/108); PAIN − measured mean −0.2 / +9.3 / +7.3 dB at H1 / H2 / H3 (port +4.1 dB H2, starboard +14.4 dB H2); the seat is +5.3 / +1.1 / +3.8 dB above the space average. At the seat H1 agrees on average; H2 and H3 are high. Record: `validation_reports/phase125_c695a_seat.md`.
+43/108 within ±4 dB (space average: 32/108); PAIN − measured mean −0.2 / +9.3 / +7.3 dB at H1 / H2 / H3 (port +4.1 dB H2, starboard +14.4 dB H2); the seat is +5.3 / +1.1 / +3.8 dB above the space average. At the seat H1 agrees on average; H2 and H3 are high. Record: `history/reports/phase125_c695a_seat.md`.
 
 ## 2.48 Phase 126: the H1 shortfall is PAIN's method; I-18 closed (2026-11-04, diagnostics)
 
@@ -415,7 +415,7 @@ No case added and no criterion changed. On CR-172428's test article this code is
 PAIN H1 (0.34 dB on the held-out η_T = 2.0 run, CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN), and NASA's PAIN is 14–18 dB under the measured H1 at
 3000 and 5000 rpm, so CR172428_LEVELS_VS_MEAS's H1 misses are the method's. The 695A H1 shortfall (CR178004_C695A_CABIN_TONES_VS_MEAS, _SEAT) is
 consistent with this, not proved (NASA never ran PAIN on the 695A). I-18 closed: the lower-quarter grid breaks the
-match with both NASA runs, so the 160-point grid stays. Record: `validation_reports/phase126_h1_method_and_i18.md`.
+match with both NASA runs, so the 160-point grid stays. Record: `history/reports/phase126_h1_method_and_i18.md`.
 
 ## 2.49 Phase 127: inputs and run-path constants as GUI fields (2026-11-04)
 

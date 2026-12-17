@@ -22,7 +22,7 @@ Every other cell is the same in all three passes.
 
 **Mode 41**, at 600 dpi: the second digit is the print's filled 8. The 0 beside it is open, with a tall slit.
 
-![mode 41's total mass at 600 dpi](figures/phase142_mode41_cell.png)
+![mode 41's total mass at 600 dpi](../../validation_reports/figures/phase142_mode41_cell.png)
 
 **What was not blind.** Two things, stated so the reader can weigh them:
 - The header of the second-pass file names modes 174 and 230 as corrected cells, and it was read before the tiles. The third pass read both from the tiles and agrees with the second pass.

@@ -2,7 +2,7 @@
 Propeller free-field via CCBlade.jl + AcousticAnalogies.jl (flowchart SRC_AC).
 
 Validity: **X-EXTRAP** for the aircraft application. The source block is checked against
-NACA Report 996 and Pereira (docs/IMPLEMENTATION_PLAN.md, phases 25–28; close-out phase 33).
+NACA Report 996 and Pereira (docs/history/IMPLEMENTATION_PLAN.md, phases 25–28; close-out phase 33).
 
 Shared evaluation: `evaluate_propeller_source` is the only place that runs
 CCBlade → F1A → FFT. `propeller_freefield_grid` evaluates all 160 grid observers

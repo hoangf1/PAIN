@@ -7,8 +7,8 @@ const ROOT = joinpath(@__DIR__, "..", "..", "..")
 const DATA = joinpath(ROOT, "data", "report996")
 const BF = joinpath(DATA, "naca_4-5-08-03", "blade_form.csv")
 const POLAR = joinpath(DATA, "polars_phase69_ncrit8.json")  # Phase 69: free transition, N_crit 8
-const OUT = joinpath(ROOT, "docs", "validation_reports", "report996_setup.md")
-const PROBE = joinpath(ROOT, "docs", "validation_reports", "report996_setup_probe.md")
+const OUT = joinpath(ROOT, "docs", "history", "reports", "report996_setup.md")
+const PROBE = joinpath(ROOT, "docs", "history", "reports", "report996_setup_probe.md")
 
 function rpm_from_Mt(Mt; D=1.2192, a=340.3)
     return Mt * a * 60 / (π * D)

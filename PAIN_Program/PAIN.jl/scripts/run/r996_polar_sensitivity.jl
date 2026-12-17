@@ -1,9 +1,9 @@
 #!/usr/bin/env julia
-# Phase 73c (rule fixed 2026-10-28 before the run, docs/COMPLETED_PHASES.md §8q): sensitivity of the Report 996
+# Phase 73c (rule fixed 2026-10-28 before the run, docs/history/COMPLETED_PHASES.md §8q): sensitivity of the Report 996
 # loads and scaled-load acoustics to a uniform section c_l shift δ at every blade station (c_d unchanged).
 # δ ∈ {+0.026 (mean XFOIL − TN 1546 offset removed), −0.056, +0.056 (± RMS)}; 73c2: c_d × 1.33 (median TN 1546 / XFOIL
 # c_d ratio). Bound only: no verdict, nothing adopted.
-# Writes docs/validation_reports/phase73_polar_sensitivity.md. Never opens a GUI window.
+# Writes docs/history/reports/phase73_polar_sensitivity.md. Never opens a GUI window.
 ENV["QT_QPA_PLATFORM"] = get(ENV, "QT_QPA_PLATFORM", "offscreen")
 using PAIN
 using Printf
@@ -11,7 +11,7 @@ using Printf
 const ROOT = joinpath(@__DIR__, "..", "..", "..")
 const POLAR = joinpath(ROOT, "data", "report996", "polars_phase69_ncrit8.json")
 const SCALES = joinpath(ROOT, "data", "report996", "scale_factors.csv")
-const OUT = joinpath(ROOT, "docs", "validation_reports", "phase73_polar_sensitivity.md")
+const OUT = joinpath(ROOT, "docs", "history", "reports", "phase73_polar_sensitivity.md")
 const DELTAS = (0.0, 0.026, -0.056, 0.056)
 
 """Station polars of `cfg` with c_l shifted by δ and c_d multiplied by k."""

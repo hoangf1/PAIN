@@ -131,8 +131,10 @@ end
 
 # --- helpers ------------------------------------------------------------------------
 
-const _VAL_REPORT_DIR = joinpath(@__DIR__, "..", "..", "docs", "validation_reports")
-const _VAL_FIG_DIR = joinpath(_VAL_REPORT_DIR, "figures")
+# Reports (Markdown) are in docs/history/reports since 2026-12-17; the figures and the recorded snapshot stay in
+# docs/validation_reports (ISSUE-058).
+const _VAL_REPORT_DIR = joinpath(@__DIR__, "..", "..", "docs", "history", "reports")
+const _VAL_FIG_DIR = joinpath(@__DIR__, "..", "..", "docs", "validation_reports", "figures")
 
 function _data_path(parts...)
     return abspath(joinpath(@__DIR__, "..", "..", "data", parts...))
@@ -568,7 +570,7 @@ const INFORMATION_ONLY_CASES = Dict(
 """
 Cases retired in Phase 150e (2026-11-11; the author's list of 2026-11-10 in ISSUE-029): their question is answered or
 their inputs can never be completed. Each is unregistered, with its runner, its record and the tests of its old outcome;
-the report named here (none for a few) stays in `docs/validation_reports/`. `(why, report)` per id. The first group
+the report named here (none for a few) stays in `docs/history/reports/`. `(why, report)` per id. The first group
 (diagnostic re-runs) had its runners removed; for the rest the registry drops the case and its runner stays where other
 code or the frozen-baseline regression (R11) still calls it.
 """

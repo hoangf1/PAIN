@@ -158,11 +158,11 @@ def main():
 
 
 def write_report(rows):
-    """docs/validation_reports/e12_a3b_linefit.md: E-11 predicted vs Table 8, E-12 - E-11 vs Delta L, and
+    """docs/history/reports/e12_a3b_linefit.md: E-11 predicted vs Table 8, E-12 - E-11 vs Delta L, and
     Table 8 + Delta L vs the pixel-read E-12 line, beside the recorded by-eye comparison (e12_blocking.md)."""
     import re
     rec = {}
-    for l in open('docs/validation_reports/e12_blocking.md', encoding='utf-8'):
+    for l in open('docs/history/reports/e12_blocking.md', encoding='utf-8'):
         m = re.match(r"\| (\d+) \| [-\d.]+ \| [\d.]+ \| ([\d.]+) \| (\d) \| ([\d.]+) \| ([\d.]+) \| ([-+\d.]+) \|", l)
         if m:
             rec[(int(m[3]), int(m[1]))] = dict(dL=float(m[2]), ours=float(m[4]), e12_eye=float(m[5]), diff_eye=float(m[6]))
@@ -188,7 +188,7 @@ def write_report(rows):
                  f"{c['diff_eye']:+.1f} | {pix:+.1f} |")
     L += ["", f"δ_dig of the E-11 predicted line (pixels vs eye, at the stations above): {dmax:.1f} dB. "
           f"Largest |Table 8 + ΔL − E-12 (pixels)|: {abs(worst[0]):.1f} dB at H{worst[1][0]} k{worst[1][1]}.", ""]
-    open('docs/validation_reports/e12_a3b_linefit.md', 'w', encoding='utf-8', newline='\n').write("\n".join(L))
+    open('docs/history/reports/e12_a3b_linefit.md', 'w', encoding='utf-8', newline='\n').write("\n".join(L))
 
 
 if __name__ == '__main__':

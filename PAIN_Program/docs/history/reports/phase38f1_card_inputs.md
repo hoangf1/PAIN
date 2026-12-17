@@ -1,6 +1,6 @@
 # Phase 38f-1 — Manual cards 2, 9, 36 (air split, cavity L_c/d, rotation)
 
-**Date:** 2026-10-22. **Spec:** `docs/specs/38f1_card_inputs_geometry.md`.  
+**Date:** 2026-10-22. **Spec:** `docs/history/specs/38f1_card_inputs_geometry.md`.  
 **Criterion:** none (input plumbing). Defaults must reproduce prior outputs exactly.
 
 ## Readings decided

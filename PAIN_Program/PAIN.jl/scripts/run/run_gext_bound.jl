@@ -210,7 +210,7 @@ else
 end
 println(io, "GEXT grade stays **V-ASSUMED** either way. What this does not show: correctness of GEXT; circularity of the in-sample fit.\n")
 
-out = joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "gext_importance_bound.md")
+out = joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports", "gext_importance_bound.md")
 write(out, String(take!(io)))
 println("wrote $out")
 println("any_flip=$flipped; nominal T1=$(t1_0)")

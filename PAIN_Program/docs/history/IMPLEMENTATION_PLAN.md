@@ -39,7 +39,7 @@ Phases 152–154 (planned and done 2026-11-14). Phase 155 done 2026-11-15; open 
 | R2 | **No tuning, no circularity (CLAUDE.md).** Never fit, scale, select or change a parameter, polar, input, option, sign or data reading to reduce a residual against the data it is compared with, and never compare a calibrated path with the data it was calibrated to. If any value changes after a result is seen, that result is labelled *calibrated* with the parameter named, and the original result stays in the record. |
 | R3 | **Pre-register.** Pass criteria (quantity, statistic, tolerance, cases, pass rule, label) are written and dated (YYYY-MM-DD) in this file and in `VALIDATION_GUIDELINE.md` before the first comparison run. A value marked **[AUTHOR]** is set by the author: the agent may propose it with its evidence but does not fix it. A blank criterion blocks the step. |
 | R4 | **Labels.** Use the validity classes of §1. Never claim NASA experimental validation for the CCBlade/F1A free field. T1 and T2 are not validation. Fuselage scattering and reflection stay V-ASSUMED. |
-| R5 | **Docs in the same session (CLAUDE.md).** Every code or result change updates `README.md`, `docs/flowchart.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/METHODOLOGY.md`, `docs/VALIDATION_GUIDELINE.md`. When a step is done: tick it and date it; when every step of a phase is done, move the phase to the bottom of `COMPLETED_PHASES.md` (moved out of this file 2026-10-29), and its queue row to that file's §3. |
+| R5 | **Docs in the same session (CLAUDE.md).** Every code or result change updates `README.md`, `docs/flowchart.md`, `docs/history/IMPLEMENTATION_PLAN.md`, `docs/METHODOLOGY.md`, `docs/VALIDATION_GUIDELINE.md`. When a step is done: tick it and date it; when every step of a phase is done, move the phase to the bottom of `COMPLETED_PHASES.md` (moved out of this file 2026-10-29), and its queue row to that file's §3. |
 | R6 | **Line endings are preserved.** LF: `IMPLEMENTATION_PLAN.md`, `README.md`, `flowchart.md`. CRLF: `METHODOLOGY.md`, `VALIDATION_GUIDELINE.md`, `test/runtests.jl`, `test/unit/test_pain_core.jl`; `src/pain_core.jl` is LF (checked 2026-11-02). Any other file: check with `file <path>` before editing and keep what is there. |
 | R7 | **Commands.** PowerShell, from `PAIN_Program\PAIN.jl` (repository root first), one command per line, `julia --project=. ...`. If Julia cannot run in the agent's environment, hand the commands to the author and wait for the output. **Never write a number that no run produced.** |
 | R8 | **Reports are generated, not typed.** Each run writes its report under `docs/validation_reports/<name>.md` from the script, containing: date, script name, inputs and a settings echo, the criterion quoted with its registration date, the result table, the label, and what the result does not show. |
@@ -324,7 +324,7 @@ The diagram matches the code (phases 21–22 done 2026-10-21): `propeller_ccblad
 
 *(Author 2026-11-14: "do another scan of the coverage map for all the cases and see what needs to be fixed list solutions to these cases into phases in the implementation plan"; "if its not the exact data then just say inputs couldnt be found and move on".)*
 
-The scan is `validation_reports/phase152_coverage_scan.md`. Of the five not-met cases, none can be fixed with published data: three are limits of PAIN's own method, one needs section data that is not published (ISSUE-030, closed), and one differs from NASA's printout by a factor no printed input gives. The one gap for which data was found, forward-flight blade loads, was compared in Phase 153 (done 2026-11-14: no verdict, ISSUE-043). **No phase is open.** The rules of Phases 137–151 hold (`COMPLETED_PHASES.md`): criteria fixed and dated before any comparison, no tuning, targeted testsets only.
+The scan is `history/reports/phase152_coverage_scan.md`. Of the five not-met cases, none can be fixed with published data: three are limits of PAIN's own method, one needs section data that is not published (ISSUE-030, closed), and one differs from NASA's printout by a factor no printed input gives. The one gap for which data was found, forward-flight blade loads, was compared in Phase 153 (done 2026-11-14: no verdict, ISSUE-043). **No phase is open.** The rules of Phases 137–151 hold (`COMPLETED_PHASES.md`): criteria fixed and dated before any comparison, no tuning, targeted testsets only.
 
 ## Phase 156 (planned 2026-11-14 from the turboprop scan; done 2026-11-22, in `COMPLETED_PHASES.md` §8cu)
 
@@ -531,17 +531,17 @@ measured spectrum, T2_MEAS_EXT, and BPM, T2_PRED_BB); 4 (lab coupon of the App. 
 ### File checklist
 
 ```
-docs/IMPLEMENTATION_PLAN.md
+docs/history/IMPLEMENTATION_PLAN.md
 docs/flowchart.md
 docs/VALIDATION_GUIDELINE.md
 docs/METHODOLOGY.md
 docs/validation_reports/{blocking_p68,cyl2d_table_c1,mrp_table_d1,mrp_ritz_vs_d1,
   e11_delta_dig,t1_tonal,t2_third_octave,ccblade_f1a_smoke,pipeline_smoke}.md
-docs/validation_reports/e12_blocking.md                      (14a, done)
-docs/validation_reports/trim_loss_e13_e14_e15.md             (16, done)
-docs/validation_reports/eq8_two_resonator.md                (19a, 19b, done; scripts/checks/check_two_resonator.py, runner removed 2026-12-17)
-docs/validation_reports/eps_n_quadrature.md                  (19c, done; scripts/checks/check_eps_n_quadrature.jl, runner removed 2026-12-17)
-docs/validation_reports/grid_mirroring.md                    (19d, done; scripts/checks/check_grid_mirroring.jl, runner removed 2026-12-17)
+docs/history/reports/e12_blocking.md                      (14a, done)
+docs/history/reports/trim_loss_e13_e14_e15.md             (16, done)
+docs/history/reports/eq8_two_resonator.md                (19a, 19b, done; scripts/checks/check_two_resonator.py, runner removed 2026-12-17)
+docs/history/reports/eps_n_quadrature.md                  (19c, done; scripts/checks/check_eps_n_quadrature.jl, runner removed 2026-12-17)
+docs/history/reports/grid_mirroring.md                    (19d, done; scripts/checks/check_grid_mirroring.jl, runner removed 2026-12-17)
 docs/validation_reports/{tau_t_variants,bisect_18b,fig_d2_check,eta_r_normalization}.md  (19e–19h, done)
 docs/validation_reports/figures/                             (phase 34–35 CairoMakie plots)
 docs/validation_reports/figures/<block folder>/<case>.png     (one folder per map block, e.g. F1A_amplitude/; moved 2026-10-27)
@@ -566,11 +566,11 @@ PAIN.jl/scripts/retired/                                     (phase 35 C3: one-o
 docs/archive/                                                (phase 35 C3: SESSION_PROMPT.txt, T1_fix_instructions.txt)
 
 Planned files (phases 19i–33):
-docs/validation_reports/h3_followup.md                       (19i)
+docs/history/reports/h3_followup.md                       (19i)
 data/baselines/f1a_line_reference.csv                        (21b)
-docs/validation_reports/gext_vs_f1a_grid.md                  (21i)
+docs/history/reports/gext_vs_f1a_grid.md                  (21i)
 data/cr158919/, data/cr159124/                   (D-01–D-08, D-21, present except C-06, C-11)
-docs/validation_reports/bbn_phase.md                         (24)
+docs/history/reports/bbn_phase.md                         (24)
 data/report996/naca_4-5-08-03/CHECKSUMS.txt                  (D-07)
 data/report996/{scale_factors.csv,f1a_results.csv}          (26, 27)
 data/report996/tr996_fig3_blade_form.csv                     (D-19, C-12; hand reading, superseded by Phase 154a)
@@ -578,9 +578,9 @@ data/report996/naca_4-5-08-03/measured/geometry/tr996_fig3c_blade_form.csv   (D-
 data/report996/naca_4-5-08-03/blade_form_r996_fig3c.csv      (Phase 154b, the Report 996 blade input)
 docs/validation_reports/report996_{setup,loads,acoustics}.md (25–27)
 data/pereira/pereira_{fig6_peaks,fig8_directivity,fig9_harmonics,tables3_4}.csv  (D-10–D-13, C-01–C-04)
-docs/validation_reports/pereira_forward_flight.md            (28)
-docs/validation_reports/parametric_regression.md             (30d)
-docs/validation_reports/gext_importance_bound.md             (32)
+docs/history/reports/pereira_forward_flight.md            (28)
+docs/history/reports/parametric_regression.md             (30d)
+docs/history/reports/gext_importance_bound.md             (32)
 data/{e17_interior_ci,e18_interior_pred_eta1,e21_noise_reduction_range,e22_noise_reduction_ci,e10_interior_ci}.csv  (D-14–D-16, D-18)
 data/{t1_interior_targets_B,t2_third_octave_targets_B}.csv  (D-17, D-18; second passes)
 data/digitizers/dig_<source>_<fig>.py                        (every new digitization, §2.2)

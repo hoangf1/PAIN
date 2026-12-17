@@ -6,7 +6,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 using PAIN
 
-const REPORTS = joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports")
+const REPORTS = joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports")
 mkpath(REPORTS)
 json_tuned = joinpath(@__DIR__, "..", "..", "examples", "aircraft_scale_hartzell.json")
 

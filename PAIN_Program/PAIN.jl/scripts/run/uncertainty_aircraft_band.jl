@@ -5,7 +5,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 using PAIN
 
-const REPORT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports",
+const REPORT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports",
                                  "uncertainty_aircraft_band.md"))
 const AC_JSON = normpath(joinpath(@__DIR__, "..", "..", "examples",
                                   "aircraft_scale_hartzell_cabin_full.json"))

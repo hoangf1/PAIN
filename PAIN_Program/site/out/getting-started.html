@@ -297,10 +297,10 @@ res.verdict, res.reason                           # met, and the points within i
 <p>Titles and typical times: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/PAIN.jl/test/README.md" class="filelink" target="_blank" rel="noopener"><code>PAIN.jl/test/README.md</code></a>. Optional persistent Julia (DaemonMode, own env under <code>PAIN.jl/scripts/devtools/</code>): <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/PAIN.jl/scripts/devtools/README.md" class="filelink" target="_blank" rel="noopener"><code>PAIN.jl/scripts/devtools/README.md</code></a>. No change to assertions or <code>src/</code> (task P1).</p>
 <h4>Step 5 - Run the full pipeline and validation checks (optional check)</h4>
 <pre><code class="language-powershell">julia --project&#61;. scripts/run/run_pain.jl</code></pre>
-<p>Prints the interior tone levels, the T1/T2 checks, and a summary of PASS/FAIL lines. It writes reports to <code>docs\validation_reports\</code>. It ends with an error message if any check fails; read the summary above it.</p>
+<p>Prints the interior tone levels, the T1/T2 checks, and a summary of PASS/FAIL lines. It writes reports to <code>docs\history\reports\</code>. It ends with an error message if any check fails; read the summary above it.</p>
 <h4>Step 6 - Run the BEMT + F1A smoke test (optional check)</h4>
 <pre><code class="language-powershell">julia --project&#61;. scripts/run/run_f1a_smoke.jl</code></pre>
-<p>Compares the propeller noise on the l = 1 line with ANOPP Table 8 and writes <code>docs\validation_reports\ccblade_f1a_smoke.md</code>.</p>
+<p>Compares the propeller noise on the l = 1 line with ANOPP Table 8 and writes <code>docs\history\reports\ccblade_f1a_smoke.md</code>.</p>
 
 </section>
 

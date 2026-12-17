@@ -71,7 +71,7 @@ Downloaded 2026-10-22 from the NASA Technical Reports Server (public use permitt
 
 ## Added 2026-11-09 (planning of Phases 135–151; author's go-ahead in session)
 
-Downloaded 2026-11-09 from the NASA Technical Reports Server. Read notes: `docs/IMPLEMENTATION_PLAN.md` §2.5.
+Downloaded 2026-11-09 from the NASA Technical Reports Server. Read notes: `docs/history/IMPLEMENTATION_PLAN.md` §2.5.
 
 | File | Report | NTRS |
 |------|--------|------|

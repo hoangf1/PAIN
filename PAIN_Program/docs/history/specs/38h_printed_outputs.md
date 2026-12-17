@@ -1,6 +1,6 @@
 # Task 38h — Manual printed outputs (§5.4.3): report file and read-only GUI page
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md`, `rea-work/docs/IMPLEMENTATION_PLAN.md` §8 Phase 38 ("Plan for 38f–38h", agreed 2026-10-22: a generated markdown
+Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 Phase 38 ("Plan for 38f–38h", agreed 2026-10-22: a generated markdown
 report per run plus a read-only GUI page with the same tables; offscreen smoke test checks the page loads; no comparison criterion). Source: `rea-work/references/Pain User Manual.pdf`
 §5.4.3 (the list of program outputs; read the pages yourself). Implement the outputs the Manual lists that the program can compute now: at least the **modes per band** (acoustic
 and structural, with the crossover band flagged), the **coupling and Ψ_G tables** (f′(n,r), Ψ_G(r,H) for the harmonics), the **five largest modal contributions** to each tone's interior

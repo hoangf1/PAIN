@@ -1,5 +1,5 @@
 # Phase 145e (2026-11-10): one cause record per case that carries a verdict and is not met. Written once from the
-# record (Phase 135d, `docs/validation_reports/phase135_cause_records.md`); each sentence names the report it rests on.
+# record (Phase 135d, `docs/history/reports/phase135_cause_records.md`); each sentence names the report it rests on.
 # Causes in plain words (author 2026-11-09, ISSUE-019): no letter codes.
 
 """The six causes a not-met case can carry (ISSUE-019, author 2026-11-09)."""

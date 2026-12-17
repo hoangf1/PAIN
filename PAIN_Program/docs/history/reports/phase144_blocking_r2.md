@@ -24,7 +24,7 @@ Eq. (43) of CR-3813 is F(γ) = 10^(0.3 − 0.000224 e^(0.08 γ)), with γ = 0° 
 
 So **Eq. (43) is CR-159668's fit, rewritten for the angle from the normal.** The two curves differ by at most 0.0006 dB over 0–90° (the rounding of 0.000224). The code's R1 curve lies on the fit within the same 0.0006 dB.
 
-![Eq. (43) R1 and R2 against the CR-159668 fit and Table VI](figures/phase144_eq43_cr159668.png)
+![Eq. (43) R1 and R2 against the CR-159668 fit and Table VI](../../validation_reports/figures/phase144_eq43_cr159668.png)
 
 What the figure shows (documents against documents, no verdict):
 

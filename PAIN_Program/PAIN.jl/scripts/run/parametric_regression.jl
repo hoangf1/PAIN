@@ -6,7 +6,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 using PAIN
 
-const REPORT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports",
+const REPORT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports",
                                  "parametric_regression.md"))
 const T1_CSV = joinpath(dirname(default_e11_paths().A), "t1_interior_targets.csv")
 const T2_CSV = joinpath(dirname(default_e11_paths().A), "t2_third_octave_targets.csv")

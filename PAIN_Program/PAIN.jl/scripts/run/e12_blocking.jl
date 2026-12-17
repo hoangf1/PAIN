@@ -4,7 +4,7 @@ using PAIN, Printf
 
 root = normpath(joinpath(@__DIR__, "..", "..", ".."))
 data = joinpath(root, "data", "cr3813")
-REPORT = joinpath(root, "docs", "validation_reports", "e12_blocking.md")
+REPORT = joinpath(root, "docs", "history", "reports", "e12_blocking.md")
 
 function readcurve(path)
     rows = [split(strip(l), ',') for l in eachline(path) if !isempty(strip(l)) && !startswith(l, '#')][2:end]

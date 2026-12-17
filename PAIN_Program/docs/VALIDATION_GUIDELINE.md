@@ -136,7 +136,7 @@ If sign flip and ×2 are both exactly null on T1, delay moves to the sanity buck
 
 **Statistic.** T1: per-H (H = 1, 2, 3, bands 200, 400, 630 Hz) interior SPL residual against the Fig. E-16 mean; report per-H maximum and RMS and the pooled RMS across H. T2: per-band residual at 1.25, 1.6, 2 kHz, reported to show the offset is band-invariant (not an independent test), together with the analytic prediction 10·log₁₀(mean f²_variant / mean f²_nominal) for the offset.
 
-**Flip predicate (primary criterion).** The existing T1 gate in `validation_reports\t1_tonal.md`: mean ± 4.0 dB OR NASA ±4.0 dB within the envelope, evaluated per H. A flip is any H and any variant changing pass to fail or fail to pass (any-H rule). Also report each H's distance to the nearest gate edge. The E-17 half-width is reported as a secondary predicate if digitized; it does not decide.
+**Flip predicate (primary criterion).** The existing T1 gate in `history\reports\t1_tonal.md`: mean ± 4.0 dB OR NASA ±4.0 dB within the envelope, evaluated per H. A flip is any H and any variant changing pass to fail or fail to pass (any-H rule). Also report each H's distance to the nearest gate edge. The E-17 half-width is reported as a secondary predicate if digitized; it does not decide.
 
 **Scope of the result.** Marginal one-at-a-time bound, except the falloff grid and the conditional corner. It is conditional on refraction and scattering being V-ASSUMED; refraction stays out of the falloff test.
 
@@ -556,7 +556,7 @@ The statistic and inputs below were fixed before `scripts/run/run_trim_loss_chec
 | E-13 | Fig. E-13 holds **measured** points only (no calculated curve), so the ±0.05 criterion of 13b has no target. ᾱ from Eq. (24) is compared with the measured points as V-EXP, no pass mark. Recorded 2026-10-20 |
 | Fig. A-2 / App. A | τ_t, C_w, β are checked by the exact limits of 16a (empty stack, limp mass alone, zero thickness, det = 1, passivity Re β ≥ 0); no NASA numbers exist for them |
 
-**Result and status (16a–16b done 2026-10-20).** E-14 (V-CODE): 7 of 18 bands within ±25 % at trim loss 0.5 and 7 of 18 at 1.0; the criterion is not met (`trim_loss_e13_e14_e15.md`; per-band table and the failing bands in the plan, phase 16). Register items e (Fig. A-2 as `data/cr3813/fig_a2_pf105.csv`, range error and flagged extrapolation), f (`phase3_trim` keywords), g (`C` of Eq. 80, bare η_n is an input to 17a) and j (plate modal density in `MechanicalPath`) are implemented. Added V-ASSUMED items: end plates on a rigid backing (mass not stated in CR-3813; it sets ξ_e and so the E-14 result above 600 Hz), wave-impedance phase sign W = |W|e^{+iφ} (checked by Re β ≥ 0), and Fig. A-2 read at six frequencies (|W| at 1000 Hz from the curve, not the marker). The sensitivity runs of the register ranges were made with the Eq. (8) chain on 2026-10-20 (`scripts/checks/probe_t1_levels.jl`, table in `validation_reports/pain_core_eq8_phase17.md` §5): η_n 0.02–0.10 moves H2, H3 by up to 4.5 and 6.7 dB, C 2–4 by ≤ 0.1 dB, lining loss 0.01–0.10 by up to 2.4 dB (H1) and 5.1 dB (H3), the facing side by 2.5 dB at H1; no range brings H3 within 13 dB of the measured mean. Item d (q truncation) is met under Eq. (8). Printed-equation findings carried to 17a: Eqs. (69), (70), (63) are half the mode-normalized joint acceptance for n > 0 (`mode_normalized` option, default as printed); the Eq. (82) limp-mass limit.
+**Result and status (16a–16b done 2026-10-20).** E-14 (V-CODE): 7 of 18 bands within ±25 % at trim loss 0.5 and 7 of 18 at 1.0; the criterion is not met (`trim_loss_e13_e14_e15.md`; per-band table and the failing bands in the plan, phase 16). Register items e (Fig. A-2 as `data/cr3813/fig_a2_pf105.csv`, range error and flagged extrapolation), f (`phase3_trim` keywords), g (`C` of Eq. 80, bare η_n is an input to 17a) and j (plate modal density in `MechanicalPath`) are implemented. Added V-ASSUMED items: end plates on a rigid backing (mass not stated in CR-3813; it sets ξ_e and so the E-14 result above 600 Hz), wave-impedance phase sign W = |W|e^{+iφ} (checked by Re β ≥ 0), and Fig. A-2 read at six frequencies (|W| at 1000 Hz from the curve, not the marker). The sensitivity runs of the register ranges were made with the Eq. (8) chain on 2026-10-20 (`scripts/checks/probe_t1_levels.jl`, table in `history/reports/pain_core_eq8_phase17.md` §5): η_n 0.02–0.10 moves H2, H3 by up to 4.5 and 6.7 dB, C 2–4 by ≤ 0.1 dB, lining loss 0.01–0.10 by up to 2.4 dB (H1) and 5.1 dB (H3), the facing side by 2.5 dB at H1; no range brings H3 within 13 dB of the measured mean. Item d (q truncation) is met under Eq. (8). Printed-equation findings carried to 17a: Eqs. (69), (70), (63) are half the mode-normalized joint acceptance for n > 0 (`mode_normalized` option, default as printed); the Eq. (82) limp-mass limit.
 
 #### 2.11.4 Criterion for the PAIN reproduction check (18b; dated 2026-10-20, written before the run)
 
@@ -678,7 +678,7 @@ Moved to [`CASE_RECORDS.md`](CASE_RECORDS.md) on 2026-11-11 (Phase 148b), word f
 
 ## 2.14 – 2.56 Phase notes
 
-Moved on 2026-11-11 (Phase 148e) to [`VALIDATION_HISTORY.md`](VALIDATION_HISTORY.md), word for word and under the same numbers, so a reference to "§2.14" or "§2.40" finds its text there. The criteria (§1 – §2.12) stay here.
+Moved on 2026-11-11 (Phase 148e) to [`VALIDATION_HISTORY.md`](history/VALIDATION_HISTORY.md), word for word and under the same numbers, so a reference to "§2.14" or "§2.40" finds its text there. The criteria (§1 – §2.12) stay here.
 
 ## 3. What “valid recreation” means for this project
 
@@ -695,7 +695,7 @@ Do **not** claim that replacing ANOPP with CCBlade/F1A inherits NASA’s exterio
 
 ## 3.1 Test runner notes (P1, 2026-10-22)
 
-`Pkg.test("PAIN"; test_args=[…])` selects top-level testsets by case-insensitive title substring. Empty args run the full suite. This is a developer convenience only: **no assertion, tolerance, reference file or recorded result changes.** Titles and measured times: `PAIN.jl/test/README.md`. Optional DaemonMode under `PAIN.jl/scripts/devtools/` (separate Project.toml; Revise loaded in the daemon). The suite writes validation reports and case figures only to a temp dir (`TEST_OUT` in `test/runtests.jl`), not under `docs/validation_reports/`; a final “Suite leaves tree clean” check asserts no tracked `docs/` or `data/` file is modified.
+`Pkg.test("PAIN"; test_args=[…])` selects top-level testsets by case-insensitive title substring. Empty args run the full suite. This is a developer convenience only: **no assertion, tolerance, reference file or recorded result changes.** Titles and measured times: `PAIN.jl/test/README.md`. Optional DaemonMode under `PAIN.jl/scripts/devtools/` (separate Project.toml; Revise loaded in the daemon). The suite writes validation reports and case figures only to a temp dir (`TEST_OUT` in `test/runtests.jl`), not under `docs/`; a final “Suite leaves tree clean” check asserts no tracked `docs/` or `data/` file is modified.
 
 ## 3.2 Directory layout (R1, 2026-10-22)
 

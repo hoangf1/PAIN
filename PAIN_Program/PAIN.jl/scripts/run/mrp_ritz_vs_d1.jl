@@ -14,7 +14,7 @@ n_hyb = count(r -> r.result == "PASS", rec_hyb)
 println("Hybrid index-wise ≤5%: $n_hyb/$(length(rec_hyb))")
 println(hyb.notes)
 
-out = joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "mrp_ritz_vs_d1.md")
+out = joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports", "mrp_ritz_vs_d1.md")
 open(out, "w") do io
     println(io, "# PAIN validation report")
     println(io, "# Re-recorded 2026-10-21 (phase 37d): raw Ritz vs Table D-1 after 2026-10-20 D-1 re-transcription; no refit.")
@@ -35,5 +35,5 @@ open(out, "w") do io
     end
 end
 println("wrote $out")
-write_validation_record(joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "mrp_table_d1.md"),
+write_validation_record(joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports", "mrp_table_d1.md"),
     validate_mrp_table_d1(hyb; tol_frac=0.001))

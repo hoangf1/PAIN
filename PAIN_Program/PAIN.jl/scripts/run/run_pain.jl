@@ -4,7 +4,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 using PAIN
 
-const REPORTS = joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports")
+const REPORTS = joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports")
 mkpath(REPORTS)
 
 function _all_pass(records)

@@ -166,4 +166,4 @@ what each one refuted, in
 * [`CASE_RECORDS.md`](CASE_RECORDS.md) — the record of every case: what it tests, why, and its
   recorded outcome.
 * [`VALIDATION_GUIDELINE.md`](VALIDATION_GUIDELINE.md) §2.14 — why each not-met case misses (classes M, A, I, N, D).
-* [`COMPLETED_PHASES.md`](COMPLETED_PHASES.md) — how each check was planned, with its criteria dated before the run.
+* [`COMPLETED_PHASES.md`](history/COMPLETED_PHASES.md) — how each check was planned, with its criteria dated before the run.

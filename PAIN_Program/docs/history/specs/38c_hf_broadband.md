@@ -1,6 +1,6 @@
 # Task 38c — CR-3813 §3.3 high-frequency broadband model, Eqs. (19)–(23) as printed
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/IMPLEMENTATION_PLAN.md` §8 Phase 38 row 38c and the
+Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 Phase 38 row 38c and the
 T2 criterion in `VALIDATION_GUIDELINE.md` (unchanged: ±3.5 dB, 1.25–2 kHz, against Fig. E-9; **dated before this run; do not change**).
 No tuning: **no** parameter (including any scale on j², τ, A_t, S, A′) is chosen by looking at Fig. E-9, E-21 or E-22. No commit.
 Never open a GUI window. Do not write IMPLEMENTATION_PLAN entries (the reviewer does); update README / flowchart / METHODOLOGY /

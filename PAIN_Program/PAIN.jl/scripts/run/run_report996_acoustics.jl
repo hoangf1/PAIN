@@ -10,7 +10,7 @@ const POLAR = joinpath(DATA, "polars_phase69_ncrit8.json")  # Phase 69: free tra
 const SCALES = joinpath(DATA, "scale_factors.csv")
 const DIG = joinpath(DATA, "tr996_fig12_13a_14_digitized.csv")
 const L51 = joinpath(DATA, "naca_4-5-08-03", "measured", "noise", "naca_rm_l51c27_table1_thrust_torque.csv")
-const OUT_MD = joinpath(ROOT, "docs", "validation_reports", "report996_acoustics.md")
+const OUT_MD = joinpath(ROOT, "docs", "history", "reports", "report996_acoustics.md")
 const OUT_CSV = joinpath(DATA, "f1a_results.csv")
 
 function rpm_from_Mt(Mt; D=1.2192, a=340.3)

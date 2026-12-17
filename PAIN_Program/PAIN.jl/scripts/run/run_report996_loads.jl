@@ -9,7 +9,7 @@ const ROOT = joinpath(@__DIR__, "..", "..", "..")
 const DATA = joinpath(ROOT, "data", "report996")
 const BF = joinpath(DATA, "naca_4-5-08-03", "blade_form_r996_fig3c.csv")   # Phase 154 (2026-11-14): β from Report 996 Fig. 3(c)
 const POLAR = joinpath(DATA, "polars_phase69_ncrit8.json")  # Phase 69: free transition, N_crit 8; published 16-series sections since 2026-11-22 (ISSUE-047)
-const OUT_MD = joinpath(ROOT, "docs", "validation_reports", "report996_loads.md")
+const OUT_MD = joinpath(ROOT, "docs", "history", "reports", "report996_loads.md")
 const OUT_CSV = joinpath(DATA, "scale_factors.csv")
 
 function rpm_from_Mt(Mt; D=1.2192, a=340.3)

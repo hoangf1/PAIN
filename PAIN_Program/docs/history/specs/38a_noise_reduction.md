@@ -1,6 +1,6 @@
 ﻿# Task 38a â€” CR-3813 Â§3.3 noise reduction (reverberant exterior field) + CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS case
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/IMPLEMENTATION_PLAN.md` Â§8 Phase 38 (row
+Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/history/IMPLEMENTATION_PLAN.md` Â§8 Phase 38 (row
 38a with its criteria and scope note â€” **dated before this run; do not change them**). Implement the text as printed. No tuning:
 no parameter is chosen by looking at E-21/E-22. No docs except as listed. No commit. Never open a GUI window.
 

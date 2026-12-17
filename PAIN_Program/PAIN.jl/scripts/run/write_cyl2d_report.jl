@@ -18,7 +18,7 @@ for row in result.table
         "ref=$(row.reference) got=$(row.computed) residual=$(row.residual)",
     ))
 end
-out = joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "cyl2d_table_c1.md")
+out = joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports", "cyl2d_table_c1.md")
 mkpath(dirname(out))
 write_validation_record(out, records)
 npass = count(r -> r.result == "PASS", records)

@@ -61,6 +61,6 @@ A published prediction on the same gate: NASA's printed prediction, or Pereira's
 
 ### Verdicts reached after a change
 
-Every met verdict that was not met at its first run, and every change in between, is listed with what the change rests on and whether the compared data was used to choose it (author 2026-11-09: "this needs to be proven that its not circular"): `validation_reports/phase145_independence_records.md` (Phase 145c).
+Every met verdict that was not met at its first run, and every change in between, is listed with what the change rests on and whether the compared data was used to choose it (author 2026-11-09: "this needs to be proven that its not circular"): `history/reports/phase145_independence_records.md` (Phase 145c).
 
 <!-- scoreboard:end -->

@@ -5,7 +5,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 using PAIN
 
-const REPORT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports",
+const REPORT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports",
                                  "uncertainty_budget_testarticle.md"))
 
 function main()

@@ -19,7 +19,7 @@ At 56.6° (the validated angle) the grids have the same h; the code keeps three 
 
 ## 141b Unscaled results already seen
 - `data/report996/f1a_results.csv`: four `ccblade_unscaled` rows, all Fig. 6 (tip-clearance ratios, no measured level), none for Figs. 12, 13a or 14.
-- `docs/validation_reports/report996_setup.md` lines 15–23: Fig. 13a H1 at x/D = ±0.125 with unscaled CCBlade loads (113 and 129 Pa against the measured 1009 and 1328 dyne/cm², "far above"). This is a seen unscaled Fig. 13a result.
+- `docs/history/reports/report996_setup.md` lines 15–23: Fig. 13a H1 at x/D = ±0.125 with unscaled CCBlade loads (113 and 129 Pa against the measured 1009 and 1328 dyne/cm², "far above"). This is a seen unscaled Fig. 13a result.
 - `data/pereira/pereira_results.csv`: unscaled loads appear only as thrust and torque rows (`ccblade`), no sound rows.
 
 So an unscaled Fig. 13a was seen; unscaled Fig. 12, Fig. 14 and Pereira sound levels were not. If the author keeps the "add" form, the Fig. 13a replay is post-hoc and carries no verdict (the plan's rule); the other four would be first runs. This adds a reason to the author's open choice in 141c.

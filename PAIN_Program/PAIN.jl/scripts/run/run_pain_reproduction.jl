@@ -46,5 +46,5 @@ let s = r.spectrum.harmonic_SPL_dB
 end
 println(io, "\nOriginal 18b (η_T = 0.05): criterion **not met** ($(count(ok0)) of 3). 18b-r (η_T = 0.5): criterion **$(all(okr) ? "met" : "not met")** ($(count(okr)) of 3 harmonics).")
 println(io, "\nThe 18b-r result is not a clean reproduction: a harmonic inside the limit by less than 1 dB is reported as \"within the criterion\" with its margin. H3 stays an open finding (plan step 19i).")
-out = joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "pain_reproduction_e16.md")
+out = joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports", "pain_reproduction_e16.md")
 write(out, String(take!(io))); println(read(out, String))
