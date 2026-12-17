@@ -249,58 +249,42 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 Download ZIP</b> (then unzip it), or <code>git clone https://github.com/hoangf1/PAIN.git</code>. Open PowerShell in the folder it
 made, then follow the steps.</p><h3 id="install-step-0---check-that-julia-is-installed">Step 0 - Check that Julia is installed</h3>
 <pre><code class="language-powershell">Get-Command julia</code></pre>
-<ul>
-<li><p>If it prints a table with <code>julia.exe</code> and a path, Julia is installed. Go to Step 1. (A Microsoft Store / winget install puts it at <code>C:\Users\&lt;you&gt;\AppData\Local\Microsoft\WindowsApps\julia.exe</code>, which is on PATH; that is the expected result.)</p>
-</li>
-<li><p>If it says <code>The term &#39;julia&#39; is not recognized</code>, Julia is not installed (or not on your PATH). Install it:</p>
+<p>If it prints <code>julia.exe</code> and a path, go to Step 1. If it says <code>The term &#39;julia&#39; is not recognized</code>, install Julia, then close PowerShell, open a new one and check again:</p>
 <pre><code class="language-powershell">winget install julia -s msstore</code></pre>
-<p>Then <strong>close PowerShell and open a new one</strong>, and run <code>Get-Command julia</code> again. The old README pointed at <code>&#37;LOCALAPPDATA&#37;\Programs\Julia-1.13.1\bin\julia.exe</code>; that path only exists if you installed that exact version there.</p>
-</li>
-<li><p>If Julia is installed but <code>Get-Command julia</code> still fails, find it with this and note the path it prints:</p>
-<pre><code class="language-powershell">Get-ChildItem &quot;<span class="math">\(env:LOCALAPPDATA", "\)</span>env:ProgramFiles&quot; -Recurse -Filter julia.exe -ErrorAction SilentlyContinue | Select-Object -First 5 FullName</code></pre>
-<p>Then tell PowerShell where it is, using your path in place of <code>C:\path\to\julia.exe</code>. This lasts until you close that PowerShell window, and lets every command below work unchanged:</p>
+<p>If Julia is installed but not found, point PowerShell at it for this window (your path in place of the example):</p>
 <pre><code class="language-powershell">function julia &#123; &amp; &quot;C:\path\to\julia.exe&quot; @args &#125;</code></pre>
-</li>
-</ul>
-<p>Check that it works (this should print a version number):</p>
-<pre><code class="language-powershell">julia --version</code></pre>
-<p>The lock file was made with Julia 1.13.1. Another version still works but may re-resolve packages.</p>
+<p><code>julia --version</code> should print a version. The lock file was made with Julia 1.13.1; another version works but may re-resolve packages.</p>
 <h3 id="install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</h3>
 <pre><code class="language-powershell">cd PAIN_Program\PAIN.jl</code></pre>
-<p>Do not run these from the repository root or <code>PAIN_Program</code>: <code>PAIN.jl</code> holds this project's <code>Project.toml</code>.</p>
+<p>Every command below runs from here: <code>PAIN.jl</code> holds the project's <code>Project.toml</code>.</p>
 <h3 id="install-step-2---install-the-julia-packages-first-time-only">Step 2 - Install the Julia packages (first time only)</h3>
 <pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.instantiate&#40;&#41;&quot;</code></pre>
-<p>This downloads and compiles many packages (including Qt for the GUI), so it can take several minutes and needs internet. It is done when the PowerShell prompt returns without an <code>ERROR</code>.</p>
+<p>This downloads and compiles many packages (Qt for the window among them): several minutes, with internet. It is done when the prompt returns without an <code>ERROR</code>. Run it again after a pull that changes <code>Manifest.toml</code>.</p>
 
 </section>
 
 <section class="stage" id="first-run">
  <header class="stage-head"><h2 class="stage-title">First run</h2><p class="stage-lead">Open the program window, or use it from the Julia prompt; the checks are optional.</p></header>
  <h3 id="first-run-step-3---open-the-program-window-gui">Step 3 - Open the program window (GUI)</h3>
-<p>The main way to use the program: every input as a field, a Run button, the validation cases, NASA's printed tables and the coverage chart.</p>
 <pre><code class="language-powershell">julia --project&#61;. scripts/run_gui.jl</code></pre>
-<p>The launcher does not install packages: Step 2 does that, and needs re-running after a pull that changes <code>Manifest.toml</code> (otherwise <code>using PAIN</code> stops with a missing-package error). The window takes about 15–30 s to open, depending on how busy the machine is. The first plot in a session waits about 5 s more while the plotting package loads.</p>
+<p>The main way to use the program: every input as a field, a Run button, the validation cases, NASA's printed tables and the coverage chart. It opens in about 15–30 s; the first plot of a session takes about 5 s more.</p>
 <p>What each tab of the window does is in <a href="user-guide.html#window">the user guide</a>.</p><h3 id="first-run-from-the-julia-prompt">From the Julia prompt</h3>
-<p>This is a different place from PowerShell. In PowerShell, type this to open the Julia prompt (it shows <code>julia&gt;</code>):</p>
-<pre><code class="language-powershell">julia --project&#61;.</code></pre>
-<p>Then paste the lines below at the <code>julia&gt;</code> prompt. They are Julia code and will fail in PowerShell. Type <code>exit&#40;&#41;</code> to leave.</p>
+<p>From <code>PAIN.jl</code>, <code>julia --project&#61;.</code> opens the Julia prompt (<code>julia&gt;</code>). Paste these lines there, not in PowerShell; <code>exit&#40;&#41;</code> leaves.</p>
 <pre><code class="language-julia">using PAIN
 r &#61; run_pain_pipeline&#40;; source&#61;:e11, n_harmonics&#61;3, bpf_Hz&#61;200.0, blocking&#61;R2&#41;   # NASA&#39;s test article
 r.spectrum.harmonic_SPL_dB                        # the cabin&#39;s tone levels H1-H3, in dB
 res &#61; run_validation_case&#40;&quot;CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN&quot;&#41;        # a case with a verdict
 res.verdict, res.reason                           # met, and the points within its criterion</code></pre>
 <h3 id="first-run-optional-checks">Optional checks</h3><p>To confirm the installation works before using it, or after changing the code.</p><h4>Step 4 - Run the tests (optional check)</h4>
-<pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;&#41;&quot;</code></pre>
-<p>Expected: a test summary ending with all tests passed. The suite writes reports and figures only under a temp dir (<code>TEST_OUT</code>), so it leaves the git tree clean. The last top-level testsets are the unit tests of <code>PAIN.jl/test/unit/</code> (one per source module, titles <code>Unit tests: &lt;module&gt;</code>).</p>
-<p>To run only some top-level testsets (substring match on the title, case-insensitive):</p>
-<pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;&#96;&quot;PAIN&#96;&quot;; test_args&#61;&#91;&#96;&quot;CYL2D&#96;&quot;, &#96;&quot;Validation case registry&#96;&quot;&#93;&#41;&quot;</code></pre>
-<p>Titles and typical times: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/PAIN.jl/test/README.md" class="filelink" target="_blank" rel="noopener"><code>PAIN.jl/test/README.md</code></a>. Optional persistent Julia (DaemonMode, own env under <code>PAIN.jl/scripts/devtools/</code>): <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/PAIN.jl/scripts/devtools/README.md" class="filelink" target="_blank" rel="noopener"><code>PAIN.jl/scripts/devtools/README.md</code></a>. No change to assertions or <code>src/</code> (task P1).</p>
+<p>The whole suite takes over an hour. Run the testsets you need by a part of their title (case-insensitive):</p>
+<pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;test_args&#61;&#91;&#96;&quot;CYL2D&#96;&quot;, &#96;&quot;Unit tests: trim_loss&#96;&quot;&#93;&#41;&quot;</code></pre>
+<p>An empty list runs everything. The titles and their times are in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/PAIN.jl/test/README.md" class="filelink" target="_blank" rel="noopener">PAIN.jl/test/README.md</a>. The tests write only to a temporary folder, so the git tree stays clean.</p>
 <h4>Step 5 - Run the full pipeline and validation checks (optional check)</h4>
 <pre><code class="language-powershell">julia --project&#61;. scripts/run/run_pain.jl</code></pre>
-<p>Prints the interior tone levels, the T1/T2 checks, and a summary of PASS/FAIL lines. It writes reports to <code>docs\history\reports\</code>. It ends with an error message if any check fails; read the summary above it.</p>
+<p>Runs NASA's test article end to end and prints the tone levels and a PASS/FAIL summary; its reports go to <code>docs\history\reports\</code>. It ends with an error if a check fails: read the summary above that line.</p>
 <h4>Step 6 - Run the BEMT + F1A smoke test (optional check)</h4>
 <pre><code class="language-powershell">julia --project&#61;. scripts/run/run_f1a_smoke.jl</code></pre>
-<p>Compares the propeller noise on the l = 1 line with ANOPP Table 8 and writes <code>docs\history\reports\ccblade_f1a_smoke.md</code>.</p>
+<p>Compares the computed propeller noise on one line of the skin grid with ANOPP's Table 8.</p>
 
 </section>
 
@@ -359,7 +343,7 @@ repository's <code>references</code> folder; the list with file names and checks
 
 <section class="stage" id="troubleshoot">
  <header class="stage-head"><h2 class="stage-title">If something fails</h2></header>
- <table><tr><th align="right">What you see</th><th align="right">What to do</th></tr><tr><td align="right"><code>The term &#39;julia&#39; is not recognized</code></td><td align="right">Go back to Step 0.</td></tr><tr><td align="right"><code>Project.toml</code> not found, or a package is missing</td><td align="right">You are in the wrong folder. Run Step 1 again.</td></tr><tr><td align="right">Error while installing <code>QML</code> / Qt</td><td align="right">Copy the first <code>ERROR</code> line and report it. The GUI is optional, but the install must finish for the other commands.</td></tr><tr><td align="right"><code>run_pain.jl</code> ends with &quot;one or more validation gates failed&quot;</td><td align="right">The pipeline ran, but a check did not pass. Read the PASS/FAIL summary just above that line.</td></tr></table>
+ <table><tr><th align="right">What you see</th><th align="right">What to do</th></tr><tr><td align="right"><code>The term &#39;julia&#39; is not recognized</code></td><td align="right">Go back to Step 0.</td></tr><tr><td align="right"><code>Project.toml</code> not found, or a package is missing</td><td align="right">You are in the wrong folder: Step 1. Or the packages changed: Step 2.</td></tr><tr><td align="right">Error while installing <code>QML</code> / Qt</td><td align="right">Copy the first <code>ERROR</code> line and report it. The install must finish for the other commands.</td></tr><tr><td align="right"><code>run_pain.jl</code> ends with &quot;one or more validation gates failed&quot;</td><td align="right">The pipeline ran, but a check did not pass. Read the PASS/FAIL summary above that line.</td></tr></table>
 
 </section>
 

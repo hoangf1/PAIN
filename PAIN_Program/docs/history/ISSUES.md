@@ -11,7 +11,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 | Issue | Subject | Kind | State |
 |---|---|---|---|
 | 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | open 2026-12-17 |
-| 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | open 2026-12-17: author's decisions recorded |
+| 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | closed 2026-12-17: all four decisions done (`COMPLETED_PHASES.md` §8dl) |
 | 057 | NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz: the lining is not defined across the top default band | Code, decision | closed 2026-12-16: read per band (option 1) |
 | 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | closed 2026-12-16: a check after each run (option 2); ATR 72-500 grid holds (2026-12-17) |
 | 054 | Case IDs do not say which report they come from or what they are compared with | Code, docs | done 2026-12-16: all 101 renamed |
@@ -411,8 +411,7 @@ report for the two polar cases), or 2. give no report for them. No number, crite
 
 ## ISSUE-058: the repository is hard to find one's way in
 
-**Status:** open 2026-12-17. Raised by the author ("the directory looks very messy too as well as content within md
-files"), who then chose each action below the same day (Claude's questions, the author's answers). Not assigned to a phase.
+**Status:** closed 2026-12-17: the four decisions below are done (`COMPLETED_PHASES.md` §8dl). Raised the same day by the author ("the directory looks very messy too as well as content within md files"), who then chose each action (Claude's questions, the author's answers).
 
 **What is wrong.**
 - `PAIN_Program/README.md` is 421 lines; its status table (about 200 lines) dates from October and contradicts the

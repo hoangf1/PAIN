@@ -697,9 +697,9 @@ Do **not** claim that replacing ANOPP with CCBlade/F1A inherits NASA’s exterio
 
 `Pkg.test("PAIN"; test_args=[…])` selects top-level testsets by case-insensitive title substring. Empty args run the full suite. This is a developer convenience only: **no assertion, tolerance, reference file or recorded result changes.** Titles and measured times: `PAIN.jl/test/README.md`. Optional DaemonMode under `PAIN.jl/scripts/devtools/` (separate Project.toml; Revise loaded in the daemon). The suite writes validation reports and case figures only to a temp dir (`TEST_OUT` in `test/runtests.jl`), not under `docs/`; a final “Suite leaves tree clean” check asserts no tracked `docs/` or `data/` file is modified.
 
-## 3.2 Directory layout (R1, 2026-10-22)
+## 3.2 Directory layout
 
-CR-3813 digitized inputs live under `data/cr3813/`; validation/report scripts under `PAIN.jl/scripts/{run,checks,digitize,setup,smoke}/` (`run_gui.jl` remains at `scripts/run_gui.jl`). See `data/README.md` and `PAIN.jl/scripts/README.md`. **Moves and path edits only** — no change to pass criteria, tolerances or recorded numeric results.
+Where each kind of file lives: `PAIN_Program/README.md`, "Where things are" (current since ISSUE-058, 2026-12-17; the layout of R1, 2026-10-22, is in `history/COMPLETED_PHASES.md`).
 
 ---
 
