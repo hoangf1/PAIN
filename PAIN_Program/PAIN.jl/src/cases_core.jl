@@ -159,7 +159,7 @@ function _run_e11_freefield()
 end
 
 """Fig. E-14 acoustic loss: Eq. (78) via `acoustic_loss_average` vs NASA calculated CSV."""
-function _run_e14_loss(; material::InsulationTable=pf105_table())   # material: Phase 118c diagnostic (App. D deck table)
+function _run_e14_loss(; material::InsulationTable=default_insulation_table())   # the shipped default (NASA's deck since 2026-12-16); Fig. A-2 before
     cols = _read_csv_numeric(_data_path("cr3813", "e14_acoustic_loss_calculated.csv"))
     fc = Float64.(cols[:f_Hz])
     ref05 = Float64.(cols[:eta_calc_trim0p5])

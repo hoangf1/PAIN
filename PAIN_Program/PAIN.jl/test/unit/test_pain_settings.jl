@@ -76,12 +76,15 @@ end
     @test count(s -> startswith(s.key, "settings."), specs) == length(PAIN_SETTING_SPECS) - length(PAIN.GUI_BROADBAND_SETTINGS)
     @test all(k -> !any(s -> s.key == "settings.$k", specs), PAIN.GUI_BROADBAND_SETTINGS) && :broadband in PAIN.GUI_BROADBAND_SETTINGS
     @test !any(s -> s.key in ("broadband_model", "bb_alpha", "bb_j2_scale", "spbl_anchor_H"), specs)
-    @test all(s -> s.kind in (:float, :int, :bool, :choice, :list, :bandmap, :text, :elements), specs)
+    @test all(s -> s.kind in (:float, :int, :bool, :choice, :list, :bandmap, :text, :elements, :table), specs)
     # every App. D structure input of the provenance layer is a field
     @test all(sp -> any(s -> s.key == sp.name, specs), (PAIN.APPD_INPUT_SPECS..., PAIN.APPD_DECK_SPECS...))
     base = PAIN._load_project_dict(joinpath(pkgdir(PAIN), "examples", "aircraft_scale_hartzell.json"))
     vals = gui_field_values(base)
-    @test PAIN._same(gui_build_project(base, vals), base)                     # nothing changed → the file as loaded
+    # 2026-12-16: the filled-in values are written (no hidden fallback); built again, the project stays as it is
+    p1 = gui_build_project(base, vals)
+    @test p1["cabin"]["L_c_m"] == 1.83 && p1["cabin"]["theta0_deg"] == 56.6 && p1["cabin"]["trim"] == "bare"
+    @test gui_field_values(p1) == vals && PAIN._same(gui_build_project(p1, gui_field_values(p1)), p1)
     @test vals["radii_m"] == "0.085, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.35, 0.37, 0.378"
     @test vals["settings.block_r2_scale"] == "0.8" && vals["anopp_table8_calibrate"] == "true"
     # a changed field is written; a value equal to the code default is not added; blank optional removes
@@ -90,9 +93,12 @@ end
     @test p["propeller"]["rpm"] == 3000.0 && p["cabin"]["C_struc"] == 2.5 && !haskey(p, "settings")
     v["settings.tone_model"] = "auto"                                          # "auto" is a value of a setting
     @test gui_build_project(base, v)["settings"] == Dict{String,Any}("tone_model" => "auto")
-    v["cabin_blocks"] = "auto"; v["L_c_m"] = ""
-    p = gui_build_project(base, v)
-    @test !haskey(p["cabin"], "cabin_blocks") && !haskey(p["cabin"], "L_c_m")
+    v["L_c_m"] = ""                                                            # emptied: not written, and a run waits for it
+    @test !haskey(gui_build_project(base, v)["cabin"], "L_c_m")
+    @test "Cabin: Cavity length L_c" in PAIN.gui_input_state(base, v)["missing_labels"]
+    v["cabin_blocks"] = "auto"                                                 # "auto" is no longer a choice
+    @test_throws ErrorException gui_build_project(base, v)
+    v["cabin_blocks"] = "parametric"
     # errors name the field
     v["num_blades"] = "3.5"; v["chord_m"] = "0.1, x"
     err = try gui_build_project(base, v); "" catch e; sprint(showerror, e) end
@@ -101,7 +107,12 @@ end
     c = PAIN._load_project_dict(joinpath(pkgdir(PAIN), "examples", "commander695a_cr178004.json"))
     cv = gui_field_values(c)
     @test cv["cabin_blocks"] == "parametric" && cv["trim"] == "bare" && cv["t_skin_m"] == "0.0016"
-    @test PAIN._same(gui_build_project(c, cv), c)
+    # its outside air is the propeller's, and the wall now takes it too (before, the wall's was the cabin's 1.225 / 343.2)
+    @test cv["op_rho"] == "0.905" && cv["rho_int_kg_m3"] == "1.225" && cv["c_int_mps"] == "343.2"
+    pc0 = gui_build_project(c, cv)
+    @test pc0["cabin"]["rho_ext_kg_m3"] == 0.905 && pc0["cabin"]["c_ext_mps"] == 336.0
+    @test pc0["cabin"]["rho_kg_m3"] == Dict("value" => 1.225, "tag" => "assumed")   # equal: the loaded value and tag stay
+    @test PAIN._same(gui_build_project(pc0, gui_field_values(pc0)), pc0)
     cv["t_skin_m"] = "0.002"
     pc = gui_build_project(c, cv)
     @test pc["cabin"]["t_skin_m"] == 0.002 && pc["cabin"]["ell_frame_m"] == Dict("value" => 0.474, "tag" => "measured")
@@ -124,7 +135,8 @@ end
     ts = gui_build_project(base, tv)["cabin"]["trim_stack"]
     @test ts["sidewall"]["elements"] == [Dict("type" => "insulation", "thickness_m" => 0.05),
                                          Dict("type" => "limp_mass", "m_kg_m2" => 1.2, "eta" => 0.1)]
-    @test ts["mechanical"]["c_t"] == 3200.0 && !haskey(ts, "endplates")
+    @test ts["mechanical"]["c_t"] == 3200.0 && ts["endplates"]["elements"] == [Dict("type" => "insulation", "thickness_m" => 0.013)]
+    @test ts["insulation_table"]["name"] == "PF-105 (App. D deck)" && length(ts["insulation_table"]["rows"]) == 21
     @test gui_field_values(gui_build_project(base, tv))["trim_sidewall"] == "insulation 0.05\nlimp_mass 1.2 0.1"
     tb = deepcopy(base); get!(Dict{String,Any}, tb, "cabin")["trim"] = "bare"
     @test !haskey(gui_build_project(tb, merge(gui_field_values(tb), Dict("trim" => "stack")))["cabin"], "trim")  # the stack replaces a plain trim
@@ -141,6 +153,9 @@ end
     bc = Dict{String,Any}("cabin" => Dict{String,Any}("eta_r_band" => Dict("1000" => 0.02), "bands_Hz" => [1000.0]))
     bv = gui_field_values(bc)
     @test bv["eta_r_band"] == "1000: 0.02" && bv["bands_Hz"] == "1000.0"    # read from cabin.* when not at the top level
+    @test bv["eta_r_measured"] == "true" && bv["eta_n_measured"] == "false"     # the switch shows a measured η is given
+    bo = copy(bv); bo["eta_r_measured"] = "false"                              # switched off: the program's η
+    @test PAIN._path_get(gui_build_project(bc, bo), ["cabin", "eta_r_band"]) === nothing
     bv["eta_r_band"] = ""
     @test PAIN._path_get(gui_build_project(bc, bv), ["cabin", "eta_r_band"]) === nothing
     ub = Dict{String,Any}("η_r_band" => Dict("1000" => 0.02))                  # the code's Greek alias at the top level
@@ -162,6 +177,8 @@ end
     @test "grid" in PAIN.gui_unread_keys(base) && "fuselage.L_m" in PAIN.gui_unread_keys(base)
     j = PAIN.JSON3.read(PAIN.gui_inputs_json(vals))
     @test String(j.groups[1].name) == "Run" && any(String(g.name) == "Numerics: Blocking" for g in j.groups)
+    f1 = j.groups[1].fields[1]
+    @test String(f1.link) == PAIN.GUI_GUIDE_URL * "#in-n-harmonics" && occursin("first five tones", String(f1.source))
     @test PAIN.gui_bpf_text(Dict("num_blades" => "2", "rpm" => "2400")) == "BPF = 80.0 Hz" && PAIN.gui_bpf_text(Dict{String,String}()) == ""
     ra = gui_run_args(base, vals)
     @test isfile(ra.path) && ra.kwargs.blocking === R2 && ra.kwargs.n_harmonics == 5 && ra.kwargs.aircraft_json == ra.path
@@ -216,4 +233,91 @@ end
     # c_cyl2d = 0: the cabin air's sound speed
     r0 = run_pain_pipeline(; source=:synthetic, n_harmonics=1, settings=PainSettings(c_cyl2d_mps=0.0), c0=330.0)
     @test r0.inputs.c_cyl2d == r0.inputs.c_int == 330.0
+end
+
+# 2026-12-16 (author): every value a run uses is shown; computed and NASA values are greyed out; an empty or wrong input
+# a run needs is red and Run waits. Each check fails if the window showed a number other than the run's, or hid a gap.
+@testset "GUI fields: shown, greyed and needed" begin
+    hzp = joinpath(pkgdir(PAIN), "examples", "aircraft_scale_hartzell.json")
+    base = PAIN._load_project_dict(hzp)
+    vals = gui_field_values(base)
+    deck = default_insulation_table()
+    # the old fallbacks, filled in with the value the code took for them
+    @test vals["L_c_m"] == vals["L_m"] && (vals["rho_int_kg_m3"], vals["c_int_mps"]) == ("1.225", "340.0")
+    @test (vals["cabin_blocks"], vals["structural_solver"], vals["trim"]) == ("parametric", "appd", "bare")
+    @test vals["trim_endplates"] == "insulation 0.013" && vals["area_over_chord2"] == ""
+    rows = PAIN._parse_insulation_rows(vals["trim_insulation_table"], "t")
+    @test first.(rows) == deck.f_Hz && getindex.(rows, 3) == deck.alpha_dB_per_m && getindex.(rows, 5) == deck.W_rayl
+    F = PAIN.gui_input_state(base, vals)["fields"]
+    @test isempty(PAIN.gui_input_state(base, vals)["missing_labels"])
+    # computed: the run's own rules (BPF 200 Hz, L_c 1.83 m, c_int 340 m/s; the wall mass of `wall_mass_used`)
+    @test F["q_max"]["mode"] == "computed" && startswith(F["q_max"]["text"], join((PAIN.axial_truncation(2π * H * 200.0, 1.83, 340.0) for H in 1:5), ", ") * " (")
+    @test F["area_over_chord2"]["mode"] == "computed" && F["area_over_chord2"]["text"] == join(fill("0.0", 10), ", ")   # t/c at each station
+    hv = copy(vals); hv["n_harmonics"] = "2.5"                                 # not a whole number: said, not thrown
+    @test occursin("whole number", PAIN.gui_input_state(base, hv)["fields"]["q_max"]["text"])
+    @test F["m_wall_kg_m2"]["mode"] == "computed" && isapprox(parse(Float64, F["m_wall_kg_m2"]["text"]), PAIN.nasa_default_m_wall(); rtol=1e-4)
+    v2 = copy(vals); v2["t_skin_m"] = "0.002"                                  # a thicker skin: the wall mass follows
+    m2 = PAIN.wall_mass_used(NaN, :bare, FuselageGeometry(1.83, 0.508, 56.6), Dict(:t_skin_m => 0.002), :appd).m
+    @test isapprox(parse(Float64, PAIN.gui_input_state(base, v2)["fields"]["m_wall_kg_m2"]["text"]), m2; rtol=1e-4) && m2 > PAIN.nasa_default_m_wall()
+    # NASA's values and the fields the other choices do not use
+    @test F["bands_Hz"]["mode"] == "nasa" && F["bands_Hz"]["text"] == "50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000"
+    @test F["anopp_table8_csv"]["mode"] == "nasa" && isfile(joinpath(pkgdir(PAIN), "..", F["anopp_table8_csv"]["text"]))
+    @test F["trim_sidewall"]["mode"] == "unused" && F["t_shell_card_m"]["mode"] == "unused" && F["eta_r_band"]["mode"] == "computed"
+    sv = copy(vals); sv["trim"] = "stack"
+    @test PAIN.gui_input_state(base, sv)["fields"]["trim_sidewall"]["mode"] == "input"
+    qv = copy(vals); qv["q_max"] = "7"                                         # given: an input; emptied: computed again
+    @test PAIN.gui_input_state(base, qv)["fields"]["q_max"]["mode"] == "input"
+    # empty or wrong inputs a run needs: listed, and the run stops on them
+    ev = copy(vals); ev["c_int_mps"] = ""; ev["L_c_m"] = "x"
+    es = PAIN.gui_input_state(base, ev)
+    @test es["fields"]["c_int_mps"]["missing"] && occursin("not a number", es["fields"]["L_c_m"]["error"])
+    @test es["missing_labels"] == ["Cabin: Cavity length L_c", "Cabin: Cabin sound speed"]
+    ev["L_c_m"] = "1.83"
+    err = try gui_run_args(base, ev); "" catch e; sprint(showerror, e) end
+    @test occursin("Cabin: Cabin sound speed: a value is needed to run", err)
+    # the air: the Flight tab's outside air is the wall's; the cabin air is also the single air the cabin modes take
+    av = copy(vals); av["op_rho"] = "0.905"; av["op_c0"] = "336"; av["rho_int_kg_m3"] = "1.1"; av["c_int_mps"] = "343"
+    c = gui_build_project(base, av)["cabin"]
+    @test (c["rho_ext_kg_m3"], c["c_ext_mps"], c["rho_kg_m3"], c["c0_mps"], c["rho_int_kg_m3"], c["c_int_mps"]) == (0.905, 336.0, 1.1, 343.0, 1.1, 343.0)
+    # an edited band of the insulation table reaches the run's material; the others stay NASA's
+    tv = copy(vals); tv["trim"] = "stack"
+    lines = split(tv["trim_insulation_table"], '\n'); lines[1] = "50  1.63  1.6  1.7  999"; tv["trim_insulation_table"] = join(lines, '\n')
+    ts = gui_build_project(base, tv)["cabin"]["trim_stack"]
+    mat = PAIN.parse_aircraft_trim_json(ts; cabin_a=0.508, cabin_L=1.83, cabin_theta0_deg=56.6).material
+    @test mat.W_rayl[1] == 999.0 && mat.W_rayl[2:end] == deck.W_rayl[2:end] && ts["insulation_table"]["name"] == "user table"
+    @test_throws ErrorException PAIN._parse_insulation_rows("100 1 1 1 1\n50 1 1 1 1", "t")    # frequencies must increase
+    @test_throws ErrorException PAIN._parse_insulation_rows("100 1 1 1", "t")                  # five numbers a line
+    # every field has its source from INPUTS_AND_SETTINGS.md and a link to its row on the website
+    src = PAIN.gui_input_sources()
+    @test isempty([s.key for s in gui_input_specs() if isempty(src[s.key])])
+    @test PAIN.gui_input_anchor("settings.grid_k_max") == "in-settings-grid-k-max"
+    # a project file's "auto" is resolved as an aircraft run resolves it, not left as a value the field rejects
+    ap = deepcopy(base); ap["cabin"] = Dict{String,Any}("cabin_blocks" => "auto", "structural_solver" => "auto", "trim" => "auto")
+    apv = gui_field_values(ap)
+    @test (apv["cabin_blocks"], apv["structural_solver"], apv["trim"]) == ("parametric", "appd", "bare") && isempty(PAIN.gui_input_state(ap, apv)["missing_labels"])
+    # a project that gives only the single air: the wall keeps it as its outside air (as before), the propeller now too, and the note says so
+    sp1 = deepcopy(base); delete!(sp1, "operating_point"); sp1["cabin"] = Dict{String,Any}("rho_kg_m3" => 0.9, "c0_mps" => 320.0)
+    s1 = gui_field_values(sp1)
+    @test (s1["op_rho"], s1["op_c0"], s1["rho_int_kg_m3"]) == ("0.9", "320.0", "0.9")
+    @test gui_build_project(sp1, s1)["cabin"]["rho_ext_kg_m3"] == 0.9 && occursin("no propeller air", PAIN.gui_air_note(sp1))
+    # a trim stack naming a file that is not there still opens; the field shows why and is red
+    mp = deepcopy(base); mp["cabin"] = Dict{String,Any}("trim_stack" => Dict{String,Any}("insulation_table" => "no_such_table.csv",
+                                                       "sidewall" => Dict{String,Any}("elements" => [Dict("type" => "insulation", "thickness_m" => 0.05)])))
+    mv = gui_field_values(mp)
+    @test mv["trim"] == "stack" && startswith(mv["trim_insulation_table"], "# ")
+    @test occursin("not found", PAIN.gui_input_state(mp, mv)["fields"]["trim_insulation_table"]["error"])
+end
+
+# 2026-12-16: the values the window fills in and writes are the ones the code took when they were left out, so on the
+# built-in project the window's run gives every tone exactly as the project file run on its own (bit for bit).
+@testset "the window's run is the project file's run" begin
+    hzp = joinpath(pkgdir(PAIN), "examples", "aircraft_scale_hartzell.json")
+    base = PAIN._load_project_dict(hzp)
+    ra = gui_run_args(base, gui_field_values(base))
+    r_gui = run_pain_pipeline(; ra.kwargs..., n_harmonics=2)
+    r_file = run_pain_pipeline(; source=:aircraft, aircraft_json=hzp, blocking=R2, n_harmonics=2)
+    rm(ra.path)
+    @test r_gui.spectrum.harmonic_SPL_dB == r_file.spectrum.harmonic_SPL_dB
+    a, b = r_gui.inputs, r_file.inputs
+    @test (a.ρ_ext, a.c_ext, a.ρ_int, a.c_int, a.L_c, a.m_wall, a.fuse.theta0_deg) == (b.ρ_ext, b.c_ext, b.ρ_int, b.c_int, b.L_c, b.m_wall, b.fuse.theta0_deg)
 end

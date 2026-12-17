@@ -6,18 +6,30 @@ project file.
 
 ## How the GUI holds them
 
-- **Run tab, Inputs panel.** One tab per group (left list), one field per input. A field shows the value in use, its
-  unit, a tooltip with its meaning and source, and "default X" in orange when it differs from the code default.
+- **Run tab, Inputs panel.** One tab per group (left list), one field per input. Every field shows the value the run
+  uses, its unit, a tooltip with its meaning, and under it the source of that value (this table's last column) with a
+  "more" link to its row on the website; "default X" in orange marks an input that differs from the code default.
+- **Three kinds of field.** An *input* is white and typed. A value *computed* from other inputs (q_max, the wall mass,
+  the section areas from t/c, the program's η per band) or *NASA's value* fixed in the code (the band centres, the Table 8 file) is greyed out and
+  cannot be typed over; it changes on screen when an input it follows changes. A field the other choices do not use
+  (the stack's fields with another trim, the eight MRP card values with the stiffener inputs) is greyed out and says so.
+  A computed or NASA field that a project file gives is an input. An input a run uses that is empty or does not parse is
+  red, its tab shows how many, and Run waits until each holds a value.
 - **Project file (optional).** Open fills the fields from a file in the aircraft JSON format, Save writes them, Defaults
   returns to the built-in project (`examples/aircraft_scale_hartzell.json`). Run does not need a
   file: it writes the fields to a temporary project and runs it.
 - **Built-in project.** The window opens on the scale Hartzell project
   (`examples/aircraft_scale_hartzell.json`): a model of NASA's 0.762 m test propeller, with an estimated blade, on NASA's
   test fuselage. It runs in seconds, is compared with nothing and has no verdict.
-- **Defaults are the code's.** A field is written to the project only when its value differs from what was loaded, and a
-  value equal to the code default is not added. A loaded value keeps its provenance tag (measured / assumed /
-  nasa_default) until it is edited. So a run from the window gives exactly what the same project gives without the
-  window: every tone and every band is identical on the Hartzell run, the test-article run and the Commander 695A run.
+- **No hidden fallback.** Where a project leaves out an input whose blank once meant "fall back", the window fills in
+  the value the code took for it, and writes it: the cavity length is the structure length, the cabin air is the
+  project's single air ρ0, c0, the outside air is the propeller's, the floor angle is the printed aircraft's nearest in
+  radius, the end plates are 13 mm of insulation, the insulation table is
+  NASA's deck, and the mode source, structural solver and trim are what "auto" gave an aircraft run. The Flight tab's
+  outside air is also the wall's outside air (PAIN card 2), and the cabin air is also the single air the cabin modes
+  take. Other fields are written only when they differ from what was loaded, and a value equal to the code default is
+  not added; a loaded value keeps its provenance tag (measured / assumed / nasa_default) until it is edited. On the
+  built-in project the window's run gives every tone exactly as the project file run on its own (a test checks it).
 - **Settings in a run.** `PainSettings` (src/pain_settings.jl) holds the run-path constants; `run_pain_pipeline(;
   settings)` or the project's `"settings"` object (only the fields that differ) applies them to one run through a scoped
   value. Validation cases and tests use `PainSettings()`, the defaults.
@@ -64,33 +76,29 @@ per-band cards shift with the number of bands (the manual's note on p. 29), so t
 | Propeller | Station radii | Distances from the spin axis where the blade shape is given, hub to tip. | m | blank | the aircraft's blade drawing (no default) |
 | Propeller | Station chords | Blade width, leading to trailing edge, at each station. | m | blank | the aircraft's blade drawing (no default) |
 | Propeller | Station twist | Angle of the blade section to the plane of rotation at each station. | deg | blank | the aircraft's blade drawing (no default) |
-| Propeller | Station area / chord² | Blade section area over chord squared at each station, for the thickness noise. | none | blank | the blade's section shapes (no default) |
+| Propeller | Station area / chord² | Blade section area over chord squared at each station, for the thickness noise. | none | computed: t/c at every station | the blade's section shapes; when a project gives none, the thickness / chord at every station, computed and greyed out |
 | Flight | Flight speed | Aircraft speed through the air. | m/s | 20.0 | this recreation's choice: the static-guard speed (plan 25a) |
-| Flight | Air density at the propeller | Density of the outside air at altitude. | kg/m³ | 1.225 | standard sea-level air, 1.225 kg/m³ |
-| Flight | Sound speed at the propeller | Speed of sound in the outside air at altitude. | m/s | 340.0 | standard sea-level air, about 340 m/s |
+| Flight | Outside air density | Density of the outside air at altitude, at the propeller and on the outside of the fuselage wall. | kg/m³ | 1.225 | standard sea-level air, 1.225 kg/m³; also PAIN card 2's outside density (User Manual p. 28) |
+| Flight | Outside sound speed | Speed of sound in the outside air at altitude, at the propeller and on the outside of the fuselage wall. | m/s | 340.0 | standard sea-level air, about 340 m/s; also PAIN card 2's outside sound speed (User Manual p. 28) |
 | Flight | Air viscosity | Viscosity of the outside air, for the blade sections' Reynolds number. | Pa·s | 1.78e-5 | sea-level air as the code takes it: ρν with ν = 1.4529e-5 m²/s |
 | Flight | Scale to ANOPP Table 8 peaks | Scale the outside field to NASA's measured peaks for its test propeller (right for that propeller only). | on/off | true | CR-3813 Table 8 (ANOPP's free field for the test article); the aircraft examples set it off |
-| Flight | Table 8 file | File of peak levels to scale to (blank = NASA's Table 8). | text | blank | CR-3813 Table 8 |
+| Flight | Table 8 file | File of the peak levels to scale to. | text | data/cr3813/anopp_table8_spl_dB.csv | CR-3813 Table 8; NASA's value, greyed out unless a project names its own file |
 | Placement | Hub distance from axis r_p | Distance from the fuselage centreline to the propeller's spin axis. | m | 0.965 | User Manual grid (a + 0.457 m); CR-3813 test article (App. E p. E-8; User Manual §5.2) |
 | Placement | Hub azimuth φ_p | Angle around the fuselage from the bottom centreline to the hub (90° = level with the axis). | deg | 90.0 | CR-3813 test article (App. E p. E-8; User Manual §5.2): hub level with the fuselage axis |
 | Placement | Propeller plane station z_p | Distance from the front of the cabin to the propeller's plane of rotation. | m | 0.662 | CR-3813 App. E p. E-8; CR-172428 Table 6 |
 | Placement | Rotation sense | Which way the propeller turns: +1 counter-clockwise about the fuselage axis z as drawn in the User Manual's Fig. 3, −1 clockwise. | choice | 1 | User Manual, PAIN card 36, columns 51–60 (p. 34) |
 | Cabin | Structure length L | Length of the fuselage barrel modelled as a cylinder. | m | 1.83 | CR-3813 App. D body and App. E (1.83 m) |
 | Cabin | Radius a | Fuselage radius. | m | 0.508 | CR-3813 test article (App. E p. E-8; User Manual §5.2) |
-| Cabin | Floor angle θ0 | Angle from the bottom centreline to where the floor meets the wall (larger = higher floor). | deg | auto | the printed aircraft nearest in radius: the test article's 56.6° (User Manual sample input, p. 39) and CR-172428 App. C |
-| Cabin | Cavity length L_c | Length of the cabin's air space (blank = L). | m | blank | User Manual, PAIN card 9 (p. 29; blank = L) |
+| Cabin | Floor angle θ0 | Angle from the bottom centreline to where the floor meets the wall (larger = higher floor). | deg | from the radius | filled in when a project gives none: the printed aircraft nearest in radius, the test article's 56.6° (User Manual sample input, p. 39) and CR-172428 App. C |
+| Cabin | Cavity length L_c | Length of the cabin's air space (the structure length again if they are the same). | m | L | User Manual, PAIN card 9 (p. 29); filled in with the structure length when a project gives none |
 | Cabin | Cavity offset d | How far after the start of the cabin air space the structure starts. | m | 0.0 | User Manual, PAIN card 9 (p. 29) |
-| Cabin | Air density ρ0 | Air density outside and inside unless set below. | kg/m³ | 1.225 | standard sea-level air, 1.225 kg/m³ |
-| Cabin | Sound speed c0 | Speed of sound outside and inside unless set below. | m/s | 340.0 | standard sea-level air, about 340 m/s |
-| Cabin | Outside density | Density of the air outside (blank = ρ0). | kg/m³ | blank | User Manual, PAIN card 2 (p. 28; blank = ρ0) |
-| Cabin | Outside sound speed | Speed of sound outside (blank = c0). | m/s | blank | User Manual, PAIN card 2 (p. 28; blank = c0) |
-| Cabin | Cabin density | Density of the cabin air (blank = ρ0). | kg/m³ | blank | User Manual, PAIN card 2 (p. 28; blank = ρ0) |
-| Cabin | Cabin sound speed | Speed of sound in the cabin (blank = c0). | m/s | blank | User Manual, PAIN card 2 (p. 28; blank = c0) |
+| Cabin | Cabin air density | Density of the air inside the cabin. | kg/m³ | 1.225 | User Manual, PAIN card 2 (p. 28); filled in with a project's single air ρ0 when it gives no cabin air, else standard sea-level air |
+| Cabin | Cabin sound speed | Speed of sound in the air inside the cabin. | m/s | 340.0 | User Manual, PAIN card 2 (p. 28); filled in with a project's single air c0 when it gives no cabin air, else standard sea-level air |
 | Cabin | CYL2D grid NY | Fineness of the cross-section grid for the cabin's acoustic modes (0 = NASA's rule). | count | 0 | CR-165869 p. 60: NY = 7(1 + cos θ0), with θ0 the floor angle (User Manual, PAIN card 7, p. 29) |
-| Cabin | Axial cabin modes q_max | Most half-waves along the cabin for its acoustic modes (blank = automatic). | count | blank | this recreation's choice: automatic truncation |
-| Structure | Modes and broadband from | Where the wall modes and broadband come from: auto or parametric = computed from this tab, surrogate = NASA's test article only. | choice | auto | this recreation's choice: for a computed propeller, the modes computed from the structure (CR-3813 App. D) and the broadband by Eqs. 19–23; surrogate is NASA's test article (Table D-1) |
-| Structure | Structural modes | Overrides the wall-mode source alone: appd = computed, table_d1 = NASA's test-article table, ritz = a Ritz estimate. | choice | auto | CR-3813 App. D (the program's solver); Table D-1 is NASA's printed output |
-| Structure | Wall mass per area | Mass of one square metre of wall with its stiffeners (blank = worked out below). | kg/m² | blank | smeared from the structure inputs (skin + stringers + frames) |
+| Cabin | Axial cabin modes q_max | Most half-waves along the cabin for its acoustic modes, one value per tone. | count | computed | this recreation's rule ⌈2ω_H L_c/(π c_int)⌉ for each tone, held by the convergence rule of `VALIDATION_GUIDELINE.md` register d; computed, greyed out unless a project gives one |
+| Structure | Modes and broadband from | Where the wall modes and broadband come from: parametric = computed from this tab, surrogate = NASA's test article only. | choice | parametric | this recreation's choice: for a computed propeller, the modes computed from the structure (CR-3813 App. D) and the broadband by Eqs. 19–23; surrogate is NASA's test article (Table D-1) |
+| Structure | Structural modes | Where the wall modes come from: appd = computed from this tab, table_d1 = NASA's test-article table, ritz = a Ritz estimate. | choice | appd | CR-3813 App. D (the program's solver); Table D-1 is NASA's printed output; filled in with table_d1 for a surrogate project |
+| Structure | Wall mass per area | Mass of one square metre of wall with its stiffeners. | kg/m² | computed | smeared from the structure inputs (skin + stringers + frames), or the Phase III trim's test-article wall (CR-3813 App. E); computed, greyed out unless a project gives one |
 | Structure | Skin thickness | Thickness of the fuselage skin. | m | 0.00081 | CR-3813 test article (App. E p. E-8; User Manual §5.2) |
 | Structure | Floor thickness | Thickness of the floor panel. | m | 0.00081 | CR-3813 test article (App. E p. E-8; User Manual §5.2) |
 | Structure | Stringer area | Cross-section area of one stringer (the stiffeners along the fuselage). | m² | 1.057e-5 | CR-3813 test article (App. E p. E-8; User Manual §5.2) |
@@ -114,10 +122,10 @@ per-band cards shift with the number of bands (the manual's note on p. 29), so t
 | Structure | Card: D′ floor supports | NASA's input form: the floor's crosswise supports' stiffness spread over the floor. | N·m | blank | User Manual, MRP cards 11, 12, 15 and 16 (pp. 21–22; no default: give all eight, or none) |
 | Damping and trim | Cabin loss factor η_n (bare) | How fast sound dies away in the cabin with no lining (loss factor). | none | 0.05 | this recreation's choice: a value assumed for every aircraft (listed with the other assumed values in `VALIDATION_GUIDELINE.md`); no report prints one |
 | Damping and trim | Structural damping C (Eq. 80) | How fast the wall's vibration dies away; its loss factor is C over the mode frequency. | none | 3.0 | CR-3813 Eq. 80 (C between 2 and 4); 3 is the middle of that range |
-| Damping and trim | Trim | The sidewall lining: bare, NASA's Phase III treatment, or the layers listed below. | choice | auto | this recreation's choice: bare wall on the aircraft path; phase3 = CR-3813 App. E p. E-8 |
-| Damping and trim | Stack: insulation table | File of the insulation blanket's properties (blank = PF-105 fibreglass). | text | blank | CR-3813 Fig. A-2 (PF-105 fibreglass) |
+| Damping and trim | Trim | The sidewall lining: bare, NASA's Phase III treatment, or the layers listed below. | choice | bare | this recreation's choice: bare wall on the aircraft path; phase3 = CR-3813 App. E p. E-8 |
+| Damping and trim | Stack: insulation per band | The insulation's measured properties, one 1/3-octave band per line: f [Hz], wavelength [m], attenuation [dB/m], phase of W [deg], \|W\| [rayl]. | table | NASA's deck, 21 bands | CR-172428 App. D, PAIN cards 22–33 (PF-105 fibreglass, 50 Hz–5 kHz, as printed): the table of every verified run with a lining |
 | Damping and trim | Stack: sidewall elements | Lining layers from the skin inward, one per line: insulation thickness or limp-mass sheet. | text | insulation 0.0508 / limp_mass 0.095 0.05 | after CR-3813 App. E p. E-8 (four 13 mm layers, 0.095 kg/m² facing); loss factor 0.05 assumed |
-| Damping and trim | Stack: end plate elements | Lining layers on the cabin's end walls (blank = 13 mm of insulation). | text | blank | CR-3813 App. E p. E-8 (one layer and facing) |
+| Damping and trim | Stack: end plate elements | Lining layers on the cabin's end walls, one per line: insulation thickness or limp-mass sheet. | text | insulation 0.013 | after CR-3813 App. E p. E-8 (one 13 mm layer); filled in when a project gives none |
 | Damping and trim | Stack: mechanical path | Also carry sound from the frames into the trim panel through its mounts. | on/off | false | CR-3813 Eqs. A.23–A.26; off unless asked for |
 | Damping and trim | Mechanical: trim mass | Mass of one square metre of the trim panel. | kg/m² | 0.1 | no source recorded: the code's placeholder value |
 | Damping and trim | Mechanical: trim thickness | Thickness of the trim panel. | m | 0.00079 | CR-3813 App. E p. E-8 (G-10 panel thickness) |
@@ -125,10 +133,12 @@ per-band cards shift with the number of bands (the manual's note on p. 29), so t
 | Damping and trim | Mechanical: trim loss factor | How fast the trim panel's vibration dies away (loss factor). | none | 0.05 | no source recorded: the code's placeholder value |
 | Damping and trim | Mechanical: point mounts | Number of point mounts holding the trim panel. | count | 0 | assumed: CR-3813 does not give the connections (NASA's Phase III treatment uses 9) |
 | Damping and trim | Mechanical: line mounts | Number of mounting lines along the cabin. | none | 0.0 | assumed: CR-3813 does not give the connections (NASA's Phase III treatment uses 2) |
-| Bands | Extrapolate the insulation table | Continue the insulation's properties below 100 Hz, where NASA did not measure them. | on/off | false | this recreation's choice: off; Fig. A-2 covers 100 Hz–5 kHz |
-| Bands | Band centres | Centres of the 1/3-octave bands to report (blank = 63 Hz to 8 kHz). | Hz | blank | User Manual, PAIN cards 3–6 (pp. 28–29); blank = the 1/3-octave centres 63 Hz–8 kHz |
-| Bands | η_r per band | Measured wall loss factor per band, if any (blank = worked out). | none | blank | User Manual, PAIN's structural loss-factor cards (p. 30); blank = CR-3813 Eqs. 79–82 |
-| Bands | η_n per band | Measured cabin loss factor per band, if any (blank = worked out). | none | blank | User Manual, PAIN's acoustic loss-factor cards (p. 30); blank = CR-3813 Eq. 77 |
+| Bands | Extrapolate the insulation table | Continue the insulation's properties outside the bands its table covers (50 Hz to 5 kHz for NASA's deck). | on/off | false | this recreation's choice: off; NASA's deck covers 50 Hz–5 kHz |
+| Bands | Band centres | Centres of the 1/3-octave bands to report. | Hz | 50 Hz–5 kHz | User Manual, PAIN cards 3–6 (pp. 28–29); NASA's value: the 21 bands of NASA's insulation deck (CR-172428 App. D), greyed out unless a project gives its own |
+| Bands | Measured η_r per band | Use measured wall loss factors per band instead of the program's. | on/off | false | off: the program's η_r, CR-3813 Eqs. 79–82 |
+| Bands | η_r per band | Measured wall loss factor per band, as "band: value" pairs. | none | computed | User Manual, PAIN's structural loss-factor cards (p. 30); computed by CR-3813 Eqs. 79–82 unless measured is on |
+| Bands | Measured η_n per band | Use measured cabin loss factors per band instead of the program's. | on/off | false | off: the program's η_n, CR-3813 Eq. 77 |
+| Bands | η_n per band | Measured cabin loss factor per band, as "band: value" pairs. | none | computed | User Manual, PAIN's acoustic loss-factor cards (p. 30); computed by CR-3813 Eq. 77 unless measured is on |
 | Numerics: Grid | Axial stations k_max | Number of grid stations along the fuselage. | count | 16 | User Manual §3 and Fig. 3 |
 | Numerics: Grid | Circumferential lines ℓ_max | Number of grid lines around the fuselage, on the side nearest the propeller. | count | 10 | User Manual §3 and Fig. 3 |
 | Numerics: Grid | Propeller-plane station k_p | Which station along the fuselage sits in the propeller plane. | count | 8 | User Manual §3 and Fig. 3 |
@@ -251,7 +261,7 @@ it is not converged there, so the built-in project uses 40 × 19.
 | What | Why it is not an input |
 |---|---|
 | p_ref = 20 µPa, the A-weighting curve, the nominal and exact 1/3-octave centres | Definitions of the scale: changing them relabels the result, not the physics. |
-| NASA's printed tables (Table D-1, Table C-1, the PF-105 table of Fig. A-2, ANOPP Table 8) | Data from the reports; they are selected by the solver, trim and Table 8 fields. |
+| NASA's printed tables (Table D-1, Table C-1, the PF-105 tables of CR-172428 App. D and CR-3813 Fig. A-2, ANOPP Table 8) | Data from the reports; they are selected by the solver, trim and Table 8 fields; the insulation deck's rows can be typed over in the stack's table. |
 | The Phase III trim description (`phase3_trim`) | The printed CR-3813 test-article treatment, used only with trim = phase3; any other treatment is a stack. |
 | The fallback blade (12 sections, chord 0.08 R, twist 40°→10°) | Used only when a project gives no blade arrays; the GUI always gives them. |
 | Numerical guards (1e-30 in log10, 1e-12 and 1e-9 divisors, the ±1e-8 eigenvalue snap) | Keep a log or a division finite; they do not set a result. |

@@ -805,14 +805,16 @@ function gui_fig(state, name, caption; small=false)
            "alt=\"$(esc(caption))\"><figcaption>$(esc(caption))</figcaption></figure>"
 end
 
-"""The rows of INPUTS_AND_SETTINGS.md's table of every input, by group (the first column dropped). Warns when a row's
+"""The rows of INPUTS_AND_SETTINGS.md's table of every input, by group (the first column dropped), each with the anchor
+the window's "more" link opens (`PAIN.gui_input_anchor`, "" for a row that is not a window field). Warns when a row's
 "What it is" differs from the window's tooltip for that input, which it repeats."""
 function input_rows_by_group(inp)
     tips = Dict(s.group * "|" * s.label => s.tip for s in PAIN.gui_input_specs())
+    anchors = Dict(s.group * "|" * s.label => PAIN.gui_input_anchor(s.key) for s in PAIN.gui_input_specs())
     for s in PAIN.PAIN_SETTING_SPECS
         s.key in PAIN.GUI_BROADBAND_SETTINGS && (tips["Broadband (not a window field)|" * s.label] = s.tip)
     end
-    rows = Dict{String,Vector{String}}()
+    rows = Dict{String,Vector{Pair{String,String}}}()
     blk = md_block(inp, "Every input and its source")
     i = findfirst("\n| Group |", blk)       # the table of every input; the reports' table above it is skipped
     for l in split(i === nothing ? blk : blk[first(i):end], '\n')
@@ -823,9 +825,27 @@ function input_rows_by_group(inp)
         tip = get(tips, g * "|" * cells[2], nothing)
         (tip === nothing || replace(cells[3], "\\|" => "|") != tip) &&
             @warn "INPUTS_AND_SETTINGS.md's explanation differs from the window's tooltip" g cells[2]
-        push!(get!(rows, g, String[]), String(m.captures[2]))
+        push!(get!(rows, g, Pair{String,String}[]), get(anchors, g * "|" * cells[2], "") => String(m.captures[2]))
     end
+    unseen = setdiff(values(anchors), (first(r) for rs in values(rows) for r in rs))
+    isempty(unseen) || @warn "window fields without a row in INPUTS_AND_SETTINGS.md" unseen
     return rows
+end
+
+"""Give each body row of a rendered table the id of its input (in order), so a link can land on it."""
+function anchor_rows(html::AbstractString, ids::Vector{String})
+    out = IOBuffer()
+    i = 0
+    pos = 1
+    for m in eachmatch(r"<tr>", html)
+        write(out, html[pos:prevind(html, m.offset)])
+        pos = m.offset + length("<tr>")
+        i += 1                                      # the first <tr> is the header
+        id = i >= 2 && i - 1 <= length(ids) ? ids[i-1] : ""
+        write(out, isempty(id) ? "<tr>" : "<tr id=\"$(id)\">")
+    end
+    write(out, html[pos:end])
+    return String(take!(out))
 end
 
 function guide_step_extras(state, n, rows)
@@ -834,8 +854,9 @@ function guide_step_extras(state, n, rows)
     for g in groups
         haskey(rows, g) || (@warn "no input rows for group" g; continue)
         pic = startswith(g, "Broadband") ? "" : gui_fig(state, "inputs_" * gui_slug(g), "The $(g) tab"; small=true)
-        tbl = "| Input | What it is | Unit | Default | Source of the default |\n|---|---|---|---|---|\n" * join(rows[g], "\n")
-        write(out, "<div class=\"gui-step\">", pic, "<div class=\"gui-table\">", render_md(state, tbl), "</div></div>")
+        tbl = "| Input | What it is | Unit | Default | Source of the default |\n|---|---|---|---|---|\n" * join(last.(rows[g]), "\n")
+        write(out, "<div class=\"gui-step\">", pic, "<div class=\"gui-table\">", anchor_rows(render_md(state, tbl), first.(rows[g])),
+              "</div></div>")
     end
     for p in pics
         write(out, gui_fig(state, p, get(GUI_CAPTIONS, p, p)))
@@ -1433,6 +1454,8 @@ table.refs{display:table}
 .gui-step{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start;margin:.75rem 0 1.25rem}
 .gui-step>.gui-fig{flex:0 1 420px;margin:0}
 .gui-step>.gui-table{flex:1 1 460px;min-width:0;overflow-x:auto}
+.gui-table tr:target td{background:rgba(255,196,0,.22)}
+.gui-table tr[id]{scroll-margin-top:72px}
 .prose.wide{max-width:none}
 .foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
 .case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}

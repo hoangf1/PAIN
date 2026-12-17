@@ -45,7 +45,7 @@ Phases 152–154 (planned and done 2026-11-14). Phase 155 done 2026-11-15; open 
 | R8 | **Reports are generated, not typed.** Each run writes its report under `docs/validation_reports/<name>.md` from the script, containing: date, script name, inputs and a settings echo, the criterion quoted with its registration date, the result table, the label, and what the result does not show. |
 | R9 | **Reference data are never invented.** If a step needs a value from a figure or table that is not in `data/`, stop and add it to the data register (§2) as a request to the author. Do not estimate it from the plot. A digitization is valid only if a script located every value in the pixels of a render calibrated on labelled gridlines (§2.2), with a QA overlay and a pixel sidecar file; values typed by eye, placed on a round grid, copied from another pass or filled to satisfy a check are void (review I-03, I-05). |
 | R10 | **Wording.** Cite NASA figures and equations by number and page. Follow the paper's form, not another normalization. No "expected to fail" wording; never "until compared to ANOPP" (no ANOPP comparison will happen). Be concise. |
-| R11 | **Frozen baselines.** `Pkg.test()` compares against `data/baselines/phase17_baselines.csv` at rtol 1e-6. Renewing it is a dated decision of the author, recorded in its header and here. |
+| R11 | **Frozen baselines.** `Pkg.test()` compares against `data/baselines/phase17_baselines.csv` at rtol 1e-6. Renewing it is a dated decision of the author, recorded in its header and here. Last renewed 2026-12-16: the 9 Phase III values (tones, three bands, τ_t), after the author's decision of that day to make NASA's per-band PF-105 deck the default insulation; the bare-path values did not move. |
 | R12 | **Numbering.** Phases are numbered in run order. Do not renumber. A new sub-step takes the next free letter of its phase. |
 | R13 | **Retired 2026-11-02 (author): Cursor is no longer used for edits.** The Cursor writer check (2026-10-21) and `scripts\cursor-exec.ps1` were removed with it. Number kept so the later rules keep theirs (R12). |
 
@@ -55,7 +55,7 @@ Phases 152–154 (planned and done 2026-11-14). Phase 155 done 2026-11-15; open 
 2. If the step changes `src/`, write the proposed diff and wait for confirmation (R1).
 3. If the step compares against data, write the criterion (R3) and date it here and in `VALIDATION_GUIDELINE.md`.
 4. Write the script or test. Scripts under `scripts/{run,checks,…}/` begin with `using Pkg; Pkg.activate(joinpath(@__DIR__, "..", ".."))` and write their own report (R8).
-5. Run, or hand over, in this order: `Pkg.test()`, then the step's scripts. Record wall times where a step asks for cost.
+5. Run, or hand over, in this order: the affected testsets of `Pkg.test()` (by title, `Pkg.test(test_args=[...])`; never the whole suite unless the author asks, 2026-12-16, CLAUDE.md), then the step's scripts and the affected cases one by one. Record wall times where a step asks for cost.
 6. Record the result under the step in this file: one paragraph with numbers, criterion met or not met, label, and what is carried forward.
 7. Update the other four docs (R5) and list the changed sections in the step's "Docs updated" line.
 8. Tick the step. When every step of the phase is ticked, move the phase to the bottom of `COMPLETED_PHASES.md`.
@@ -71,7 +71,7 @@ Phases 152–154 (planned and done 2026-11-14). Phase 155 done 2026-11-15; open 
 
 ### 0.5 Definition of done (every phase)
 
-`Pkg.test()` passes, or its failures are the recorded subject of the step; each step's report exists and was written by its script; the criterion text and its date precede the result; the five docs are updated; the phase is ticked and moved to the bottom of `COMPLETED_PHASES.md`.
+The affected testsets of `Pkg.test()` pass, or their failures are the recorded subject of the step; each step's report exists and was written by its script; the criterion text and its date precede the result; the five docs are updated; the phase is ticked and moved to the bottom of `COMPLETED_PHASES.md`.
 
 ---
 
@@ -255,7 +255,7 @@ Already in `references/` and bearing on an open phase: `NACA_TN_1546.pdf` holds 
 ## 3. Current status and work queue
 
 **Status of the validation cases:** `VALIDATION_GUIDELINE.md` §0 (the map: cases with a verdict) and `NO_VERDICT_CASES.md`
-(the cases without one). **Open issues:** `ISSUES.md` (001–052 are closed; none is open). **Completed phases** (§§5–8ac and §11, with the work queue Q0–Q66 and the 2026-10-21 review I-01–I-20)
+(the cases without one). **Open issues:** `ISSUES.md` (053, 054, 056 and 057 are open, none assigned to a phase; 057 opened 2026-12-16 with the deck default, `COMPLETED_PHASES.md` §8df). **Completed phases** (§§5–8ac and §11, with the work queue Q0–Q66 and the 2026-10-21 review I-01–I-20)
 are in `COMPLETED_PHASES.md` under the same section numbers; a reference such as "IMPLEMENTATION_PLAN.md §8b" in the code
 or the other documents points there. When a phase is done, mark it done and move its section to the bottom of
 `COMPLETED_PHASES.md` (`CLAUDE.md`).

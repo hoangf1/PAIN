@@ -10,6 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 057 | NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz: the lining is not defined across the top default band | Code, decision | open 2026-12-16 |
 | 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | open 2026-12-10 |
 | 054 | Case IDs do not say which report they come from or what they are compared with | Code, docs | open 2026-12-10 |
 | 055 | The user guide starts with the method, not with how to use the program window | Docs, site | closed 2026-12-10 |
@@ -391,6 +392,28 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 **Not done yet.** Nothing changed.
 
 ---
+
+## ISSUE-057: NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz
+
+**Status:** open 2026-12-16, found while re-running the cases after the default insulation became NASA's per-band
+PF-105 deck and the default bands became the deck's 21 (author's decisions of 2026-12-16). Not assigned to a phase.
+
+**What is wrong.** The deck (CR-172428 App. D, cards 22–33) gives one row per band at the band's nominal centre,
+50 … 5000 Hz. The code reads it as a curve in frequency (`insulation_properties`, log-f interpolation between rows) and
+stops outside [50, 5000] Hz unless extrapolation is on. The top default band is centred at 1000·2^(7/3) = 5039.7 Hz,
+with edges up to about 5.6 kHz, so a lined run that evaluates the lining at that band's exact centre or edges stops.
+TRIM_PASSIVITY, which swept 100–6300 Hz (Fig. A-2's range), stopped there; it now sweeps the bands inside the table
+(50 Hz–4 kHz, 19/19 passive). No case with a verdict reaches it (all were re-run on 2026-12-16 without error).
+
+**Proposed actions (the author decides).**
+1. Read the deck the way PAIN reads its per-band cards: a band's row holds for every frequency in that band (look up the
+   band holding f, as the per-band η cards do), so the table covers 44.5 Hz–5.6 kHz. Needs the User Manual's reading
+   checked first (pp. 29–30).
+2. Hold the end rows constant within half a band past each end.
+3. Leave it: an error, unless extrapolation is on (X-EXTRAP).
+
+**Test tied to this issue.** A lined run whose bands include 5 kHz must give the lining at 5039.7 Hz from the 5000 Hz
+row (action 1 or 2), and fail if it stops or extrapolates.
 
 ## ISSUE-056: every run scales the computed outside field to NASA's Table 8 peaks unless a project turns it off
 

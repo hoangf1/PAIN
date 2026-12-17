@@ -557,7 +557,8 @@ _run_if("App. A trim transfer matrices (16a)") do
     end
     @testset "passivity: Re β ≥ 0 (W phase sign)" begin
         p3 = phase3_trim()
-        for f in range(100, 6300; length=60)
+        tab = default_insulation_table()          # over the default table's own range (NASA's deck, 50 Hz–5 kHz, since 2026-12-16)
+        for f in range(first(tab.f_Hz), last(tab.f_Hz); length=60)
             ω = 2π * f
             @test trim_conductance(p3.sidewall, ω, p3.m_wall) ≥ 0
             @test trim_conductance(p3.ends, ω, Inf) ≥ 0
@@ -1794,7 +1795,7 @@ _run_if("Card inputs 38f-2 (bands, η_r/η_n per band)") do
     p2_0 = tone_mean_square_pressure(inp0, 1, ωH)
     nr0 = noise_reduction_spectrum(inp0; bands=[250.0, 500.0])
     hf0 = hf_pressure_ratio(inp0, 1000.0)
-    toc = third_octave_centers()
+    toc = default_bands()                       # the default band list (NASA's deck bands since 2026-12-16)
 
     # --- 1. Defaults reproduce current tone / NR / HF / REPRO_18b path exactly ---
     inp_def = _rebuild(inp0; bands=nothing, η_r_band=nothing, η_n_band=nothing)
@@ -1876,8 +1877,14 @@ _run_if("Card inputs 38f-2 (bands, η_r/η_n per band)") do
     end
     solo_fc, solo_st = first((fc, sts[1]) for (fc, sts) in by_band if length(sts) == 1)
     ωr = 2π * solo_st.f_Hz
-    ηr_comp = structural_loss_total(solo_st, ωr; a=inp0.fuse.a, L=inp0.fuse.L, m=inp0.m_wall,
-                                    C=inp0.C_struc, ρ0=inp0.ρ_ext, c0=inp0.c_ext)
+    # A card value is η_r^struc of Eq. (80) alone; Eq. (81)'s radiation loss is still added (ISSUE-032, 2026-11-12). Until
+    # 2026-12-16 this passed the total of Eqs. (79)–(81), which matched only on a band whose mode radiates nothing; the
+    # band list of 2026-12-16 picked one that radiates, and the test failed by the radiation loss counted twice.
+    ηr_comp = PAIN.structural_loss_vacuo(solo_st.f_Hz; C=inp0.C_struc)
+    @test ηr_comp + PAIN.radiation_loss_factor(PAIN.structural_joint_acceptance(solo_st, ωr; a=inp0.fuse.a, L=inp0.fuse.L, c0=inp0.c_ext), ωr;
+                                               Abar=PAIN.cylinder_surface_area(inp0.fuse.a, inp0.fuse.L), m=inp0.m_wall, ρ0=inp0.ρ_ext, c0=inp0.c_ext) ==
+          structural_loss_total(solo_st, ωr; a=inp0.fuse.a, L=inp0.fuse.L, m=inp0.m_wall, C=inp0.C_struc, ρ0=inp0.ρ_ext, c0=inp0.c_ext,
+                                Abar=PAIN.cylinder_surface_area(inp0.fuse.a, inp0.fuse.L))
     inp_ηr_same = _rebuild(inp0; η_r_band=Dict(solo_fc => ηr_comp))
     @test tone_mean_square_pressure(inp_ηr_same, 1, ωH) == p2_0
     inp_ηr_diff = _rebuild(inp0; η_r_band=Dict(solo_fc => 0.5))
@@ -3396,7 +3403,7 @@ _run_if("Open items (phases 53, 56, 57)") do
                                                 Dict("type" => "limp_mass", "m_kg_m2" => 1.5, "eta" => 0.2)]),
                "mechanical" => Dict("N_points" => 9, "n_lines" => 2))
     t = PAIN.parse_aircraft_trim_json(obj; cabin_a=0.8, cabin_L=4.0, cabin_theta0_deg=50.0)
-    ref = PAIN.TrimStack(PAIN.TrimElement[PAIN.InsulationLayer(0.05, PAIN.pf105_table()), PAIN.LimpMass(1.5, 0.2)])
+    ref = PAIN.TrimStack(PAIN.TrimElement[PAIN.InsulationLayer(0.05, PAIN.default_insulation_table()), PAIN.LimpMass(1.5, 0.2)])
     @test PAIN.trim_tau_insulation(t.sidewall, 2π * 1000) ≈ PAIN.trim_tau_insulation(ref, 2π * 1000) rtol = 1e-12
     @test t.mech.N_points == 9 && t.mech.line_length ≈ 8.0
     @test t.mech.A_t ≈ 2 * 0.8 * (π - deg2rad(50.0)) * 4.0 rtol = 1e-12

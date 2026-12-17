@@ -73,6 +73,13 @@ pf105_table() = load_insulation_table(joinpath(_TRIM_DATA_DIR, "cr3813", "fig_a2
 1600 Hz is NASA's 0.01 m (`data/cr172428/appD_pf105_deck.csv`, Phase 100)."""
 pf105_deck_table() = load_insulation_table(joinpath(_TRIM_DATA_DIR, "cr172428", "appD_pf105_deck.csv"); name="PF-105 (App. D deck)")
 
+"""
+The insulation table a run takes when it names none: NASA's per-band PF-105 deck (`pf105_deck_table`), as printed.
+Author 2026-12-16: the defaults are the values the verified PAIN runs used; every case with a verdict that runs the lining
+(R172428_ETAT2, APPB_ETA_N_T2_BAND, APPB_ETA_RPP, FLIGHT10_REPRO) takes this table. Was CR-3813 Fig. A-2 (`pf105_table`).
+"""
+default_insulation_table() = pf105_deck_table()
+
 function _interp_logf(f::Float64, fs::Vector{Float64}, ys::AbstractVector{Float64})
     x = log10(f)
     xs = log10.(fs)
@@ -94,7 +101,7 @@ function insulation_properties(t::InsulationTable, f_Hz::Real; allow_extrapolati
     f > 0 || error("insulation_properties: f must be positive")
     out = f < first(t.f_Hz) || f > last(t.f_Hz)
     out && !allow_extrapolation &&
-        error("insulation table $(t.name) covers $(first(t.f_Hz))–$(last(t.f_Hz)) Hz (Fig. A-2); $(f) Hz is outside. " *
+        error("insulation table $(t.name) covers $(first(t.f_Hz))–$(last(t.f_Hz)) Hz; $(f) Hz is outside. " *
               "Pass allow_extrapolation=true to extend the end segment (X-EXTRAP).")
     λ = 10^_interp_logf(f, t.f_Hz, log10.(t.lambda_m))
     α_dB = 10^_interp_logf(f, t.f_Hz, log10.(t.alpha_dB_per_m))
@@ -235,7 +242,7 @@ The Phase III trim of App. E p. E-8. Curved wall: four 1.3 cm layers of 9.61 kg/
 in `VALIDATION_GUIDELINE.md` register f and is revisited in phase 31, `phase3_trim` being the test article only). Values CR-3813 does not give (V-ASSUMED, register f): which side the facing is on (`:cabin` default), the G-10 dilatational wavespeed, nine point connections plus two floor-edge lines.
 """
 function phase3_trim(; a::Real=0.508, L::Real=test_article_length(), theta0_deg::Real=56.6,
-                     material::InsulationTable=pf105_table(),
+                     material::InsulationTable=default_insulation_table(),
                      η_lining::Real=0.5, facing_side::Symbol=:cabin,
                      septum_mass::Real=6.58, layer_thickness::Real=0.013, n_layers::Int=4,
                      facing_mass::Real=0.095, G10_thickness::Real=0.00079, G10_wavespeed::Real=3200.0,

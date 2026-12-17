@@ -155,18 +155,30 @@ end
     @test obs["cm_mode"][] == 19.0                                                          # clamped to the 20 modes
 end
 
-# Phase 120 (2026-11-03): θ₀ "auto" in the GUI means the auto floor angle for the current radius (Phase 127: a field)
-@testset "auto floor angle in the GUI" begin
+# Phase 120 (2026-11-03) gave θ₀ "auto": the floor angle of the printed aircraft nearest in radius. Since 2026-12-16 that
+# angle is filled in when a project gives none, shown, and written: an input like any other, not a hidden fallback.
+@testset "floor angle filled in from the radius" begin
     obs = PAIN.make_gui_observables(; default_project=_HZ)
     base, vals = PAIN.gui_base(obs), PAIN.gui_values(obs)
-    @test vals["theta0_deg"] == "auto"
-    @test !haskey(get(PAIN.gui_build_project(base, vals), "cabin", Dict()), "theta0_deg")   # a = 0.508 m: 56.6°, the default
-    vals["a_m"] = "1.25"
-    @test PAIN.gui_build_project(base, vals)["cabin"]["theta0_deg"] == 62.6
-    vals["a_m"] = "1.6"
-    @test PAIN.gui_build_project(base, vals)["cabin"]["theta0_deg"] == 73.7
+    @test vals["theta0_deg"] == "56.6" && PAIN.gui_build_project(base, vals)["cabin"]["theta0_deg"] == 56.6
+    for (a, θ) in ((1.25, "62.6"), (1.6, "73.7"))
+        p = deepcopy(base); p["cabin"] = Dict{String,Any}("a_m" => a)
+        @test PAIN.gui_field_values(p)["theta0_deg"] == θ
+    end
     vals["theta0_deg"] = "50"
     @test PAIN.gui_build_project(base, vals)["cabin"]["theta0_deg"] == 50.0
-    vals["theta0_deg"] = "flat"
+    vals["theta0_deg"] = "auto"                                               # a number now
     @test_throws ErrorException PAIN.gui_build_project(base, vals)
+end
+
+# 2026-12-16 (author): the field state the window draws from, kept up to date as fields change
+@testset "field state follows the fields" begin
+    obs = PAIN.make_gui_observables(; default_project=_HZ)
+    st() = PAIN.JSON3.read(obs["input_state_json"][])
+    @test isempty(st().missing_labels) && startswith(String(st().fields.q_max.text), "5, 9, 13, 18, 22 (")
+    PAIN.gui_set_input!(obs, "rpm", "2000")                                   # BPF 100 Hz: q_max follows
+    @test startswith(String(st().fields.q_max.text), join((PAIN.axial_truncation(2π * H * 100.0, 1.83, 340.0) for H in 1:5), ", ") * " (")
+    PAIN.gui_set_input!(obs, "c_int_mps", "")
+    @test st().fields.c_int_mps.missing && "Cabin: Cabin sound speed" in st().missing_labels
+    @test !PAIN.run_pain_gui!(obs) && occursin("Cabin sound speed: a value is needed to run", obs["status"][])
 end

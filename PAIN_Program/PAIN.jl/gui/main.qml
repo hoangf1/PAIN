@@ -16,6 +16,7 @@ ApplicationWindow {
     readonly property color panel: "#ffffff"
     readonly property color accent: "#0b6e4f"
     readonly property color warn: "#8a4b08"
+    readonly property color bad: "#b3261e"      // an input a run needs that is empty or wrong (2026-12-16)
     readonly property color border: "#d5dbe3"
 
     // Phase 130 (2026-11-04): the window is drawn light, so the controls' palette is set light too. Without it the
@@ -561,6 +562,21 @@ ApplicationWindow {
                     property var groups: JSON.parse(pain.inputs_json).groups
                     property var values: JSON.parse(pain.input_values_json)
                     property int groupIndex: 0
+                    // 2026-12-16: per field mode (input / computed / nasa / unused), empty and wrong inputs, Run's wait list
+                    property var inputState: JSON.parse(pain.input_state_json)
+                    property var missingLabels: inputState.missing_labels
+                    function fieldState(key) {
+                        var s = inputState.fields[key]
+                        return s ? s : { mode: "input", text: "", missing: false, error: "" }
+                    }
+                    function missingIn(group) {
+                        var n = 0
+                        for (var i = 0; i < group.fields.length; i++) {
+                            var s = fieldState(group.fields[i].key)
+                            if (s.missing || s.error.length > 0) n++
+                        }
+                        return n
+                    }
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -625,11 +641,21 @@ ApplicationWindow {
                                 model: inputsFrame.groups
                                 currentIndex: inputsFrame.groupIndex
                                 delegate: ItemDelegate {
+                                    id: groupItem
+                                    property int nMissing: inputsFrame.missingIn(modelData)
                                     width: groupList.width
                                     height: 30
                                     highlighted: index === inputsFrame.groupIndex
-                                    text: modelData.name
+                                    text: modelData.name + (nMissing > 0 ? "  (" + nMissing + ")" : "")
                                     font.pixelSize: 12
+                                    contentItem: Text {
+                                        text: groupItem.text
+                                        font.pixelSize: 12
+                                        font.bold: groupItem.nMissing > 0
+                                        color: groupItem.highlighted ? "#ffffff" : groupItem.nMissing > 0 ? root.bad : root.ink
+                                        elide: Text.ElideRight
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
                                     onClicked: inputsFrame.groupIndex = index
                                 }
                             }
@@ -652,6 +678,9 @@ ApplicationWindow {
                                             id: fieldRow
                                             property var f: modelData
                                             property string val: inputsFrame.values[f.key] !== undefined ? inputsFrame.values[f.key] : f.value
+                                            property var st: inputsFrame.fieldState(f.key)
+                                            property bool typed: st.mode === "input"
+                                            property bool flagged: st.missing || st.error.length > 0
                                             Layout.fillWidth: true
                                             spacing: 1
 
@@ -666,7 +695,7 @@ ApplicationWindow {
                                                 }
                                                 Label {
                                                     // numbers compare as numbers ("0" is the default "0.0")
-                                                    visible: fieldRow.f.kind !== "elements" && fieldRow.f["default"].length > 0
+                                                    visible: fieldRow.typed && fieldRow.f.kind !== "elements" && fieldRow.f["default"].length > 0
                                                              && (isNaN(Number(fieldRow.val)) || isNaN(Number(fieldRow.f["default"]))
                                                                  ? fieldRow.val !== fieldRow.f["default"]
                                                                  : Number(fieldRow.val) !== Number(fieldRow.f["default"]))
@@ -680,24 +709,65 @@ ApplicationWindow {
                                                 Layout.fillWidth: true
                                                 sourceComponent: fieldRow.f.kind === "bool" ? boolEditor
                                                                : fieldRow.f.kind === "choice" ? choiceEditor
-                                                               : fieldRow.f.kind === "elements" ? elementsEditor
+                                                               : (fieldRow.f.kind === "elements" || fieldRow.f.kind === "table") ? elementsEditor
                                                                : textEditor
+                                            }
+
+                                            Text {
+                                                // a needed input that is empty or does not parse (red), else where the value comes from
+                                                Layout.fillWidth: true
+                                                visible: fieldRow.flagged
+                                                text: fieldRow.st.error.length > 0 ? fieldRow.st.error : "Needed to run: enter a value."
+                                                color: root.bad
+                                                font.pixelSize: 10
+                                                wrapMode: Text.WordWrap
+                                            }
+                                            Text {
+                                                Layout.fillWidth: true
+                                                visible: fieldRow.f.source.length > 0 || fieldRow.st.mode !== "input"
+                                                textFormat: Text.StyledText
+                                                text: (fieldRow.st.mode === "computed" ? "<b>Computed</b> from the other inputs. "
+                                                       : fieldRow.st.mode === "nasa" ? "<b>NASA's value</b>, fixed in the code. "
+                                                       : fieldRow.st.mode === "unused" ? "<b>Not used</b> with the choices above. " : "")
+                                                      + (fieldRow.f.source.length > 0 ? "Source: " + fieldRow.f.source + " " : "")
+                                                      + "<a href=\"" + fieldRow.f.link + "\">more</a>"
+                                                color: root.muted
+                                                linkColor: root.accent
+                                                font.pixelSize: 10
+                                                wrapMode: Text.WordWrap
+                                                onLinkActivated: function (link) { Qt.openUrlExternally(link) }
+                                                MouseArea {
+                                                    anchors.fill: parent
+                                                    acceptedButtons: Qt.NoButton
+                                                    cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                                }
                                             }
 
                                             Component {
                                                 id: textEditor
                                                 TextField {
-                                                    text: fieldRow.val
-                                                    placeholderText: fieldRow.f["default"].length ? "" : "(not given)"
+                                                    text: fieldRow.typed ? fieldRow.val : fieldRow.st.text
+                                                    readOnly: !fieldRow.typed
+                                                    onTextChanged: if (readOnly) cursorPosition = 0   // a long grey value shows its start
+                                                    color: fieldRow.typed ? root.ink : root.muted
+                                                    placeholderText: fieldRow.typed ? "needed to run" : ""
+                                                    background: Rectangle {
+                                                        implicitHeight: 28
+                                                        radius: 3
+                                                        color: fieldRow.typed ? "#ffffff" : "#eef1f5"
+                                                        border.color: fieldRow.flagged ? root.bad : root.border
+                                                        border.width: fieldRow.flagged ? 2 : 1
+                                                    }
                                                     selectByMouse: true
                                                     ToolTip.visible: hovered && fieldRow.f.tip.length > 0
                                                     ToolTip.text: fieldRow.f.tip
-                                                    onEditingFinished: Julia.set_gui_input_from_qml(fieldRow.f.key, text)
+                                                    onEditingFinished: if (fieldRow.typed) Julia.set_gui_input_from_qml(fieldRow.f.key, text)   // a grey field holds no value of its own
                                                 }
                                             }
                                             Component {
                                                 id: boolEditor
                                                 CheckBox {
+                                                    enabled: fieldRow.typed
                                                     checked: fieldRow.val === "true"
                                                     text: checked ? "on" : "off"
                                                     ToolTip.visible: hovered && fieldRow.f.tip.length > 0
@@ -708,6 +778,7 @@ ApplicationWindow {
                                             Component {
                                                 id: choiceEditor
                                                 ComboBox {
+                                                    enabled: fieldRow.typed
                                                     model: fieldRow.f.choices
                                                     currentIndex: Math.max(0, fieldRow.f.choices.indexOf(fieldRow.val))
                                                     ToolTip.visible: hovered && fieldRow.f.tip.length > 0
@@ -720,15 +791,21 @@ ApplicationWindow {
                                             Component {
                                                 id: elementsEditor
                                                 TextArea {
-                                                    text: fieldRow.val
-                                                    placeholderText: "(not given)"
+                                                    text: fieldRow.typed ? fieldRow.val : fieldRow.st.text
+                                                    readOnly: !fieldRow.typed
+                                                    color: fieldRow.typed ? root.ink : root.muted
+                                                    placeholderText: fieldRow.typed ? "needed to run" : ""
                                                     font.family: "Consolas"
                                                     font.pixelSize: 11
                                                     wrapMode: TextArea.NoWrap
-                                                    background: Rectangle { border.color: root.border; color: "#ffffff" }
+                                                    background: Rectangle {
+                                                        color: fieldRow.typed ? "#ffffff" : "#eef1f5"
+                                                        border.color: fieldRow.flagged ? root.bad : root.border
+                                                        border.width: fieldRow.flagged ? 2 : 1
+                                                    }
                                                     ToolTip.visible: hovered && fieldRow.f.tip.length > 0
                                                     ToolTip.text: fieldRow.f.tip
-                                                    onEditingFinished: Julia.set_gui_input_from_qml(fieldRow.f.key, text)
+                                                    onEditingFinished: if (fieldRow.typed) Julia.set_gui_input_from_qml(fieldRow.f.key, text)   // a grey field holds no value of its own
                                                 }
                                             }
                                         }
@@ -742,10 +819,22 @@ ApplicationWindow {
                             color: root.muted
                         }
 
+                        Text {
+                            // 2026-12-16: Run waits until every input it uses holds a value
+                            Layout.fillWidth: true
+                            visible: inputsFrame.missingLabels.length > 0
+                            text: "To fill in before Run: " + inputsFrame.missingLabels.slice(0, 4).join("; ")
+                                  + (inputsFrame.missingLabels.length > 4 ? "; and " + (inputsFrame.missingLabels.length - 4) + " more" : "")
+                            color: root.bad
+                            font.pixelSize: 11
+                            wrapMode: Text.WordWrap
+                        }
+
                         Button {
                             Layout.fillWidth: true
-                            text: pain.busy ? "Running..." : "Run"
-                            enabled: !pain.busy
+                            text: pain.busy ? "Running..."
+                                  : inputsFrame.missingLabels.length > 0 ? "Run (" + inputsFrame.missingLabels.length + " inputs to fill in)" : "Run"
+                            enabled: !pain.busy && inputsFrame.missingLabels.length === 0
                             highlighted: true
                             onClicked: Julia.run_pain_from_qml()
                         }

@@ -31,8 +31,8 @@ Manual card 2: `ρ0`,`c0` are the single-air entry points — when `ρ_ext`/`c_e
 equal `ρ0`,`c0` (bitwise-identical to the pre-38f-1 single-air path). Card 9: `L_c` (default = structure length
 `fuse.L`) and offset `d` (default 0). Card 36 rotation sense lives on `prop.rotation_direction`.
 
-Cards 3–6 (38f-2): `bands` = user 1/3-octave centres (≤ 26, standard, ascending); `nothing` = current fixed list
-`third_octave_centers()`. Cards 11–18: `η_r_band` / `η_n_band` = per-band overrides (Dict keyed by centre Hz, or a
+Cards 3–6 (38f-2): `bands` = user 1/3-octave centres (≤ 26, standard, ascending); `nothing` = `default_bands()`
+(NASA's insulation deck bands, 50 Hz … 5 kHz, since 2026-12-16). Cards 11–18: `η_r_band` / `η_n_band` = per-band overrides (Dict keyed by centre Hz, or a
 vector aligned with `bands`). Zero or absent → compute as before (η_r from Eqs. 79–81 then 82 if trim; η_n from
 trim Eq. 77 or scalar `η_n_bare`). Non-zero η_r replaces η_r of Eqs. 79–81 before trim; non-zero η_n replaces η_n.
 
@@ -650,8 +650,12 @@ function interior_spl(inp::PainInputs; bpf_Hz::Float64, n_harmonics::Int=10,
     end
     bands = resolve_bands(inp)
     band_p2 = Dict{Float64,Float64}(b => 0.0 for b in bands)
+    lo_all, hi_all = third_octave_band_edges(first(bands)).lo, third_octave_band_edges(last(bands)).hi
     for H in 1:nH
         f = H * bpf_Hz
+        # a tone outside every reported band is in no band level (2026-12-16; before, the nearest band took it, so with
+        # the list ending at 5 kHz a 6 kHz tone would have raised the 5 kHz band); it stays in the tone list
+        lo_all ≤ f ≤ hi_all || continue
         b = nearest_third_octave(f, bands)
         band_p2[b] += pref^2 * 10^(spl[H] / 10)
     end
@@ -698,12 +702,20 @@ end
 can use it; `noise_reduction.jl` reuses the same constant."""
 const C_OMEGA_THIRD_OCTAVE = 0.232
 
-"""Default production 1/3-octave centres: 63 Hz … 8 kHz (geometric, f₀ = 1000 Hz)."""
+"""1/3-octave centres 63 Hz … 8 kHz (geometric, f₀ = 1000 Hz): the reported band list before 2026-12-16, still the
+fixed list of the cases that compare those bands and of the per-band loss factors they build."""
 function third_octave_centers()
     f0 = 1000.0
     ks = -12:9
     return [f0 * 2.0^(k / 3) for k in ks]
 end
+
+"""
+Default reported 1/3-octave centres: the 21 bands of NASA's insulation deck, 50 Hz … 5 kHz (CR-172428 App. D,
+cards 22–33; geometric, f₀ = 1000 Hz). Author 2026-12-16: the band list follows the deck, so every default band lies
+inside the default insulation table (`default_insulation_table`).
+"""
+default_bands() = [1000.0 * 2.0^(k / 3) for k in -13:7]
 
 """Master list of standard geometric 1/3-octave centres used to validate card 3–6 inputs."""
 function standard_third_octave_centers(; k_min::Int=-20, k_max::Int=16)
@@ -750,8 +762,8 @@ function validate_band_set(bands::AbstractVector{<:Real})
     return out
 end
 
-"""Active band list for an inputs object (`nothing` → production default)."""
-resolve_bands(inp::PainInputs) = inp.bands === nothing ? third_octave_centers() : inp.bands
+"""Active band list for an inputs object (`nothing` → `default_bands()`, 50 Hz … 5 kHz since 2026-12-16)."""
+resolve_bands(inp::PainInputs) = inp.bands === nothing ? default_bands() : inp.bands
 
 """
 Band centre among `bands` whose 1/3-octave edges contain `f_Hz`, or `nothing` if none.

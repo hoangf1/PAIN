@@ -76,9 +76,12 @@ end
     @test !PAIN._looks_like_trim_stack("bare") && !PAIN._looks_like_trim_stack(Dict("value" => "bare"))
     @test !PAIN._looks_like_trim_stack(nothing)
     tbl, tag, rows = PAIN._resolve_insulation_table(nothing)
-    @test tag == "nasa_default" && length(tbl.f_Hz) == 6 && isempty(rows)
+    @test tag == "nasa_default" && tbl.f_Hz == PAIN.pf105_deck_table().f_Hz && length(tbl.f_Hz) == 21 && isempty(rows)   # NASA's deck since 2026-12-16
     t2, tag2, rows2 = PAIN._resolve_insulation_table(Dict("path" => "fig_a2_pf105.csv", "tag" => "measured"))
-    @test tag2 == "measured" && rows2[1].name == "insulation_table" && t2.f_Hz == tbl.f_Hz
+    @test tag2 == "measured" && rows2[1].name == "insulation_table" && t2.f_Hz == PAIN.pf105_table().f_Hz
+    t3, tag3, rows3 = PAIN._resolve_insulation_table(Dict("name" => "x", "rows" => [[100, 1.0, 2.0, 3.0, 900], [200, 0.5, 4.0, 5.0, 800]]))
+    @test (t3.f_Hz, t3.W_rayl, tag3, t3.name) == ([100.0, 200.0], [900.0, 800.0], "assumed", "x") && rows3[1].name == "insulation_table"
+    @test_throws ErrorException PAIN._resolve_insulation_table(Dict("rows" => [[200, 1, 1, 1, 1], [100, 1, 1, 1, 1]]))
     @test_throws ErrorException PAIN._resolve_insulation_table(Dict("path" => "no_such.csv"))
     @test PAIN._parse_trim_element(Dict("type" => "insulation", "thickness_m" => 0.02), tbl).thickness == 0.02
     lm = PAIN._parse_trim_element(Dict("type" => "septum", "m_kg_m2" => 1.5), tbl)

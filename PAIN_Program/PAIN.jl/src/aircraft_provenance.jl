@@ -746,7 +746,7 @@ function _dict_get(obj, key::Symbol, default=nothing)
 end
 
 function _resolve_insulation_table(raw; default_table=nothing)
-    raw === nothing && return something(default_table, pf105_table()), "nasa_default", NamedTuple[]
+    raw === nothing && return something(default_table, default_insulation_table()), "nasa_default", NamedTuple[]
     rows = NamedTuple[]
     tag = "assumed"
     path = nothing
@@ -755,6 +755,20 @@ function _resolve_insulation_table(raw; default_table=nothing)
     if raw isa AbstractString
         path = String(raw)
     else
+        rws = _dict_get(raw, :rows, nothing)
+        if rws !== nothing   # the table itself, one band per row: f, λ, α, φ, |W| (the window writes it so, 2026-12-16)
+            n = _dict_get(raw, :name, nothing)
+            d = _dict_get(raw, :density, _dict_get(raw, :density_kg_m3, density))
+            t = _dict_get(raw, :tag, nothing)
+            tg = t === nothing ? tag : lowercase(String(t))
+            r = [Float64.(collect(x)) for x in rws]
+            all(x -> length(x) == 5, r) || error("aircraft JSON trim: insulation_table rows need five numbers (f, λ, α, φ, |W|)")
+            length(r) ≥ 2 && issorted(first.(r); lt=<=) || error("aircraft JSON trim: insulation_table rows need at least two increasing frequencies")
+            nm = n === nothing ? name : String(n)
+            tbl = InsulationTable(nm, float(d), getindex.(r, 1), getindex.(r, 2), getindex.(r, 3), getindex.(r, 4),
+                                  getindex.(r, 5), "rows in the project")
+            return tbl, tg, NamedTuple[_input_row("insulation_table", "$(nm): $(length(r)) bands in the project", tg)]
+        end
         path = _dict_get(raw, :path, nothing)
         path === nothing && (path = _dict_get(raw, :file, nothing))
         n = _dict_get(raw, :name, nothing)
@@ -765,7 +779,7 @@ function _resolve_insulation_table(raw; default_table=nothing)
         t = _dict_get(raw, :tag, nothing)
         t !== nothing && (tag = lowercase(String(t)))
     end
-    path === nothing && error("aircraft JSON trim: insulation_table needs path or file")
+    path === nothing && error("aircraft JSON trim: insulation_table needs path, file or rows")
     # Absolute, else relative to data/cr3813, else relative to cwd
     candidates = String[path]
     if !isabspath(path)

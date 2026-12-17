@@ -231,7 +231,9 @@ end
 function _run_trim_passivity()
     r = run_pain_pipeline(; source=:e11, n_harmonics=1, bpf_Hz=200.0, blocking=R2)
     inp = r.inputs
-    fs = third_octave_centers(); fs = fs[100 .≤ fs .≤ 6300]
+    # every band inside the default insulation table's range (2026-12-16: NASA's deck, 50 Hz–5 kHz; Fig. A-2's 100–6300 Hz before)
+    tab = default_insulation_table()
+    fs = third_octave_centers(); fs = fs[first(tab.f_Hz) .≤ fs .≤ last(tab.f_Hz)]
     table = ValidationTableRow[]; τs = Float64[]; ξs = Float64[]; n_bad = 0
     for f in fs
         ω = 2π * f

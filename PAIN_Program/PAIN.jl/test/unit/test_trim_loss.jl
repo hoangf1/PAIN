@@ -48,7 +48,7 @@ end
     @test PAIN.trim_admittance(empty, ω, Inf) == 0                              # rigid backing, no trim
     @test PAIN.trim_conductance(empty, ω, m) ≈ real(1.225 * 340 / Z1)
     p3 = PAIN.phase3_trim()
-    for f in (100.0, 250.0, 1000.0, 4000.0, 6300.0)
+    for f in (50.0, 100.0, 250.0, 1000.0, 4000.0, 5000.0)                       # the default table's range (NASA's deck)
         @test PAIN.trim_conductance(p3.sidewall, 2π * f, p3.m_wall) ≥ 0      # passive wall absorbs
         @test PAIN.trim_conductance(p3.ends, 2π * f, Inf) ≥ 0
     end

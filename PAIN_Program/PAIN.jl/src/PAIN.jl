@@ -156,11 +156,11 @@ export
     g_resonance, expected_g_closed, expected_g_pi, expected_g_quad,
     tone_Q_H, modes_in_tone_band, band_average_loss_factors,
     tone_expected_value, tone_eq13_sample, resolve_crossover_Hz,
-    tone_mean_square_pressure_pair, third_octave_centers, nearest_third_octave,
+    tone_mean_square_pressure_pair, third_octave_centers, default_bands, nearest_third_octave,
     standard_third_octave_centers, validate_band_set, resolve_bands, containing_third_octave,
     third_octave_band_edges, snap_third_octave_center, loss_factor_override,
     structural_η_r_prime, acoustic_N, resolve_η_n_band,
-    InsulationTable, load_insulation_table, pf105_table, pf105_deck_table, insulation_properties,
+    InsulationTable, load_insulation_table, pf105_table, pf105_deck_table, default_insulation_table, insulation_properties,
     TrimElement, InsulationLayer, LimpMass, TrimStack, element_matrix, stack_matrix, stack_extrapolated,
     trim_tau_insulation, trim_Cw, trim_admittance, trim_conductance, trim_tau,
     MechanicalPath, coupling_loss_factor_21, trim_tau_mechanical, phase3_trim,
@@ -204,6 +204,31 @@ export
     run_printed_outputs_gui!,
     run_cabin_modes_from_qml, set_cabin_mode_from_qml, set_cabin_q_from_qml,
     cabin_modes_step_frame_from_qml, set_cabin_struct_from_qml
+
+"""
+    wall_mass_used(m_wall, trim_used, fuse, appd_overrides, solver) -> (; m, from_phase3, fallback)
+
+The wall mass per area [kg/m²] of Eqs. (81)–(82) a run uses: `m_wall` when given (not NaN); else, with the Phase III trim,
+that trim's smeared test-article wall; else, with the project's own structure inputs (Phase 130, 2026-11-04), smeared from
+them (skin + stringers + frames, or the card mass; a partial card set is skipped here and errors only on the App. D path);
+else the CR-3813 test article's (`nasa_default_m_wall`, `fallback = true`). Shared by the pipeline and the program
+window, which shows this value (2026-12-16).
+"""
+function wall_mass_used(m_wall::Real, trim_used::Symbol, fuse::FuselageGeometry, appd_overrides::AbstractDict, solver::Symbol)
+    m = float(m_wall)
+    from_phase3 = false
+    if isnan(m) && trim_used === :phase3
+        m = phase3_trim(; a=fuse.a, L=fuse.L, theta0_deg=fuse.theta0_deg).m_wall
+        from_phase3 = true
+    end
+    n_cards = count(sp -> haskey(appd_overrides, Symbol(sp.name)), APPD_DECK_SPECS)
+    if isnan(m) && !isempty(appd_overrides) && (solver === :appd || n_cards in (0, length(APPD_DECK_SPECS)))
+        m = _appd_shell_props(build_appd_geometry(fuse, appd_overrides)).ms
+    end
+    fallback = isnan(m)
+    fallback && (m = nasa_default_m_wall())
+    return (; m, from_phase3, fallback)
+end
 
 """
     run_pain_pipeline(; source=:aircraft | :e11 | :synthetic, trim=:auto,
@@ -397,29 +422,19 @@ function _run_pain_pipeline(;
     ΔA = (π * a / grid_divisor(spec))^2  # User Manual grid spacing scale (πa/18)² for the 10° grid
     trim_used = trim === :auto ? (src === :e11 ? :phase3 : :bare) : trim
     sidewall = end_stack = mech_used = nothing
-    m_wall_eff = m_wall
-    m_wall_from_phase3 = false
     if sidewall_trim_stack !== nothing || end_trim_stack !== nothing
         sidewall, end_stack, mech_used = sidewall_trim_stack, end_trim_stack, mech
         trim_used = :custom
     elseif trim_used === :phase3
         p3 = phase3_trim(; a=a, L=L, theta0_deg=theta0_deg)
         sidewall, end_stack, mech_used = p3.sidewall, p3.ends, p3.mech
-        if isnan(m_wall_eff)
-            m_wall_eff = p3.m_wall
-            m_wall_from_phase3 = true
-        end
     elseif trim_used === :custom
         error("trim=:custom requires sidewall_trim_stack / end_trim_stack")
     end
-    # Phase 130 (2026-11-04): with the project's own structure inputs and no wall mass, the wall mass is smeared from those
-    # inputs (skin + stringers + frames, or the card mass), not from the CR-3813 test article's MRP_* constants.
-    # A partial card set errors only on the App. D path (build_appd_geometry); elsewhere it is skipped here as before.
-    n_cards = count(sp -> haskey(appd_overrides, Symbol(sp.name)), APPD_DECK_SPECS)
-    if isnan(m_wall_eff) && !isempty(appd_overrides) && (appd_g !== nothing || n_cards in (0, length(APPD_DECK_SPECS)))
-        m_wall_eff = _appd_shell_props(something(appd_g, build_appd_geometry(fuse, appd_overrides))).ms
-    end
-    m_wall_was_fallback = isnan(m_wall_eff)  # PainInputs will fill from MRP_*
+    wm = wall_mass_used(m_wall, trim_used, fuse, appd_overrides, solver)   # the window shows the same (2026-12-16)
+    m_wall_eff = wm.m
+    m_wall_from_phase3 = wm.from_phase3
+    m_wall_was_fallback = wm.fallback
     inp = PainInputs(fuse, prop, structural, acoustic,
                      bl.amplitudes, bl.phases, bl.pts, ΔA;
                      sidewall=sidewall, endplates=end_stack, mech=mech_used, m_wall=m_wall_eff,

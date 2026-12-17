@@ -75,9 +75,8 @@ function gui_input_specs()
         # request: neither is a choice a user makes for an aircraft run)
         _F("n_harmonics", "Run", "Harmonics", "", :int, ["run", "n_harmonics"], "5",
            "How many tones to compute: the blade-passing frequency and its multiples."),
-        # Propeller. The first four have no code default: blank is "not given" (a project can be saved without them),
-        # and a run needs them (`gui_run_args`). Until 2026-12-14 they showed the removed generic twin turboprop's
-        # values as defaults.
+        # Propeller. The first four have no code default: blank is "not given" (a project can be saved without them).
+        # Since 2026-12-16 every field a run uses must hold a value before Run (`gui_input_state`).
         _F("num_blades", "Propeller", "Blades B", "", :int, ["propeller", "num_blades"], "", "Number of blades on the propeller."; optional=true),
         _F("rpm", "Propeller", "Shaft speed", "rpm", :float, ["propeller", "rpm"], "", "Propeller turns per minute."; optional=true),
         _F("tip_radius_m", "Propeller", "Tip radius", "m", :float, ["propeller", "tip_radius_m"], "", "Distance from the spin axis to the blade tip (half the diameter)."; optional=true),
@@ -97,16 +96,16 @@ function gui_input_specs()
         # Flight condition
         _F("forward_speed_mps", "Flight", "Flight speed", "m/s", :float, ["operating_point", "forward_speed_mps"], "20.0",
            "Aircraft speed through the air."),
-        _F("op_rho", "Flight", "Air density at the propeller", "kg/m³", :float, ["operating_point", "rho_kg_m3"], "1.225",
-           "Density of the outside air at altitude."),
-        _F("op_c0", "Flight", "Sound speed at the propeller", "m/s", :float, ["operating_point", "c0_mps"], "340.0",
-           "Speed of sound in the outside air at altitude."),
+        _F("op_rho", "Flight", "Outside air density", "kg/m³", :float, ["operating_point", "rho_kg_m3"], "1.225",
+           "Density of the outside air at altitude, at the propeller and on the outside of the fuselage wall."),
+        _F("op_c0", "Flight", "Outside sound speed", "m/s", :float, ["operating_point", "c0_mps"], "340.0",
+           "Speed of sound in the outside air at altitude, at the propeller and on the outside of the fuselage wall."),
         _F("mu_Pa_s", "Flight", "Air viscosity", "Pa·s", :float, ["operating_point", "mu_Pa_s"], _gstr(AIR_MU_PA_S),
            "Viscosity of the outside air, for the blade sections' Reynolds number."),
         _F("anopp_table8_calibrate", "Flight", "Scale to ANOPP Table 8 peaks", "", :bool, ["anopp_table8_calibrate"], "true",
            "Scale the outside field to NASA's measured peaks for its test propeller (right for that propeller only)."),
         _F("anopp_table8_csv", "Flight", "Table 8 file", "", :text, ["anopp_table8_csv"], "",
-           "File of peak levels to scale to (blank = NASA's Table 8)."; optional=true),
+           "File of the peak levels to scale to."; optional=true),
         # Placement
         _F("r_p_m", "Placement", "Hub distance from axis r_p", "m", :float, ["cabin", "r_p_m"], _gstr(nd.r_p_m),
            "Distance from the fuselage centreline to the propeller's spin axis."),
@@ -119,32 +118,30 @@ function gui_input_specs()
         # Cabin
         _F("L_m", "Cabin", "Structure length L", "m", :float, ["cabin", "L_m"], _gstr(test_article_length()), "Length of the fuselage barrel modelled as a cylinder."),
         _F("a_m", "Cabin", "Radius a", "m", :float, ["cabin", "a_m"], _gstr(nd.a_m), "Fuselage radius."),
-        _F("theta0_deg", "Cabin", "Floor angle θ0", "deg", :text, ["cabin", "theta0_deg"], "auto",
-           "Angle from the bottom centreline to where the floor meets the wall (larger = higher floor)."),
+        _F("theta0_deg", "Cabin", "Floor angle θ0", "deg", :float, ["cabin", "theta0_deg"], "",
+           "Angle from the bottom centreline to where the floor meets the wall (larger = higher floor)."; optional=true),
         _F("L_c_m", "Cabin", "Cavity length L_c", "m", :float, ["cabin", "L_c_m"], "",
-           "Length of the cabin's air space (blank = L)."; optional=true),
+           "Length of the cabin's air space (the structure length again if they are the same)."; optional=true),
         _F("d_m", "Cabin", "Cavity offset d", "m", :float, ["cabin", "d_m"], _gstr(nd.d_m),
            "How far after the start of the cabin air space the structure starts."),
-        _F("rho_kg_m3", "Cabin", "Air density ρ0", "kg/m³", :float, ["cabin", "rho_kg_m3"], _gstr(nd.rho_kg_m3),
-           "Air density outside and inside unless set below."),
-        _F("c0_mps", "Cabin", "Sound speed c0", "m/s", :float, ["cabin", "c0_mps"], _gstr(nd.c0_mps),
-           "Speed of sound outside and inside unless set below."),
-        _F("rho_ext_kg_m3", "Cabin", "Outside density", "kg/m³", :float, ["cabin", "rho_ext_kg_m3"], "", "Density of the air outside (blank = ρ0)."; optional=true),
-        _F("c_ext_mps", "Cabin", "Outside sound speed", "m/s", :float, ["cabin", "c_ext_mps"], "", "Speed of sound outside (blank = c0)."; optional=true),
-        _F("rho_int_kg_m3", "Cabin", "Cabin density", "kg/m³", :float, ["cabin", "rho_int_kg_m3"], "", "Density of the cabin air (blank = ρ0)."; optional=true),
-        _F("c_int_mps", "Cabin", "Cabin sound speed", "m/s", :float, ["cabin", "c_int_mps"], "", "Speed of sound in the cabin (blank = c0)."; optional=true),
+        # 2026-12-16 (author): the outside air is the Flight tab's; the cabin air is its own input. The single-air ρ0, c0
+        # and the outside-air fields of this tab are gone; `gui_build_project` writes all of them from these four.
+        _F("rho_int_kg_m3", "Cabin", "Cabin air density", "kg/m³", :float, ["cabin", "rho_int_kg_m3"], "",
+           "Density of the air inside the cabin."; optional=true),
+        _F("c_int_mps", "Cabin", "Cabin sound speed", "m/s", :float, ["cabin", "c_int_mps"], "",
+           "Speed of sound in the air inside the cabin."; optional=true),
         _F("NY", "Cabin", "CYL2D grid NY", "", :int, ["cabin", "NY"], string(nd.NY), "Fineness of the cross-section grid for the cabin's acoustic modes (0 = NASA's rule)."),
         _F("q_max", "Cabin", "Axial cabin modes q_max", "", :int, ["cabin", "q_max"], "",
-           "Most half-waves along the cabin for its acoustic modes (blank = automatic)."; optional=true),
+           "Most half-waves along the cabin for its acoustic modes, one value per tone."; optional=true),
         # Structure
-        _F("cabin_blocks", "Structure", "Modes and broadband from", "", :choice, ["cabin", "cabin_blocks"], "auto",
-           "Where the wall modes and broadband come from: auto or parametric = computed from this tab, surrogate = NASA's test article only.";
-           choices=["auto", "parametric", "surrogate"]),
-        _F("structural_solver", "Structure", "Structural modes", "", :choice, ["cabin", "structural_solver"], "auto",
-           "Overrides the wall-mode source alone: appd = computed, table_d1 = NASA's test-article table, ritz = a Ritz estimate.";
-           choices=["auto", "appd", "table_d1", "ritz"]),
+        _F("cabin_blocks", "Structure", "Modes and broadband from", "", :choice, ["cabin", "cabin_blocks"], "",
+           "Where the wall modes and broadband come from: parametric = computed from this tab, surrogate = NASA's test article only.";
+           choices=["parametric", "surrogate"]),
+        _F("structural_solver", "Structure", "Structural modes", "", :choice, ["cabin", "structural_solver"], "",
+           "Where the wall modes come from: appd = computed from this tab, table_d1 = NASA's test-article table, ritz = a Ritz estimate.";
+           choices=["appd", "table_d1", "ritz"]),
         _F("m_wall_kg_m2", "Structure", "Wall mass per area", "kg/m²", :float, ["cabin", "m_wall_kg_m2"], "",
-           "Mass of one square metre of wall with its stiffeners (blank = worked out below)."; optional=true),
+           "Mass of one square metre of wall with its stiffeners."; optional=true),
     ]
     for s in APPD_INPUT_SPECS
         lab, unit = _APPD_LABELS[s.name]
@@ -161,16 +158,16 @@ function gui_input_specs()
            "How fast sound dies away in the cabin with no lining (loss factor)."),
         _F("C_struc", "Damping and trim", "Structural damping C (Eq. 80)", "", :float, ["cabin", "C_struc"], _gstr(nd.C_struc),
            "How fast the wall's vibration dies away; its loss factor is C over the mode frequency."),
-        _F("trim", "Damping and trim", "Trim", "", :choice, ["cabin", "trim"], "auto",
+        _F("trim", "Damping and trim", "Trim", "", :choice, ["cabin", "trim"], "",
            "The sidewall lining: bare, NASA's Phase III treatment, or the layers listed below.";
-           choices=["auto", "bare", "phase3", "stack"]),
-        _F("trim_insulation_table", "Damping and trim", "Stack: insulation table", "", :text, ["cabin", "trim_stack", "insulation_table"], "",
-           "File of the insulation blanket's properties (blank = PF-105 fibreglass)."; optional=true),
+           choices=["bare", "phase3", "stack"]),
+        _F("trim_insulation_table", "Damping and trim", "Stack: insulation per band", "", :table, ["cabin", "trim_stack", "insulation_table"], "",
+           "The insulation's measured properties, one 1/3-octave band per line: f [Hz], wavelength [m], attenuation [dB/m], phase of W [deg], |W| [rayl]."; optional=true),
         _F("trim_sidewall", "Damping and trim", "Stack: sidewall elements", "", :elements, ["cabin", "trim_stack", "sidewall", "elements"],
            "insulation 0.0508\nlimp_mass 0.095 0.05",
            "Lining layers from the skin inward, one per line: insulation thickness or limp-mass sheet."),
         _F("trim_endplates", "Damping and trim", "Stack: end plate elements", "", :elements, ["cabin", "trim_stack", "endplates", "elements"], "",
-           "Lining layers on the cabin's end walls (blank = 13 mm of insulation)."; optional=true),
+           "Lining layers on the cabin's end walls, one per line: insulation thickness or limp-mass sheet."; optional=true),
         _F("trim_mech", "Damping and trim", "Stack: mechanical path", "", :bool, ["cabin", "trim_stack", "mechanical"], "false",
            "Also carry sound from the frames into the trim panel through its mounts."),
         _F("mech_m_t", "Damping and trim", "Mechanical: trim mass", "kg/m²", :float, ["cabin", "trim_stack", "mechanical", "m_t"], "0.1", "Mass of one square metre of the trim panel."),
@@ -182,13 +179,17 @@ function gui_input_specs()
            "Number of mounting lines along the cabin."),
         # Bands (Phase 130: the broadband inputs are not GUI fields; GUI runs are tones only, see GUI_BROADBAND_SETTINGS)
         _F("allow_extrapolation", "Bands", "Extrapolate the insulation table", "", :bool, ["cabin", "allow_extrapolation"], "false",
-           "Continue the insulation's properties below 100 Hz, where NASA did not measure them."),
+           "Continue the insulation's properties outside the bands its table covers (50 Hz to 5 kHz for NASA's deck)."),
         _F("bands_Hz", "Bands", "Band centres", "Hz", :list, ["bands_Hz"], "",
-           "Centres of the 1/3-octave bands to report (blank = 63 Hz to 8 kHz)."; optional=true),
+           "Centres of the 1/3-octave bands to report."; optional=true),
+        _F("eta_r_measured", "Bands", "Measured η_r per band", "", :bool, ["__gui", "eta_r_measured"], "false",
+           "Use measured wall loss factors per band instead of the program's."),
         _F("eta_r_band", "Bands", "η_r per band", "", :bandmap, ["eta_r_band"], "",
-           "Measured wall loss factor per band, if any (blank = worked out)."; optional=true),
+           "Measured wall loss factor per band, as \"band: value\" pairs."; optional=true),
+        _F("eta_n_measured", "Bands", "Measured η_n per band", "", :bool, ["__gui", "eta_n_measured"], "false",
+           "Use measured cabin loss factors per band instead of the program's."),
         _F("eta_n_band", "Bands", "η_n per band", "", :bandmap, ["eta_n_band"], "",
-           "Measured cabin loss factor per band, if any (blank = worked out)."; optional=true),
+           "Measured cabin loss factor per band, as \"band: value\" pairs."; optional=true),
     ])
     base = PainSettings()
     for s in PAIN_SETTING_SPECS
@@ -291,6 +292,7 @@ function _value_text(spec, v)
         return join(("$(k): $(_gstr(v[k]))" for k in ks), ", ")
     end
     spec.kind === :elements && return _elements_text(v)
+    spec.kind === :table && return _insulation_rows_text(v)
     spec.kind === :bool && return string(v == true || v == "true")
     v isa AbstractDict && return string(get(v, "path", get(v, "file", "")))   # insulation table given as an object
     return _gstr(v)
@@ -338,7 +340,7 @@ function _parse_field(spec, txt::AbstractString)
     s = strip(txt)
     lab = spec.label
     if isempty(s)
-        (spec.optional || spec.kind in (:list, :bandmap, :text, :elements)) && return nothing
+        (spec.optional || spec.kind in (:list, :bandmap, :text, :elements, :table)) && return nothing
         error("$lab: a value is needed")
     end
     k = spec.kind
@@ -362,6 +364,8 @@ function _parse_field(spec, txt::AbstractString)
         return xs
     elseif k === :elements
         return _parse_elements(s, lab)
+    elseif k === :table
+        return _parse_insulation_rows(s, lab)
     elseif k === :bandmap   # "1000: 0.02, 1250: 0.03" (band → value) or a list, one value per band centre
         occursin(':', s) || return _parse_field((; spec..., kind=:list), s)
         d = Dict{String,Any}()
@@ -405,15 +409,104 @@ function gui_field_values(project::AbstractDict)
             vals[spec.key] = _value_text(spec, _effective_get(project, spec))
         end
     end
+    _gui_prefill!(vals, project)
     return vals
+end
+
+_blank(vals, k) = isempty(strip(get(vals, k, "")))
+
+"""
+Fill the fields a project leaves out with the value the code used for them before 2026-12-16, when a blank meant "fall
+back" (author 2026-12-16: "show what those exact values are and should be prefilled rather than blank"). Each is then an
+input in its own right and is written to the project: the cavity length is the structure length, the cabin air the
+project's single air (ρ0, c0), the outside air the propeller's, the floor angle the printed aircraft nearest in radius,
+the section areas t/c at every station, the end plates 13 mm of insulation, the insulation table NASA's deck, and the
+mode source, structural solver and trim what "auto" resolved to for an aircraft run.
+"""
+function _gui_prefill!(vals::AbstractDict, project::AbstractDict)
+    _blank(vals, "L_c_m") && (vals["L_c_m"] = get(vals, "L_m", ""))
+    for (k, single, nasa) in (("rho_int_kg_m3", "rho_kg_m3", NASA_DEFAULTS.rho_kg_m3), ("c_int_mps", "c0_mps", NASA_DEFAULTS.c0_mps))
+        _blank(vals, k) || continue
+        v = _effective_get(project, (; key=single, path=["cabin", single]))
+        vals[k] = _gstr(v === nothing ? nasa : _untag(v))
+    end
+    # the outside air: the propeller's, else the project's outside air for the wall, else its single air (what the wall
+    # took before 2026-12-16); the propeller and the wall share one outside air since then (`gui_air_note` says so)
+    for (k, ext, single) in (("op_rho", "rho_ext_kg_m3", "rho_kg_m3"), ("op_c0", "c_ext_mps", "c0_mps"))
+        sp = only(filter(s -> s.key == k, gui_input_specs()))
+        _path_get(project, sp.path) === nothing || continue
+        v = _effective_get(project, (; key=ext, path=["cabin", ext]))
+        v === nothing && (v = _effective_get(project, (; key=single, path=["cabin", single])))
+        v === nothing || (vals[k] = _gstr(_untag(v)))
+    end
+    if _blank(vals, "theta0_deg") || lowercase(strip(vals["theta0_deg"])) == "auto"
+        a = tryparse(Float64, strip(get(vals, "a_m", "")))
+        vals["theta0_deg"] = a === nothing ? "" : _gstr(auto_floor_angle(a).theta0_deg)
+    end
+    # "auto" in a project file (the pipeline still reads it) is resolved as an aircraft run resolves it
+    _auto(k) = _blank(vals, k) || lowercase(strip(vals[k])) == "auto"
+    _auto("cabin_blocks") && (vals["cabin_blocks"] = "parametric")
+    _auto("structural_solver") && (vals["structural_solver"] = vals["cabin_blocks"] == "surrogate" ? "table_d1" : "appd")
+    _auto("trim") && (vals["trim"] = "bare")
+    _blank(vals, "trim_endplates") && (vals["trim_endplates"] = "insulation 0.013")
+    _blank(vals, "trim_insulation_table") && (vals["trim_insulation_table"] = _insulation_rows_text(default_insulation_table()))
+    vals["eta_r_measured"] = string(!_blank(vals, "eta_r_band"))
+    vals["eta_n_measured"] = string(!_blank(vals, "eta_n_band"))
+    return vals
+end
+
+# ---- the insulation table as text: one band per line, f λ α φ |W| (the columns of PAIN cards 22–33) ------------------
+
+const _INSULATION_COLUMNS = "f [Hz], wavelength [m], attenuation [dB/m], phase of W [deg], |W| [rayl]"
+
+_insulation_rows_text(t::InsulationTable) =
+    join((join(_gstr.((t.f_Hz[i], t.lambda_m[i], t.alpha_dB_per_m[i], t.phi_deg[i], t.W_rayl[i])), "  ") for i in eachindex(t.f_Hz)), "\n")
+
+function _insulation_rows_text(v)
+    v === nothing && return ""
+    if v isa AbstractDict && (haskey(v, "rows") || haskey(v, :rows))
+        rows = haskey(v, "rows") ? v["rows"] : v[:rows]
+        return join((join(_gstr.(Float64.(r)), "  ") for r in rows), "\n")
+    end
+    t = try
+        first(_resolve_insulation_table(v))          # a file named in the project: its rows
+    catch e
+        return "# " * sprint(showerror, e)           # shown on the field, which is then red until rows are given
+    end
+    return _insulation_rows_text(t)
+end
+
+function _parse_insulation_rows(txt::AbstractString, label)
+    rows = Vector{Float64}[]
+    for (i, ln) in enumerate(split(txt, '\n'))
+        if startswith(strip(ln), "#")
+            length(split(txt, '\n'; keepempty=false)) == 1 && error("$label: $(lstrip(strip(ln), ['#', ' ']))")
+            continue
+        end
+        p = split(strip(ln), r"[,\s;]+"; keepempty=false)
+        isempty(p) && continue
+        length(p) == 5 || error("$label, line $i: five numbers are needed ($_INSULATION_COLUMNS)")
+        r = map(p) do t
+            x = tryparse(Float64, t)
+            x === nothing && error("$label, line $i: \"$t\" is not a number")
+            x
+        end
+        all(>(0), r[[1, 2, 3, 5]]) || error("$label, line $i: frequency, wavelength, attenuation and |W| must be positive")
+        isempty(rows) || r[1] > rows[end][1] || error("$label, line $i: the frequencies must increase")
+        push!(rows, r)
+    end
+    length(rows) ≥ 2 || error("$label: at least two bands are needed")
+    return rows
 end
 
 """
     gui_build_project(base, values) -> Dict
 
 The project to run: `base` (the loaded project) with every changed field written. Unchanged fields keep the loaded
-value and tag; a value equal to the code default is not added; blank optional fields are removed. θ0 "auto" resolves to
-the auto floor angle of the radius. Trim "stack" writes `cabin.trim_stack` from the stack fields.
+value and tag; a value equal to the code default is not added; blank optional fields are removed. Trim "stack" writes
+`cabin.trim_stack` from the stack fields. Since 2026-12-16 the air is written whole: the Flight tab's outside air is also
+the wall's outside air (`cabin.rho_ext_kg_m3`, `c_ext_mps`), and the cabin air is also the single air `cabin.rho_kg_m3`,
+`c0_mps` (which the cabin modes take). A measured η per band is written only while its switch is on.
 """
 function gui_build_project(base::AbstractDict, values::AbstractDict)
     proj = deepcopy(base)
@@ -428,19 +521,13 @@ function gui_build_project(base::AbstractDict, values::AbstractDict)
         end
     end
     isempty(errs) || error("Input errors:\n" * join(errs, "\n"))
-    # θ0: "auto" → the auto floor angle for the radius in use
-    th = parsed["theta0_deg"]
-    if th === nothing || lowercase(th) == "auto"
-        parsed["theta0_deg"] = auto_floor_angle(parsed["a_m"]).theta0_deg
-    else
-        x = tryparse(Float64, th)
-        x === nothing && error("Input errors:\nFloor angle θ0: \"$th\" is not a number or auto")
-        parsed["theta0_deg"] = x
-    end
-    code_default = Dict{String,Any}("theta0_deg" => NASA_DEFAULTS.theta0_deg)
+    parsed["eta_r_measured"] == true || (parsed["eta_r_band"] = nothing)   # switch off: the program's η
+    parsed["eta_n_measured"] == true || (parsed["eta_n_band"] = nothing)
+    code_default = Dict{String,Any}()
     for spec in specs
         length(spec.path) >= 3 && spec.path[2] == "trim_stack" && continue
         spec.key == "trim" && continue
+        spec.path[1] == "__gui" && continue          # window-only switches
         new = parsed[spec.key]
         old = _untag(_effective_get(base, spec))
         _same(new, old) && continue
@@ -462,6 +549,13 @@ function gui_build_project(base::AbstractDict, values::AbstractDict)
         old === nothing && _same(new, dflt) && continue
         _path_set!(proj, spec.path, new)
     end
+    # The air (2026-12-16): one outside air, one cabin air
+    for (k, dst) in (("op_rho", "rho_ext_kg_m3"), ("op_c0", "c_ext_mps"), ("rho_int_kg_m3", "rho_kg_m3"), ("c_int_mps", "c0_mps"))
+        v = parsed[k]
+        v === nothing && continue
+        cab = get!(proj, "cabin", Dict{String,Any}())
+        _same(_untag(get(cab, dst, nothing)), v) || (cab[dst] = v)
+    end
     # Trim
     trim = parsed["trim"]
     old_stack = _path_get(base, ["cabin", "trim_stack"])
@@ -469,7 +563,17 @@ function gui_build_project(base::AbstractDict, values::AbstractDict)
     if trim == "stack"
         stack = Dict{String,Any}()
         old_stack isa AbstractDict && haskey(old_stack, "tag") && (stack["tag"] = old_stack["tag"])
-        parsed["trim_insulation_table"] === nothing || (stack["insulation_table"] = parsed["trim_insulation_table"])
+        rows = parsed["trim_insulation_table"]
+        if rows !== nothing
+            deck = default_insulation_table()
+            same = length(rows) == length(deck.f_Hz) &&
+                   all(rows[i] == [deck.f_Hz[i], deck.lambda_m[i], deck.alpha_dB_per_m[i], deck.phi_deg[i], deck.W_rayl[i]] for i in eachindex(rows))
+            old_tab = old_stack isa AbstractDict ? get(old_stack, "insulation_table", nothing) : nothing
+            oget(k, d) = old_tab isa AbstractDict ? get(old_tab, k, d) : d
+            stack["insulation_table"] = Dict{String,Any}(
+                "name" => same ? deck.name : String(oget("name", "user table")),
+                "density_kg_m3" => same ? deck.density : float(oget("density_kg_m3", oget("density", deck.density))), "rows" => rows)
+        end
         sw = parsed["trim_sidewall"]
         (sw === nothing || isempty(sw)) && error("Input errors:\nStack: sidewall elements: at least one element is needed")
         stack["sidewall"] = Dict{String,Any}("elements" => sw)
@@ -505,17 +609,193 @@ function gui_unread_keys(project::AbstractDict)
             !(k == "propeller.airfoil_polar_files" && isempty(_path_get(project, ["propeller", "airfoil_polar_files"])))]
 end
 
+# ---- where each input comes from, and its row on the website (2026-12-16) ---------------------------------------------
+
+"""Website user guide, with one anchor per input (`in-<key>`, `gui_input_anchor`); built by `site/build_site.jl`."""
+const GUI_GUIDE_URL = "https://hoangf1.github.io/PAIN/user-guide.html"
+
+"""Anchor of an input's row on the website's user guide: `in-` and the key, lower case, other characters as `-`."""
+gui_input_anchor(key::AbstractString) = "in-" * strip(replace(lowercase(key), r"[^a-z0-9]+" => "-"), '-')
+
+"""
+The *Source of the default* column of `docs/INPUTS_AND_SETTINGS.md`, keyed by field key: the one place the sources are
+written, so the window's source line and the documents cannot drift (a field without a row gets ""). Read each time
+(not cached: a cache would be filled when the window's start-up state is precompiled, with the document as it was then).
+"""
+function gui_input_sources()
+    out = Dict{String,String}()
+    path = normpath(joinpath(@__DIR__, "..", "..", "docs", "INPUTS_AND_SETTINGS.md"))
+    byrow = Dict{String,String}()
+    if isfile(path)
+        for l in eachline(path)
+            startswith(l, "| ") || continue
+            cells = strip.(split(replace(l, "\\|" => "\u0001"), '|'))
+            length(cells) ≥ 8 || continue
+            byrow[cells[2] * "|" * cells[3]] = replace(String(cells[7]), "\u0001" => "|", r"`" => "")
+        end
+    end
+    for s in gui_input_specs()
+        out[s.key] = get(byrow, s.group * "|" * s.label, "")
+    end
+    return out
+end
+
 """Spec + value JSON the QML builds its tabs from: {"groups": [{"name", "fields": [...]}]}."""
 function gui_inputs_json(values::AbstractDict)
     groups = Dict{String,Vector{Any}}()
     order = String[]
+    src = gui_input_sources()
     for s in gui_input_specs()
         haskey(groups, s.group) || (push!(order, s.group); groups[s.group] = Any[])
         push!(groups[s.group], Dict("key" => s.key, "label" => s.label, "unit" => s.unit, "kind" => String(s.kind),
                                     "choices" => s.choices, "tip" => s.tip, "value" => get(values, s.key, s.default),
-                                    "default" => s.default))
+                                    "default" => s.default, "source" => get(src, s.key, ""),
+                                    "link" => GUI_GUIDE_URL * "#" * gui_input_anchor(s.key)))
     end
     return JSON3.write(Dict("groups" => [Dict("name" => g, "fields" => groups[g]) for g in order]))
+end
+
+# ---- what each field shows (2026-12-16) --------------------------------------------------------------------------------
+#
+# Author 2026-12-16: every value a run uses is shown; a value computed from other inputs, or a NASA value fixed in the code,
+# is greyed out and cannot be typed over; an input a run needs and that is empty or wrong is red, and Run waits for it.
+#
+# Modes: "input" (white, typed), "computed" (grey: from other inputs), "nasa" (grey: NASA's value in the code), "unused"
+# (grey: not used with the other choices). A computed or NASA field that a loaded project gives is an input (white); emptied,
+# it is computed again.
+
+const _GUI_DECK_KEYS = Tuple(sp.name for sp in APPD_DECK_SPECS)
+const _TABLE8_DEFAULT = "data/cr3813/anopp_table8_spl_dB.csv"
+
+_num(vals, k) = tryparse(Float64, strip(get(vals, k, "")))
+
+"""
+Axial truncation of the cabin modes per tone, ⌈2ω_H L_c/(π c_int)⌉ (`axial_truncation`), as the Eq. (8) tone sum
+computes it (`tone_mean_square_pressure`); the high-frequency and band paths take the band's upper edge instead.
+"""
+function _gui_q_max_text(vals)
+    B, n, Lc, ci = _num(vals, "num_blades"), _num(vals, "rpm"), _num(vals, "L_c_m"), _num(vals, "c_int_mps")
+    nH = _num(vals, "n_harmonics")
+    any(x -> x === nothing || !isfinite(x) || x <= 0, (B, n, Lc, ci, nH)) &&
+        return "(needs blades, shaft speed, harmonics, cavity length and cabin sound speed)"
+    (isinteger(nH) && nH <= 200) || return "(needs a whole number of harmonics, at most 200)"
+    bpf = B * n / 60
+    return join((string(axial_truncation(2π * H * bpf, Lc, ci)) for H in 1:Int(nH)), ", ") * " (Eq. 8 tone sum, H = 1…$(Int(nH)))"
+end
+
+"""Section area / chord² per station when the project gives none: t/c at every station (`_station_area_over_chord2`)."""
+function _gui_area_text(vals)
+    n = length(split(strip(get(vals, "radii_m", "")), r"[,\s;]+"; keepempty=false))
+    tc = _num(vals, "thickness_over_chord")
+    (n == 0 || tc === nothing) && return "(needs the station radii and thickness / chord)"
+    return join(fill(_gstr(tc), n), ", ")
+end
+
+"""The wall mass the run uses (`wall_mass_used`, the pipeline's own rule), from the other fields."""
+function _gui_wall_mass_text(base, vals)
+    try
+        proj = gui_build_project(base, merge(vals, Dict("m_wall_kg_m2" => "")))
+        L, a, θ0 = _num(vals, "L_m"), _num(vals, "a_m"), _num(vals, "theta0_deg")
+        any(isnothing, (L, a, θ0)) && return "(needs the structure length, radius and floor angle)"
+        ov = Dict{Symbol,Float64}()
+        for sp in (APPD_INPUT_SPECS..., APPD_DECK_SPECS...)
+            spec = (; key=sp.name, path=["cabin", sp.name])
+            v = _effective_get(proj, spec)
+            v === nothing || (ov[Symbol(sp.name)] = float(_untag(v)))
+        end
+        tr = get(vals, "trim", "bare")
+        trim_used = tr == "phase3" ? :phase3 : tr == "stack" ? :custom : :bare
+        wm = wall_mass_used(NaN, trim_used, FuselageGeometry(L, a, θ0), ov, Symbol(get(vals, "structural_solver", "appd")))
+        return _gstr(round(wm.m; sigdigits=5))
+    catch e
+        return "(fix the inputs above first)"
+    end
+end
+
+"""
+    gui_input_state(base, values) -> Dict
+
+Per field: `mode`, the `text` a grey field shows, `missing` (a needed input is empty) and `error` (its text does not
+parse), plus `missing_labels`, the inputs Run waits for. `base` is the loaded project (for the computed wall mass).
+"""
+function gui_input_state(base::AbstractDict, values::AbstractDict)
+    vals = Dict{String,String}(String(k) => String(v) for (k, v) in values)
+    stack = get(vals, "trim", "") == "stack"
+    mech = stack && get(vals, "trim_mech", "false") == "true"
+    cal = get(vals, "anopp_table8_calibrate", "true") == "true"
+    decks_given = any(k -> !_blank(vals, k), _GUI_DECK_KEYS)
+    fields = Dict{String,Any}()
+    missing = String[]
+    for s in gui_input_specs()
+        k = s.key
+        blank = _blank(vals, k)
+        mode, text = "input", ""
+        if (startswith(k, "trim_") && !stack)
+            mode, text = "unused", "used only when Trim is stack"
+        elseif startswith(k, "mech_") && !mech
+            mode, text = "unused", "used only with the mechanical path on (Trim stack)"
+        elseif k == "anopp_table8_csv" && !cal
+            mode, text = "unused", "used only when scaling to Table 8"
+        elseif k in _GUI_DECK_KEYS && !decks_given
+            mode, text = "unused", "NASA's card form, not used: the structure is given by the inputs above (a project file may give all eight instead)"
+        elseif k in ("eta_r_band", "eta_n_band") && get(vals, k == "eta_r_band" ? "eta_r_measured" : "eta_n_measured", "false") != "true"
+            mode, text = "computed", k == "eta_r_band" ? "computed by the program: Eqs. (79)–(82)" : "computed by the program: Eq. (77)"
+        elseif blank && k == "area_over_chord2"
+            mode, text = "computed", _gui_area_text(vals)
+        elseif blank && k == "q_max"
+            mode, text = "computed", _gui_q_max_text(vals)
+        elseif blank && k == "m_wall_kg_m2"
+            mode, text = "computed", _gui_wall_mass_text(base, vals)
+        elseif blank && k == "bands_Hz"
+            mode, text = "nasa", join((_gstr(round(Int, nominal_band_centre(f))) for f in default_bands()), ", ")
+        elseif blank && k == "anopp_table8_csv"
+            mode, text = "nasa", _TABLE8_DEFAULT
+        end
+        err = ""
+        if mode == "input" && !blank
+            try
+                _parse_field(s, vals[k])
+            catch e
+                err = sprint(showerror, e)
+            end
+        end
+        miss = mode == "input" && blank
+        (miss || !isempty(err)) && push!(missing, s.group * ": " * s.label)
+        fields[k] = Dict("mode" => mode, "text" => text, "missing" => miss, "error" => err)
+    end
+    return Dict("fields" => fields, "missing_labels" => missing)
+end
+
+gui_input_state_json(base::AbstractDict, values::AbstractDict) = JSON3.write(gui_input_state(base, values))
+
+"""
+A note when the window's one outside air is not what the project gave each side: the wall's outside air differs from the
+propeller's (the window uses the propeller's for both), or the project gives no propeller air and the window takes its
+outside or single air for the propeller too (the propeller took sea-level air before 2026-12-16).
+"""
+function gui_air_note(project::AbstractDict)
+    notes = String[]
+    for (op, ext, single, what, sea) in (("rho_kg_m3", "rho_ext_kg_m3", "rho_kg_m3", "density", NASA_DEFAULTS.rho_kg_m3),
+                                         ("c0_mps", "c_ext_mps", "c0_mps", "sound speed", NASA_DEFAULTS.c0_mps))
+        a = _path_get(project, ["operating_point", op])
+        b = _effective_get(project, (; key=ext, path=["cabin", ext]))
+        if a !== nothing
+            if b === nothing   # the wall took the single air before 2026-12-16
+                s = _effective_get(project, (; key=single, path=["cabin", single]))
+                s0 = s === nothing ? sea : _untag(s)
+                _same(float(_untag(a)), float(s0)) ||
+                    push!(notes, "the wall takes the propeller's outside air $what ($(_gstr(_untag(a)))), not the project's single air ($(_gstr(s0))) as before")
+                continue
+            end
+            _same(_untag(a), _untag(b)) && continue
+            push!(notes, "the outside air $what of the wall ($(_gstr(_untag(b)))) differs from the propeller's ($(_gstr(_untag(a)))); the window uses the propeller's for both")
+        else
+            b === nothing && (b = _effective_get(project, (; key=single, path=["cabin", single])))
+            (b === nothing || _same(float(_untag(b)), float(sea))) && continue
+            push!(notes, "the project gives no propeller air; the window takes its outside air $what $(_gstr(_untag(b))) for the propeller as well (it took $(_gstr(sea)) before)")
+        end
+    end
+    return join(notes, "; ")
 end
 
 """BPF readout from the Propeller fields (B·rpm/60), or "" when they do not parse."""
@@ -526,17 +806,14 @@ function gui_bpf_text(values::AbstractDict)
     return "BPF = $(round(B * n / 60; digits=2)) Hz"
 end
 
-"""Fields with no code default that a run needs (a project may be saved without them)."""
-const GUI_RUN_NEEDS = ("num_blades", "rpm", "tip_radius_m", "hub_radius_m")
-
 """
     gui_run_args(base, values) -> (; project, path, kwargs)
 
 Build the project, write it to a temporary file (removed by the caller) and return the `run_pain_pipeline` keywords.
 """
 function gui_run_args(base::AbstractDict, values::AbstractDict)
-    proj = gui_build_project(base, values)
-    need = [s.label for s in gui_input_specs() if s.key in GUI_RUN_NEEDS && _path_get(proj, s.path) === nothing]
+    proj = gui_build_project(base, values)                    # names any field whose text does not parse
+    need = gui_input_state(base, values)["missing_labels"]   # every input a run uses holds a value (2026-12-16)
     isempty(need) || error("Input errors:\n" * join(("$(l): a value is needed to run" for l in need), "\n"))
     st = get!(proj, "settings", Dict{String,Any}())
     st["broadband"] = false                         # Phase 130: GUI runs are tones only (GUI_BROADBAND_SETTINGS)

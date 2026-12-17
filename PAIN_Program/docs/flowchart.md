@@ -12,6 +12,7 @@ Colour key in diagrams: green = check exists and passes as stated; orange = plan
 
 ## Status
 
+- **2026-12-16 (defaults and window inputs):** the insulation table a run takes when it names none is NASA's per-band PF-105 deck (`default_insulation_table()`, CR-172428 App. D; was CR-3813 Fig. A-2), in `phase3_trim` and a project stack alike, and the reported bands default to the deck's 21, 50 Hz–5 kHz (`default_bands()`; were 63 Hz–8 kHz). The wall mass rule is one function the pipeline and the window share (`wall_mass_used`). The window fills in, shows and writes every value a run uses (the outside air is the Flight tab's for the propeller and the wall alike), greys out computed and NASA values, and waits for empty inputs. The flow is unchanged; the trim and bands boxes take the new defaults.
 - **2026-11-15 (Phase 155 closed):** run 10 field H1–H5 and the upsweep side (field mirrored about the propeller line, CR-172428 App. A item 5) in the CR-172428 flight case; flow unchanged.
 - **2026-11-14 (turboprop scan):** Phases 155–156 planned; flow unchanged.
 - **2026-12-14:** §1: the polar boxes are Stage 0 (the XFOIL box says its tables are made ahead of time); Stage 1 names the methods with their packages, BEMT (CCBlade.jl) and F1A (AcousticAnalogies.jl); §3 labels the same way.

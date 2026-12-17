@@ -126,6 +126,8 @@ function make_gui_observables(; default_project::AbstractString=gui_default_proj
         "project_base_json" => Observable(JSON3.write(base)),
         "input_values_json" => Observable(JSON3.write(vals)),
         "inputs_json" => Observable(gui_inputs_json(vals)),
+        # 2026-12-16: what each field shows (input / computed / NASA / not used), which are empty or wrong, Run's wait list
+        "input_state_json" => Observable(gui_input_state_json(base, vals)),
         "bpf_text" => Observable(gui_bpf_text(vals)),
         "project_note" => Observable(_gui_project_note(default_project, base)),
         "status" => Observable("Ready. Set the inputs and press Run."),
@@ -206,6 +208,8 @@ function _gui_project_note(path::AbstractString, proj::AbstractDict)
     note = "Project: " * (normpath(path) == gui_default_project_path() ? "built-in default ($(basename(path)))" : path)
     unread = gui_unread_keys(proj)
     isempty(unread) || (note *= ". Keys in the file that the code does not read: " * join(unread, ", "))
+    air = gui_air_note(proj)
+    isempty(air) || (note *= ". Note: " * air)
     return note
 end
 
@@ -218,6 +222,7 @@ function gui_set_input!(obs::AbstractDict, key::AbstractString, text::AbstractSt
     any(s -> s.key == key, gui_input_specs()) || error("unknown GUI input \"$key\"")
     vals[String(key)] = String(text)
     obs["input_values_json"][] = JSON3.write(vals)
+    obs["input_state_json"][] = gui_input_state_json(gui_base(obs), vals)
     obs["bpf_text"][] = gui_bpf_text(vals)
     return nothing
 end
@@ -231,6 +236,7 @@ function gui_open_project!(obs::AbstractDict, path::AbstractString)
     obs["project_base_json"][] = JSON3.write(base)
     obs["input_values_json"][] = JSON3.write(vals)
     obs["inputs_json"][] = gui_inputs_json(vals)
+    obs["input_state_json"][] = gui_input_state_json(base, vals)
     obs["bpf_text"][] = gui_bpf_text(vals)
     obs["project_path"][] = p
     obs["project_note"][] = _gui_project_note(p, base)
@@ -251,6 +257,7 @@ function gui_save_project!(obs::AbstractDict, path::AbstractString)
     proj = gui_build_project(gui_base(obs), gui_values(obs))
     open(io -> JSON3.pretty(io, JSON3.write(proj)), p, "w")
     obs["project_base_json"][] = JSON3.write(proj)
+    obs["input_state_json"][] = gui_input_state_json(proj, gui_values(obs))
     obs["project_path"][] = p
     obs["project_note"][] = _gui_project_note(p, proj)
     return nothing

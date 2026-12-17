@@ -683,7 +683,7 @@ Outputs: matrix determinants, passivity, quadrature residuals in Pkg.test; no re
 **Why it is here:** Only NASA-calculated loss curve available for the acoustic-loss path.
 **A pass means:** Within ±25 % of NASA's calculated η̄.
 **Not covered:** E-13 has no calculated curve; not tuned when criterion fails.
-**Recorded outcome:** 7/18 bands, not met (trim_loss_e13_e14_e15.md). Isolation case TRIM_CLOSED (41b); isolation passes: remaining miss attributed to model fidelity (method), not code. **No verdict since 2026-11-12 (ISSUE-037, input rule):** the side the facing sits on and the end-plate backing are not printed, and the loss factor moves with them by up to 8.5 % and 43 %; the outcome 7/18 is kept on record.
+**Recorded outcome:** 7/18 bands, not met (trim_loss_e13_e14_e15.md). Isolation case TRIM_CLOSED (41b); isolation passes: remaining miss attributed to model fidelity (method), not code. **No verdict since 2026-11-12 (ISSUE-037, input rule):** the side the facing sits on and the end-plate backing are not printed, and the loss factor moves with them by up to 8.5 % and 43 %; the outcome 7/18 is kept on record. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 7/18 → 6/18 within ±25 %, max |err| 128.9 → 124.3 %, median 39.3 → 43.9 % (as Phase 118c found on the deck); no verdict, before or after.
 **Explanation:** Code-on-code (against NASA calculated curve): Eq. (78) band-average loss with App. A trim conductance ξ vs digitized NASA calculated Fig. E-14. Axes: band Hz (log) vs loss factor (log). Recorded 7/18 within ±25 % — often not met; not tuned.
 Inputs: `e14_acoustic_loss_calculated.csv`; `phase3_trim(; η_lining=0.5)`; a = 0.508 m, L = 1.83 m, θ0 = 56.6°; c0 = 340 m/s, ρ0 = 1.225.
 Equations: Eq. (78) via `acoustic_loss_average`; trim conductance via `trim_conductance`.
@@ -701,7 +701,7 @@ Outputs: η̄ [-] per band; verdict ±25 % vs NASA η_T = 0.5 curve.
 **Why it is here:** Measured total structural loss vs frequency (with trim).
 **A pass means:** — (V-EXP info; no pass mark, as 16b)
 **Not covered:** No frozen pass criterion; quantity is η_r′ (with trim), not bare η_r.
-**Recorded outcome:** first run 2026-10-22; 4/8 within tol_frac (info); e15_structural_loss.md (no_verdict). Isolation case TRIM_CLOSED (41b); isolation passes: remaining miss attributed to model fidelity (method), not code.
+**Recorded outcome:** first run 2026-10-22; 4/8 within tol_frac (info); e15_structural_loss.md (no_verdict). Isolation case TRIM_CLOSED (41b); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 4/8 unchanged, median |err| 57.5 → 58.5 %; no verdict, before or after.
 **Explanation:** Experiment comparison (info only): Fig. E-15 plots measured and predicted total structural loss with trim-loss curves at 0.5 and 1.0 and an upper-limit line at 0.15 — that is η_r′ of Eq. (82), not bare η_r. Uses Phase III trim η_T = 1.0 and η_r_cap = 0.15 (E-18/E-21 setting, p. E-30). Verdict always `:no_verdict`.
 Inputs: `e15_structural_loss_targets.csv`; `phase3_trim` with η_lining = 1.0; η_r_cap = 0.15; L = 1.83 m, a = 0.508 m, θ0 = 56.6°.
 Equations: Eq. (82) η_r′ in `trim_loss.jl` / structural-loss helpers.
@@ -799,7 +799,7 @@ Outputs: NR per band [dB].
 **Why it is here:** It is the evidence behind attributing T2's high-frequency gap to the method.
 **A pass means:** |Δ| ≤ 3 dB of NASA in ≥ 75 % of the bands 1250–2500 Hz.
 **Not covered:** NASA's 1983 high-frequency routine is not printed.
-**Recorded outcome:** **not_met**, 1/4 (2026-10-23): code − NASA +7.7, +2.1, −6.5, −5.6 dB; NASA − measured +32.5, +33.5, +43.5, +37.0 dB. Phase 93 default form (2026-10-29): not met, 1/4.
+**Recorded outcome:** **not_met**, 1/4 (2026-10-23): code − NASA +7.7, +2.1, −6.5, −5.6 dB; NASA − measured +32.5, +33.5, +43.5, +37.0 dB. Phase 93 default form (2026-10-29): not met, 1/4. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 1/4 unchanged, median |err| 6.7 → 6.8 dB; no verdict, before or after.
 **Explanation:** Code-on-code. `hf_pressure_ratio`, E-21 inputs.
 Inputs: E-22 data; E-21 inputs.
 Equations: Eqs. (19)–(23).
@@ -871,7 +871,7 @@ Outputs: 3 tonal levels [dB] next to NASA's; verdict vs ±3 dB at each rpm.
 **Why it is here:** Held out of any calibration (23e); first runnable NR check (38a).
 **A pass means:** |NR−NASA|≤3 dB at ≥75% of counted bands and NR inside E-22 95% at ≥75% (criterion dated 2026-10-21).
 **Not covered:** 80–160 Hz excluded (end-plate V-ASSUMED); counts below crossover only.
-**Recorded outcome:** first run 2026-10-21; V-CODE / V-EXP counts below crossover not met (`e21_e22_noise_reduction.md`); held out of calibration (23e). Isolation case NR_BAND_HAND (41c); isolation passes: remaining miss attributed to model fidelity (method), not code. **Phase 44f knock-on (2026-10-23, Eq. (52) floor-term sign of NASA's corrected program, CR-172428 App. A item 2):** V-CODE 0/4, V-EXP 1/4, E-21 range 3/4 (E-21/E-22 are pre-correction runs). Phase 93 default form (2026-10-29): not met, 5/35.
+**Recorded outcome:** first run 2026-10-21; V-CODE / V-EXP counts below crossover not met (`e21_e22_noise_reduction.md`); held out of calibration (23e). Isolation case NR_BAND_HAND (41c); isolation passes: remaining miss attributed to model fidelity (method), not code. **Phase 44f knock-on (2026-10-23, Eq. (52) floor-term sign of NASA's corrected program, CR-172428 App. A item 2):** V-CODE 0/4, V-EXP 1/4, E-21 range 3/4 (E-21/E-22 are pre-correction runs). Phase 93 default form (2026-10-29): not met, 5/35. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 5/35 unchanged, max |err| 60.2 → 60.1 dB, median 17.7 → 17.5 dB; no verdict, before or after.
 **Explanation:** Experiment comparison: noise reduction NR = 10 log10(⟨p_e²⟩/⟨p_i²⟩) from Eqs. (17)–(18) with Phase III trim η_T = 1.0 and η_r_cap = 0.15 (p. E-30). Compared with NASA E-21 prediction and E-22 95 % limits. Axes: band Hz vs NR [dB].
 Inputs: `noise_reduction_test_article_inputs(; η_lining=1.0)`; η_r_cap = 0.15; CSVs `e21_noise_reduction_range.csv`, `e22_noise_reduction_ci.csv`; L = 1.83 m.
 Equations: Eqs. (17)–(18) via `noise_reduction_band` / `noise_reduction_spectrum`.
@@ -889,7 +889,7 @@ Outputs: NR(band) [dB]; verdict on NASA and E-22 fraction rules.
 **Why it is here:** Phase 118a took T1 off the map because its off-line field is GEXT's assumption; App. B is the one printed field for this article and condition (Phase 118b).
 **A pass means:** T1's gate unchanged (2026-10-20): each of H1–H3 within ±4 dB of the E-16 measured mean (gate A), or inside the envelope and within ±4 dB of NASA's E-16 prediction (gate B).
 **Not covered:** Not held out in full: CR-172428's 4000 rpm measurements are E-16's means, and R172428_EXP has set App. B's field against them with CR-172428's cabin. Gate B compares with NASA's E-16 prediction, whose own field is not printed.
-**Recorded outcome:** **met** 3/3 (first run 2026-11-02): H1–H3 = 88.51, 75.32, 65.36 dB against 90.0, 80.0, 65.0 dB; H1 and H3 by gate A (−1.49, +0.36 dB); H2 by gate B only (−4.68 dB from the measured mean, −0.18 dB from NASA's 75.5 dB). On E-11 + GEXT (T1, no verdict) H3 is 77.0 dB.
+**Recorded outcome:** **met** 3/3 (first run 2026-11-02): H1–H3 = 88.51, 75.32, 65.36 dB against 90.0, 80.0, 65.0 dB; H1 and H3 by gate A (−1.49, +0.36 dB); H2 by gate B only (−4.68 dB from the measured mean, −0.18 dB from NASA's 75.5 dB). On E-11 + GEXT (T1, no verdict) H3 is 77.0 dB. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 4/6 unchanged, max |err| 9.5 → 9.6 dB, median 2.1 → 2.0 dB; no verdict, before or after.
 **Explanation:** `_run_t1_appb` in `cases_t1_appb.jl`: `t1_appb_inputs(inp)` swaps amplitudes, phases, points and ΔA for App. B's (`r172428_appb_field(4000)`, both quarters as printed, no blocking applied); everything else is T1's.
 Inputs: `data/cr172428/appB_4000rpm_H1–H3.csv`; `t1_interior_targets.csv`; T1's cabin and trim.
 Equations: Eq. (8), (42).

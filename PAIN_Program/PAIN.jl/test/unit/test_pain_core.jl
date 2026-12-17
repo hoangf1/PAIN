@@ -75,6 +75,11 @@ end
     s = PAIN.interior_spl(inp; bpf_Hz=200.0, n_harmonics=2, broadband=false)
     @test s.harmonic_SPL_eq8_dB[1] ≈ 10log10(p1 / 4e-10 + 1e-30) atol = 1e-9
     @test occursin("tonal-only", s.notes)
+    # 2026-12-16: a tone above the top reported band (5 kHz, edge ≈ 5.62 kHz) is in no band level; it stays in the tone list
+    inp_bare = run_pain_pipeline(; source=:e11, n_harmonics=2, bpf_Hz=200.0, blocking=R2, trim=:bare).inputs   # no lining: no table range
+    s6 = PAIN.interior_spl(inp_bare; bpf_Hz=3000.0, n_harmonics=2, broadband=false)   # H2 = 6 kHz
+    @test s6.harmonic_SPL_dB[2] > 0 && maximum(keys(s6.third_octave_SPL_dB)) < 5100
+    @test sum(4e-10 * 10^(v / 10) for v in values(s6.third_octave_SPL_dB)) ≈ 4e-10 * 10^(s6.harmonic_SPL_dB[1] / 10) rtol = 1e-9
     @test_throws ErrorException PAIN.interior_spl(inp; bpf_Hz=200.0, broadband_model=:bad)
     sb = PAIN.interior_spl(inp; bpf_Hz=200.0, n_harmonics=2, broadband_model=:eq19)
     @test haskey(sb.third_octave_SPL_dB, 2000.0 * 2^(1 / 3) |> PAIN.snap_third_octave_center)
