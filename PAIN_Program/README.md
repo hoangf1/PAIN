@@ -226,7 +226,7 @@ The [flowcharts](docs/flowchart.md) show the total program overview (diagram 1),
 
 **Status after phase 44 (2026-10-23) / 43–31:** Phase 44 `R172428_*` cases on the Validation map (criteria fixed 2026-10-23). Prior: Phase 43; Phase 41 isolation; Phase 40 `ISO_*`; `E18_TONES` / `CR3813_FIGE15_WALL_LOSS_VS_MEAS` / `CR3813_APPD_SOLVER_VS_TABLED1`; **29b/29c** guard + provenance; **Phase 30** `:parametric`; **Phase 31** 31e `:not_met`.
 
-Source-block data: Report 996 in `data/report996/`; Pereira in `data/pereira/`; CR-3813 test-article CSVs and pages in `data/cr3813/` (see `data/README.md`); TP-1964 bare-cylinder NR in `data/tp1964/`; BBN phase Figs. 18–20 in `data/NASA_CR-159124/`. Scripts live under `PAIN.jl/scripts/{run,checks,digitize,setup,smoke}/` (`scripts/README.md`). Details in the [plan](docs/IMPLEMENTATION_PLAN.md).
+Source-block data: Report 996 in `data/report996/`; Pereira in `data/pereira/`; CR-3813 test-article CSVs and pages in `data/cr3813/` (see `data/README.md`); TP-1964 bare-cylinder NR in `data/tp1964/`; BBN phase Figs. 18–20 in `data/cr159124/`. Scripts live under `PAIN.jl/scripts/{run,checks,digitize,setup,smoke}/` (`scripts/README.md`). Details in the [plan](docs/IMPLEMENTATION_PLAN.md).
 
 The cabin path checked against NASA data is: digitized Fig. E-11 -> GEXT -> blocking R2 -> hybrid Table D-1 MRP + CYL2D -> PAIN core.
 T1 and T2 are recorded results of the untuned CR-3813 chain (T2 keeps one stale fitted parameter, `bb_j2_scale`), not independent validation; which test proves what, and which parameters were fitted,

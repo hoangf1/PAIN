@@ -310,8 +310,8 @@ the blade shape, the fuselage structure, the altitude, the power flown and the s
 measured cabin level is shown for context only and there is no verdict.</p><div class="tiles"><div class="tile"><div class="k">Predicted propeller tones, baseline</div><div class="v">94.5 dB(A)</div></div><div class="tile"><div class="k">Spread when one assumed input changes</div><div class="v">91.6–100.3 dB(A)</div></div><div class="tile"><div class="k">Measured in the cabin, cruise average</div><div class="v">77.7 / 77.8 dB(A)</div><div class="s">all sources together, one seat</div></div><div class="tile"><div class="k">Blade passing frequency</div><div class="v">98.4 Hz</div></div></div><p>The prediction is well above the measurement. A diagnostic run traces the excess to the first tone
 (98.4 Hz): the outside level is close to what was measured on a similar aircraft, but the assumed
 lining resonates at that tone, so the wall cuts too little there. The page below shows the run, the study table
-and the diagnostic.</p><p>To run it again: in PowerShell, from <code>PAIN_Program\example_cases\atr72_500</code>,
-<code>julia --project=../../PAIN.jl run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
+and the diagnostic.</p><p>To run it again: in PowerShell, from <code>PAIN_Program\PAIN.jl\examples\atr72_500</code>,
+<code>julia --project=../.. run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
 writes <code>results.json</code> and the page.</p><p><a class="button" href="examples/atr72_500.html">Open the full ATR 72-500 example: inputs, sources, outputs and the diagnostic</a></p>
 </section>
 

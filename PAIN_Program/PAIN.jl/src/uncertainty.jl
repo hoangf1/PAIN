@@ -542,10 +542,10 @@ end
 Median over qualifying BBN H1 rows of residual/f1a (dimensionless): measured-minus-predicted
 circumferential phase difference relative to the predicted one.
 Rows: kind=circ, tip=tipA, pair ∈ {4-3,5-3,4-5}, harmonic=1, coherence ≥ 0.15
-from `data/NASA_CR-158919/bbn_results.csv`. No fallback — errors if file or rows missing.
+from `data/cr158919/bbn_results.csv`. No fallback — errors if file or rows missing.
 """
 function bbn_h1_residual_gradient_ratio()
-    path = joinpath(@__DIR__, "..", "..", "data", "NASA_CR-158919", "bbn_results.csv")
+    path = joinpath(@__DIR__, "..", "..", "data", "cr158919", "bbn_results.csv")
     isfile(path) || error("missing BBN results CSV: $path")
     ratios = Float64[]
     for (i, line) in enumerate(eachline(path))

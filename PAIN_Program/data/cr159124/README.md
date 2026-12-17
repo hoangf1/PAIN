@@ -38,5 +38,5 @@ Source: `PAIN_Program\NASA Contractor Report 159124.pdf` (146 pages). Transcribe
 - Coherence **below 0.05**: drop the row from the 23a/23b comparison.
 
 ## Conventions
-- Phase is in degrees as printed. Table 6 and Table 9 trace velocities are positive in the upward direction (as printed). Rotation direction is **not printed** (see `../NASA_CR-158919/bbn_geometry.csv`); step 24b runs both signs.
+- Phase is in degrees as printed. Table 6 and Table 9 trace velocities are positive in the upward direction (as printed). Rotation direction is **not printed** (see `../cr158919/bbn_geometry.csv`); step 24b runs both signs.
 - `**` = no data acquired or suspect; `-` = not printed.

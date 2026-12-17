@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CR3813 = ROOT / "cr3813"
 RAW = CR3813 / "raw_exports"
 PEREIRA = ROOT / "pereira"
-BBN = ROOT / "NASA_CR-159124"
+BBN = ROOT / "cr159124"
 PI = math.pi
 
 

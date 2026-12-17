@@ -6,7 +6,7 @@ const ROOT = normpath(joinpath(@__DIR__, ".."))
 const CR3813 = joinpath(ROOT, "cr3813")
 const RAW = joinpath(CR3813, "raw_exports")
 const PEREIRA = joinpath(ROOT, "pereira")
-const BBN = joinpath(ROOT, "NASA_CR-159124")
+const BBN = joinpath(ROOT, "cr159124")
 
 """Minimal CSV split that respects double-quoted fields (author WebPlotDigitizer exports)."""
 function split_csv_line(line::AbstractString)

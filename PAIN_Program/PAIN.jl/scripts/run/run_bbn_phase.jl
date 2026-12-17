@@ -8,8 +8,8 @@ using Dates
 using Printf
 
 const ROOT = joinpath(@__DIR__, "..", "..", "..")
-const D158 = joinpath(ROOT, "data", "NASA_CR-158919")
-const D159 = joinpath(ROOT, "data", "NASA_CR-159124")
+const D158 = joinpath(ROOT, "data", "cr158919")
+const D159 = joinpath(ROOT, "data", "cr159124")
 const OUT_MD = joinpath(ROOT, "docs", "validation_reports", "bbn_phase.md")
 const OUT_CSV = joinpath(D158, "bbn_results.csv")
 

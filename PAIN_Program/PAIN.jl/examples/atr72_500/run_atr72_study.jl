@@ -2,9 +2,9 @@
 # ATR 72-500 cruise example and input study (2026-11-30). Not a validation case: no verdict.
 # Runs atr72_500_cruise.json for both engines at each study row, sets the blade pitch for the stated
 # shaft power, and writes results.json and index.html next to this file.
-#   julia --project=../../PAIN.jl run_atr72_study.jl          (from this folder)
+#   julia --project=../.. run_atr72_study.jl          (from this folder)
 using Pkg
-Pkg.activate(joinpath(@__DIR__, "..", "..", "PAIN.jl"); io=devnull)
+Pkg.activate(joinpath(@__DIR__, "..", ".."); io=devnull)
 using PAIN, JSON3, CCBlade, Dates
 
 const HERE = @__DIR__

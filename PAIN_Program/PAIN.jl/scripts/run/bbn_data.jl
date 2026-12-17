@@ -4,8 +4,8 @@
 # Usage: include("bbn_data.jl"); rows = load_bbn_phase_coherence_long()
 using Pkg; Pkg.activate(joinpath(@__DIR__, "..", ".."))
 
-const BBN_158919 = joinpath(@__DIR__, "..", "..", "..", "data", "NASA_CR-158919")
-const BBN_159124 = joinpath(@__DIR__, "..", "..", "..", "data", "NASA_CR-159124")
+const BBN_158919 = joinpath(@__DIR__, "..", "..", "..", "data", "cr158919")
+const BBN_159124 = joinpath(@__DIR__, "..", "..", "..", "data", "cr159124")
 
 """
     load_bbn_phase_coherence_long() -> Vector{NamedTuple}

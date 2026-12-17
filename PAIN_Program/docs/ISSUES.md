@@ -10,8 +10,9 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | open 2026-12-17: author's decisions recorded |
 | 057 | NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz: the lining is not defined across the top default band | Code, decision | closed 2026-12-16: read per band (option 1) |
-| 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | open 2026-12-10 |
+| 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | closed 2026-12-16: a check after each run (option 2); ATR 72-500 grid holds (2026-12-17) |
 | 054 | Case IDs do not say which report they come from or what they are compared with | Code, docs | done 2026-12-16: all 101 renamed |
 | 055 | The user guide starts with the method, not with how to use the program window | Docs, site | closed 2026-12-10 |
 | 056 | Every run scales the computed outside field to NASA's Table 8 peaks unless a project turns it off | Code, decision | closed 2026-12-16: off by default (option 1) |
@@ -390,6 +391,38 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 - PEREIRA_FIG8_DIRECTIVITY_VS_MEAS: the CFD misses are taken from the case text; the rule of step 3 needs them computed from the digitized file and set against the same ±1.7 dB and ±3 dB gates.
 
 **Not done yet.** Nothing changed.
+
+---
+
+## ISSUE-058: the repository is hard to find one's way in
+
+**Status:** open 2026-12-17. Raised by the author ("the directory looks very messy too as well as content within md
+files"), who then chose each action below the same day (Claude's questions, the author's answers). Not assigned to a phase.
+
+**What is wrong.**
+- `PAIN_Program/README.md` is 421 lines; its status table (about 200 lines) dates from October and contradicts the
+  status page and the roadmap (old T1 levels, "post-hoc" labels, "phase 17 is next").
+- `docs/` mixes what a reader needs now (methodology, validation, inputs) with the project's history (the plan, the
+  completed phases, the issues, the validation history, 16 task specs of finished phases, 123 reports in one folder,
+  70 of them named by phase number).
+- `PAIN.jl/scripts/checks/` keeps 20 diagnostic runners whose questions are answered, against the rule that such a
+  runner is removed and its report kept (CLAUDE.md). `data/polars/` keeps 7 XFOIL run logs (four with a machine path).
+- The examples are in two places (`PAIN.jl/examples/` and `example_cases/`), and two data folders are named in another
+  style (`data/NASA_CR-158919`, `data/NASA_CR-159124` beside `data/cr172428`, `data/cr3813`).
+
+**Decided (author 2026-12-17).**
+1. README: rewritten short (what it is, install, the window, a run, where the results and documents are, the current
+   counts); its old status table moves to the history, nothing lost.
+2. Documents: current against history. `docs/` keeps what a reader needs now; the plan, the completed phases, the
+   issues, the validation history, the specs and the hand-written reports move to `docs/history/`. Every link, CLAUDE.md,
+   the site builder, the code and the tests follow.
+3. Clutter, all four: remove the answered diagnostic runners (kept in git history), remove the tracked logs, one
+   examples folder, one style for the data folders (`cr158919`, `cr159124`).
+4. No licence: a tool for the author's own use ("this is a tool that im working on for myself so no license is needed").
+
+**Done when.** The README is short and current; `docs/` holds only current documents and `docs/history/` the rest; no
+answered runner, log or second examples folder remains; the touched tests and checks pass; nothing in a recorded result,
+criterion or verdict changes (moves and renames only).
 
 ---
 

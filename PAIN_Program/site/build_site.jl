@@ -11,7 +11,7 @@
 #   validation.html       the cases with a verdict, split into against NASA's PAIN and against measurement; the
 #                         three-way view (docs/validation_reports/three_way_comparison.csv); docs/VALIDATION.md
 #   roadmap.html          docs/ROADMAP.md
-# and a copy of example_cases/atr72_500/index.html under examples/, and assets/search-index.js: the text of every page,
+# and a copy of PAIN.jl/examples/atr72_500/index.html under examples/, and assets/search-index.js: the text of every page,
 # for the search box in the top bar (the browser's own find sees only the page that is open).
 #
 # Read-only on the repository: it renders what the documents and the recorded snapshots already say. It runs no
@@ -745,7 +745,7 @@ end
 
 # ---- User guide ------------------------------------------------------------------------------------------------------
 function atr_summary(state; full::Bool)
-    dir = joinpath(REA, "example_cases", "atr72_500")
+    dir = joinpath(REA, "PAIN.jl", "examples", "atr72_500")
     R = JSON3.read(read(joinpath(dir, "results.json"), String))
     base = R.rows[1]
     lo, hi = extrema(r.tones_dBA for r in R.rows)
@@ -764,8 +764,8 @@ function atr_summary(state; full::Bool)
       ($(f1(base.bpf_Hz)) Hz): the outside level is close to what was measured on a similar aircraft, but the assumed
       lining resonates at that tone, so the wall cuts too little there. The page below shows the run, the study table
       and the diagnostic.</p>"""
-    run = """<p>To run it again: in PowerShell, from <code>PAIN_Program\\example_cases\\atr72_500</code>,
-      <code>julia --project=../../PAIN.jl run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
+    run = """<p>To run it again: in PowerShell, from <code>PAIN_Program\\PAIN.jl\\examples\\atr72_500</code>,
+      <code>julia --project=../.. run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
       writes <code>results.json</code> and the page.</p>"""
     open_link = "<p><a class=\"button\" href=\"examples/atr72_500.html\">Open the full ATR 72-500 example: inputs, sources, outputs and the diagnostic</a></p>"
     return lead * tiles * why * (full ? run : "") * open_link
@@ -2017,7 +2017,7 @@ end
 """Copy the ATR example page next to the site, so it opens in the browser, follows the site's light/dark choice, and
 links back."""
 function copy_atr_page(outdir)
-    src = joinpath(REA, "example_cases", "atr72_500", "index.html")
+    src = joinpath(REA, "PAIN.jl", "examples", "atr72_500", "index.html")
     isfile(src) || (@warn "ATR example page missing" src; return)
     html = read(src, String)
     html = replace(html, "<meta charset=\"utf-8\">" => "<meta charset=\"utf-8\"><script>$(THEME_HEAD_JS)</script>"; count=1)

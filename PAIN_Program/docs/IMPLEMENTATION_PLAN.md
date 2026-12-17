@@ -111,14 +111,14 @@ All PDFs are in `PAIN_Program\references\` (bash path `PAIN_Program/references/`
 | ID | Item | Status 2026-10-21 | Where it is / goes | Needed by |
 |----|------|-------------------|--------------------|-----------|
 | D-01 | BBN report PDFs | **Present** | `PAIN_Program\references\NASA Contractor Report 158919.pdf` (103 p.), `PAIN_Program\references\NASA Contractor Report 159124.pdf` (146 p.) | 24 |
-| D-02 | BBN phase and coherence per pair, harmonic, run | **Present** (typed, exact as printed) | `data\NASA_CR-158919\bbn_phase_coherence_CR158919_appendixC.csv` (PDF p. 86–95); `data\NASA_CR-159124\bbn_phase_coherence_CR159124_appendixD.csv` (PDF p. 94–97); harmonic phase tables C-1, C-2 of CR-159124 | 24c |
+| D-02 | BBN phase and coherence per pair, harmonic, run | **Present** (typed, exact as printed) | `data\cr158919\bbn_phase_coherence_CR158919_appendixC.csv` (PDF p. 86–95); `data\cr159124\bbn_phase_coherence_CR159124_appendixD.csv` (PDF p. 94–97); harmonic phase tables C-1, C-2 of CR-159124 | 24c |
 | D-03 | BBN trace velocities | **Present** | CR-158919 Tables 8, 9 (`bbn_trace_velocity_table8.csv`, `_table9.csv`); CR-159124 Tables 6, 9 | 24c |
 | D-04 | BBN microphone geometry | **Present, one gap** | CR-158919 Fig. 1 table (`bbn_microphones_fig1.csv`), CR-159124 Tables 7 (hub distances) and 8 (hub angles). **Gap: propeller rotation direction and hub position in the Fig. 1 frame → D-21** | 24b, 24c |
 | D-05 | BBN levels | **Present** | CR-158919 Tables 3, 4 and App. A; CR-159124 Tables 3, 4 and Apps. A, B | 24d |
 | D-06 | BBN run conditions | **Present** | `bbn_runs_table1.csv` in both folders | 24c |
 | D-07 | Report 996 files from the sibling repository | **Present (copied 2026-10-21)**; checksums written 2026-10-21 | `data\report996\naca_4-5-08-03\` (same tree as the source: `blade_form.csv`, `propeller.yaml`, `analytical\`, `measured\`, `plots\`). Every plan reference to "`data\report996\<file>` from the data folder" means this subfolder. `CHECKSUMS.txt` SHA-256 of every file (14 files) | 25–27 |
-| D-08 | BBN longitudinal phase vs frequency | Author's Fig. 18 files valid; **Figs. 19, 20 author digitized 2026-10-21** (`Fig 19.txt`, `Fig 20.txt`; convert per I-15); agent's Fig. 18–20 files void (I-16) | `data\NASA_CR-159124\bbn_phase_vs_freq_fig{18,19,20}_*.csv` | 24e (X-EXTRAP, not blocking) |
-| D-09 | Hartzell 9333C-3 blade table | **Present 2026-10-21** (C-14): PDF downloaded, Table III typed and checked; tip beyond 40 in **not found** | `PAIN_Program\references\Hartzell_114-8.pdf`, `data\NASA_CR-158919\hartzell_9333C_table3.csv` | 24c (blade), 24e |
+| D-08 | BBN longitudinal phase vs frequency | Author's Fig. 18 files valid; **Figs. 19, 20 author digitized 2026-10-21** (`Fig 19.txt`, `Fig 20.txt`; convert per I-15); agent's Fig. 18–20 files void (I-16) | `data\cr159124\bbn_phase_vs_freq_fig{18,19,20}_*.csv` | 24e (X-EXTRAP, not blocking) |
+| D-09 | Hartzell 9333C-3 blade table | **Present 2026-10-21** (C-14): PDF downloaded, Table III typed and checked; tip beyond 40 in **not found** | `PAIN_Program\references\Hartzell_114-8.pdf`, `data\cr158919\hartzell_9333C_table3.csv` | 24c (blade), 24e |
 | D-10 | Pereira Fig. 6 (acoustic spectra) | **Author digitized 2026-10-21** (raw export; convert and check per I-15; replaces C-02) | `data\pereira\pereira_fig6_peaks.csv` | 28 |
 | D-11 | Pereira Fig. 8 (tonal directivity, harmonics 1–6) | **Present 2026-10-21** (pixel digitization, `pereira_fig8_directivity.csv`, I-15 e) | `data\pereira\pereira_fig8_directivity.csv` | 28 |
 | D-12 | Pereira Fig. 9 (tonal levels, harmonics 1–10, three angles) | **Author digitized 2026-10-21** (raw export; convert and check per I-15; replaces C-01) | `data\pereira\pereira_fig9_harmonics.csv` | 28 |
@@ -130,7 +130,7 @@ All PDFs are in `PAIN_Program\references\` (bash path `PAIN_Program/references/`
 | D-18 | CR-3813 Fig. E-9 second pass, Fig. E-10 | **Author digitized 2026-10-21** (raw export; convert and check per I-15; replaces C-10) | `data\cr3813\t2_third_octave_targets_B.csv`, `data\cr3813\e10_interior_ci.csv` | 23e, 30d |
 | D-19 | Report 996 Fig. 3 (blade form) | **Present 2026-10-21** (C-12); agent file deleted; **author's `Fig 3.txt` 2026-10-21** disagrees with the designation and `blade_form.csv` (I-15 f, I-11) | `data\report996\tr996_fig3_blade_form.csv` | 25b |
 | D-20 | Aircraft cabin inputs | **Author input** (not a digitization) | `PAIN.jl\examples\aircraft_cabin_<name>.json`, `data\aircraft\` | 29d, 30a |
-| D-21 | BBN propeller rotation direction and hub position | **Present, relabel per I-09** (hub offset is lateral, not along x); rotation sense from documents per I-09 | `data\NASA_CR-158919\bbn_geometry.csv` | 24b, 24c |
+| D-21 | BBN propeller rotation direction and hub position | **Present, relabel per I-09** (hub offset is lateral, not along x); rotation sense from documents per I-09 | `data\cr158919\bbn_geometry.csv` | 24b, 24c |
 | D-22 | Report 996 optional figures (Figs. 10, 11, 15, 17, 18; Eq. (2) curves of Figs. 13(a), 14) | Optional → card C-13 | `data\report996\tr996_fig<NN>_*.csv` | 27 (cross-checks), future work 6 |
 
 **Order of work:** C-01 → C-03 → C-04 → C-06 (all block a phase); then C-05 (blocks 31e); then C-07 to C-12 (recommended); C-13, C-14 optional. C-02 may be done with C-01.
@@ -147,7 +147,7 @@ Tools available: Python 3 with `pymupdf`, `numpy`, `Pillow` (`pip install pymupd
 6. **QA overlay.** Draw the read points on the render and save it as `<folder>\qa\<name>_overlay.png`. Look at it: every point on its marker or curve.
 7. **Second pass** (cards marked "2 passes"): a different method (pixel calibration vs grid overlay, or a different reader) without looking at pass A. δ_dig = max |A − B| per series; write it in both headers. If δ_dig exceeds the card's limit, re-read the points concerned and say so in the header.
 8. **Spot check.** Compare three points per series against a 600 dpi render; list them in the folder README.
-9. **README.** Add a row to the folder's `README.md` table (file, source PDF p./printed p., content, method, uncertainty) in the format of `data\NASA_CR-158919\README.md`.
+9. **README.** Add a row to the folder's `README.md` table (file, source PDF p./printed p., content, method, uncertainty) in the format of `data\cr158919\README.md`.
 10. **Record** the item as done in §2.1 (status, date) and, if a phase's blocker is cleared, in §3.
 
 ### 2.3 Cards: what to digitize, where, and how
@@ -178,7 +178,7 @@ Tools available: Python 3 with `pymupdf`, `numpy`, `Pillow` (`pip install pymupd
 **C-06 · BBN rotation direction and hub position · D-21 · blocks 24b/24c sign · reading · relabel and finish per I-09**
 - `PAIN_Program\references\NASA Contractor Report 158919.pdf` **PDF p. 9 (printed p. 3), Figure 1**, and `NASA Contractor Report 159124.pdf` **PDF p. 16, Figure 1**; search both texts for "rotation" first.
 - Read: (1) the direction of propeller rotation as drawn or stated (seen from the front or from the side the microphones are on; say which view); (2) the hub position in the Fig. 1 frame (x along the fuselage, y as printed). If the hub position is not printed, compute it from the Fig. 1 coordinates of mics 3–6 (all at x = 0; y = 0.584, 0.279, 0, −0.305 m) and the CR-159124 Table 7 hub distances (1.33, 1.31, 1.36, 1.52 m), least squares, and report the residual; check the result against Table 8 (13.3°, 11.8°, 10.4°).
-- Target `data\NASA_CR-158919\bbn_geometry.csv`, rows `quantity, value, unit, source`: `rotation_direction`, `view`, `hub_x_m`, `hub_y_m`, `hub_offset_from_skin_m`, `fit_residual_m`. If the direction is not printed anywhere, write `not printed`; 24b then runs both signs and 24c reports both.
+- Target `data\cr158919\bbn_geometry.csv`, rows `quantity, value, unit, source`: `rotation_direction`, `view`, `hub_x_m`, `hub_y_m`, `hub_offset_from_skin_m`, `fit_residual_m`. If the direction is not printed anywhere, write `not printed`; 24b then runs both signs and 24c reports both.
 
 **C-07 · CR-3813 Fig. E-17 · D-14 · recommended · REDO (I-03, I-05)** (`e17_interior_ci.csv`; `dig_cr3813_hand_passB.py`)
 - Means at 200/400/630 Hz match E-16 pass A within 2 dB.
@@ -210,7 +210,7 @@ Tools available: Python 3 with `pymupdf`, `numpy`, `Pillow` (`pip install pymupd
 Target names `data\report996\tr996_fig<NN><panel>_<content>.csv`, columns `x, y, series, units` with the axis names in the header. The page indices of Figs. 12–14 are those used by `data\report996\tools\digitize_tr996.py` (Fig. 12(a) p. 13, 12(b) p. 14, 13(a) p. 15, 14(a) p. 16).
 
 **C-14 · Hartzell 9333C-3 blade data · D-09 · obtain, then type · done 2026-10-21**
-- Downloaded `PAIN_Program\references\Hartzell_114-8.pdf`; Table III typed and checked → `data\NASA_CR-158919\hartzell_9333C_table3.csv`. Tip beyond 40 in: **not found** (24f).
+- Downloaded `PAIN_Program\references\Hartzell_114-8.pdf`; Table III typed and checked → `data\cr158919\hartzell_9333C_table3.csv`. Tip beyond 40 in: **not found** (24f).
 
 ### 2.4 Present and complete (no action)
 
@@ -226,7 +226,7 @@ Target names `data\report996\tr996_fig<NN><panel>_<content>.csv`, columns `x, y,
 | Report 996 Figs. 6, 7, 8; RM L8H25a; RM L51C27; blade form; section fits | `data\report996\naca_4-5-08-03\` (D-07) | as in its `measured\NOTES.md` | 25–27 |
 | Report 996 polars (merged forced-transition grid, Viterna record) | `data\report996\polars_forced_merged.json`, `data\polars\viterna_extension.json` | generated | 25c |
 | Pereira Fig. 7 (phase-locked pressure, panels φ = 0°, 20°, 40°, PDF p. 8), Fig. 1(b) chord/twist (PDF p. 2), NACA 4412 polars (three transition sets) | `data\pereira\*` | 1 | 28 |
-| BBN static and taxi data (D-01–D-06) | `data\NASA_CR-158919\`, `data\NASA_CR-159124\` (each with a README giving PDF pages) | typed, exact as printed | 24 |
+| BBN static and taxi data (D-01–D-06) | `data\cr158919\`, `data\cr159124\` (each with a README giving PDF pages) | typed, exact as printed | 24 |
 
 ### 2.5 Candidate sources for the open phases (searched 2026-11-09; D-23 and D-24 downloaded and read in part the same day)
 
@@ -539,9 +539,9 @@ docs/validation_reports/{blocking_p68,cyl2d_table_c1,mrp_table_d1,mrp_ritz_vs_d1
   e11_delta_dig,t1_tonal,t2_third_octave,ccblade_f1a_smoke,pipeline_smoke}.md
 docs/validation_reports/e12_blocking.md                      (14a, done)
 docs/validation_reports/trim_loss_e13_e14_e15.md             (16, done)
-docs/validation_reports/eq8_two_resonator.md                (19a, 19b, done; scripts/checks/check_two_resonator.py)
-docs/validation_reports/eps_n_quadrature.md                  (19c, done; scripts/checks/check_eps_n_quadrature.jl)
-docs/validation_reports/grid_mirroring.md                    (19d, done; scripts/checks/check_grid_mirroring.jl)
+docs/validation_reports/eq8_two_resonator.md                (19a, 19b, done; scripts/checks/check_two_resonator.py, runner removed 2026-12-17)
+docs/validation_reports/eps_n_quadrature.md                  (19c, done; scripts/checks/check_eps_n_quadrature.jl, runner removed 2026-12-17)
+docs/validation_reports/grid_mirroring.md                    (19d, done; scripts/checks/check_grid_mirroring.jl, runner removed 2026-12-17)
 docs/validation_reports/{tau_t_variants,bisect_18b,fig_d2_check,eta_r_normalization}.md  (19e–19h, done)
 docs/validation_reports/figures/                             (phase 34–35 CairoMakie plots)
 docs/validation_reports/figures/<block folder>/<case>.png     (one folder per map block, e.g. F1A_amplitude/; moved 2026-10-27)
@@ -559,7 +559,7 @@ data/cr3813/e15_structural_loss_targets.csv
 data/cr3813/pages/e{9,11,14,15,16}*.png
 data/cr3813/pages/e{12,13}*.png                                   (planned, 14a, 13b)
 data/pereira/pereira_results.csv                             (phase 35 C4; written by run_pereira.jl)
-data/NASA_CR-158919/bbn_results.csv                          (phase 35 C4; written by run_bbn_phase.jl)
+data/cr158919/bbn_results.csv                          (phase 35 C4; written by run_bbn_phase.jl)
 PAIN.jl/
 PAIN.jl/src/validation_map.jl                                (phase 35: CASE_INFO + two maps)
 PAIN.jl/scripts/retired/                                     (phase 35 C3: one-off probes, git mv)
@@ -569,7 +569,7 @@ Planned files (phases 19i–33):
 docs/validation_reports/h3_followup.md                       (19i)
 data/baselines/f1a_line_reference.csv                        (21b)
 docs/validation_reports/gext_vs_f1a_grid.md                  (21i)
-data/NASA_CR-158919/, data/NASA_CR-159124/                   (D-01–D-08, D-21, present except C-06, C-11)
+data/cr158919/, data/cr159124/                   (D-01–D-08, D-21, present except C-06, C-11)
 docs/validation_reports/bbn_phase.md                         (24)
 data/report996/naca_4-5-08-03/CHECKSUMS.txt                  (D-07)
 data/report996/{scale_factors.csv,f1a_results.csv}          (26, 27)

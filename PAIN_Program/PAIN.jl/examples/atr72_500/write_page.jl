@@ -1,5 +1,5 @@
 # Writes index.html (inputs and outputs of the ATR 72-500 example) from results.json.
-# Called by run_atr72_study.jl; can also be run alone:  julia --project=../../PAIN.jl -e 'include("write_page.jl"); write_page("results.json", "index.html")'
+# Called by run_atr72_study.jl; can also be run alone:  julia --project=../.. -e 'include("write_page.jl"); write_page("results.json", "index.html")'
 using JSON3, Printf
 
 esc(s) = replace(string(s), "&" => "&amp;", "<" => "&lt;", ">" => "&gt;", "\"" => "&quot;")
@@ -338,7 +338,7 @@ code{font-size:13px} h3{font-size:15px;margin:20px 0 6px} .how li{color:var(--in
         print(io, "<li id=\"src$k\">$(esc(txt))$link</li>")
     end
     print(io, """</ol>
-<p>Rerun: <code>julia --project=../../PAIN.jl run_atr72_study.jl</code> from this folder (writes <code>results.json</code> and this page).</p>
+<p>Rerun: <code>julia --project=../.. run_atr72_study.jl</code> from this folder (writes <code>results.json</code> and this page).</p>
 </main></body></html>
 """)
     write(out_path, String(take!(io)))

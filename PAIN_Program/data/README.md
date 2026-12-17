@@ -8,7 +8,7 @@
 | `cr172490/` | NASA CR-172490 Fig. 15: Sharp double-panel prediction for Panel D (phase 59a reference) | NASA CR-172490 |
 | `rp1218/` | NASA RP-1218 App. D Tables D2/D3: printed output of NASA's airfoil self-noise code (phase 48a reference) | NASA RP-1218 |
 | `tp1964/` | NASA TP-1964 bare-cylinder Fig. 8 NR (measured + NASA pred.) and Fig. 17 reverberation → η (phase 43d); see `tp1964/README.md` | NASA TP-1964 |
-| `NASA_CR-158919/`, `NASA_CR-159124/` | BBN propeller-noise report data (phase, kinematics) | NASA CR-158919, CR-159124 |
+| `cr158919/`, `cr159124/` | BBN propeller-noise report data (phase, kinematics) | NASA CR-158919, CR-159124 |
 | `report996/` | NASA TR-996 propeller configurations, loads and acoustics inputs, helper tools | NASA TR-996 |
 | `pereira/` | Pereira APC 9x6 forward-flight digitized figures, XFOIL polars, `qa/` overlays | Pereira |
 | `russell/` | Russell cylinder/blade section data and `qa/` overlays | Russell |

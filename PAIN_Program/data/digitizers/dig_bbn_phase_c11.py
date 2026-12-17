@@ -11,7 +11,7 @@ import csv
 import math
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "NASA_CR-159124"
+ROOT = Path(__file__).resolve().parents[1] / "cr159124"
 PI = math.pi
 
 

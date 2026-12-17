@@ -8,8 +8,8 @@ Generated from `git ls-files`: path, lines, date of the last commit that touched
 | `PAIN.jl/scripts/devtools/README.md` | 51 | 2026-11-02 | PAIN.jl developer tools (DaemonMode) |
 | `PAIN.jl/test/README.md` | 59 | 2026-11-02 | PAIN.jl tests |
 | `README.md` | 359 | 2026-11-05 | PAIN recreation (CCBlade.jl + AcousticAnalogies.jl) |
-| `data/NASA_CR-158919/README.md` | 46 | 2026-11-02 | NASA CR-158919 (BBN, static Aero Commander tests): digitized data |
-| `data/NASA_CR-159124/README.md` | 43 | 2026-11-02 | NASA CR-159124 (BBN, taxi tests): digitized data |
+| `data/cr158919/README.md` | 46 | 2026-11-02 | NASA CR-158919 (BBN, static Aero Commander tests): digitized data |
+| `data/cr159124/README.md` | 43 | 2026-11-02 | NASA CR-159124 (BBN, taxi tests): digitized data |
 | `data/README.md` | 19 | 2026-11-02 | data/ |
 | `data/airfoil_measured/README.md` | 45 | 2026-11-02 | Measured airfoil section data (digitized 2026-10-22) |
 | `data/pereira/README.md` | 21 | 2026-11-02 | Pereira et al. (2026) digitized data |

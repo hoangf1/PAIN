@@ -15,7 +15,7 @@ Move every CR-3813 (NASA test article) file at the top of `rea-work/data/` into 
 - page images `data/cr3813/pages/` → `data/cr3813/pages/` (and the Pereira/Russell overlay PNGs in there →
   `data/pereira/qa/` and `data/russell/qa/` respectively);
 - `data/qa/` (CR-3813 QA images) → `data/cr3813/qa/`.
-Leave `report996/`, `pereira/`, `NASA_CR-158919/`, `NASA_CR-159124/`, `russell/`, `polars/`, `baselines/`, `digitizers/`,
+Leave `report996/`, `pereira/`, `cr158919/`, `cr159124/`, `russell/`, `polars/`, `baselines/`, `digitizers/`,
 `_scratch/` where they are. Add `data/README.md` (short): one line per folder saying what it holds and its source document.
 
 ## 2. Scripts: `rea-work/PAIN.jl/scripts/` into folders by purpose

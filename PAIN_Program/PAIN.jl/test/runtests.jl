@@ -2269,7 +2269,7 @@ _run_if("Uncertainty budget (phase 31, V-UNIT)") do
     # BBN residual gradient ratio is finite; equals median(residual/f1a) from CSV (no sign assert)
     k = bbn_h1_residual_gradient_ratio()
     @test isfinite(k)
-    path_bbn = joinpath(@__DIR__, "..", "..", "data", "NASA_CR-158919", "bbn_results.csv")
+    path_bbn = joinpath(@__DIR__, "..", "..", "data", "cr158919", "bbn_results.csv")
     ratios = Float64[]
     for (i, line) in enumerate(eachline(path_bbn))
         i == 1 && continue
