@@ -322,6 +322,10 @@ const REPO_WEB = let
     (m === nothing || isempty(root)) ? nothing : (base="https://github.com/$(m.captures[1])/blob/HEAD/", root=root)
 end
 
+# The release shown on every page: the package version, and the release notes at the repository root.
+const PAIN_VERSION = string(pkgversion(PAIN))
+const NOTES_HREF = REPO_WEB === nothing ? "../../../CHANGELOG.md" : REPO_WEB.base * "CHANGELOG.md"
+
 """Where a reader who has only the page opens a repository file: its GitHub copy when there is a GitHub remote
 (GitHub renders the Markdown), else its path relative to the page."""
 function file_href(state, abs::AbstractString)
@@ -1279,6 +1283,7 @@ function page_intro(state, rec, others)
         $(tile("Against NASA's PAIN", "$(sc.nasa.met) of $(sc.nasa.n) met", "does it do what PAIN does?"))
         $(tile("Against measurement", "$(sc.meas.met) of $(sc.meas.n) met", "is it right?"))
       </div>
+      <p class="dim">Version $(PAIN_VERSION) · <a href="$(NOTES_HREF)">release notes</a></p>
       <p>Each case is run with the code as it ships, on inputs that are all printed or measured. The cases, their
       figures and why each miss happens are on the <a href="validation.html">Validation</a> page; what the recreation
       does not claim is at the end of the <a href="methodology.html#limits">Methodology</a> page.</p>"""
@@ -1991,7 +1996,7 @@ function shell(pg::Page, secs, body, scripts, tree)
       </nav>
       <main id="content">
     $(body)
-      <footer class="foot dim">Built by <code>site/build_site.jl</code> from the
+      <footer class="foot dim">PAIN recreation v$(PAIN_VERSION) · <a href="$(NOTES_HREF)">release notes</a>. Built by <code>site/build_site.jl</code> from the
       documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
       recorded snapshot, and the text is lifted from the documents.</footer>
       </main>

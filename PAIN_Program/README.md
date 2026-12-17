@@ -1,5 +1,7 @@
 # PAIN recreation
 
+**Version 1.0.0** (2026-12-17) · [release notes](../CHANGELOG.md)
+
 A Julia reimplementation of NASA's **Propeller Aircraft Interior Noise (PAIN)** program: the propeller's noise at the
 fuselage skin, the fuselage's blocking, the cabin's acoustic modes and the wall's structural modes, and the sound level
 in the cabin.
@@ -75,7 +77,7 @@ If Julia is installed but not found, point PowerShell at it for this window (you
 function julia { & "C:\path\to\julia.exe" @args }
 ```
 
-`julia --version` should print a version. The lock file was made with Julia 1.13.1; another version works but may
+`julia --version` should print a version. The lock file was made with Julia 1.13.2; another version works but may
 re-resolve packages.
 
 ### Step 1 - Go to the project folder
