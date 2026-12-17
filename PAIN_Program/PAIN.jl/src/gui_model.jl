@@ -8,8 +8,7 @@ const _GUI_LAST_VERDICTS = Dict{String,Symbol}()
 """Last case_error_summary by case id (session only; never written by Run / Pkg.test)."""
 const _GUI_LAST_ERRORS = Dict{String,NamedTuple}()
 
-validity_for_source(source::Symbol) =
-    source === :e11 ? "V-EXP" : "X-EXTRAP"
+validity_for_source(source::Symbol) = source === :e11 ? "V-EXP" : "X-EXTRAP"
 
 # --- Phase 114: run-status boxes ------------------------------------------------------------------------------
 # A panel's Run button must say what the user is looking at: nothing run yet, a result recorded earlier and read
@@ -26,9 +25,9 @@ function gui_log!(obs::AbstractDict, panel::AbstractString, line::AbstractString
     key = "$(panel)_log"
     haskey(obs, key) || return nothing
     stamp = Dates.format(Dates.now(), "HH:MM:SS")
-    lines = split(String(obs[key][]), '\n'; keepempty=false)
+    lines = split(String(obs[key][]), '\n'; keepempty = false)
     push!(lines, "[$stamp] $line")
-    length(lines) > _GUI_LOG_MAX_LINES && (lines = lines[(end - _GUI_LOG_MAX_LINES + 1):end])
+    length(lines) > _GUI_LOG_MAX_LINES && (lines = lines[(end-_GUI_LOG_MAX_LINES+1):end])
     obs[key][] = join(lines, "\n")
     yield()
     return nothing
@@ -44,11 +43,16 @@ function gui_run_begin!(obs::AbstractDict, panel::AbstractString, what::Abstract
 end
 
 """Finish a panel's run: flip the pill to `done` / `error` and log how long it took."""
-function gui_run_end!(obs::AbstractDict, panel::AbstractString, t0::Real;
-                      state::AbstractString="done", note::AbstractString="")
+function gui_run_end!(
+    obs::AbstractDict,
+    panel::AbstractString,
+    t0::Real;
+    state::AbstractString = "done",
+    note::AbstractString = "",
+)
     haskey(obs, "$(panel)_state") || return nothing
     obs["$(panel)_state"][] = String(state)
-    secs = round(time() - float(t0); digits=1)
+    secs = round(time() - float(t0); digits = 1)
     gui_log!(obs, panel, isempty(note) ? "finished in $(secs) s" : "$(note) — $(secs) s")
     return nothing
 end
@@ -66,9 +70,10 @@ function gui_mark_snapshot!(obs::AbstractDict, panel::AbstractString, id::Abstra
         obs["$(panel)_log"][] = ""
     else
         obs["$(panel)_state"][] = "snapshot"
-        obs["$(panel)_log"][] = "Showing the recorded result for $(id), not a run from this session.\n" *
-                                "recorded $(r.run_date): $(r.text)\n" *
-                                "Press Run to compute it now."
+        obs["$(panel)_log"][] =
+            "Showing the recorded result for $(id), not a run from this session.\n" *
+            "recorded $(r.run_date): $(r.text)\n" *
+            "Press Run to compute it now."
     end
     return nothing
 end
@@ -78,7 +83,7 @@ function reload_validation_docs_gui!(obs::AbstractDict)
     reload_validation_docs!()
     vsid = String(obs["val_selected"][])
     if !isempty(vsid)
-        obs["val_info_json"][] = case_info_json(vsid; session_errors=_GUI_LAST_ERRORS)
+        obs["val_info_json"][] = case_info_json(vsid; session_errors = _GUI_LAST_ERRORS)
         obs["val_criterion"][] = _criterion_for(vsid)
     end
     obs["val_cases"][] = _format_val_case_list()
@@ -87,18 +92,26 @@ function reload_validation_docs_gui!(obs::AbstractDict)
 end
 
 function _format_tonal(spectrum::InteriorSpectrum)
-    join([
-        "H=$H  f=$(round(H * spectrum.bpf_Hz; digits=1)) Hz  SPL=$(round(L; digits=2)) dB"
-        for (H, L) in enumerate(spectrum.harmonic_SPL_dB)
-    ], "\n")
+    join(
+        [
+            "H=$H  f=$(round(H * spectrum.bpf_Hz; digits=1)) Hz  SPL=$(round(L; digits=2)) dB" for
+            (H, L) in enumerate(spectrum.harmonic_SPL_dB)
+        ],
+        "\n",
+    )
 end
 
 function _format_third(spectrum::InteriorSpectrum)
-    pairs = sort!(collect(spectrum.third_octave_SPL_dB); by=first)
+    pairs = sort!(collect(spectrum.third_octave_SPL_dB); by = first)
     isempty(pairs) && return "(no 1/3-octave bands)"
     # Phase 132: a band with no level (the −300 dB floor, e.g. a band with no tone in a tones-only run) says so
-    join(["fc=$(round(fc; digits=1)) Hz  " * (spl > _NO_LEVEL_DB ? "SPL=$(round(spl; digits=2)) dB" : "no level")
-          for (fc, spl) in pairs], "\n")
+    join(
+        [
+            "fc=$(round(fc; digits=1)) Hz  " * (spl > _NO_LEVEL_DB ? "SPL=$(round(spl; digits=2)) dB" : "no level") for
+            (fc, spl) in pairs
+        ],
+        "\n",
+    )
 end
 
 const _NO_LEVEL_DB = -250.0   # below this a band level is the empty-band floor (−300 dB), not a level
@@ -117,7 +130,7 @@ end
 Input/output Observables. Wrap with `JuliaPropertyMap` in `launch_gui`. The Run tab's inputs are the fields of
 `gui_input_specs`, filled from `default_project` (Phase 127); the run is the aircraft pipeline only (phase 33g).
 """
-function make_gui_observables(; default_project::AbstractString=gui_default_project_path())
+function make_gui_observables(; default_project::AbstractString = gui_default_project_path())
     base = _load_project_dict(default_project)
     vals = gui_field_values(base)
     obs = Dict{String,Observable}(
@@ -161,7 +174,8 @@ function make_gui_observables(; default_project::AbstractString=gui_default_proj
         "val_result_text" => Observable("Select a case and press Run."),
         "val_status" => Observable("Ready."),
         "val_criterion" => Observable(_criterion_for("CR3813_CABIN_MODES_VS_TABLEC1")),
-        "val_info_json" => Observable(case_info_json("CR3813_CABIN_MODES_VS_TABLEC1"; session_errors=_GUI_LAST_ERRORS)),
+        "val_info_json" =>
+            Observable(case_info_json("CR3813_CABIN_MODES_VS_TABLEC1"; session_errors = _GUI_LAST_ERRORS)),
         "val_report_path" => Observable(""),
         "smoke_cabin_png" => Observable(""),    # Phase 151d: two offscreen shots of the playing cabin-mode animation
         "smoke_runbox_png" => Observable(""),   # Phase 114: offscreen shot of the Validation tab run-status box
@@ -288,8 +302,12 @@ Run one registered case, write its PNG, and push results into Validation-tab Obs
 Long cases may be called from a `@async` wrapper by the QML side. `figure_dir` (tests) writes the
 PNG there instead of `docs/validation_reports/figures`.
 """
-function run_validation_gui!(obs::AbstractDict, id::AbstractString; figure_dir::Union{Nothing,AbstractString}=nothing,
-                             track::Bool=true)
+function run_validation_gui!(
+    obs::AbstractDict,
+    id::AbstractString;
+    figure_dir::Union{Nothing,AbstractString} = nothing,
+    track::Bool = true,
+)
     obs["val_status"][] = "Running $id…"
     t0 = track ? gui_run_begin!(obs, "val", "Running case $id") : time()
     track || gui_log!(obs, "val", "running $id")
@@ -299,14 +317,17 @@ function run_validation_gui!(obs::AbstractDict, id::AbstractString; figure_dir::
         case = VALIDATION_CASES[id]
         obs["val_selected"][] = String(id)
         obs["val_criterion"][] = _criterion_for(id)
-        obs["val_info_json"][] = case_info_json(id; session_errors=_GUI_LAST_ERRORS)
+        obs["val_info_json"][] = case_info_json(id; session_errors = _GUI_LAST_ERRORS)
         gui_log!(obs, "val", "criterion ($(case.criterion_date)): $(case.criterion_text)")
         gui_log!(obs, "val", "computing (the panel does not update again until the case returns)")
         result = run_validation_case(id)
         gui_log!(obs, "val", "verdict: $(result.verdict) — $(result.reason)")
         gui_log!(obs, "val", "drawing the figure from this run")
-        png = plot_case(result, case.plot_spec;
-                        path=figure_dir === nothing ? nothing : joinpath(figure_dir, "$(id).png"))
+        png = plot_case(
+            result,
+            case.plot_spec;
+            path = figure_dir === nothing ? nothing : joinpath(figure_dir, "$(id).png"),
+        )
         gui_log!(obs, "val", "figure: $(png)")
         src = validation_source_figure_path(id)
         # Clear then set so QML Image reloads even when the path string is unchanged.
@@ -318,15 +339,15 @@ function run_validation_gui!(obs::AbstractDict, id::AbstractString; figure_dir::
         obs["val_status"][] = "Done $id: $(result.verdict) — $(result.reason)"
         _GUI_LAST_VERDICTS[String(id)] = result.verdict
         _GUI_LAST_ERRORS[String(id)] = case_error_summary(result, case.plot_spec)
-        obs["val_info_json"][] = case_info_json(id; session_errors=_GUI_LAST_ERRORS)
+        obs["val_info_json"][] = case_info_json(id; session_errors = _GUI_LAST_ERRORS)
         haskey(obs, "coverage_json") && (obs["coverage_json"][] = coverage_json())
-        track && gui_run_end!(obs, "val", t0; note="$id $(result.verdict)")
+        track && gui_run_end!(obs, "val", t0; note = "$id $(result.verdict)")
         return result
     catch e
         obs["val_status"][] = "Error ($id): $(sprint(showerror, e))"
         obs["val_result_text"][] = sprint(showerror, e)
         gui_log!(obs, "val", "error: $(sprint(showerror, e))")
-        track && gui_run_end!(obs, "val", t0; state="error", note="stopped")
+        track && gui_run_end!(obs, "val", t0; state = "error", note = "stopped")
         return nothing
     finally
         obs["busy"][] = false
@@ -334,17 +355,17 @@ function run_validation_gui!(obs::AbstractDict, id::AbstractString; figure_dir::
 end
 
 """Run every runnable registered case sequentially (skips greyed)."""
-function run_all_validation_gui!(obs::AbstractDict; figure_dir::Union{Nothing,AbstractString}=nothing)
+function run_all_validation_gui!(obs::AbstractDict; figure_dir::Union{Nothing,AbstractString} = nothing)
     runnable = [c for c in list_validation_cases() if isempty(c.unavailable_reason)]
     t0 = gui_run_begin!(obs, "val", "Run all: $(length(runnable)) runnable cases, one after another")
     n = 0
     for c in runnable
         n += 1
         gui_log!(obs, "val", "($n/$(length(runnable))) $(c.id)")
-        run_validation_gui!(obs, c.id; figure_dir, track=false)
+        run_validation_gui!(obs, c.id; figure_dir, track = false)
     end
     obs["val_status"][] = "Run all finished ($n runnable cases)."
-    gui_run_end!(obs, "val", t0; note="ran $n cases")
+    gui_run_end!(obs, "val", t0; note = "ran $n cases")
     return true
 end
 
@@ -360,22 +381,27 @@ function run_printed_outputs_gui!(obs::AbstractDict)
     t0 = gui_run_begin!(obs, "po", "Building the Manual §5.4.3 printed outputs for the current Run-tab case")
     try
         args = gui_run_args(gui_base(obs), gui_values(obs))
-        gui_log!(obs, "po", "running the pipeline (blocking $(args.kwargs.blocking), $(args.kwargs.n_harmonics) harmonics)")
+        gui_log!(
+            obs,
+            "po",
+            "running the pipeline (blocking $(args.kwargs.blocking), $(args.kwargs.n_harmonics) harmonics)",
+        )
         result = try
             run_pain_pipeline(; args.kwargs...)
         finally
-            rm(args.path; force=true)
+            rm(args.path; force = true)
         end
         gui_log!(obs, "po", "collecting the printed tables")
         st = pain_settings_from_dict(get(args.project, "settings", Dict{String,Any}()))
         # the run's own BPF (B·rpm/60), and the run's settings (c_ω and the rest) for the tables
         out = with_pain_settings(st) do
-            printed_outputs(result.inputs; bpf_Hz=result.ff.bpf_Hz, n_harmonics=args.kwargs.n_harmonics)
+            printed_outputs(result.inputs; bpf_Hz = result.ff.bpf_Hz, n_harmonics = args.kwargs.n_harmonics)
         end
         obs["po_text"][] = format_printed_outputs_text(out)
         obs["po_json"][] = printed_outputs_gui_json(out)
         obs["po_report_path"][] = ""
-        po_st = "Done. modes=$(length(out.modes_per_band)) bands; " *
+        po_st =
+            "Done. modes=$(length(out.modes_per_band)) bands; " *
             "top5=$(length(out.top5)); coupling=$(length(out.coupling)); " *
             "surface_upper=$(length(out.surface_upper))."
         if hasproperty(result, :provenance)
@@ -383,14 +409,14 @@ function run_printed_outputs_gui!(obs::AbstractDict)
             !isempty(labels.uses_defaults) && (po_st *= " — " * labels.uses_defaults)
         end
         obs["po_status"][] = po_st
-        gui_run_end!(obs, "po", t0; note="printed outputs built")
+        gui_run_end!(obs, "po", t0; note = "printed outputs built")
         return out
     catch e
         obs["po_status"][] = "Error: $(sprint(showerror, e))"
         obs["po_text"][] = sprint(showerror, e)
         obs["po_json"][] = "{}"
         gui_log!(obs, "po", "error: $(sprint(showerror, e))")
-        gui_run_end!(obs, "po", t0; state="error", note="stopped")
+        gui_run_end!(obs, "po", t0; state = "error", note = "stopped")
         return nothing
     finally
         obs["busy"][] = false
@@ -428,15 +454,13 @@ function fill_cabin_modes_gui!(obs::AbstractDict)
         gui_log!(obs, "cm", "solving CYL2D for the display inputs")
         cy = cyl2d_c1_for_display()
         gui_log!(obs, "cm", "building $(nframes) frames of cabin mode $(mode) (q=$(q))")
-        fr = mode_animation_frames(cy, mode; nframes=nframes, grid=61)
+        fr = mode_animation_frames(cy, mode; nframes = nframes, grid = 61)
         cache = mode_animation_cache_dir()
         stem = joinpath(cache, "mode_$(lpad(mode, 2, '0'))_q$(q)")
-        paths = render_mode_animation(stem * ".gif", fr; format=:gif, axial_q=q,
-                                      L=test_article_length())
-        frame_pngs = render_mode_frame_pngs(joinpath(cache, "frames_m$(mode)"), fr;
-                                            prefix="f")
-        obs["cm_f"][] = string(round(fr.f_Hz; digits=4))
-        obs["cm_Phi_G"][] = string(round(fr.Φ_G; digits=5))
+        paths = render_mode_animation(stem * ".gif", fr; format = :gif, axial_q = q, L = test_article_length())
+        frame_pngs = render_mode_frame_pngs(joinpath(cache, "frames_m$(mode)"), fr; prefix = "f")
+        obs["cm_f"][] = string(round(fr.f_Hz; digits = 4))
+        obs["cm_Phi_G"][] = string(round(fr.Φ_G; digits = 5))
         obs["cm_symmetry"][] = fr.symmetric ? "symmetric" : "antisymmetric"
         obs["cm_fig_c3"][] = fr.fig_c3 === nothing ? "" : _fig_c3_text(fr.fig_c3)
         obs["cm_peak_path"][] = paths.png_path
@@ -446,8 +470,8 @@ function fill_cabin_modes_gui!(obs::AbstractDict)
         obs["cm_frame_path"][] = isempty(frame_pngs) ? paths.png_path : frame_pngs[1]
         af0 = axial_factor(q, test_article_length())(0.0)
         afL = axial_factor(q, test_article_length())(test_article_length())
-        obs["cm_axial_note"][] = "Eq. (C.9) q=$q: cos(qπz/L) at z=0 → $(round(af0; digits=4)), " *
-            "z=L → $(round(afL; digits=4))"
+        obs["cm_axial_note"][] =
+            "Eq. (C.9) q=$q: cos(qπz/L) at z=0 → $(round(af0; digits=4)), " * "z=L → $(round(afL; digits=4))"
         obs["cm_note"][] = fr.note
 
         gui_log!(obs, "cm", "rendering the structural mode shape and f′")
@@ -455,25 +479,24 @@ function fill_cabin_modes_gui!(obs::AbstractDict)
         st_idx = clamp(Int(round(Float64(obs["cm_struct_mode"][]))), 1, 32)
         obs["cm_struct_mode"][] = Float64(st_idx)
         fuse = FuselageGeometry(test_article_length(), 0.508, inp.theta0_deg)
-        st = structural_modes_from_table_d1(; L=fuse.L, a=fuse.a,
-                                            theta0_deg=fuse.theta0_deg).modes[st_idx]
+        st = structural_modes_from_table_d1(; L = fuse.L, a = fuse.a, theta0_deg = fuse.theta0_deg).modes[st_idx]
         # Phase 63: the structural mode animates with the acoustic frames (same frame count and timer)
-        sfr = structural_mode_frames(st, fuse; nframes=nframes)
-        spaths = render_structural_frame_pngs(joinpath(cache, "frames_s$(st_idx)"), sfr; prefix="s")
+        sfr = structural_mode_frames(st, fuse; nframes = nframes)
+        spaths = render_structural_frame_pngs(joinpath(cache, "frames_s$(st_idx)"), sfr; prefix = "s")
         obs["cm_struct_frame_paths_json"][] = JSON3.write(spaths)
         obs["cm_struct_path"][] = spaths[1]
-        cd = coupling_display(cy.modes[mode + 1], st, fuse; q=q)
-        obs["cm_f_prime"][] = "f′(n=$(cd.acoustic_index), r=$(cd.structural_index), q=$q) = " *
-            string(round(cd.f_prime; digits=6))
+        cd = coupling_display(cy.modes[mode+1], st, fuse; q = q)
+        obs["cm_f_prime"][] =
+            "f′(n=$(cd.acoustic_index), r=$(cd.structural_index), q=$q) = " * string(round(cd.f_prime; digits = 6))
 
-        obs["cm_status"][] = "Done mode $mode (q=$q): f=$(obs["cm_f"][]), " *
-            "$(obs["cm_symmetry"][]), $(nframes) frames."
-        gui_run_end!(obs, "cm", t0; note="mode $mode (q=$q), $(nframes) frames")
+        obs["cm_status"][] =
+            "Done mode $mode (q=$q): f=$(obs["cm_f"][]), " * "$(obs["cm_symmetry"][]), $(nframes) frames."
+        gui_run_end!(obs, "cm", t0; note = "mode $mode (q=$q), $(nframes) frames")
         return fr
     catch e
         obs["cm_status"][] = "Error: $(sprint(showerror, e))"
         gui_log!(obs, "cm", "error: $(sprint(showerror, e))")
-        gui_run_end!(obs, "cm", t0; state="error", note="stopped")
+        gui_run_end!(obs, "cm", t0; state = "error", note = "stopped")
         return nothing
     finally
         obs["busy"][] = false
@@ -500,7 +523,7 @@ function run_pain_gui!(obs::AbstractDict)
         result = try
             run_pain_pipeline(; kw...)
         finally
-            rm(args.path; force=true)
+            rm(args.path; force = true)
         end
         gui_log!(obs, "run", "pipeline done; computing dB(A) and SIL")
 
@@ -514,8 +537,7 @@ function run_pain_gui!(obs::AbstractDict)
         gui_log!(obs, "run", result.grid_coverage.message)
 
         dBA, lo, hi = overall_dBA(spec)
-        obs["dBA_text"][] =
-            "dB(A)=$(round(dBA; digits=1))  [$(round(lo; digits=1)), $(round(hi; digits=1))] (±3.5 dB)"
+        obs["dBA_text"][] = "dB(A)=$(round(dBA; digits=1))  [$(round(lo; digits=1)), $(round(hi; digits=1))] (±3.5 dB)"
         obs["sil_text"][] = _format_sil(spec.third_octave_SPL_dB)
 
         # T1/T2 compare the NASA test article with E-16 / E-9: Validation-tab cases, not this run
@@ -528,13 +550,13 @@ function run_pain_gui!(obs::AbstractDict)
             !isempty(labels.nasa_article) && (st *= " — " * labels.nasa_article)
         end
         obs["status"][] = st
-        gui_run_end!(obs, "run", t0; note="interior spectrum ready ($tag)")
+        gui_run_end!(obs, "run", t0; note = "interior spectrum ready ($tag)")
         return true
     catch e
         obs["status"][] = "Error: $(sprint(showerror, e))"
         obs["validity_tag"][] = ""
         gui_log!(obs, "run", "error: $(sprint(showerror, e))")
-        gui_run_end!(obs, "run", t0; state="error", note="stopped")
+        gui_run_end!(obs, "run", t0; state = "error", note = "stopped")
         return false
     finally
         obs["busy"][] = false

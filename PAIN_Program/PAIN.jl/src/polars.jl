@@ -53,8 +53,8 @@ function interp_no_extrap(xs::AbstractVector{<:Real}, ys::AbstractVector{<:Real}
     i = searchsortedlast(xso, xf)
     i < 1 && return nothing
     i >= n && return yso[end]
-    x0, x1 = xso[i], xso[i + 1]
-    y0, y1 = yso[i], yso[i + 1]
+    x0, x1 = xso[i], xso[i+1]
+    y0, y1 = yso[i], yso[i+1]
     abs(x1 - x0) < 1e-15 && return y0
     t = (xf - x0) / (x1 - x0)
     return y0 + t * (y1 - y0)
@@ -62,9 +62,9 @@ end
 
 """Parse one TN 1546 CSV into curves keyed by (airfoil, alpha_deg, quantity)."""
 function _load_tn1546_curves(path::AbstractString)
-    curves = Dict{Tuple{String,Float64,String}, NamedTuple}()
+    curves = Dict{Tuple{String,Float64,String},NamedTuple}()
     # Temporary accumulators
-    acc = Dict{Tuple{String,Float64,String}, Vector{NTuple{3,Any}}}()
+    acc = Dict{Tuple{String,Float64,String},Vector{NTuple{3,Any}}}()
     for line in eachline(path)
         startswith(line, "#") && continue
         startswith(line, "airfoil") && continue
@@ -81,12 +81,12 @@ function _load_tn1546_curves(path::AbstractString)
         push!(get!(acc, key, NTuple{3,Any}[]), (M, val, assignment))
     end
     for (key, rows) in acc
-        sort!(rows; by=r -> r[1])
+        sort!(rows; by = r -> r[1])
         Ms = Float64[r[1] for r in rows]
         vals = Float64[r[2] for r in rows]
         # Assignment is constant along a curve; take the first sample's flag.
         assignment = String(rows[1][3])
-        curves[key] = (mach=Ms, value=vals, assignment=assignment)
+        curves[key] = (mach = Ms, value = vals, assignment = assignment)
     end
     return curves
 end
@@ -103,7 +103,7 @@ function _load_tr824_naca4412(dir::AbstractString)
         isempty(strip(line)) && continue
         p = split(line, ',')
         length(p) >= 3 || continue
-        push!(cl_rows, (reynolds=String(p[1]), alpha_deg=parse(Float64, p[2]), cl=parse(Float64, p[3])))
+        push!(cl_rows, (reynolds = String(p[1]), alpha_deg = parse(Float64, p[2]), cl = parse(Float64, p[3])))
     end
     cd_rows = NamedTuple[]
     for line in eachline(cd_path)
@@ -112,9 +112,9 @@ function _load_tr824_naca4412(dir::AbstractString)
         isempty(strip(line)) && continue
         p = split(line, ',')
         length(p) >= 3 || continue
-        push!(cd_rows, (reynolds=String(p[1]), cl=parse(Float64, p[2]), cd=parse(Float64, p[3])))
+        push!(cd_rows, (reynolds = String(p[1]), cl = parse(Float64, p[2]), cd = parse(Float64, p[3])))
     end
-    return (cl_alpha=cl_rows, cd_cl=cd_rows)
+    return (cl_alpha = cl_rows, cd_cl = cd_rows)
 end
 
 """
@@ -153,23 +153,37 @@ function measured_polar_series(section)
         for r in tr.cl_alpha
             push!(get!(by_re_cl, r.reynolds, NTuple{2,Float64}[]), (r.alpha_deg, r.cl))
         end
-        for (re, pts) in sort(collect(by_re_cl); by=first)
-            sort!(pts; by=first)
-            push!(out, (
-                kind=:cl_alpha, source="TR 824", airfoil=airfoil, reynolds=re,
-                alpha=Float64[p[1] for p in pts], cl=Float64[p[2] for p in pts],
-            ))
+        for (re, pts) in sort(collect(by_re_cl); by = first)
+            sort!(pts; by = first)
+            push!(
+                out,
+                (
+                    kind = :cl_alpha,
+                    source = "TR 824",
+                    airfoil = airfoil,
+                    reynolds = re,
+                    alpha = Float64[p[1] for p in pts],
+                    cl = Float64[p[2] for p in pts],
+                ),
+            )
         end
         by_re_cd = Dict{String,Vector{NTuple{2,Float64}}}()
         for r in tr.cd_cl
             push!(get!(by_re_cd, r.reynolds, NTuple{2,Float64}[]), (r.cl, r.cd))
         end
-        for (re, pts) in sort(collect(by_re_cd); by=first)
-            sort!(pts; by=first)
-            push!(out, (
-                kind=:cd_cl, source="TR 824", airfoil=airfoil, reynolds=re,
-                cl=Float64[p[1] for p in pts], cd=Float64[p[2] for p in pts],
-            ))
+        for (re, pts) in sort(collect(by_re_cd); by = first)
+            sort!(pts; by = first)
+            push!(
+                out,
+                (
+                    kind = :cd_cl,
+                    source = "TR 824",
+                    airfoil = airfoil,
+                    reynolds = re,
+                    cl = Float64[p[1] for p in pts],
+                    cd = Float64[p[2] for p in pts],
+                ),
+            )
         end
         return out
     end
@@ -183,15 +197,18 @@ function measured_polar_series(section)
     isempty(alphas) && return Any[]
 
     for M in _TN1546_OVERLAY_MS
-        α_cl = Float64[]; cl_v = Float64[]
-        α_cd = Float64[]; cd_v = Float64[]
+        α_cl = Float64[]
+        cl_v = Float64[]
+        α_cd = Float64[]
+        cd_v = Float64[]
         for α in alphas
             cl_key = (airfoil, α, "cl")
             haskey(curves, cl_key) || continue
             c = curves[cl_key]
             v = interp_no_extrap(c.mach, c.value, M)
             if v !== nothing
-                push!(α_cl, α); push!(cl_v, v)
+                push!(α_cl, α)
+                push!(cl_v, v)
             end
             cd_key = (airfoil, α, "cd")
             haskey(curves, cd_key) || continue
@@ -199,14 +216,24 @@ function measured_polar_series(section)
             cd.assignment == "uncertain" && continue
             vd = interp_no_extrap(cd.mach, cd.value, M)
             if vd !== nothing
-                push!(α_cd, α); push!(cd_v, vd)
+                push!(α_cd, α)
+                push!(cd_v, vd)
             end
         end
-        !isempty(α_cl) && push!(out, (
-            kind=:cl_cd_at_M, source="TN 1546", airfoil=airfoil, Mach=Float64(M),
-            alpha_cl=α_cl, cl=cl_v, alpha_cd=α_cd, cd=cd_v,
-            skip_uncertain_cd=true,
-        ))
+        !isempty(α_cl) && push!(
+            out,
+            (
+                kind = :cl_cd_at_M,
+                source = "TN 1546",
+                airfoil = airfoil,
+                Mach = Float64(M),
+                alpha_cl = α_cl,
+                cl = cl_v,
+                alpha_cd = α_cd,
+                cd = cd_v,
+                skip_uncertain_cd = true,
+            ),
+        )
     end
 
     for α in alphas
@@ -216,11 +243,19 @@ function measured_polar_series(section)
         # Display from M = 0.3 to the curve end (when the curve reaches 0.3).
         keep = [i for i in eachindex(c.mach) if c.mach[i] + 1e-12 >= 0.3]
         isempty(keep) && continue
-        push!(out, (
-            kind=:cl_vs_M, source="TN 1546", airfoil=airfoil, alpha_deg=α,
-            mach=c.mach[keep], cl=c.value[keep],
-            mach_lo=c.mach[1], mach_hi=c.mach[end],
-        ))
+        push!(
+            out,
+            (
+                kind = :cl_vs_M,
+                source = "TN 1546",
+                airfoil = airfoil,
+                alpha_deg = α,
+                mach = c.mach[keep],
+                cl = c.value[keep],
+                mach_lo = c.mach[1],
+                mach_hi = c.mach[end],
+            ),
+        )
     end
     return out
 end
@@ -230,7 +265,7 @@ function _polar_tables(path::AbstractString)
     raw = JSON3.read(read(path, String))
     Res = Float64.(collect(raw.Res))
     Ms = Float64.(collect(raw.Ms))
-    tables = Dict{Tuple{String,Float64,Float64}, Vector{NTuple{3,Float64}}}()
+    tables = Dict{Tuple{String,Float64,Float64},Vector{NTuple{3,Float64}}}()
     for (k, v) in pairs(raw.polars)
         parts = split(String(k), '|')
         length(parts) >= 3 || continue
@@ -238,14 +273,14 @@ function _polar_tables(path::AbstractString)
         Re = parse(Float64, parts[2])
         M = parse(Float64, parts[3])
         pts = [(Float64(row[1]), Float64(row[2]), Float64(row[3])) for row in v]
-        sort!(pts; by=first)
+        sort!(pts; by = first)
         tables[(sec, Re, M)] = pts
     end
     sections = String.(collect(get(raw, :sections, String[])))
     if isempty(sections)
         sections = sort!(unique(String[s for (s, _, _) in keys(tables)]))
     end
-    return (; Res, Ms, sections, tables, path=String(path))
+    return (; Res, Ms, sections, tables, path = String(path))
 end
 
 """Nearest grid value in `grid` to `x` (absolute distance)."""
@@ -297,7 +332,7 @@ function _bracket(grid::AbstractVector{<:Real}, x::Real)
     n = length(grid)
     n == 1 && return (1, 0.0)
     i = clamp(searchsortedlast(grid, x), 1, n - 1)
-    w = (x - grid[i]) / (grid[i + 1] - grid[i])
+    w = (x - grid[i]) / (grid[i+1] - grid[i])
     return (i, clamp(w, 0.0, 1.0))
 end
 
@@ -332,8 +367,9 @@ struct PolarSet
 end
 
 function (ps::PolarSet)(α::Real, Re::Real, M::Real)
-    length(ps.sections) == 1 ||
-        error("polar set $(basename(ps.path)) has $(length(ps.sections)) sections: use section_polar(ps, t_over_c) or station_polars")
+    length(ps.sections) == 1 || error(
+        "polar set $(basename(ps.path)) has $(length(ps.sections)) sections: use section_polar(ps, t_over_c) or station_polars",
+    )
     return _eval_section(ps, ps.sections[1], α, Re, M)
 end
 
@@ -399,7 +435,7 @@ set that bracket it (clamped to the thinnest and thickest section). A one-sectio
 function section_polar(ps::PolarSet, t_over_c::Real)
     length(ps.sections) == 1 && return (α, Re, M) -> _eval_section(ps, ps.sections[1], α, Re, M)
     i, w = _bracket(ps.t_over_c, clamp(Float64(t_over_c), first(ps.t_over_c), last(ps.t_over_c)))
-    sa, sb = ps.sections[i], ps.sections[i + 1]
+    sa, sb = ps.sections[i], ps.sections[i+1]
     return function (α, Re, M)
         cla, cda = _eval_section(ps, sa, α, Re, M)
         w == 0 && return (cla, cda)
@@ -422,7 +458,7 @@ tables with fewer than 3 points, or whose extension is not finite, are not used 
 (Re, M) table of the same section takes their place (defect 3). Without `cr75` the end value is held.
 `:primary` uses k_cl = k_cd = 1; `:bracket` applies the `tables.json` factors (default 0.92264, 1.81815).
 """
-function load_polar_set(path::AbstractString; set::Symbol=:primary, cr75::Union{Nothing,Real}=nothing)
+function load_polar_set(path::AbstractString; set::Symbol = :primary, cr75::Union{Nothing,Real} = nothing)
     raw = JSON3.read(read(path, String))
     stats = PolarStats()
     Res = sort!(Float64.(collect(raw.Res)))
@@ -434,13 +470,13 @@ function load_polar_set(path::AbstractString; set::Symbol=:primary, cr75::Union{
         length(parts) >= 3 || continue
         s = String(parts[1])
         push!(secs, s)
-        pts = sort!([(Float64(row[1]), Float64(row[2]), Float64(row[3])) for row in v]; by=first)
+        pts = sort!([(Float64(row[1]), Float64(row[2]), Float64(row[3])) for row in v]; by = first)
         length(pts) >= 3 || continue
         rows = pts
         if cr75 !== nothing
             αe, cle, cde = _viterna_extension_curve(pts, Float64(cr75))
             isempty(αe) && continue
-            rows = sort!(vcat(pts, collect(zip(αe, cle, cde))); by=first)
+            rows = sort!(vcat(pts, collect(zip(αe, cle, cde))); by = first)
         end
         tables[(s, parse(Float64, parts[2]), parse(Float64, parts[3]))] =
             _PolarTable(first.(rows), [r[2] for r in rows], [r[3] for r in rows], pts[1][1], pts[end][1])
@@ -474,6 +510,18 @@ function load_polar_set(path::AbstractString; set::Symbol=:primary, cr75::Union{
     elseif set !== :primary
         error("set must be :primary or :bracket")
     end
-    return PolarSet(names, tcs, Res, log.(Res), Ms, tables, Dict{Tuple{String,Float64,Float64},_PolarTable}(),
-                    k_cl, k_cd, stats, String(path)), stats
+    return PolarSet(
+        names,
+        tcs,
+        Res,
+        log.(Res),
+        Ms,
+        tables,
+        Dict{Tuple{String,Float64,Float64},_PolarTable}(),
+        k_cl,
+        k_cd,
+        stats,
+        String(path),
+    ),
+    stats
 end

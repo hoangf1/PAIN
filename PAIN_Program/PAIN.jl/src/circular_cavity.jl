@@ -20,11 +20,11 @@ function _cav_besselj(n::Int, x::Float64)
     x == 0 && return n == 0 ? 1.0 : 0.0
     ax = abs(x)
     term = 1.0
-    for k in 1:n
+    for k = 1:n
         term *= (ax / 2) / k
     end
     s = term
-    for k in 1:80
+    for k = 1:80
         term *= -(ax / 2)^2 / (k * (k + n))
         s += term
         abs(term) < 1e-16 * max(abs(s), 1.0) && break
@@ -39,7 +39,7 @@ function _cav_besselj_prime(n::Int, x::Float64)
 end
 
 """First `n_roots` positive zeros of J′_m (independent of CYL2D; phase-40 finder reused)."""
-function besselj_prime_zeros(m::Int, n_roots::Int; x_max::Float64=80.0)
+function besselj_prime_zeros(m::Int, n_roots::Int; x_max::Float64 = 80.0)
     m ≥ 0 || error("besselj_prime_zeros: m ≥ 0")
     n_roots ≥ 1 || return Float64[]
     roots = Float64[]
@@ -54,7 +54,7 @@ function besselj_prime_zeros(m::Int, n_roots::Int; x_max::Float64=80.0)
             lo, hi = x, x1
             flo, fhi = f0, f1
             z = lo
-            for _ in 1:60
+            for _ = 1:60
                 mid = 0.5 * (lo + hi)
                 fm = _cav_besselj_prime(m, mid)
                 if flo * fm ≤ 0
@@ -66,7 +66,7 @@ function besselj_prime_zeros(m::Int, n_roots::Int; x_max::Float64=80.0)
                 abs(hi - lo) < 1e-12 && break
             end
             # Newton polish
-            for _ in 1:8
+            for _ = 1:8
                 jp = _cav_besselj_prime(m, z)
                 # J″ ≈ −(1/x)J′ − (1 − n²/x²)J  → use finite difference
                 jpp = (_cav_besselj_prime(m, z + 1e-8) - _cav_besselj_prime(m, z - 1e-8)) / 2e-8
@@ -110,24 +110,32 @@ end
 Exact rigid circular-cylinder acoustic modes up to `f_max_Hz`:
 f = c₀/(2π) √((j′_{m,k}/R)² + (qπ/L)²). Both cos and sin families for m≥1.
 """
-function circular_cavity_modes(R::Real, L::Real;
-                               c0::Real=343.0, f_max_Hz::Real=6000.0,
-                               m_max::Int=20, k_max::Int=12, q_max::Int=40)
-    R = float(R); L = float(L); c0 = float(c0)
+function circular_cavity_modes(
+    R::Real,
+    L::Real;
+    c0::Real = 343.0,
+    f_max_Hz::Real = 6000.0,
+    m_max::Int = 20,
+    k_max::Int = 12,
+    q_max::Int = 40,
+)
+    R = float(R)
+    L = float(L)
+    c0 = float(c0)
     modes = CircularAcousticMode[]
     idx = 0
     # m=0, α=0 (J′_0(0)=0): axial organ-pipe family f = c₀ q/(2L). Skip q=0 (f=0 rigid).
-    for q in 1:q_max
+    for q = 1:q_max
         f = c0 * q / (2 * L)
         f > f_max_Hz && continue
         ε = circular_acoustic_eps(0, 0.0, q)
         idx += 1
         push!(modes, CircularAcousticMode(idx, 0, 0, q, 0.0, f, ε, true))
     end
-    for m in 0:m_max
+    for m = 0:m_max
         roots = besselj_prime_zeros(m, k_max)
         for (k, jp) in enumerate(roots)
-            for q in 0:q_max
+            for q = 0:q_max
                 f = c0 / (2π) * sqrt((jp / R)^2 + (q * π / L)^2)
                 f > f_max_Hz && continue
                 ε = circular_acoustic_eps(m, jp, q)
@@ -143,7 +151,7 @@ function circular_cavity_modes(R::Real, L::Real;
             end
         end
     end
-    sort!(modes; by=m -> m.f_Hz)
+    sort!(modes; by = m -> m.f_Hz)
     for (i, m) in enumerate(modes)
         modes[i] = CircularAcousticMode(i, m.m, m.k, m.q, m.jprime, m.f_Hz, m.ε_n, m.cos_family)
     end
@@ -156,13 +164,24 @@ Donnell–Mushtari simply-supported shell modes for a uniform closed cylinder
 shell for w = sin(mπx/L) cos(nθ) [or sin]: M_r = ρ t ∫∫ w² a dθ dx = ρ t (π a L)/2
 (n=0: ρ t (2π a L)/2 = ρ t π a L).
 """
-function donnell_shell_modes(R::Real, L::Real, t::Real, E::Real, ν::Real, ρ::Real;
-                             f_max_Hz::Real=6000.0, m_max::Int=40, n_max::Int=40)
-    R = float(R); L = float(L); t = float(t)
+function donnell_shell_modes(
+    R::Real,
+    L::Real,
+    t::Real,
+    E::Real,
+    ν::Real,
+    ρ::Real;
+    f_max_Hz::Real = 6000.0,
+    m_max::Int = 40,
+    n_max::Int = 40,
+)
+    R = float(R)
+    L = float(L)
+    t = float(t)
     modes = StructuralMode[]
     idx = 0
-    for m in 1:m_max
-        for n in 0:n_max
+    for m = 1:m_max
+        for n = 0:n_max
             f = donnell_mushtari_frequency_Hz(m, n, L, R, t, E, ν, ρ)
             f > f_max_Hz && continue
             # M_r = ρ t ∫_0^L ∫_0^{2π} w² a dθ dx; w = sin(mπx/L) * {cos nθ or 1}
@@ -180,10 +199,9 @@ function donnell_shell_modes(R::Real, L::Real, t::Real, E::Real, ν::Real, ρ::R
             end
         end
     end
-    sort!(modes; by=m -> m.f_Hz)
+    sort!(modes; by = m -> m.f_Hz)
     for (i, m) in enumerate(modes)
-        modes[i] = StructuralMode(i, m.f_Hz, m.symmetric, m.M_r, m.M_axial,
-                                  m.C_shell, m.n_shell, m.C_floor, m.n_floor)
+        modes[i] = StructuralMode(i, m.f_Hz, m.symmetric, m.M_r, m.M_axial, m.C_shell, m.n_shell, m.C_floor, m.n_floor)
     end
     return StructuralModes(modes, L, R, 0.0, "Donnell–Mushtari SS bare cylinder (43d)")
 end
@@ -196,8 +214,7 @@ denominator with θ₀ = 0, L_p = 0).
 Closed form for cos/cos (and sin/sin): non-zero only when circumferential orders
 match and symmetries agree; axial factor f_{qM} of `axial_coupling`.
 """
-function circular_coupling_factor(ac::CircularAcousticMode, st::StructuralMode,
-                                 R::Real, L::Real; τ_t::Float64=1.0)
+function circular_coupling_factor(ac::CircularAcousticMode, st::StructuralMode, R::Real, L::Real; τ_t::Float64 = 1.0)
     n_shell = isempty(st.n_shell) ? -1 : st.n_shell[1]
     n_shell == ac.m || return 0.0
     ac.cos_family == st.symmetric || return 0.0
@@ -207,10 +224,9 @@ function circular_coupling_factor(ac::CircularAcousticMode, st::StructuralMode,
     # Circumferential part of f: √τ_t * I_θ / (2π R)
     I_θ = ac.m == 0 ? 2π * R : π * R
     circ = sqrt(τ_t) * I_θ / (2π * R)
-    ax = axial_coupling(ac.q, st.M_axial; L=L, L_c=L, d=0.0)
+    ax = axial_coupling(ac.q, st.M_axial; L = L, L_c = L, d = 0.0)
     f = ax * circ
-    abs(f) ≤ 1 + 1e-6 ||
-        error("circular_coupling_factor: |f|=$f > 1 (ac=$(ac.index), st=$(st.index))")
+    abs(f) ≤ 1 + 1e-6 || error("circular_coupling_factor: |f|=$f > 1 (ac=$(ac.index), st=$(st.index))")
     return f
 end
 
@@ -225,8 +241,8 @@ function loglog_interp_eta(f_Hz::Real, f_s::AbstractVector{<:Real}, η_s::Abstra
     end
     i = searchsortedlast(f_s, f)
     i = clamp(i, 1, length(f_s) - 1)
-    lf0, lf1 = log(f_s[i]), log(f_s[i + 1])
-    le0, le1 = log(max(η_s[i], 1e-30)), log(max(η_s[i + 1], 1e-30))
+    lf0, lf1 = log(f_s[i]), log(f_s[i+1])
+    le0, le1 = log(max(η_s[i], 1e-30)), log(max(η_s[i+1], 1e-30))
     t = (log(f) - lf0) / (lf1 - lf0)
     return exp(le0 + t * (le1 - le0))
 end
@@ -238,7 +254,8 @@ function eta_from_reverberation_csv(path::AbstractString, kind::AbstractString, 
 end
 
 function _read_csv_mixed_kind_eta(path::AbstractString, kind::AbstractString)
-    f = Float64[]; η = Float64[]
+    f = Float64[]
+    η = Float64[]
     for line in eachline(path)
         startswith(line, "#") && continue
         isempty(strip(line)) && continue
@@ -251,7 +268,7 @@ function _read_csv_mixed_kind_eta(path::AbstractString, kind::AbstractString)
     end
     isempty(f) && error("no $kind rows in $path")
     p = sortperm(f)
-    return (; f=f[p], η=η[p])
+    return (; f = f[p], η = η[p])
 end
 
 """
@@ -261,17 +278,24 @@ Eq. (18) for a bare full-circle cylinder with exact circular acoustic modes and
 Donnell shell modes. `η_n` / `η_r` are band scalars (measured decay). Does not
 alter `noise_reduction_band` for existing (floored) cases.
 """
-function noise_reduction_band_circular(fc::Real,
-                                       structural::StructuralModes,
-                                       acoustic::Vector{CircularAcousticMode};
-                                       R::Real, L::Real,
-                                       m_wall::Real,
-                                       η_n::Real, η_r::Real,
-                                       ρ_ext::Real=1.225, c_ext::Real=343.0,
-                                       ρ_int::Real=1.225, c_int::Real=343.0,
-                                       c_ω::Real=c_omega(),
-                                       η_r_cap::Union{Nothing,Float64}=nothing)
-    R = float(R); L = float(L)
+function noise_reduction_band_circular(
+    fc::Real,
+    structural::StructuralModes,
+    acoustic::Vector{CircularAcousticMode};
+    R::Real,
+    L::Real,
+    m_wall::Real,
+    η_n::Real,
+    η_r::Real,
+    ρ_ext::Real = 1.225,
+    c_ext::Real = 343.0,
+    ρ_int::Real = 1.225,
+    c_int::Real = 343.0,
+    c_ω::Real = c_omega(),
+    η_r_cap::Union{Nothing,Float64} = nothing,
+)
+    R = float(R)
+    L = float(L)
     ω = 2π * float(fc)
     A = 2π * R * L                 # full cylinder transmitting / coupling area
     Abar = A
@@ -291,31 +315,55 @@ function noise_reduction_band_circular(fc::Real,
         εn = ac.ε_n
         N = ηn * ωn^2
         for st in st_use
-            f̄ = circular_coupling_factor(ac, st, R, L; τ_t=1.0)
+            f̄ = circular_coupling_factor(ac, st, R, L; τ_t = 1.0)
             f̄ == 0 && continue
             ωr = 2π * st.f_Hz
             ηrp = apply_η_r_cap(float(η_r), η_r_cap)
-            j2 = structural_joint_acceptance(st, ω; a=R, L=L, c0=c_ext)
-            ηrpp = structural_loss_coupled(N, ωn, ωr, f̄, εn, st.M_r, V, A;
-                                           ρ0=ρ_int, c0=c_int)
+            j2 = structural_joint_acceptance(st, ω; a = R, L = L, c0 = c_ext)
+            ηrpp = structural_loss_coupled(N, ωn, ωr, f̄, εn, st.M_r, V, A; ρ0 = ρ_int, c0 = c_int)
             ηrt = ηrp + ηrpp
             t = nr_brace(ω, c_ω, ωn, ηn, ωr, ηrt)
             ratio += pref * εn * j2 * f̄^2 / (st.M_r^2 * t.D_nr) * t.brace
         end
     end
     NR = ratio > 0 ? -10 * log10(ratio) : Inf
-    return (; ratio, NR_dB=NR, fc_Hz=float(fc), V, A, Abar, η_n=ηn, η_r=float(η_r),
-            n_ac=length(ac_use), n_st=length(st_use))
+    return (;
+        ratio,
+        NR_dB = NR,
+        fc_Hz = float(fc),
+        V,
+        A,
+        Abar,
+        η_n = ηn,
+        η_r = float(η_r),
+        n_ac = length(ac_use),
+        n_st = length(st_use),
+    )
 end
 
-function noise_reduction_spectrum_circular(structural::StructuralModes,
-                                           acoustic::Vector{CircularAcousticMode},
-                                           bands::AbstractVector{<:Real};
-                                           R::Real, L::Real, m_wall::Real,
-                                           η_n_of, η_r_of, kwargs...)
-    rows = [noise_reduction_band_circular(fc, structural, acoustic;
-                                          R=R, L=L, m_wall=m_wall,
-                                          η_n=η_n_of(fc), η_r=η_r_of(fc), kwargs...)
-            for fc in bands]
-    return (; bands=float.(collect(bands)), rows)
+function noise_reduction_spectrum_circular(
+    structural::StructuralModes,
+    acoustic::Vector{CircularAcousticMode},
+    bands::AbstractVector{<:Real};
+    R::Real,
+    L::Real,
+    m_wall::Real,
+    η_n_of,
+    η_r_of,
+    kwargs...,
+)
+    rows = [
+        noise_reduction_band_circular(
+            fc,
+            structural,
+            acoustic;
+            R = R,
+            L = L,
+            m_wall = m_wall,
+            η_n = η_n_of(fc),
+            η_r = η_r_of(fc),
+            kwargs...,
+        ) for fc in bands
+    ]
+    return (; bands = float.(collect(bands)), rows)
 end

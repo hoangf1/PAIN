@@ -22,7 +22,7 @@ narrative values (see `BLOCKING_P68_CHECKPOINTS`).
 
 """Amplitude ratio F(γ). γ in degrees. The constants of Eq. (43), the R2 factor and the floor are `pain_settings()`
 fields (Phase 127; defaults 0.3, 0.000224, 0.08, 0.8, 1)."""
-function blocking_factor(γ_deg::Real; variant::BlockingVariant=R1)
+function blocking_factor(γ_deg::Real; variant::BlockingVariant = R1)
     γ = float(γ_deg)
     s = pain_settings()
     F = 10.0^(s.block_c1 - s.block_c2 * exp(s.block_c3 * γ))
@@ -31,19 +31,11 @@ function blocking_factor(γ_deg::Real; variant::BlockingVariant=R1)
 end
 
 """SPL increase ΔL = 20 log₁₀ F [dB]."""
-delta_L_blocking_dB(γ_deg::Real; variant::BlockingVariant=R1) =
-    20.0 * log10(blocking_factor(γ_deg; variant))
+delta_L_blocking_dB(γ_deg::Real; variant::BlockingVariant = R1) = 20.0 * log10(blocking_factor(γ_deg; variant))
 
 """Apply blocking to free-field amplitude; phase unchanged."""
-blocked_amplitude(A_ff::Real, γ_deg::Real; variant::BlockingVariant=R1) =
+blocked_amplitude(A_ff::Real, γ_deg::Real; variant::BlockingVariant = R1) =
     blocking_factor(γ_deg; variant) * float(A_ff)
 
 """CR-172428 p.68 narrative checkpoints for R1: (γ_deg, ΔL_dB)."""
-const BLOCKING_P68_CHECKPOINTS = (
-    (0.0, 6.0),
-    (50.0, 5.75),
-    (60.0, 5.4),
-    (70.0, 4.75),
-    (80.0, 3.3),
-    (90.0, 0.0),
-)
+const BLOCKING_P68_CHECKPOINTS = ((0.0, 6.0), (50.0, 5.75), (60.0, 5.4), (70.0, 4.75), (80.0, 3.3), (90.0, 0.0))

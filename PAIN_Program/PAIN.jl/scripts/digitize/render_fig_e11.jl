@@ -12,7 +12,7 @@ for (label, page) in (("e11", 135), ("e11_prev", 134), ("e11_next", 136))
 end
 
 # Find E-16 / E-17 / E-18 pages for T1 later
-for p in 140:169
+for p = 140:169
     out = mktemp() do path, io
         close(io)
         run(`$(pdftotext()) -f $p -l $p -layout $pdf $path`)

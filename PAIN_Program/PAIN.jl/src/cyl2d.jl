@@ -52,7 +52,7 @@ function _segment_limits(v::AbstractVector{<:Real})
     n = length(v)
     lo = Vector{Float64}(undef, n)
     hi = Vector{Float64}(undef, n)
-    for j in 1:n
+    for j = 1:n
         lo[j] = j == 1 ? v[1] : (v[j-1] + v[j]) / 2
         hi[j] = j == n ? v[n] : (v[j] + v[j+1]) / 2
     end
@@ -60,14 +60,37 @@ function _segment_limits(v::AbstractVector{<:Real})
 end
 
 """Mode built from boundary samples only; segment limits are taken halfway between the samples."""
-function AcousticMode(index, f_Hz_unit, symmetric, gen_mass_unit, phi_boundary, theta_boundary_deg,
-                      eps_n, phi_floor, x_floor_unit)
+function AcousticMode(
+    index,
+    f_Hz_unit,
+    symmetric,
+    gen_mass_unit,
+    phi_boundary,
+    theta_boundary_deg,
+    eps_n,
+    phi_floor,
+    x_floor_unit,
+)
     tlo, thi = _segment_limits(deg2rad.(theta_boundary_deg))
     xlo, xhi = _segment_limits(x_floor_unit)
     k2 = (2π * f_Hz_unit / 340.0)^2
-    return AcousticMode(index, f_Hz_unit, symmetric, gen_mass_unit, phi_boundary, theta_boundary_deg,
-                        eps_n, phi_floor, x_floor_unit, tlo, thi, xlo, xhi, k2,
-                        Dict{Tuple{Int,Int},Float64}())
+    return AcousticMode(
+        index,
+        f_Hz_unit,
+        symmetric,
+        gen_mass_unit,
+        phi_boundary,
+        theta_boundary_deg,
+        eps_n,
+        phi_floor,
+        x_floor_unit,
+        tlo,
+        thi,
+        xlo,
+        xhi,
+        k2,
+        Dict{Tuple{Int,Int},Float64}(),
+    )
 end
 
 struct Cyl2DResult
@@ -82,24 +105,74 @@ end
 # CR-3813 Table C-1 (Phase III test article, θ0 = 56.6°). Frequencies in Hz for a = 1 m;
 # the table implies c0 = 341 m/s. Modes 3 and 19 corrected 2026-10-20 (OCR: 175.889, 447.887).
 const TABLE_C1_FREQ_HZ = (
-    0.0, 99.501, 120.374, 175.889, 187.927, 220.381,
-    253.162, 259.176, 289.674, 300.184, 324.597, 343.723,
-    356.949, 366.051, 381.030, 393.310, 418.374, 424.029,
-    434.105, 447.887,
+    0.0,
+    99.501,
+    120.374,
+    175.889,
+    187.927,
+    220.381,
+    253.162,
+    259.176,
+    289.674,
+    300.184,
+    324.597,
+    343.723,
+    356.949,
+    366.051,
+    381.030,
+    393.310,
+    418.374,
+    424.029,
+    434.105,
+    447.887,
 )
 
 # Generalized masses Φ_G(i) of Table C-1 (unit radius). Mode 5 reads 0.49815 on the page scan and mode 6 0.54585 (OCR gave 0.49515 and 0.54535, checked 2026-10-20).
 const TABLE_C1_GENMASS = (
-    2.59631, 1.03531, 0.72535, 0.68099, 0.72400, 0.49815,
-    0.54585, 0.50751, 0.51521, 0.36571, 0.42606, 0.45440,
-    0.46005, 0.36319, 0.39841, 0.28994, 0.34805, 0.37055,
-    0.40244, 0.45490,
+    2.59631,
+    1.03531,
+    0.72535,
+    0.68099,
+    0.72400,
+    0.49815,
+    0.54585,
+    0.50751,
+    0.51521,
+    0.36571,
+    0.42606,
+    0.45440,
+    0.46005,
+    0.36319,
+    0.39841,
+    0.28994,
+    0.34805,
+    0.37055,
+    0.40244,
+    0.45490,
 )
 
 # true = symmetric, false = antisymmetric (Table C-1)
 const TABLE_C1_SYMMETRIC = (
-    true, false, true, false, true, true, false, true, false, true,
-    false, true, false, true, true, false, true, false, true, false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
 )
 
 """c0 back-solved from Table C-1 (a fitted scale, used only for display/comparison) [m/s]."""
@@ -121,14 +194,14 @@ cyl2d_printed_NK(theta0_deg::Real) = floor(Int, 7 * (1 + cosd(float(theta0_deg))
 """The grid size used when `NY = 0` is asked for: the printed NK under the printed rule, else the paper's 10."""
 _cyl2d_default_NY(theta0_deg::Real, rule::Symbol) = rule === :printed ? cyl2d_printed_NK(theta0_deg) : 10
 
-function _build_grid(θ0::Float64, NY::Int; node_tol::Float64=0.4, rule::Symbol=pain_settings().cyl2d_grid_rule)
+function _build_grid(θ0::Float64, NY::Int; node_tol::Float64 = 0.4, rule::Symbol = pain_settings().cyl2d_grid_rule)
     h = (1 + cos(θ0)) / NY
     yfloor = -cos(θ0)
     M = ceil(Int, 1.6 / h)
     incab = falses(M + 1, NY + 1)
     r(m, n) = hypot(m * h, yfloor + n * h)
     if rule === :threshold
-        for m in 0:M, n in 0:NY
+        for m = 0:M, n = 0:NY
             incab[m+1, n+1] = r(m, n) <= 1 + node_tol * h
         end
     elseif rule === :printed
@@ -137,19 +210,20 @@ function _build_grid(θ0::Float64, NY::Int; node_tol::Float64=0.4, rule::Symbol=
         tol = 1e-12
         inside(m, n) = r(m, n) <= 1 + tol
         d(m, n) = abs(1 - r(m, n))
-        for m in 0:M, n in 0:NY
+        for m = 0:M, n = 0:NY
             incab[m+1, n+1] = inside(m, n)
         end
-        for n in 0:NY                                    # rows Y = NY·G
-            ms = [m for m in 0:M if inside(m, n)]
+        for n = 0:NY                                    # rows Y = NY·G
+            ms = [m for m = 0:M if inside(m, n)]
             isempty(ms) && continue
             mi = maximum(ms)
             mi < M && d(mi + 1, n) < d(mi, n) && (incab[mi+2, n+1] = true)
         end
-        for m in 0:M                                     # columns X = NX·G
-            ns = [n for n in 0:NY if inside(m, n)]
+        for m = 0:M                                     # columns X = NX·G
+            ns = [n for n = 0:NY if inside(m, n)]
             isempty(ns) && continue
-            hi = maximum(ns); lo = minimum(ns)
+            hi = maximum(ns)
+            lo = minimum(ns)
             hi < NY && d(m, hi + 1) < d(m, hi) && (incab[m+1, hi+2] = true)
             lo > 0 && d(m, lo - 1) < d(m, lo) && (incab[m+1, lo] = true)   # below the arc, beside the floor
         end
@@ -170,12 +244,12 @@ _θnode(g::_CylGrid, m::Int, n::Int) = atan(m * g.h, -(g.yfloor + n * g.h))   # 
 const _NEIGH = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 """Half-cabin nodes (m ≥ 0) in cabin; centerline nodes are dropped for antisymmetric modes."""
-function _solve_parity(g::_CylGrid, symmetric::Bool, nmax::Int; check_real::Bool=true)
+function _solve_parity(g::_CylGrid, symmetric::Bool, nmax::Int; check_real::Bool = true)
     θ0 = g.θ0
     # kept nodes
     nodes = Tuple{Int,Int}[]
     id = Dict{Tuple{Int,Int},Int}()
-    for m in 0:size(g.incab, 1)-1, n in 0:g.NY
+    for m = 0:(size(g.incab, 1)-1), n = 0:g.NY
         g.incab[m+1, n+1] || continue
         (!symmetric && m == 0) && continue
         push!(nodes, (m, n))
@@ -209,7 +283,7 @@ function _solve_parity(g::_CylGrid, symmetric::Bool, nmax::Int; check_real::Bool
         seen = Set{Tuple{Int,Int}}()
         for (dm, dn) in _NEIGH
             mm, nn = m + dm, n + dn
-            r = ref(mm, nn; create=true)
+            r = ref(mm, nn; create = true)
             r === nothing && continue
             if r[1] == :ext
                 isbnd[i] = true
@@ -225,9 +299,11 @@ function _solve_parity(g::_CylGrid, symmetric::Bool, nmax::Int; check_real::Bool
     nE = length(ext)
     nB = count(isbnd)
     if nE - nB != 2
-        error("CYL2D: grid θ0=$(rad2deg(θ0))°, NY=$(g.NY) gives $(nE) exterior points for $(nB) boundary points " *
-              "($(symmetric ? "symmetric" : "antisymmetric")); App. C needs exactly 2 more exterior points than " *
-              "boundary points (the two tangential-gradient equations). Choose another NY.")
+        error(
+            "CYL2D: grid θ0=$(rad2deg(θ0))°, NY=$(g.NY) gives $(nE) exterior points for $(nB) boundary points " *
+            "($(symmetric ? "symmetric" : "antisymmetric")); App. C needs exactly 2 more exterior points than " *
+            "boundary points (the two tangential-gradient equations). Choose another NY.",
+        )
     end
 
     # R_I, R_E of Eq. (C.3): 4 P_j − Σ neighbours = λ P_j
@@ -236,7 +312,7 @@ function _solve_parity(g::_CylGrid, symmetric::Bool, nmax::Int; check_real::Bool
     for (i, (m, n)) in enumerate(nodes)
         RI[i, i] += 4.0
         for (dm, dn) in _NEIGH
-            r = ref(m + dm, n + dn; create=false)
+            r = ref(m + dm, n + dn; create = false)
             r === nothing && continue
             if r[1] == :node
                 RI[i, r[2]] -= r[3]
@@ -247,7 +323,7 @@ function _solve_parity(g::_CylGrid, symmetric::Bool, nmax::Int; check_real::Bool
     end
 
     # B_I, B_E of Eq. (C.4): one equation per boundary node (C.2) + two tangential equations
-    cand = [i for i in 1:nI if isbnd[i] && nextnb[i] == 2]
+    cand = [i for i = 1:nI if isbnd[i] && nextnb[i] == 2]
     function closest(target)
         isempty(cand) && error("CYL2D: no boundary point with two exterior neighbours (θ0=$(rad2deg(θ0))°, NY=$(g.NY))")
         cand[argmin([abs(_θnode(g, nodes[i]...) - target) for i in cand])]
@@ -266,7 +342,7 @@ function _solve_parity(g::_CylGrid, symmetric::Bool, nmax::Int; check_real::Bool
             BE[row, r[2]] += coef * r[3]
         end
     end
-    for i in 1:nI
+    for i = 1:nI
         isbnd[i] || continue
         m, n = nodes[i]
         θ = _θnode(g, m, n)
@@ -274,24 +350,25 @@ function _solve_parity(g::_CylGrid, symmetric::Bool, nmax::Int; check_real::Bool
         c, s = cos(θe), sin(θe)
         # (P[m,n+1] − P[m,n−1]) cosθ = (P[m+1,n] − P[m−1,n]) sinθ
         row += 1
-        addterm!(row, ref(m, n + 1; create=false), c)
-        addterm!(row, ref(m, n - 1; create=false), -c)
-        addterm!(row, ref(m + 1, n; create=false), -s)
-        addterm!(row, ref(m - 1, n; create=false), s)
+        addterm!(row, ref(m, n + 1; create = false), c)
+        addterm!(row, ref(m, n - 1; create = false), -c)
+        addterm!(row, ref(m + 1, n; create = false), -s)
+        addterm!(row, ref(m - 1, n; create = false), s)
         if i == t1 || i == t2
             # zero tangential gradient: (P[m+1,n] − P[m−1,n]) cosθ + (P[m,n+1] − P[m,n−1]) sinθ = 0
             row += 1
-            addterm!(row, ref(m + 1, n; create=false), c)
-            addterm!(row, ref(m - 1, n; create=false), -c)
-            addterm!(row, ref(m, n + 1; create=false), s)
-            addterm!(row, ref(m, n - 1; create=false), -s)
+            addterm!(row, ref(m + 1, n; create = false), c)
+            addterm!(row, ref(m - 1, n; create = false), -c)
+            addterm!(row, ref(m, n + 1; create = false), s)
+            addterm!(row, ref(m, n - 1; create = false), -s)
         end
     end
     row == nE || error("CYL2D: internal equation count $(row) ≠ $(nE)")
     cB = cond(BE)
-    (isfinite(cB) && cB < 1e12) ||
-        error("CYL2D: B_E is singular (cond=$(cB)) for θ0=$(rad2deg(θ0))°, NY=$(g.NY), " *
-              "$(symmetric ? "symmetric" : "antisymmetric") modes; choose another NY (no pseudo-inverse is used)")
+    (isfinite(cB) && cB < 1e12) || error(
+        "CYL2D: B_E is singular (cond=$(cB)) for θ0=$(rad2deg(θ0))°, NY=$(g.NY), " *
+        "$(symmetric ? "symmetric" : "antisymmetric") modes; choose another NY (no pseudo-inverse is used)",
+    )
 
     A = RI - RE * (BE \ BI)                     # Eq. (C.6)
     ev = eigen(A)
@@ -300,13 +377,14 @@ function _solve_parity(g::_CylGrid, symmetric::Bool, nmax::Int; check_real::Bool
     # Phase 79b (2026-10-28): the curved-wall ghost-point rows make A non-symmetric, and on refined grids some high
     # eigenvalues come in complex pairs; only the kept modes must be real (|Im|/|Re| ≤ 1e-3, rule fixed before the
     # convergence run). Until 2026-10-28 any complex eigenvalue, kept or not, rejected the grid.
-    im_rel = maximum(abs(imag(ev.values[k])) / max(abs(real(ev.values[k])), 1e-12) for k in order[2:end]; init=0.0)
+    im_rel = maximum(abs(imag(ev.values[k])) / max(abs(real(ev.values[k])), 1e-12) for k in order[2:end]; init = 0.0)
     # ISSUE-033 (2026-11-12): on NASA's printed grid (`check_real = false`) the check does not reject. It is this
     # recreation's own (Phase 79b); NASA's program used IMSL EIGRF (User Manual §5.1), has no such rejection, and printed
     # modes for the 62.6° grid, where the worst kept mode has |Im|/|Re| = 0.0012. The real parts are used there.
-    (im_rel ≤ 1e-3 || !check_real) ||
-        error("CYL2D: complex eigenvalues among the kept modes (max |Im|/|Re| = $(im_rel)) for θ0=$(rad2deg(θ0))°, NY=$(g.NY)")
-    return (nodes=nodes, id=id, isbnd=isbnd, λ=λ[order], V=real.(ev.vectors[:, order]), im_rel=im_rel)
+    (im_rel ≤ 1e-3 || !check_real) || error(
+        "CYL2D: complex eigenvalues among the kept modes (max |Im|/|Re| = $(im_rel)) for θ0=$(rad2deg(θ0))°, NY=$(g.NY)",
+    )
+    return (nodes = nodes, id = id, isbnd = isbnd, λ = λ[order], V = real.(ev.vectors[:, order]), im_rel = im_rel)
 end
 
 """
@@ -316,19 +394,27 @@ Cabin acoustic modes of CR-3813 Appendix C for a = 1 m, q = 0. `NY` is the numbe
 intervals from floor to crown (Fig. C-3 uses 10). `c0` converts eigenvalues to Hz
 (use `TABLE_C1_C0` = 341 m/s to compare with Table C-1).
 """
-function cyl2d_modes(theta0_deg::Real; n_modes::Int=20, NY::Int=0, c0::Float64=340.0,
-                     node_tol::Float64=pain_settings().cyl2d_node_tol, rule::Symbol=pain_settings().cyl2d_grid_rule)
+function cyl2d_modes(
+    theta0_deg::Real;
+    n_modes::Int = 20,
+    NY::Int = 0,
+    c0::Float64 = 340.0,
+    node_tol::Float64 = pain_settings().cyl2d_node_tol,
+    rule::Symbol = pain_settings().cyl2d_grid_rule,
+)
     θ0 = deg2rad(float(theta0_deg))
     NY = NY > 0 ? NY : _cyl2d_default_NY(theta0_deg, rule)   # 0: the printed NK (Phase 140)
-    g = _build_grid(θ0, NY; node_tol=node_tol, rule=rule)
+    g = _build_grid(θ0, NY; node_tol = node_tol, rule = rule)
     nasa_grid = rule === :printed && NY == cyl2d_printed_NK(theta0_deg)   # ISSUE-033: NASA's own grid for this floor angle
     h = g.h
     A_cab = π - θ0 + cos(θ0) * sin(θ0)         # V/(a²L), Eq. (C.11)
 
     entries = NamedTuple[]
     for sym in (true, false)
-        sol = _solve_parity(g, sym, n_modes + 2; check_real=!nasa_grid)
-        sol.im_rel > 1e-3 && @warn "CYL2D: NASA's printed grid at θ0 = $(theta0_deg)° has nearly real kept eigenvalues (max |Im|/|Re| = $(round(sol.im_rel; sigdigits=2))); their real parts are used (ISSUE-033)" maxlog = 1
+        sol = _solve_parity(g, sym, n_modes + 2; check_real = !nasa_grid)
+        sol.im_rel > 1e-3 &&
+            @warn "CYL2D: NASA's printed grid at θ0 = $(theta0_deg)° has nearly real kept eigenvalues (max |Im|/|Re| = $(round(sol.im_rel; sigdigits=2))); their real parts are used (ISSUE-033)" maxlog =
+                1
         nodes, isbnd = sol.nodes, sol.isbnd
         for k in eachindex(sol.λ)
             λ = sol.λ[k] < 0 && sol.λ[k] > -1e-8 ? 0.0 : sol.λ[k]
@@ -338,7 +424,7 @@ function cyl2d_modes(theta0_deg::Real; n_modes::Int=20, NY::Int=0, c0::Float64=3
             φn = φn ./ mx
             # sign convention: the largest-magnitude value is positive (the eigenvector sign is arbitrary)
             φn[argmax(abs.(φn))] < 0 && (φn = -φn)
-                    # Eq. (C.10): C = 1 on boundary and centerline nodes, 2 inside
+            # Eq. (C.10): C = 1 on boundary and centerline nodes, 2 inside
             gm = 0.0
             for (i, (m, n)) in enumerate(nodes)
                 C = (isbnd[i] || m == 0) ? 1.0 : 2.0
@@ -349,7 +435,7 @@ function cyl2d_modes(theta0_deg::Real; n_modes::Int=20, NY::Int=0, c0::Float64=3
             wall = [(_θnode(g, m, n), φn[i]) for (i, (m, n)) in enumerate(nodes) if isbnd[i] && n > 0]
             # antisymmetric: the centerline crown point stays in the list with φ = 0
             !sym && g.incab[1, g.NY+1] && push!(wall, (π, 0.0))
-            sort!(wall; by=first)
+            sort!(wall; by = first)
             θr = [max(w[1], θ0) for w in wall]
             φr = [w[2] for w in wall]
             # mirror to X<0 (θ → 2π−θ); the centerline crown point is not repeated
@@ -364,7 +450,7 @@ function cyl2d_modes(theta0_deg::Real; n_modes::Int=20, NY::Int=0, c0::Float64=3
             # floor boundary points (floor row)
             fl = [(m, φn[i]) for (i, (m, n)) in enumerate(nodes) if n == 0]
             !sym && push!(fl, (0, 0.0))        # antisymmetric: floor centerline point, φ = 0
-            sort!(fl; by=first)
+            sort!(fl; by = first)
             xr = [f[1] * h for f in fl]
             fr = [f[2] for f in fl]
             keepf = [x > 1e-12 for x in xr]
@@ -377,26 +463,64 @@ function cyl2d_modes(theta0_deg::Real; n_modes::Int=20, NY::Int=0, c0::Float64=3
             xhi[end] = sin(θ0)
             nodal = Dict{Tuple{Int,Int},Float64}(nodes[i] => φn[i] for i in eachindex(nodes))
             if !sym
-                for n in 0:g.NY
+                for n = 0:g.NY
                     g.incab[1, n+1] && (nodal[(0, n)] = 0.0)
                 end
             end
-            push!(entries, (nodal=nodal, λ=λ, sym=sym, gm=gm, θ=θall, φ=φall, tlo=tlo, thi=thi,
-                            x=xall, f=fall, xlo=xlo, xhi=xhi))
+            push!(
+                entries,
+                (
+                    nodal = nodal,
+                    λ = λ,
+                    sym = sym,
+                    gm = gm,
+                    θ = θall,
+                    φ = φall,
+                    tlo = tlo,
+                    thi = thi,
+                    x = xall,
+                    f = fall,
+                    xlo = xlo,
+                    xhi = xhi,
+                ),
+            )
         end
     end
-    sort!(entries; by=e -> e.λ)
+    sort!(entries; by = e -> e.λ)
     length(entries) >= n_modes || error("CYL2D: only $(length(entries)) modes available for NY=$NY, need $n_modes")
     modes = AcousticMode[]
     for (kk, e) in enumerate(entries[1:n_modes])
         k2 = e.λ / h^2
         f = (c0 / (2π)) * sqrt(k2)
-        push!(modes, AcousticMode(kk - 1, f, e.sym, e.gm, e.φ, rad2deg.(e.θ), A_cab / e.gm,
-                                  e.f, e.x, e.tlo, e.thi, e.xlo, e.xhi, k2, e.nodal))
+        push!(
+            modes,
+            AcousticMode(
+                kk - 1,
+                f,
+                e.sym,
+                e.gm,
+                e.φ,
+                rad2deg.(e.θ),
+                A_cab / e.gm,
+                e.f,
+                e.x,
+                e.tlo,
+                e.thi,
+                e.xlo,
+                e.xhi,
+                k2,
+                e.nodal,
+            ),
+        )
     end
-    return Cyl2DResult(float(theta0_deg), modes,
+    return Cyl2DResult(
+        float(theta0_deg),
+        modes,
         "App. C half-cabin finite differences, NY=$NY, h=$(round(h; digits=5)); compare to Table C-1 / Fig. C-3 (V-CODE).",
-        NY, h, c0)
+        NY,
+        h,
+        c0,
+    )
 end
 
 """
@@ -408,11 +532,11 @@ App. C is solvable); accept the first valid grid only if the next valid NY chang
 `n_modes` non-zero frequencies by at most `max_change` (1 %); otherwise raise an error giving the
 change. Returns the accepted result, the largest relative change and the next valid NY.
 """
-function cyl2d_modes_search(theta0_deg::Real; NY0::Int=10, NY_max::Int=40, max_change::Float64=0.01, kw...)
+function cyl2d_modes_search(theta0_deg::Real; NY0::Int = 10, NY_max::Int = 40, max_change::Float64 = 0.01, kw...)
     valid = Tuple{Int,Cyl2DResult}[]
-    for NY in NY0:NY_max
+    for NY = NY0:NY_max
         try
-            push!(valid, (NY, cyl2d_modes(theta0_deg; NY=NY, kw...)))
+            push!(valid, (NY, cyl2d_modes(theta0_deg; NY = NY, kw...)))
         catch e
             e isa ErrorException && startswith(e.msg, "CYL2D") || rethrow()
         end
@@ -421,8 +545,9 @@ function cyl2d_modes_search(theta0_deg::Real; NY0::Int=10, NY_max::Int=40, max_c
     length(valid) == 2 || error("CYL2D: fewer than two valid grids for θ0=$(theta0_deg)° with NY in $NY0:$NY_max")
     (NY1, r1), (NY2, r2) = valid
     ch = maximum(abs(a.f_Hz_unit - b.f_Hz_unit) / b.f_Hz_unit for (a, b) in zip(r1.modes, r2.modes) if b.f_Hz_unit > 0)
-    ch <= max_change ||
-        error("CYL2D: first valid grid NY=$NY1 and next valid NY=$NY2 differ by $(round(100ch; digits=2)) % (> $(100max_change) %); not accepted")
+    ch <= max_change || error(
+        "CYL2D: first valid grid NY=$NY1 and next valid NY=$NY2 differ by $(round(100ch; digits=2)) % (> $(100max_change) %); not accepted",
+    )
     return r1, ch, NY2
 end
 
@@ -433,13 +558,14 @@ Production grid for any floor angle (Q60, 2026-10-29): App. C on the requested `
 is solvable, otherwise on the next larger NY that is (B_E non-singular, kept modes real), with a warning. The grid
 used is `result.NY`. For θ0 = 56.6° this is NY = 10 unchanged; NY = 10 has no solution at e.g. θ0 = 40° or 45.3°.
 """
-function cyl2d_modes_solvable(theta0_deg::Real; NY::Int=0, NY_max::Int=0, kw...)
+function cyl2d_modes_solvable(theta0_deg::Real; NY::Int = 0, NY_max::Int = 0, kw...)
     NY = NY > 0 ? NY : _cyl2d_default_NY(theta0_deg, get(kw, :rule, pain_settings().cyl2d_grid_rule))   # Phase 140
     NY_max = NY_max > 0 ? NY_max : NY + pain_settings().cyl2d_ny_extra
-    for ny in NY:NY_max
+    for ny = NY:NY_max
         try
-            r = cyl2d_modes(theta0_deg; NY=ny, kw...)
-            ny == NY || @warn "CYL2D: NY = $NY has no App. C solution for θ0 = $(theta0_deg)°; using NY = $ny (next solvable grid)"
+            r = cyl2d_modes(theta0_deg; NY = ny, kw...)
+            ny == NY ||
+                @warn "CYL2D: NY = $NY has no App. C solution for θ0 = $(theta0_deg)°; using NY = $ny (next solvable grid)"
             return r
         catch e
             e isa ErrorException && startswith(e.msg, "CYL2D") || rethrow()
@@ -454,7 +580,7 @@ function acoustic_boundary_value(mode::AcousticMode, θ_deg::Real)
     θs = mode.theta_boundary_deg
     φs = mode.phi_boundary
     θ = clamp(float(θ_deg), first(θs), last(θs))
-    for i in 1:length(θs)-1
+    for i = 1:(length(θs)-1)
         if θs[i] ≤ θ ≤ θs[i+1]
             t = (θ - θs[i]) / (θs[i+1] - θs[i] + eps())
             return (1 - t) * φs[i] + t * φs[i+1]
@@ -478,7 +604,7 @@ Eq. (C.7)/(C.12): f_n = √[(f_i/a)² + (q c0/(2L))²] for the 3-D mode n = (q, 
 its own speed `c2d` (341 m/s, as PAIN does since Phase 106) and the axial term at the cabin's `c0` (card 2).
 `c2d = c0` gives the form used before Phase 106 (both parts at `c0`).
 """
-cabin_frequency_3d(mode::AcousticMode, a::Real, L::Real, q::Int; c0::Real=340.0, c2d::Real=CYL2D_C0) =
+cabin_frequency_3d(mode::AcousticMode, a::Real, L::Real, q::Int; c0::Real = 340.0, c2d::Real = CYL2D_C0) =
     sqrt((c2d / (2π))^2 * mode.lambda_unit / a^2 + (q * c0 / (2L))^2)
 
 """
@@ -494,12 +620,12 @@ cabin_eps_3d(mode::AcousticMode, q::Int) = q == 0 ? mode.eps_n : 2 * mode.eps_n
 axial_truncation(ωH::Real, L::Real, c0::Real) = ceil(Int, 2 * ωH * L / (π * c0))
 
 """All 3-D cabin modes n = (q, i), q = 0..q_max, as (q, i, f_Hz, eps_n) tuples sorted by frequency."""
-function cabin_modes_3d(cy::Cyl2DResult, a::Real, L::Real, q_max::Int; c0::Real=340.0, c2d::Real=CYL2D_C0)
+function cabin_modes_3d(cy::Cyl2DResult, a::Real, L::Real, q_max::Int; c0::Real = 340.0, c2d::Real = CYL2D_C0)
     out = NamedTuple{(:q, :i, :f_Hz, :eps_n),Tuple{Int,Int,Float64,Float64}}[]
-    for q in 0:q_max, m in cy.modes
-        f = cabin_frequency_3d(m, a, L, q; c0=c0, c2d=c2d)
-        push!(out, (q=q, i=m.index, f_Hz=f, eps_n=cabin_eps_3d(m, q)))
+    for q = 0:q_max, m in cy.modes
+        f = cabin_frequency_3d(m, a, L, q; c0 = c0, c2d = c2d)
+        push!(out, (q = q, i = m.index, f_Hz = f, eps_n = cabin_eps_3d(m, q)))
     end
-    sort!(out; by=x -> x.f_Hz)
+    sort!(out; by = x -> x.f_Hz)
     return out
 end

@@ -42,38 +42,37 @@ const NASA_DEFAULTS = (
 
 # App. D JSON key → (canonical provenance name, NASA default). Looked up under cabin / cabin.skin / …
 const APPD_INPUT_SPECS = (
-    (name="t_skin_m", keys=(:t_skin_m, :t_skin), nasa=() -> NASA_DEFAULTS.t_skin_m),
-    (name="t_floor_m", keys=(:t_floor_m, :t_floor), nasa=() -> NASA_DEFAULTS.t_floor_m),
-    (name="A_stringer_m2", keys=(:A_stringer_m2, :A_stringer), nasa=() -> NASA_DEFAULTS.A_stringer_m2),
-    (name="d_stringer_m", keys=(:d_stringer_m, :d_stringer), nasa=() -> NASA_DEFAULTS.d_stringer_m),
-    (name="I_stringer_m4", keys=(:I_stringer_m4, :I_stringer), nasa=() -> NASA_DEFAULTS.I_stringer_m4),
-    (name="A_frame_m2", keys=(:A_frame_m2, :A_frame), nasa=() -> NASA_DEFAULTS.A_frame_m2),
-    (name="ell_frame_m", keys=(:ell_frame_m, :ell_frame), nasa=() -> NASA_DEFAULTS.ell_frame_m),
-    (name="I_frame_m4", keys=(:I_frame_m4, :I_frame), nasa=() -> NASA_DEFAULTS.I_frame_m4),
-    (name="A_floor_beam_m2", keys=(:A_floor_beam_m2, :A_floor_beam), nasa=() -> NASA_DEFAULTS.A_floor_beam_m2),
-    (name="I_floor_beam_m4", keys=(:I_floor_beam_m4, :I_floor_beam), nasa=() -> NASA_DEFAULTS.I_floor_beam_m4),
-    (name="E_Pa", keys=(:E_Pa, :E), nasa=() -> NASA_DEFAULTS.E_Pa),
-    (name="nu", keys=(:nu, :ν), nasa=() -> NASA_DEFAULTS.nu),
-    (name="rho_struc_kg_m3", keys=(:rho_struc_kg_m3, :rho_struc, :ρ), nasa=() -> NASA_DEFAULTS.rho_struc_kg_m3),
+    (name = "t_skin_m", keys = (:t_skin_m, :t_skin), nasa = () -> NASA_DEFAULTS.t_skin_m),
+    (name = "t_floor_m", keys = (:t_floor_m, :t_floor), nasa = () -> NASA_DEFAULTS.t_floor_m),
+    (name = "A_stringer_m2", keys = (:A_stringer_m2, :A_stringer), nasa = () -> NASA_DEFAULTS.A_stringer_m2),
+    (name = "d_stringer_m", keys = (:d_stringer_m, :d_stringer), nasa = () -> NASA_DEFAULTS.d_stringer_m),
+    (name = "I_stringer_m4", keys = (:I_stringer_m4, :I_stringer), nasa = () -> NASA_DEFAULTS.I_stringer_m4),
+    (name = "A_frame_m2", keys = (:A_frame_m2, :A_frame), nasa = () -> NASA_DEFAULTS.A_frame_m2),
+    (name = "ell_frame_m", keys = (:ell_frame_m, :ell_frame), nasa = () -> NASA_DEFAULTS.ell_frame_m),
+    (name = "I_frame_m4", keys = (:I_frame_m4, :I_frame), nasa = () -> NASA_DEFAULTS.I_frame_m4),
+    (name = "A_floor_beam_m2", keys = (:A_floor_beam_m2, :A_floor_beam), nasa = () -> NASA_DEFAULTS.A_floor_beam_m2),
+    (name = "I_floor_beam_m4", keys = (:I_floor_beam_m4, :I_floor_beam), nasa = () -> NASA_DEFAULTS.I_floor_beam_m4),
+    (name = "E_Pa", keys = (:E_Pa, :E), nasa = () -> NASA_DEFAULTS.E_Pa),
+    (name = "nu", keys = (:nu, :ν), nasa = () -> NASA_DEFAULTS.nu),
+    (name = "rho_struc_kg_m3", keys = (:rho_struc_kg_m3, :rho_struc, :ρ), nasa = () -> NASA_DEFAULTS.rho_struc_kg_m3),
 )
 
 # PAIN's own MRP card values (User Manual cards 10-15, Phase 80): a new fuselage may be described as NASA described the
 # test article (`appd_nasa_deck()`), with the smeared thickness and mass and the stiffener D′ given directly. All eight
 # together select `AppDDeck`; E and ν come from `E_Pa`, `nu` (APPD_INPUT_SPECS). Read only when supplied.
 const APPD_DECK_SPECS = (
-    (name="t_shell_card_m", keys=(:t_shell_card_m,), nasa=() -> appd_nasa_deck().t_shell),
-    (name="m_shell_kg_m2", keys=(:m_shell_kg_m2,), nasa=() -> appd_nasa_deck().m_shell),
-    (name="Dp_stringers_Nm", keys=(:Dp_stringers_Nm,), nasa=() -> appd_nasa_deck().Dp_stringers),
-    (name="Dp_frames_Nm", keys=(:Dp_frames_Nm,), nasa=() -> appd_nasa_deck().Dp_frames),
-    (name="t_floor_card_m", keys=(:t_floor_card_m,), nasa=() -> appd_nasa_deck().t_floor),
-    (name="m_floor_kg_m2", keys=(:m_floor_kg_m2,), nasa=() -> appd_nasa_deck().m_floor),
-    (name="Dp_floor_beams_Nm", keys=(:Dp_floor_beams_Nm,), nasa=() -> appd_nasa_deck().Dp_floor_beams),
-    (name="Dp_floor_supports_Nm", keys=(:Dp_floor_supports_Nm,), nasa=() -> appd_nasa_deck().Dp_floor_supports),
+    (name = "t_shell_card_m", keys = (:t_shell_card_m,), nasa = () -> appd_nasa_deck().t_shell),
+    (name = "m_shell_kg_m2", keys = (:m_shell_kg_m2,), nasa = () -> appd_nasa_deck().m_shell),
+    (name = "Dp_stringers_Nm", keys = (:Dp_stringers_Nm,), nasa = () -> appd_nasa_deck().Dp_stringers),
+    (name = "Dp_frames_Nm", keys = (:Dp_frames_Nm,), nasa = () -> appd_nasa_deck().Dp_frames),
+    (name = "t_floor_card_m", keys = (:t_floor_card_m,), nasa = () -> appd_nasa_deck().t_floor),
+    (name = "m_floor_kg_m2", keys = (:m_floor_kg_m2,), nasa = () -> appd_nasa_deck().m_floor),
+    (name = "Dp_floor_beams_Nm", keys = (:Dp_floor_beams_Nm,), nasa = () -> appd_nasa_deck().Dp_floor_beams),
+    (name = "Dp_floor_supports_Nm", keys = (:Dp_floor_supports_Nm,), nasa = () -> appd_nasa_deck().Dp_floor_supports),
 )
 
 """Smeared Phase III wall mass from `MRP_*` (same formula as `PainInputs`)."""
-nasa_default_m_wall() =
-    MRP_RHO_2024 * (MRP_T_SKIN + MRP_A_STRINGER / MRP_D_STRINGER + MRP_A_FRAME / MRP_ELL_FRAME)
+nasa_default_m_wall() = MRP_RHO_2024 * (MRP_T_SKIN + MRP_A_STRINGER / MRP_D_STRINGER + MRP_A_FRAME / MRP_ELL_FRAME)
 
 nasa_default_L() = test_article_length()
 
@@ -83,7 +82,7 @@ nasa_default_L() = test_article_length()
 Plain number → `(v, nothing)` (tag assigned later). Object `{"value":v,"tag":…}` →
 validated tag. Unknown tag → clear error.
 """
-function parse_tagged_value(raw; name::AbstractString="input")
+function parse_tagged_value(raw; name::AbstractString = "input")
     if raw isa Number
         return (float(raw), nothing)
     end
@@ -98,9 +97,11 @@ function parse_tagged_value(raw; name::AbstractString="input")
     end
     if !has_value && raw isa AbstractDict
         if haskey(raw, "value")
-            v = raw["value"]; has_value = true
+            v = raw["value"]
+            has_value = true
         elseif haskey(raw, :value)
-            v = raw[:value]; has_value = true
+            v = raw[:value]
+            has_value = true
         end
     end
     try
@@ -110,16 +111,19 @@ function parse_tagged_value(raw; name::AbstractString="input")
     end
     if !has_tag && raw isa AbstractDict
         if haskey(raw, "tag")
-            tag = raw["tag"]; has_tag = true
+            tag = raw["tag"]
+            has_tag = true
         elseif haskey(raw, :tag)
-            tag = raw[:tag]; has_tag = true
+            tag = raw[:tag]
+            has_tag = true
         end
     end
     if has_value && has_tag
         t = lowercase(String(tag))
-        t in PROVENANCE_TAGS ||
-            error("aircraft JSON: unknown provenance tag \"$tag\" for $name " *
-                  "(allowed: measured | assumed | nasa_default)")
+        t in PROVENANCE_TAGS || error(
+            "aircraft JSON: unknown provenance tag \"$tag\" for $name " *
+            "(allowed: measured | assumed | nasa_default)",
+        )
         return (float(v), t)
     end
     error("aircraft JSON: $name must be a number or {\"value\":…, \"tag\":\"measured|assumed|nasa_default\"}")
@@ -127,20 +131,19 @@ end
 
 """Resolve a plain-number deferred tag against a NASA default (29c)."""
 function resolve_plain_tag(value::Real, nasa_default)
-    if isapprox(float(value), float(nasa_default); atol=0, rtol=0)
+    if isapprox(float(value), float(nasa_default); atol = 0, rtol = 0)
         return "nasa_default"
     end
     return "assumed"
 end
 
 _prov_row(name::AbstractString, value, source::AbstractString) =
-    (; name=String(name), value=value, source=String(source))
+    (; name = String(name), value = value, source = String(source))
 
-_input_row(name::AbstractString, value, tag::AbstractString) =
-    (; name=String(name), value=value, tag=String(tag))
+_input_row(name::AbstractString, value, tag::AbstractString) = (; name = String(name), value = value, tag = String(tag))
 
 """Look up a possibly-tagged numeric field on `obj` under any of `keys`."""
-function _get_tagged(obj, keys::Tuple; name::AbstractString="")
+function _get_tagged(obj, keys::Tuple; name::AbstractString = "")
     obj === nothing && return nothing
     for k in keys
         v = nothing
@@ -157,13 +160,13 @@ function _get_tagged(obj, keys::Tuple; name::AbstractString="")
             end
         end
         v === nothing && continue
-        return parse_tagged_value(v; name=isempty(name) ? String(k) : name)
+        return parse_tagged_value(v; name = isempty(name) ? String(k) : name)
     end
     return nothing
 end
 
 """Read a plain (or `{value,tag}`) string/symbol field."""
-function _get_tagged_symbol(obj, keys::Tuple; name::AbstractString="", allowed=())
+function _get_tagged_symbol(obj, keys::Tuple; name::AbstractString = "", allowed = ())
     obj === nothing && return nothing
     for k in keys
         raw = _dict_get(obj, k, nothing)
@@ -176,16 +179,14 @@ function _get_tagged_symbol(obj, keys::Tuple; name::AbstractString="", allowed=(
             (val === nothing || t === nothing) &&
                 error("aircraft JSON: $name must be a string or {\"value\":…, \"tag\":…}")
             tag = lowercase(String(t))
-            tag in PROVENANCE_TAGS ||
-                error("aircraft JSON: unknown provenance tag \"$tag\" for $name")
+            tag in PROVENANCE_TAGS || error("aircraft JSON: unknown provenance tag \"$tag\" for $name")
         end
         if val isa Bool
-            return (; value=val, tag)
+            return (; value = val, tag)
         end
         s = Symbol(lowercase(String(val)))
-        isempty(allowed) || s in allowed ||
-            error("aircraft JSON: $name must be one of $(join(allowed, "|")), got $s")
-        return (; value=s, tag)
+        isempty(allowed) || s in allowed || error("aircraft JSON: $name must be one of $(join(allowed, "|")), got $s")
+        return (; value = s, tag)
     end
     return nothing
 end
@@ -245,8 +246,7 @@ function apply_aircraft_cabin_json(cfg, kw)
         apply!(val)
         push!(supplied, name)
         nasa_ref = _nasa_ref_for(name)
-        tag = tag0 === nothing ?
-            (nasa_ref === nothing ? "assumed" : resolve_plain_tag(val, nasa_ref)) : tag0
+        tag = tag0 === nothing ? (nasa_ref === nothing ? "assumed" : resolve_plain_tag(val, nasa_ref)) : tag0
         push!(inputs, _input_row(name, val, tag))
         return nothing
     end
@@ -257,83 +257,107 @@ function apply_aircraft_cabin_json(cfg, kw)
     pp_j = _dict_get(cfg, :propeller_placement, nothing)
 
     # Geometry — only `cabin.*` (avoids re-binding documentary fuselage.L_m in older JSONs)
-    take!("L_m", _get_tagged(cabin, (:L_m, :L); name="L_m"), v -> (L = v))
-    take!("a_m", _get_tagged(cabin, (:a_m, :a); name="a_m"), v -> (a = v))
-    take!("theta0_deg", _get_tagged(cabin, (:theta0_deg,); name="theta0_deg"), v -> (theta0_deg = v))
-    take!("r_p_m", _get_tagged(cabin, (:r_p_m, :r_p); name="r_p_m"), v -> (r_p = v))
-    take!("phi_p_deg", _get_tagged(cabin, (:phi_p_deg,); name="phi_p_deg"), v -> (phi_p_deg = v))
-    take!("z_p_m", _get_tagged(cabin, (:z_p_m, :z_p); name="z_p_m"), v -> (z_p = v))
+    take!("L_m", _get_tagged(cabin, (:L_m, :L); name = "L_m"), v -> (L = v))
+    take!("a_m", _get_tagged(cabin, (:a_m, :a); name = "a_m"), v -> (a = v))
+    take!("theta0_deg", _get_tagged(cabin, (:theta0_deg,); name = "theta0_deg"), v -> (theta0_deg = v))
+    take!("r_p_m", _get_tagged(cabin, (:r_p_m, :r_p); name = "r_p_m"), v -> (r_p = v))
+    take!("phi_p_deg", _get_tagged(cabin, (:phi_p_deg,); name = "phi_p_deg"), v -> (phi_p_deg = v))
+    take!("z_p_m", _get_tagged(cabin, (:z_p_m, :z_p); name = "z_p_m"), v -> (z_p = v))
 
     # Prefer first non-nothing parse (Julia `something` errors when all are nothing).
-    _first(xs...) = (for x in xs; x !== nothing && return x; end; nothing)
+    _first(xs...) = (for x in xs
+        x !== nothing && return x
+    end; nothing)
 
     # Card 9 / 36 — cabin or existing fuselage / propeller_placement keys (38f)
-    take!("L_c_m",
-          _first(_get_tagged(cabin, (:L_c_m, :L_c); name="L_c_m"),
-                 _get_tagged(fuse_j, (:L_c_m,); name="L_c_m")),
-          v -> (L_c = v))
-    take!("d_m",
-          _first(_get_tagged(cabin, (:d_m, :d); name="d_m"),
-                 _get_tagged(fuse_j, (:d_m,); name="d_m")),
-          v -> (d = v))
-    take!("rotation_direction",
-          _first(_get_tagged(cabin, (:rotation_direction,); name="rotation_direction"),
-                 _get_tagged(pp_j, (:rotation_direction,); name="rotation_direction")),
-          v -> (rotation_direction = Int(round(v))))
+    take!(
+        "L_c_m",
+        _first(_get_tagged(cabin, (:L_c_m, :L_c); name = "L_c_m"), _get_tagged(fuse_j, (:L_c_m,); name = "L_c_m")),
+        v -> (L_c = v),
+    )
+    take!(
+        "d_m",
+        _first(_get_tagged(cabin, (:d_m, :d); name = "d_m"), _get_tagged(fuse_j, (:d_m,); name = "d_m")),
+        v -> (d = v),
+    )
+    take!(
+        "rotation_direction",
+        _first(
+            _get_tagged(cabin, (:rotation_direction,); name = "rotation_direction"),
+            _get_tagged(pp_j, (:rotation_direction,); name = "rotation_direction"),
+        ),
+        v -> (rotation_direction = Int(round(v))),
+    )
 
     # Air (card 2) — cabin or air (not operating_point: that feeds F1A only today)
-    take!("rho_kg_m3",
-          _first(_get_tagged(cabin, (:rho_kg_m3, :ρ0, :rho0); name="rho_kg_m3"),
-                 _get_tagged(air_j, (:rho_kg_m3, :rho0); name="rho_kg_m3")),
-          v -> (ρ0 = v))
-    take!("c0_mps",
-          _first(_get_tagged(cabin, (:c0_mps, :c0); name="c0_mps"),
-                 _get_tagged(air_j, (:c0_mps, :c0); name="c0_mps")),
-          v -> (c0 = v))
-    take!("rho_ext_kg_m3",
-          _first(_get_tagged(cabin, (:rho_ext_kg_m3,); name="rho_ext_kg_m3"),
-                 _get_tagged(air_j, (:rho_ext_kg_m3,); name="rho_ext_kg_m3")),
-          v -> (ρ_ext = v))
-    take!("rho_int_kg_m3",
-          _first(_get_tagged(cabin, (:rho_int_kg_m3,); name="rho_int_kg_m3"),
-                 _get_tagged(air_j, (:rho_int_kg_m3,); name="rho_int_kg_m3")),
-          v -> (ρ_int = v))
-    take!("c_ext_mps",
-          _first(_get_tagged(cabin, (:c_ext_mps,); name="c_ext_mps"),
-                 _get_tagged(air_j, (:c_ext_mps,); name="c_ext_mps")),
-          v -> (c_ext = v))
-    take!("c_int_mps",
-          _first(_get_tagged(cabin, (:c_int_mps,); name="c_int_mps"),
-                 _get_tagged(air_j, (:c_int_mps,); name="c_int_mps")),
-          v -> (c_int = v))
+    take!(
+        "rho_kg_m3",
+        _first(
+            _get_tagged(cabin, (:rho_kg_m3, :ρ0, :rho0); name = "rho_kg_m3"),
+            _get_tagged(air_j, (:rho_kg_m3, :rho0); name = "rho_kg_m3"),
+        ),
+        v -> (ρ0 = v),
+    )
+    take!(
+        "c0_mps",
+        _first(
+            _get_tagged(cabin, (:c0_mps, :c0); name = "c0_mps"),
+            _get_tagged(air_j, (:c0_mps, :c0); name = "c0_mps"),
+        ),
+        v -> (c0 = v),
+    )
+    take!(
+        "rho_ext_kg_m3",
+        _first(
+            _get_tagged(cabin, (:rho_ext_kg_m3,); name = "rho_ext_kg_m3"),
+            _get_tagged(air_j, (:rho_ext_kg_m3,); name = "rho_ext_kg_m3"),
+        ),
+        v -> (ρ_ext = v),
+    )
+    take!(
+        "rho_int_kg_m3",
+        _first(
+            _get_tagged(cabin, (:rho_int_kg_m3,); name = "rho_int_kg_m3"),
+            _get_tagged(air_j, (:rho_int_kg_m3,); name = "rho_int_kg_m3"),
+        ),
+        v -> (ρ_int = v),
+    )
+    take!(
+        "c_ext_mps",
+        _first(
+            _get_tagged(cabin, (:c_ext_mps,); name = "c_ext_mps"),
+            _get_tagged(air_j, (:c_ext_mps,); name = "c_ext_mps"),
+        ),
+        v -> (c_ext = v),
+    )
+    take!(
+        "c_int_mps",
+        _first(
+            _get_tagged(cabin, (:c_int_mps,); name = "c_int_mps"),
+            _get_tagged(air_j, (:c_int_mps,); name = "c_int_mps"),
+        ),
+        v -> (c_int = v),
+    )
 
-    take!("eta_n_bare",
-          _get_tagged(cabin, (:eta_n_bare, :η_n_bare); name="eta_n_bare"),
-          v -> (η_n_bare = v))
-    take!("C_struc",
-          _get_tagged(cabin, (:C_struc, :C); name="C_struc"),
-          v -> (C_struc = v))
-    take!("m_wall_kg_m2",
-          _get_tagged(cabin, (:m_wall_kg_m2, :m_wall); name="m_wall_kg_m2"),
-          v -> (m_wall = v))
-    take!("NY",
-          _get_tagged(cabin, (:NY, :ny); name="NY"),
-          v -> (NY = Int(round(v))))
-    take!("bb_j2_scale",
-          _get_tagged(cabin, (:bb_j2_scale,); name="bb_j2_scale"),
-          v -> (bb_j2_scale = v))
-    take!("bb_alpha",
-          _get_tagged(cabin, (:bb_alpha, :bb_α); name="bb_alpha"),
-          v -> (bb_α = v))
-    take!("spbl_anchor_H",
-          _get_tagged(cabin, (:spbl_anchor_H,); name="spbl_anchor_H"),
-          v -> (spbl_anchor_H = Int(round(v))))
-    take!("q_max",
-          _get_tagged(cabin, (:q_max,); name="q_max"),
-          v -> (q_max = Int(round(v))))
+    take!("eta_n_bare", _get_tagged(cabin, (:eta_n_bare, :η_n_bare); name = "eta_n_bare"), v -> (η_n_bare = v))
+    take!("C_struc", _get_tagged(cabin, (:C_struc, :C); name = "C_struc"), v -> (C_struc = v))
+    take!("m_wall_kg_m2", _get_tagged(cabin, (:m_wall_kg_m2, :m_wall); name = "m_wall_kg_m2"), v -> (m_wall = v))
+    take!("NY", _get_tagged(cabin, (:NY, :ny); name = "NY"), v -> (NY = Int(round(v))))
+    take!("bb_j2_scale", _get_tagged(cabin, (:bb_j2_scale,); name = "bb_j2_scale"), v -> (bb_j2_scale = v))
+    take!("bb_alpha", _get_tagged(cabin, (:bb_alpha, :bb_α); name = "bb_alpha"), v -> (bb_α = v))
+    take!(
+        "spbl_anchor_H",
+        _get_tagged(cabin, (:spbl_anchor_H,); name = "spbl_anchor_H"),
+        v -> (spbl_anchor_H = Int(round(v))),
+    )
+    take!("q_max", _get_tagged(cabin, (:q_max,); name = "q_max"), v -> (q_max = Int(round(v))))
 
-    sol = _get_tagged_symbol(cabin, (:structural_solver,);
-                             name="structural_solver", allowed=(:table_d1, :ritz, :appd))
+    sol = _get_tagged_symbol(
+        cabin,
+        (:structural_solver,);
+        name = "structural_solver",
+        allowed = (:table_d1, :ritz, :appd),
+    )
     if sol !== nothing
         structural_solver = sol.value
         use_table_d1 = (structural_solver === :table_d1)
@@ -349,8 +373,7 @@ function apply_aircraft_cabin_json(cfg, kw)
         end
     end
 
-    bb = _get_tagged_symbol(cabin, (:broadband_model,);
-                            name="broadband_model", allowed=(:surrogate, :eq19))
+    bb = _get_tagged_symbol(cabin, (:broadband_model,); name = "broadband_model", allowed = (:surrogate, :eq19))
     if bb !== nothing
         broadband_model = bb.value
         push!(supplied, "broadband_model")
@@ -364,8 +387,7 @@ function apply_aircraft_cabin_json(cfg, kw)
         push!(inputs, _input_row("allow_extrapolation", allow_extrapolation, "assumed"))
     end
 
-    cb = _get_tagged_symbol(cabin, (:cabin_blocks,);
-                            name="cabin_blocks", allowed=(:parametric, :surrogate, :auto))
+    cb = _get_tagged_symbol(cabin, (:cabin_blocks,); name = "cabin_blocks", allowed = (:parametric, :surrogate, :auto))
     if cb !== nothing
         cabin_blocks = cb.value
         push!(supplied, "cabin_blocks")
@@ -376,8 +398,7 @@ function apply_aircraft_cabin_json(cfg, kw)
     trim_raw = cabin === nothing ? nothing : _dict_get(cabin, :trim, nothing)
     trim_stack_raw = cabin === nothing ? nothing : _dict_get(cabin, :trim_stack, nothing)
     if _looks_like_trim_stack(trim_raw)
-        parsed_trim = parse_aircraft_trim_json(trim_raw; cabin_a=a, cabin_L=L,
-                                               cabin_theta0_deg=theta0_deg)
+        parsed_trim = parse_aircraft_trim_json(trim_raw; cabin_a = a, cabin_L = L, cabin_theta0_deg = theta0_deg)
         sidewall_trim_stack = parsed_trim.sidewall
         end_trim_stack = parsed_trim.ends
         mech = parsed_trim.mech
@@ -389,8 +410,7 @@ function apply_aircraft_cabin_json(cfg, kw)
             push!(supplied, row.name)
         end
     elseif _looks_like_trim_stack(trim_stack_raw)
-        parsed_trim = parse_aircraft_trim_json(trim_stack_raw; cabin_a=a, cabin_L=L,
-                                               cabin_theta0_deg=theta0_deg)
+        parsed_trim = parse_aircraft_trim_json(trim_stack_raw; cabin_a = a, cabin_L = L, cabin_theta0_deg = theta0_deg)
         sidewall_trim_stack = parsed_trim.sidewall
         end_trim_stack = parsed_trim.ends
         mech = parsed_trim.mech
@@ -402,7 +422,7 @@ function apply_aircraft_cabin_json(cfg, kw)
             push!(supplied, row.name)
         end
     else
-        tr = _get_tagged_symbol(cabin, (:trim,); name="trim", allowed=(:auto, :bare, :phase3))
+        tr = _get_tagged_symbol(cabin, (:trim,); name = "trim", allowed = (:auto, :bare, :phase3))
         if tr !== nothing
             trim = tr.value
             push!(supplied, "trim")
@@ -413,8 +433,8 @@ function apply_aircraft_cabin_json(cfg, kw)
     # App. D skin / stringer / frame / floor (30c) — cabin.* or cabin.structure.*
     struct_j = cabin === nothing ? nothing : _dict_get(cabin, :structure, nothing)
     for spec in APPD_INPUT_SPECS
-        parsed = _first(_get_tagged(cabin, spec.keys; name=spec.name),
-                        _get_tagged(struct_j, spec.keys; name=spec.name))
+        parsed =
+            _first(_get_tagged(cabin, spec.keys; name = spec.name), _get_tagged(struct_j, spec.keys; name = spec.name))
         parsed === nothing && continue
         val, tag0 = parsed
         push!(supplied, spec.name)
@@ -424,8 +444,8 @@ function apply_aircraft_cabin_json(cfg, kw)
         appd_overrides[Symbol(spec.name)] = val
     end
     for spec in APPD_DECK_SPECS
-        parsed = _first(_get_tagged(cabin, spec.keys; name=spec.name),
-                        _get_tagged(struct_j, spec.keys; name=spec.name))
+        parsed =
+            _first(_get_tagged(cabin, spec.keys; name = spec.name), _get_tagged(struct_j, spec.keys; name = spec.name))
         parsed === nothing && continue
         val, tag0 = parsed
         push!(supplied, spec.name)
@@ -463,14 +483,44 @@ function apply_aircraft_cabin_json(cfg, kw)
     end
 
     new_kw = (;
-        L, a, theta0_deg, r_p, phi_p_deg, z_p, rotation_direction,
-        η_n_bare, C_struc, NY, ρ0, c0, ρ_ext, c_ext, ρ_int, c_int,
-        L_c, d, use_table_d1, structural_solver, m_wall,
-        bb_j2_scale, bb_α, broadband_model, spbl_anchor_H, q_max, allow_extrapolation,
-        bands, η_r_band, η_n_band, trim, cabin_blocks,
-        sidewall_trim_stack, end_trim_stack, mech, appd_overrides,
+        L,
+        a,
+        theta0_deg,
+        r_p,
+        phi_p_deg,
+        z_p,
+        rotation_direction,
+        η_n_bare,
+        C_struc,
+        NY,
+        ρ0,
+        c0,
+        ρ_ext,
+        c_ext,
+        ρ_int,
+        c_int,
+        L_c,
+        d,
+        use_table_d1,
+        structural_solver,
+        m_wall,
+        bb_j2_scale,
+        bb_α,
+        broadband_model,
+        spbl_anchor_H,
+        q_max,
+        allow_extrapolation,
+        bands,
+        η_r_band,
+        η_n_band,
+        trim,
+        cabin_blocks,
+        sidewall_trim_stack,
+        end_trim_stack,
+        mech,
+        appd_overrides,
     )
-    return (; kwargs=new_kw, provenance_inputs=inputs, supplied_names=supplied)
+    return (; kwargs = new_kw, provenance_inputs = inputs, supplied_names = supplied)
 end
 
 function _nasa_ref_for(name::AbstractString)
@@ -511,20 +561,39 @@ On `cabin_blocks=:parametric`, absorption / `bb_j2_scale` / Table D-1 are listed
 only when that path actually used them (30b/30c).
 """
 function collect_nasa_defaults_used(;
-        L, a, theta0_deg, r_p, phi_p_deg, z_p, rotation_direction,
-        η_n_bare, C_struc, NY, ρ0, c0, L_c, d,
-        m_wall_resolved, m_wall_was_fallback::Bool,
-        structural_solver::Symbol, use_table_d1::Bool,
-        bb_j2_scale, bb_α, broadband_model::Symbol, spbl_anchor_H::Int,
-        trim_used::Symbol, sidewall_is_phase3::Bool,
-        cabin_blocks::Symbol=:surrogate,
-        appd_overrides::AbstractDict=Dict{Symbol,Float64}(),
-        supplied::Set{String},
-        input_rows::Vector{<:NamedTuple})
+    L,
+    a,
+    theta0_deg,
+    r_p,
+    phi_p_deg,
+    z_p,
+    rotation_direction,
+    η_n_bare,
+    C_struc,
+    NY,
+    ρ0,
+    c0,
+    L_c,
+    d,
+    m_wall_resolved,
+    m_wall_was_fallback::Bool,
+    structural_solver::Symbol,
+    use_table_d1::Bool,
+    bb_j2_scale,
+    bb_α,
+    broadband_model::Symbol,
+    spbl_anchor_H::Int,
+    trim_used::Symbol,
+    sidewall_is_phase3::Bool,
+    cabin_blocks::Symbol = :surrogate,
+    appd_overrides::AbstractDict = Dict{Symbol,Float64}(),
+    supplied::Set{String},
+    input_rows::Vector{<:NamedTuple},
+)
     tag_of = Dict{String,String}(r.name => r.tag for r in input_rows)
     out = NamedTuple[]
 
-    function maybe!(name, value, source; nasa=nothing)
+    function maybe!(name, value, source; nasa = nothing)
         if name in supplied
             t = get(tag_of, name, "assumed")
             if t == "nasa_default"
@@ -533,7 +602,7 @@ function collect_nasa_defaults_used(;
             return
         end
         if nasa === nothing ||
-           (nasa isa Number && isapprox(float(value), float(nasa); atol=0, rtol=0)) ||
+           (nasa isa Number && isapprox(float(value), float(nasa); atol = 0, rtol = 0)) ||
            (nasa isa Bool && value == nasa) ||
            (nasa isa Symbol && value == nasa) ||
            (nasa isa AbstractString && string(value) == string(nasa))
@@ -541,22 +610,26 @@ function collect_nasa_defaults_used(;
         end
     end
 
-    maybe!("L_m", L, "run_pain_pipeline / TEST_ARTICLE_L"; nasa=nasa_default_L())
-    maybe!("a_m", a, "run_pain_pipeline default"; nasa=NASA_DEFAULTS.a_m)
-    maybe!("theta0_deg", theta0_deg, "run_pain_pipeline default"; nasa=NASA_DEFAULTS.theta0_deg)
-    maybe!("r_p_m", r_p, "run_pain_pipeline default"; nasa=NASA_DEFAULTS.r_p_m)
-    maybe!("phi_p_deg", phi_p_deg, "run_pain_pipeline default"; nasa=NASA_DEFAULTS.phi_p_deg)
-    maybe!("z_p_m", z_p, "run_pain_pipeline default"; nasa=NASA_DEFAULTS.z_p_m)
-    maybe!("rotation_direction", Int(rotation_direction), "Manual card 36 default";
-           nasa=NASA_DEFAULTS.rotation_direction)
-    maybe!("eta_n_bare", η_n_bare, "register g / PainInputs"; nasa=NASA_DEFAULTS.η_n_bare)
-    maybe!("C_struc", C_struc, "register g / Eq. (80)"; nasa=NASA_DEFAULTS.C_struc)
-    maybe!("NY", NY, "cyl2d_modes default"; nasa=NASA_DEFAULTS.NY)
-    maybe!("c0_mps", c0, "pipeline c0 default"; nasa=NASA_DEFAULTS.c0_mps)
-    maybe!("rho_kg_m3", ρ0, "pipeline ρ0 default"; nasa=NASA_DEFAULTS.rho_kg_m3)
-    maybe!("d_m", d, "card 9 default"; nasa=NASA_DEFAULTS.d_m)
+    maybe!("L_m", L, "run_pain_pipeline / TEST_ARTICLE_L"; nasa = nasa_default_L())
+    maybe!("a_m", a, "run_pain_pipeline default"; nasa = NASA_DEFAULTS.a_m)
+    maybe!("theta0_deg", theta0_deg, "run_pain_pipeline default"; nasa = NASA_DEFAULTS.theta0_deg)
+    maybe!("r_p_m", r_p, "run_pain_pipeline default"; nasa = NASA_DEFAULTS.r_p_m)
+    maybe!("phi_p_deg", phi_p_deg, "run_pain_pipeline default"; nasa = NASA_DEFAULTS.phi_p_deg)
+    maybe!("z_p_m", z_p, "run_pain_pipeline default"; nasa = NASA_DEFAULTS.z_p_m)
+    maybe!(
+        "rotation_direction",
+        Int(rotation_direction),
+        "Manual card 36 default";
+        nasa = NASA_DEFAULTS.rotation_direction,
+    )
+    maybe!("eta_n_bare", η_n_bare, "register g / PainInputs"; nasa = NASA_DEFAULTS.η_n_bare)
+    maybe!("C_struc", C_struc, "register g / Eq. (80)"; nasa = NASA_DEFAULTS.C_struc)
+    maybe!("NY", NY, "cyl2d_modes default"; nasa = NASA_DEFAULTS.NY)
+    maybe!("c0_mps", c0, "pipeline c0 default"; nasa = NASA_DEFAULTS.c0_mps)
+    maybe!("rho_kg_m3", ρ0, "pipeline ρ0 default"; nasa = NASA_DEFAULTS.rho_kg_m3)
+    maybe!("d_m", d, "card 9 default"; nasa = NASA_DEFAULTS.d_m)
 
-    if !("L_c_m" in supplied) && isapprox(L_c, L; atol=0, rtol=0)
+    if !("L_c_m" in supplied) && isapprox(L_c, L; atol = 0, rtol = 0)
         push!(out, _prov_row("L_c_m", L_c, "card 9 default (= fuse.L)"))
     elseif "L_c_m" in supplied && get(tag_of, "L_c_m", "") == "nasa_default"
         push!(out, _prov_row("L_c_m", L_c, "card 9 / user tag nasa_default"))
@@ -564,8 +637,7 @@ function collect_nasa_defaults_used(;
 
     if m_wall_was_fallback
         if !("m_wall_kg_m2" in supplied)
-            push!(out, _prov_row("m_wall_kg_m2", m_wall_resolved,
-                                 "MRP_* smeared skin (PainInputs NaN fallback)"))
+            push!(out, _prov_row("m_wall_kg_m2", m_wall_resolved, "MRP_* smeared skin (PainInputs NaN fallback)"))
         elseif get(tag_of, "m_wall_kg_m2", "") == "nasa_default"
             push!(out, _prov_row("m_wall_kg_m2", m_wall_resolved, "MRP_* / user tag nasa_default"))
         end
@@ -573,15 +645,13 @@ function collect_nasa_defaults_used(;
 
     if structural_solver === :table_d1 || use_table_d1
         if !("structural_solver" in supplied)
-            push!(out, _prov_row("structural_solver", "table_d1",
-                                 "hybrid Table D-1 modes (use_table_d1=true)"))
+            push!(out, _prov_row("structural_solver", "table_d1", "hybrid Table D-1 modes (use_table_d1=true)"))
         elseif get(tag_of, "structural_solver", "") == "nasa_default"
             push!(out, _prov_row("structural_solver", "table_d1", "Table D-1 / user tag nasa_default"))
         end
     elseif structural_solver === :appd
         if !("structural_solver" in supplied)
-            push!(out, _prov_row("structural_solver", "appd",
-                                 "App. D modes (cabin_blocks=:parametric default)"))
+            push!(out, _prov_row("structural_solver", "appd", "App. D modes (cabin_blocks=:parametric default)"))
         elseif get(tag_of, "structural_solver", "") == "nasa_default"
             push!(out, _prov_row("structural_solver", "appd", "App. D / user tag nasa_default"))
         end
@@ -591,8 +661,7 @@ function collect_nasa_defaults_used(;
         for spec in APPD_INPUT_SPECS
             deck_used && !(spec.name in ("E_Pa", "nu")) && continue
             if !(spec.name in supplied)
-                push!(out, _prov_row(spec.name, spec.nasa(),
-                                     "MRP_* / App. D test-article default (30c)"))
+                push!(out, _prov_row(spec.name, spec.nasa(), "MRP_* / App. D test-article default (30c)"))
             elseif get(tag_of, spec.name, "") == "nasa_default"
                 v = get(appd_overrides, Symbol(spec.name), spec.nasa())
                 push!(out, _prov_row(spec.name, v, "App. D / user tag nasa_default"))
@@ -603,31 +672,25 @@ function collect_nasa_defaults_used(;
     # Phase 132 (2026-11-05): the broadband inputs are listed only when the run computes broadband (a tones-only run, as
     # every GUI run, does not use them)
     bb_on = pain_settings().broadband
-    bb_on && maybe!("spbl_anchor_H", spbl_anchor_H, "blocked_broadband_band_p2 H anchor";
-                    nasa=NASA_DEFAULTS.spbl_anchor_H)
-    bb_on && maybe!("bb_alpha", bb_α, "Spbl f⁻α slope (V-ASSUMED)"; nasa=NASA_DEFAULTS.bb_alpha)
+    bb_on &&
+        maybe!("spbl_anchor_H", spbl_anchor_H, "blocked_broadband_band_p2 H anchor"; nasa = NASA_DEFAULTS.spbl_anchor_H)
+    bb_on && maybe!("bb_alpha", bb_α, "Spbl f⁻α slope (V-ASSUMED)"; nasa = NASA_DEFAULTS.bb_alpha)
 
     if bb_on && broadband_model === :surrogate
-        maybe!("bb_j2_scale", bb_j2_scale, "stale T2 fit / interior_spl"; nasa=NASA_DEFAULTS.bb_j2_scale)
+        maybe!("bb_j2_scale", bb_j2_scale, "stale T2 fit / interior_spl"; nasa = NASA_DEFAULTS.bb_j2_scale)
         if !("broadband_model" in supplied)
-            push!(out, _prov_row("absorption_curve", "absorption_coefficient(f)",
-                                 "trim_loss.jl surrogate α(f)"))
+            push!(out, _prov_row("absorption_curve", "absorption_coefficient(f)", "trim_loss.jl surrogate α(f)"))
         elseif get(tag_of, "broadband_model", "") == "nasa_default"
-            push!(out, _prov_row("absorption_curve", "absorption_coefficient(f)",
-                                 "surrogate / user tag nasa_default"))
+            push!(out, _prov_row("absorption_curve", "absorption_coefficient(f)", "surrogate / user tag nasa_default"))
         end
     end
 
     if sidewall_is_phase3 || trim_used === :phase3
         if !("trim" in supplied) || get(tag_of, "trim", "") == "nasa_default"
-            push!(out, _prov_row("phase3_trim", "phase3_trim()",
-                                 "trim_loss.jl Phase III stacks (App. E p. E-8)"))
-            push!(out, _prov_row("PF105_fig_A2", "data/cr3813/fig_a2_pf105.csv",
-                                 "App. A insulation table"))
-            push!(out, _prov_row("end_plate_aluminium", "1.3 cm Al path",
-                                 "phase3_trim end-plate mass"))
-            push!(out, _prov_row("eta_lining", NASA_DEFAULTS.η_lining_phase3,
-                                 "phase3_trim η_lining default (p. E-24)"))
+            push!(out, _prov_row("phase3_trim", "phase3_trim()", "trim_loss.jl Phase III stacks (App. E p. E-8)"))
+            push!(out, _prov_row("PF105_fig_A2", "data/cr3813/fig_a2_pf105.csv", "App. A insulation table"))
+            push!(out, _prov_row("end_plate_aluminium", "1.3 cm Al path", "phase3_trim end-plate mass"))
+            push!(out, _prov_row("eta_lining", NASA_DEFAULTS.η_lining_phase3, "phase3_trim η_lining default (p. E-24)"))
         end
     end
 
@@ -646,16 +709,14 @@ end
 function provenance_header_labels(prov)
     nasa = prov.nasa_defaults
     inputs = prov.inputs
-    uses = isempty(nasa) ? "" :
-        "uses NASA test-article defaults: " * join((String(r.name) for r in nasa), ", ")
+    uses = isempty(nasa) ? "" : "uses NASA test-article defaults: " * join((String(r.name) for r in nasa), ", ")
     tagged_nasa = [String(r.name) for r in inputs if r.tag == "nasa_default"]
     names = unique(vcat(tagged_nasa, [String(r.name) for r in nasa]))
-    article = isempty(names) ? "" :
-        "NASA test article inputs used for: " * join(names, ", ") * ", not the aircraft"
-    return (; uses_defaults=uses, nasa_article=article)
+    article = isempty(names) ? "" : "NASA test article inputs used for: " * join(names, ", ") * ", not the aircraft"
+    return (; uses_defaults = uses, nasa_article = article)
 end
 
-empty_provenance() = (; nasa_defaults=NamedTuple[], inputs=NamedTuple[])
+empty_provenance() = (; nasa_defaults = NamedTuple[], inputs = NamedTuple[])
 
 # =============================================================================
 # Phase 30 — trim stack JSON (30a) and App. D geometry overrides (30c)
@@ -676,11 +737,9 @@ function _looks_like_trim_stack(raw)
     if raw isa AbstractDict
         haskey(raw, "value") && return false
         haskey(raw, :value) && return false
-        return haskey(raw, "sidewall") || haskey(raw, :sidewall) ||
-               haskey(raw, "elements") || haskey(raw, :elements)
+        return haskey(raw, "sidewall") || haskey(raw, :sidewall) || haskey(raw, "elements") || haskey(raw, :elements)
     end
-    return _get(raw, :sidewall, nothing) !== nothing ||
-           _get(raw, :elements, nothing) !== nothing
+    return _get(raw, :sidewall, nothing) !== nothing || _get(raw, :elements, nothing) !== nothing
 end
 
 """Resolve cabin_blocks for the pipeline (aircraft default = :parametric)."""
@@ -699,22 +758,40 @@ Build the App. D input from fuselage + optional JSON overrides (30c). With all e
 np 0-5); a partial set is an error. Otherwise an `AppDGeometry` from stiffener sections, missing fields from NASA MRP_*
 (flagged by 29b when on the parametric path). No hard-coded 0.508 / 1.83: L, a, θ0 come from `fuse`.
 """
-function build_appd_geometry(fuse::FuselageGeometry,
-                             overrides::AbstractDict=Dict{Symbol,Float64}())
+function build_appd_geometry(fuse::FuselageGeometry, overrides::AbstractDict = Dict{Symbol,Float64}())
     getv(name::Symbol, default) = Float64(get(overrides, name, default))
     deck = [Symbol(sp.name) for sp in APPD_DECK_SPECS]
     nd = count(k -> haskey(overrides, k), deck)
     if nd == length(deck)
         E, ν = getv(:E_Pa, MRP_E_2024), getv(:nu, MRP_NU_2024)
         o(k) = Float64(overrides[k])
-        return AppDDeck(fuse.L, fuse.a, fuse.theta0_deg, E, ν, o(:t_shell_card_m), o(:m_shell_kg_m2),
-                        o(:Dp_stringers_Nm), o(:Dp_frames_Nm), E, ν, o(:t_floor_card_m), o(:m_floor_kg_m2),
-                        o(:Dp_floor_beams_Nm), o(:Dp_floor_supports_Nm), 10, 12, 5)
+        return AppDDeck(
+            fuse.L,
+            fuse.a,
+            fuse.theta0_deg,
+            E,
+            ν,
+            o(:t_shell_card_m),
+            o(:m_shell_kg_m2),
+            o(:Dp_stringers_Nm),
+            o(:Dp_frames_Nm),
+            E,
+            ν,
+            o(:t_floor_card_m),
+            o(:m_floor_kg_m2),
+            o(:Dp_floor_beams_Nm),
+            o(:Dp_floor_supports_Nm),
+            10,
+            12,
+            5,
+        )
     elseif nd > 0
         error("PAIN card values for the App. D solver: give all of $(join(string.(deck), ", ")) or none (got $nd)")
     end
     return AppDGeometry(
-        fuse.L, fuse.a, fuse.theta0_deg,
+        fuse.L,
+        fuse.a,
+        fuse.theta0_deg,
         getv(:t_skin_m, MRP_T_SKIN),
         getv(:t_floor_m, MRP_T_SKIN),
         getv(:A_stringer_m2, MRP_A_STRINGER),
@@ -734,7 +811,7 @@ end
 # Reads `key` from a JSON3 object, NamedTuple or Dict (Symbol or String keys). Every cabin/config read
 # goes through it so a Dict-shaped config is applied in full (unit test 2026-10-24: `_get` alone dropped
 # Symbol/Bool fields of a Dict cabin while numeric fields were read).
-function _dict_get(obj, key::Symbol, default=nothing)
+function _dict_get(obj, key::Symbol, default = nothing)
     v = _get(obj, key, nothing)
     v !== nothing && return v
     if obj isa AbstractDict
@@ -745,7 +822,7 @@ function _dict_get(obj, key::Symbol, default=nothing)
     return default
 end
 
-function _resolve_insulation_table(raw; default_table=nothing)
+function _resolve_insulation_table(raw; default_table = nothing)
     raw === nothing && return something(default_table, default_insulation_table()), "nasa_default", NamedTuple[]
     rows = NamedTuple[]
     tag = "assumed"
@@ -758,17 +835,28 @@ function _resolve_insulation_table(raw; default_table=nothing)
     else
         rws = _dict_get(raw, :rows, nothing)
         if rws !== nothing   # the table itself, one band per row: f, λ, α, φ, |W| (the window writes it so, 2026-12-16);
-                             # PAIN's cards 22–33, so read per band (ISSUE-057)
+            # PAIN's cards 22–33, so read per band (ISSUE-057)
             n = _dict_get(raw, :name, nothing)
             d = _dict_get(raw, :density, _dict_get(raw, :density_kg_m3, density))
             t = _dict_get(raw, :tag, nothing)
             tg = t === nothing ? tag : lowercase(String(t))
             r = [Float64.(collect(x)) for x in rws]
-            all(x -> length(x) == 5, r) || error("aircraft JSON trim: insulation_table rows need five numbers (f, λ, α, φ, |W|)")
-            length(r) ≥ 2 && issorted(first.(r); lt=<=) || error("aircraft JSON trim: insulation_table rows need at least two increasing frequencies")
+            all(x -> length(x) == 5, r) ||
+                error("aircraft JSON trim: insulation_table rows need five numbers (f, λ, α, φ, |W|)")
+            length(r) ≥ 2 && issorted(first.(r); lt = <=) ||
+                error("aircraft JSON trim: insulation_table rows need at least two increasing frequencies")
             nm = n === nothing ? name : String(n)
-            tbl = InsulationTable(nm, float(d), getindex.(r, 1), getindex.(r, 2), getindex.(r, 3), getindex.(r, 4),
-                                  getindex.(r, 5), "rows in the project", true)
+            tbl = InsulationTable(
+                nm,
+                float(d),
+                getindex.(r, 1),
+                getindex.(r, 2),
+                getindex.(r, 3),
+                getindex.(r, 4),
+                getindex.(r, 5),
+                "rows in the project",
+                true,
+            )
             return tbl, tg, NamedTuple[_input_row("insulation_table", "$(nm): $(length(r)) bands in the project", tg)]
         end
         path = _dict_get(raw, :path, nothing)
@@ -794,7 +882,7 @@ function _resolve_insulation_table(raw; default_table=nothing)
         isfile(c) && (found = c; break)
     end
     found === nothing && error("aircraft JSON: insulation table not found: $path")
-    tbl = load_insulation_table(found; name=name, density=density, per_band=per_band)
+    tbl = load_insulation_table(found; name = name, density = density, per_band = per_band)
     push!(rows, _input_row("insulation_table", found, tag))
     return tbl, tag, rows
 end
@@ -824,7 +912,7 @@ function _parse_trim_element(el, material::InsulationTable)
     end
 end
 
-function _parse_stack_elements(stack_obj, material::InsulationTable; name::AbstractString="")
+function _parse_stack_elements(stack_obj, material::InsulationTable; name::AbstractString = "")
     els_raw = _dict_get(stack_obj, :elements, nothing)
     els_raw === nothing && error("trim stack $name needs elements[]")
     els = TrimElement[]
@@ -858,7 +946,7 @@ function parse_aircraft_trim_json(obj; cabin_a::Real, cabin_L::Real, cabin_theta
         sw_obj = obj
     end
     sw_obj === nothing && error("aircraft trim JSON: need sidewall or elements")
-    sidewall = _parse_stack_elements(sw_obj, material; name="sidewall")
+    sidewall = _parse_stack_elements(sw_obj, material; name = "sidewall")
 
     end_obj = _dict_get(obj, :endplates, nothing)
     end_obj === nothing && (end_obj = _dict_get(obj, :ends, nothing))
@@ -866,7 +954,7 @@ function parse_aircraft_trim_json(obj; cabin_a::Real, cabin_L::Real, cabin_theta
         # Single insulation + facing copy of first limp mass if any, else empty insulation
         TrimStack(TrimElement[InsulationLayer(0.013, material)], "end plate (default layer)")
     else
-        _parse_stack_elements(end_obj, material; name="endplates")
+        _parse_stack_elements(end_obj, material; name = "endplates")
     end
 
     mech = nothing
@@ -887,9 +975,19 @@ function parse_aircraft_trim_json(obj; cabin_a::Real, cabin_L::Real, cabin_theta
         N_pts = Int(round(float(_dict_get(mech_obj, :N_points, 0))))
         n_lines = float(_dict_get(mech_obj, :n_lines, 0))
         line_len = float(_dict_get(mech_obj, :line_length, n_lines * float(cabin_L)))
-        mech = MechanicalPath(m_t=m_t, A_t=A_t, h_t=h_t, c_t=c_t, η_t=η_t,
-                              m=m_w, A=A_w, h=h, c_l=c_l,
-                              N_points=N_pts, line_length=line_len)
+        mech = MechanicalPath(
+            m_t = m_t,
+            A_t = A_t,
+            h_t = h_t,
+            c_t = c_t,
+            η_t = η_t,
+            m = m_w,
+            A = A_w,
+            h = h,
+            c_l = c_l,
+            N_points = N_pts,
+            line_length = line_len,
+        )
         push!(input_rows, _input_row("mechanical_path", "user", tag))
     end
 

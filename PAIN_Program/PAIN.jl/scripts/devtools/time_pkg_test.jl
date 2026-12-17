@@ -4,8 +4,8 @@ t0 = time()
 if isempty(ARGS)
     Pkg.test("PAIN")
 else
-    Pkg.test("PAIN"; test_args=copy(ARGS))
+    Pkg.test("PAIN"; test_args = copy(ARGS))
 end
 dt = time() - t0
 println()
-println("WALL_TIME_S=", round(dt; digits=2))
+println("WALL_TIME_S=", round(dt; digits = 2))

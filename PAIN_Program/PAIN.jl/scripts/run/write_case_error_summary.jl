@@ -16,7 +16,13 @@ println("wrote ", write_no_verdict_cases())       # docs/NO_VERDICT_CASES.md: th
 println("wrote ", join(write_coverage_figures(), ", "))   # Phase 134: the chain coverage figures §0 and that file show
 rec = recorded_case_errors(path)
 println("cases=", length(rec))
-for id in ("NACA996_THRUST_TORQUE_VS_MEAS", "NACA996_FIG14_HARMONICS_VS_MEAS", "CR172428_LEVELS_VS_MEAS", "CR158919_CIRC_PHASE_VS_MEAS", "NACA996_SECTION_POLARS_DISPLAY")
+for id in (
+    "NACA996_THRUST_TORQUE_VS_MEAS",
+    "NACA996_FIG14_HARMONICS_VS_MEAS",
+    "CR172428_LEVELS_VS_MEAS",
+    "CR158919_CIRC_PHASE_VS_MEAS",
+    "NACA996_SECTION_POLARS_DISPLAY",
+)
     haskey(rec, id) || continue
     s = rec[id]
     println(id, ": ", s.text)

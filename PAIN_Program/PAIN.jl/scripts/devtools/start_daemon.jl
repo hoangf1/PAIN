@@ -20,4 +20,4 @@ println("Starting DaemonMode.serve(shared=true) on port ", DaemonMode.PORT, " â€
 flush(stdout)
 # shared=true: client scripts run in Main where PAIN is already loaded.
 # async=false: single sync accept loop (more reliable under redirected stdout on Windows).
-serve(DaemonMode.PORT, true; async=false)
+serve(DaemonMode.PORT, true; async = false)

@@ -27,7 +27,8 @@ end
 @testset "NASA's printout on the gate: table cell" begin
     @test PAIN._nasa_gate_cell("CR3813_APPD_SOLVER_VS_TABLED1") == "not printed"
     g = PAIN.nasa_printout_on_gate("CR172428_LEVELS_VS_MEAS")
-    @test PAIN._nasa_gate_cell("CR172428_LEVELS_VS_MEAS") == "$(g.n_ok)/$(g.n), NASA's PAIN printout (misses too: method limit)" && !g.met
+    @test PAIN._nasa_gate_cell("CR172428_LEVELS_VS_MEAS") ==
+          "$(g.n_ok)/$(g.n), NASA's PAIN printout (misses too: method limit)" && !g.met
 end
 @testset "chain span and reference parsing" begin
     @test PAIN._parse_chain_span("Skin field → Interior tones") == (4, 8)
@@ -35,31 +36,56 @@ end
     @test_throws ErrorException PAIN._parse_chain_span("Interior tones → Skin field")   # backwards
     @test_throws ErrorException PAIN._parse_chain_span("Skin field → Nowhere")
     @test_throws ErrorException PAIN._parse_chain_span("Skin field")
-    @test PAIN._parse_reference("measurement") === :measurement && PAIN._parse_reference(" verification ") === :verification
+    @test PAIN._parse_reference("measurement") === :measurement &&
+          PAIN._parse_reference(" verification ") === :verification
     @test_throws ErrorException PAIN._parse_reference("a guess")
-    @test PAIN.reference_label(:nasa) == "NASA's printed prediction" && PAIN.reference_label(:measurement) == "measurement"
+    @test PAIN.reference_label(:nasa) == "NASA's printed prediction" &&
+          PAIN.reference_label(:measurement) == "measurement"
 end
 @testset "coverage chart file" begin
     @test isdir(PAIN.coverage_figure_dir()) && basename(PAIN.coverage_figure_dir()) == "coverage"
-    p = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov.png"); verdict_only=true)
-    q = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_all.png"); verdict_only=false)
+    p = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov.png"); verdict_only = true)
+    q = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_all.png"); verdict_only = false)
     @test filesize(p) > 0 && filesize(q) > filesize(p)              # every case draws more rows than the verdict cases
     # 2026-12-10: one comparison only (the website's per-section charts): fewer rows than all; an unknown label is an error
-    m = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_meas.png"); verdict_only=true, compared_with="measurement")
+    m = PAIN.plot_coverage_chart(
+        joinpath(UNIT_OUT, "unit_cov_meas.png");
+        verdict_only = true,
+        compared_with = "measurement",
+    )
     @test 0 < filesize(m) < filesize(p)
-    @test_throws ErrorException PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_none.png"); compared_with="no such reference")
-    one = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_one.png"); ids=["CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN"])
+    @test_throws ErrorException PAIN.plot_coverage_chart(
+        joinpath(UNIT_OUT, "unit_cov_none.png");
+        compared_with = "no such reference",
+    )
+    one = PAIN.plot_coverage_chart(
+        joinpath(UNIT_OUT, "unit_cov_one.png");
+        ids = ["CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN"],
+    )
     @test 0 < filesize(one) < filesize(m)                            # one case: fewer rows than every measurement case
 end
 PAIN.load_plotting!()   # the next testset uses CairoMakie through PAIN (top level: next statement sees it)
 @testset "shading above the trim model's range" begin
-    mk(xmax) = PAIN.ValidationCaseResult("X", "2026-11-12", (;), PAIN.ValidationTableRow[],
-        [PAIN.PlotSeries("s", :computed, [100.0, xmax], [1.0, 2.0]; panel=1)], :no_verdict, "", "", "")
-    nr = PAIN.PlotSpec(; xlabel="band (Hz)", ylabel="NR (dB)")
-    nplots(spec, xmax) = (fig = PAIN.CairoMakie.Figure(); ax = PAIN.CairoMakie.Axis(fig[1, 1]);
-                          PAIN._shade_trim_range!(ax, spec, mk(xmax), 1); length(ax.scene.plots))
+    mk(xmax) = PAIN.ValidationCaseResult(
+        "X",
+        "2026-11-12",
+        (;),
+        PAIN.ValidationTableRow[],
+        [PAIN.PlotSeries("s", :computed, [100.0, xmax], [1.0, 2.0]; panel = 1)],
+        :no_verdict,
+        "",
+        "",
+        "",
+    )
+    nr = PAIN.PlotSpec(; xlabel = "band (Hz)", ylabel = "NR (dB)")
+    nplots(spec, xmax) = (
+        fig = PAIN.CairoMakie.Figure();
+        ax = PAIN.CairoMakie.Axis(fig[1, 1]);
+        PAIN._shade_trim_range!(ax, spec, mk(xmax), 1);
+        length(ax.scene.plots)
+    )
     base = nplots(nr, 800.0)
     @test nplots(nr, 5000.0) == base + 1                             # a band above 1 kHz is shaded
     @test nplots(nr, PAIN.TRIM_RANGE_TOP_HZ) == base                 # nothing above the limit: no shading
-    @test nplots(PAIN.PlotSpec(; xlabel="band (Hz)", ylabel="SPL (dB)"), 5000.0) == base   # only noise-reduction panels
+    @test nplots(PAIN.PlotSpec(; xlabel = "band (Hz)", ylabel = "SPL (dB)"), 5000.0) == base   # only noise-reduction panels
 end

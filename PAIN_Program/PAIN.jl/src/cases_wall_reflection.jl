@@ -26,37 +26,87 @@ _r996_fig10_gamma_deg(xd::Real) = rad2deg(atan(abs(xd) / (0.5 + _R996_FIG10_D_OV
 function _run_r996_fig10(wall::String)
     d = _r996_fig10()
     free = Dict(d["free_space"])
-    table = ValidationTableRow[]; xs = Float64[]; meas = Float64[]; r1 = Float64[]; r2 = Float64[]; n_ok = 0
+    table = ValidationTableRow[]
+    xs = Float64[]
+    meas = Float64[]
+    r1 = Float64[]
+    r2 = Float64[]
+    n_ok = 0
     for (xd, p) in d[wall]
         haskey(free, xd) || continue
-        m = 20log10(p / free[xd]); γ = _r996_fig10_gamma_deg(xd)
-        g1 = delta_L_blocking_dB(γ; variant=R1); g2 = delta_L_blocking_dB(γ; variant=R2)
-        ok = abs(g1 - m) ≤ 1.5; n_ok += ok
-        push!(xs, xd); push!(meas, m); push!(r1, g1); push!(r2, g2)
+        m = 20log10(p / free[xd])
+        γ = _r996_fig10_gamma_deg(xd)
+        g1 = delta_L_blocking_dB(γ; variant = R1)
+        g2 = delta_L_blocking_dB(γ; variant = R2)
+        ok = abs(g1 - m) ≤ 1.5
+        n_ok += ok
+        push!(xs, xd)
+        push!(meas, m)
+        push!(r1, g1)
+        push!(r2, g2)
         push!(table, ValidationTableRow("x/D = $xd (γ = $(round(γ; digits=1))°)", xd, m, g1, g1 - m, ok))
     end
     # Phase 144b (2026-11-10): the R2 form, the shipped default, as rows shown but not judged. Its numbers were on record
     # before this (Phase 90: 4.03–4.06 dB at the five points), so they cannot carry a verdict.
     for (xd, m, g2) in zip(xs, meas, r2)
-        push!(table, ValidationTableRow("R2: x/D = $xd (shown, not judged)", xd, m, g2, g2 - m, abs(g2 - m) ≤ 1.5, "R2";
-                                        in_verdict=false))
+        push!(
+            table,
+            ValidationTableRow(
+                "R2: x/D = $xd (shown, not judged)",
+                xd,
+                m,
+                g2,
+                g2 - m,
+                abs(g2 - m) ≤ 1.5,
+                "R2";
+                in_verdict = false,
+            ),
+        )
     end
     n = length(xs)
     flat = wall == "flat_wall"
     name = flat ? "flat wall" : "circular wall"
-    series = [PlotSeries("measured 20 log₁₀(p_wall/p_free), $name (Report 996 Fig. 10)", :measured_points, xs, meas; panel=1),
-              PlotSeries("Eq. (43) R1", :computed_points, xs, r1; panel=1),
-              PlotSeries("Eq. (43) R2 (information)", :computed_points, xs, r2; panel=1)]
-    r2d = x -> round.(x; digits=2)
+    series = [
+        PlotSeries(
+            "measured 20 log₁₀(p_wall/p_free), $name (Report 996 Fig. 10)",
+            :measured_points,
+            xs,
+            meas;
+            panel = 1,
+        ),
+        PlotSeries("Eq. (43) R1", :computed_points, xs, r1; panel = 1),
+        PlotSeries("Eq. (43) R2 (information)", :computed_points, xs, r2; panel = 1),
+    ]
+    r2d = x -> round.(x; digits = 2)
     id = flat ? "NACA996_FIG10_BLOCKING_FLAT_VS_MEAS" : "NACA996_FIG10_BLOCKING_CIRC_VS_MEAS"
     verdict = !flat ? :no_verdict : (n_ok ≥ 4 ? :met : :not_met)
-    reason = (flat ? "" : "information (no criterion: Eq. (43) has no curvature term, so it gives the same F as for the flat wall); ") *
-             "$n_ok/$n points with Eq. (43) R1 within ±1.5 dB of the measured $name increase; measured $(r2d(meas)) dB, " *
-             "R1 $(r2d(r1)) dB, R2 $(r2d(r2)) dB (R2 rows shown, not judged: on record since Phase 90)"
-    return ValidationCaseResult(id, _today_iso(),
-        (; criterion="|20 log10 F_R1 − 20 log10(p_wall/p_free)| ≤ 1.5 dB at ≥ 4 of 5 points", date="2026-10-29",
-           x_over_D=xs, measured_dB=r2d(meas), R1_dB=r2d(r1), R2_dB=r2d(r2), n_ok, n),
-        table, series, verdict, reason, flat ? "V-EXP" : "V-EXP (information)", joinpath(_VAL_REPORT_DIR, _P90_REPORT))
+    reason =
+        (
+            flat ? "" :
+            "information (no criterion: Eq. (43) has no curvature term, so it gives the same F as for the flat wall); "
+        ) *
+        "$n_ok/$n points with Eq. (43) R1 within ±1.5 dB of the measured $name increase; measured $(r2d(meas)) dB, " *
+        "R1 $(r2d(r1)) dB, R2 $(r2d(r2)) dB (R2 rows shown, not judged: on record since Phase 90)"
+    return ValidationCaseResult(
+        id,
+        _today_iso(),
+        (;
+            criterion = "|20 log10 F_R1 − 20 log10(p_wall/p_free)| ≤ 1.5 dB at ≥ 4 of 5 points",
+            date = "2026-10-29",
+            x_over_D = xs,
+            measured_dB = r2d(meas),
+            R1_dB = r2d(r1),
+            R2_dB = r2d(r2),
+            n_ok,
+            n,
+        ),
+        table,
+        series,
+        verdict,
+        reason,
+        flat ? "V-EXP" : "V-EXP (information)",
+        joinpath(_VAL_REPORT_DIR, _P90_REPORT),
+    )
 end
 
 _run_r996_fig10_flat() = _run_r996_fig10("flat_wall")
@@ -65,13 +115,40 @@ _run_r996_fig10_circ() = _run_r996_fig10("circular_wall")
 function _iso90_validation_cases()
     csv = _data_path("report996", "tr996_fig10_reflecting_walls.csv")
     fig = FigureRef("NACA Report 996", "Fig. 10", 12)
-    spec(tol) = PlotSpec(; xlabel="x/D (distance from the plane of rotation, + ahead)", ylabel="wall increase over free space (dB)",
-                         panel_titles=["Report 996 Fig. 10"], error_mode=:absolute, error_tol=tol, error_ylabel="Eq. (43) − measured (dB)")
+    spec(tol) = PlotSpec(;
+        xlabel = "x/D (distance from the plane of rotation, + ahead)",
+        ylabel = "wall increase over free space (dB)",
+        panel_titles = ["Report 996 Fig. 10"],
+        error_mode = :absolute,
+        error_tol = tol,
+        error_ylabel = "Eq. (43) − measured (dB)",
+    )
     return [
-        ValidationCase("NACA996_FIG10_BLOCKING_FLAT_VS_MEAS", "Eq. (43) blocking vs Report 996 Fig. 10 flat wall (90b)", "90", [csv], fig,
+        ValidationCase(
+            "NACA996_FIG10_BLOCKING_FLAT_VS_MEAS",
+            "Eq. (43) blocking vs Report 996 Fig. 10 flat wall (90b)",
+            "90",
+            [csv],
+            fig,
             "|Eq. (43) R1 − measured flat-wall increase| ≤ 1.5 dB at ≥ 4 of the 5 points (fixed 2026-10-29, before digitizing).",
-            "2026-10-29", "V-EXP", _run_r996_fig10_flat, spec(1.5), ""),
-        ValidationCase("NACA996_FIG10_BLOCKING_CIRC_VS_MEAS", "Eq. (43) blocking vs Report 996 Fig. 10 circular wall, information (90c)", "90", [csv], fig,
-            "No criterion (Eq. (43) has no curvature term; wording of 2026-11-10, Phase 144c).", "2026-10-29", "V-EXP", _run_r996_fig10_circ, spec(nothing), ""),
+            "2026-10-29",
+            "V-EXP",
+            _run_r996_fig10_flat,
+            spec(1.5),
+            "",
+        ),
+        ValidationCase(
+            "NACA996_FIG10_BLOCKING_CIRC_VS_MEAS",
+            "Eq. (43) blocking vs Report 996 Fig. 10 circular wall, information (90c)",
+            "90",
+            [csv],
+            fig,
+            "No criterion (Eq. (43) has no curvature term; wording of 2026-11-10, Phase 144c).",
+            "2026-10-29",
+            "V-EXP",
+            _run_r996_fig10_circ,
+            spec(nothing),
+            "",
+        ),
     ]
 end

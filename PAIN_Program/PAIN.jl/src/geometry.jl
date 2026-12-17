@@ -53,8 +53,9 @@ Floor angle θ₀ from the cabin cross-section (CR-3813 Fig. 1; θ from the bott
 floor width w = 2a sin θ₀ (the chord the code uses, `Lp = 2a sin θ0`), floor height above the lowest point of the shell
 h = a(1 − cos θ₀). Give one of the two. A floor above the axis (h > a) gives θ₀ > 90°, which needs `floor_height`.
 """
-function floor_angle_deg(a::Real; floor_width=nothing, floor_height=nothing)
-    (floor_width === nothing) == (floor_height === nothing) && error("floor_angle_deg: give floor_width or floor_height")
+function floor_angle_deg(a::Real; floor_width = nothing, floor_height = nothing)
+    (floor_width === nothing) == (floor_height === nothing) &&
+        error("floor_angle_deg: give floor_width or floor_height")
     if floor_width !== nothing
         0 < floor_width ≤ 2a || error("floor_angle_deg: floor width $floor_width m outside (0, 2a = $(2a) m]")
         return asind(floor_width / (2a))
@@ -84,7 +85,7 @@ aircraft's 62.6°.
 function auto_floor_angle(a::Real)
     _, k = findmin(abs(r[1] - a) for r in PRINTED_FLOOR_ANGLES)
     r = PRINTED_FLOOR_ANGLES[k]
-    return (; theta0_deg=r[2], a_source=r[1], source=r[3])
+    return (; theta0_deg = r[2], a_source = r[1], source = r[3])
 end
 
 """Propeller hub placement relative to fuselage (User Manual Fig. 2 / card 36)."""
@@ -150,17 +151,19 @@ circumferential coordinate x₂ flips sign — same upper-quarter grid, opposite
 sense; not a lower-quarter mirror. `alpha_deg = (ℓ−1)·10°` is the unsigned angle from
 line ℓ = 1 (falloff / GEXT); signed azimuth uses `rotation_direction`.
 """
-function grid_points(fuse::FuselageGeometry, prop::PropellerPlacement, spec::GridSpec=GridSpec())
+function grid_points(fuse::FuselageGeometry, prop::PropellerPlacement, spec::GridSpec = GridSpec())
     a = fuse.a
     rp = prop.r_p
     zp = prop.z_p
     phi_p = deg2rad(prop.phi_p_deg)
     sense = prop.rotation_direction   # ±1
-    pts = NamedTuple{(:k, :ell, :x1, :x2, :x3, :theta_deg, :alpha_deg, :z),
-                     Tuple{Int,Int,Float64,Float64,Float64,Float64,Float64,Float64}}[]
+    pts = NamedTuple{
+        (:k, :ell, :x1, :x2, :x3, :theta_deg, :alpha_deg, :z),
+        Tuple{Int,Int,Float64,Float64,Float64,Float64,Float64,Float64},
+    }[]
     nd = grid_divisor(spec)
-    for k in 1:spec.k_max
-        for ell in 1:spec.ell_max
+    for k = 1:spec.k_max
+        for ell = 1:spec.ell_max
             alpha = (ell - 1) * π / nd
             x1 = (rp - a) + a * (1 - cos(alpha))
             x2 = -sense * a * sin(alpha)
@@ -168,17 +171,17 @@ function grid_points(fuse::FuselageGeometry, prop::PropellerPlacement, spec::Gri
             # θ from bottom centerline; ℓ = 1 at φ_p; sense flips azimuth of ℓ > 1
             theta = phi_p + sense * alpha
             z = zp - x3          # User Manual pp. 8–9 / CR-3813 p. E-8: z_k = z_p − x₃ (z from the forward end; Phase 65)
-            push!(pts, (; k, ell, x1, x2, x3, theta_deg=rad2deg(theta),
-                        alpha_deg=rad2deg(alpha), z))
+            push!(pts, (; k, ell, x1, x2, x3, theta_deg = rad2deg(theta), alpha_deg = rad2deg(alpha), z))
         end
     end
     # User Manual p. 9: "(πa/18)·[k_p − 1] cannot exceed z_p" — every grid station should lie on the cylinder.
     # A warning, not an error, because the aircraft working example (a = 1.32 m, assumed L = 1.83 m) does not
     # fit (open item, plan Q45); the stations off the cylinder are counted so the run says so.
     n_off = count(p -> p.z < -1e-9 || p.z > fuse.L + 1e-9, pts)
-    n_off > 0 && @warn "grid_points: $n_off of $(length(pts)) grid points lie off the cylinder 0 ≤ z ≤ L = $(fuse.L) m " *
-        "(z from $(round(minimum(p.z for p in pts); digits=3)) to $(round(maximum(p.z for p in pts); digits=3)) m); " *
-        "the User Manual (p. 9) needs (πa/18)(k_p − 1) ≤ z_p and the aft stations within L"
+    n_off > 0 &&
+        @warn "grid_points: $n_off of $(length(pts)) grid points lie off the cylinder 0 ≤ z ≤ L = $(fuse.L) m " *
+              "(z from $(round(minimum(p.z for p in pts); digits=3)) to $(round(maximum(p.z for p in pts); digits=3)) m); " *
+              "the User Manual (p. 9) needs (πa/18)(k_p − 1) ≤ z_p and the aft stations within L"
     return pts
 end
 
@@ -208,8 +211,13 @@ Reported:
 - `warn`: some tone's `rise_dB` is at least `rise_dB` (the keyword); `message` says what was covered and the result.
 `amplitudes` is the field the modes are driven by, [k, ℓ, H].
 """
-function grid_coverage(fuse::FuselageGeometry, prop::PropellerPlacement, spec::GridSpec, amplitudes::AbstractArray{<:Real,3};
-                       rise_dB::Real=GRID_EDGE_RISE_DB)
+function grid_coverage(
+    fuse::FuselageGeometry,
+    prop::PropellerPlacement,
+    spec::GridSpec,
+    amplitudes::AbstractArray{<:Real,3};
+    rise_dB::Real = GRID_EDGE_RISE_DB,
+)
     nk, nl, nH = size(amplitudes)
     spec = GridSpec(nk, nl, spec.k_p, spec.step_deg)   # the field's own size (the e11 field is always 10 lines)
     dz = π * fuse.a / grid_divisor(spec)           # axial step; the step round the skin, a·step, is the same length
@@ -218,36 +226,56 @@ function grid_coverage(fuse::FuselageGeometry, prop::PropellerPlacement, spec::G
     arc = min(180.0, (spec.ell_max - 1) * spec.step_deg)
     width = spec.ell_max * dz                      # the grid's cells round the skin
     ΔA = dz^2
-    peak = [maximum(@view amplitudes[:, :, H]) for H in 1:nH]
-    total = [sum(abs2, @view amplitudes[:, :, H]) * ΔA for H in 1:nH]
+    peak = [maximum(@view amplitudes[:, :, H]) for H = 1:nH]
+    total = [sum(abs2, @view amplitudes[:, :, H]) * ΔA for H = 1:nH]
     edges = NamedTuple{(:name, :level_dB, :area_m2, :ms),Tuple{String,Vector{Float64},Float64,Vector{Float64}}}[]
     function edge!(name, sel, area)
         area > 1e-9 || return
-        lv = [peak[H] > 0 ? 20log10(max(maximum(sel(H)), floatmin()) / peak[H]) : -Inf for H in 1:nH]
-        push!(edges, (; name, level_dB=lv, area_m2=area, ms=[sum(abs2, sel(H)) / length(sel(H)) for H in 1:nH]))
+        lv = [peak[H] > 0 ? 20log10(max(maximum(sel(H)), floatmin()) / peak[H]) : -Inf for H = 1:nH]
+        push!(edges, (; name, level_dB = lv, area_m2 = area, ms = [sum(abs2, sel(H)) / length(sel(H)) for H = 1:nH]))
     end
     edge!("forward (k = 1)", H -> @view(amplitudes[1, :, H]), (z(1) - dz / 2) * width)
     edge!("aft (k = $(spec.k_max))", H -> @view(amplitudes[end, :, H]), (fuse.L - z(spec.k_max) - dz / 2) * width)
-    edge!("last line (ℓ = $(spec.ell_max), $(round(Int, arc))°)", H -> @view(amplitudes[:, end, H]),
-          deg2rad(180.0 - (spec.ell_max - 1) * spec.step_deg - spec.step_deg / 2) * fuse.a * (z_hi - z_lo))
-    rise = [total[H] > 0 ? 10log10(1 + sum((e.ms[H] * e.area_m2 for e in edges); init=0.0) / total[H]) : 0.0 for H in 1:nH]
+    edge!(
+        "last line (ℓ = $(spec.ell_max), $(round(Int, arc))°)",
+        H -> @view(amplitudes[:, end, H]),
+        deg2rad(180.0 - (spec.ell_max - 1) * spec.step_deg - spec.step_deg / 2) * fuse.a * (z_hi - z_lo),
+    )
+    rise = [
+        total[H] > 0 ? 10log10(1 + sum((e.ms[H] * e.area_m2 for e in edges); init = 0.0) / total[H]) : 0.0 for H = 1:nH
+    ]
     warn = any(≥(rise_dB), rise)
-    head = "Skin grid $(spec.k_max) × $(spec.ell_max): $(round(z_hi - z_lo; digits=2)) m of the $(round(fuse.L; digits=2)) m " *
-           "cabin (z $(round(z_lo; digits=2))–$(round(z_hi; digits=2)) m) and $(round(Int, arc))° round from the propeller's line"
+    head =
+        "Skin grid $(spec.k_max) × $(spec.ell_max): $(round(z_hi - z_lo; digits=2)) m of the $(round(fuse.L; digits=2)) m " *
+        "cabin (z $(round(z_lo; digits=2))–$(round(z_hi; digits=2)) m) and $(round(Int, arc))° round from the propeller's line"
     msg = if isempty(edges)
         head * "; no open edge."
     else
         H = argmax(rise)
         e = argmax(e -> e.ms[H] * e.area_m2, edges)
-        what = "the skin outside it could add up to $(round(rise[H]; digits=2)) dB to tone H$H if the pressure stayed at " *
-               "the edges' level (most from the $(e.name) edge, $(round(e.level_dB[H]; digits=1)) dB from the peak)"
-        warn ? head * "; " * what * ", at least $(rise_dB) dB: pressure outside the grid may matter. Extend it at the same " *
-                      "spacing (settings grid_k_max, grid_k_p, grid_ell_max) until the result stops changing (ISSUE-053)." :
-               head * "; " * what * ", less than $(rise_dB) dB."
+        what =
+            "the skin outside it could add up to $(round(rise[H]; digits=2)) dB to tone H$H if the pressure stayed at " *
+            "the edges' level (most from the $(e.name) edge, $(round(e.level_dB[H]; digits=1)) dB from the peak)"
+        warn ?
+        head *
+        "; " *
+        what *
+        ", at least $(rise_dB) dB: pressure outside the grid may matter. Extend it at the same " *
+        "spacing (settings grid_k_max, grid_k_p, grid_ell_max) until the result stops changing (ISSUE-053)." :
+        head * "; " * what * ", less than $(rise_dB) dB."
     end
-    return (; z_lo, z_hi, covered_m=z_hi - z_lo, L=fuse.L, arc_deg=arc,
-              edges=[(; name=e.name, level_dB=e.level_dB, area_m2=e.area_m2) for e in edges],
-              rise_dB=rise, limit_dB=Float64(rise_dB), warn, message=msg)
+    return (;
+        z_lo,
+        z_hi,
+        covered_m = z_hi - z_lo,
+        L = fuse.L,
+        arc_deg = arc,
+        edges = [(; name = e.name, level_dB = e.level_dB, area_m2 = e.area_m2) for e in edges],
+        rise_dB = rise,
+        limit_dB = Float64(rise_dB),
+        warn,
+        message = msg,
+    )
 end
 
 """
@@ -257,8 +285,7 @@ Incidence angle γ between the surface→hub direction (the direction the wave a
 from) and the local outward normal (CR-3813 §3.4 / Fig. 2): γ = 0 for normal incidence.
 The hub lies outside the skin (r_p > a).
 """
-function incidence_angle_deg(fuse::FuselageGeometry, prop::PropellerPlacement,
-                             theta_deg::Float64, z::Float64)
+function incidence_angle_deg(fuse::FuselageGeometry, prop::PropellerPlacement, theta_deg::Float64, z::Float64)
     a = fuse.a
     θ = deg2rad(theta_deg)
     ϕ = deg2rad(prop.phi_p_deg)

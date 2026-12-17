@@ -10,20 +10,20 @@
     t = PAIN.hf_trim_areas(inp)
     @test t.A_t ≈ PAIN.coupling_area(inp.fuse)
     @test t.A′ == 0.0
-    bare = PAIN._with_fields(inp; sidewall=nothing, endplates=nothing, mech=nothing)
+    bare = PAIN._with_fields(inp; sidewall = nothing, endplates = nothing, mech = nothing)
     tb = PAIN.hf_trim_areas(bare)
     @test tb.A_t == 0.0
     @test tb.A′ ≈ PAIN.coupling_area(inp.fuse)
 end
 @testset "hf_structural_band / hf_band_loss_factors / hf_transmission_coeffs / hf_pressure_ratio" begin
-    inp = PAIN.noise_reduction_test_article_inputs(; η_lining=1.0)
+    inp = PAIN.noise_reduction_test_article_inputs(; η_lining = 1.0)
     fc = 500.0
     b = PAIN.hf_structural_band(inp, fc)
     lo, hi = 2π * fc * (1 - PAIN.C_OMEGA_THIRD_OCTAVE / 2), 2π * fc * (1 + PAIN.C_OMEGA_THIRD_OCTAVE / 2)
     inband = [m for m in inp.structural.modes if lo ≤ 2π * m.f_Hz ≤ hi]
     @test length(b.in_band) == length(inband)
     @test b.n_r ≈ length(inband) / (PAIN.C_OMEGA_THIRD_OCTAVE * 2π * fc) rtol = 1e-12
-    j2(m) = PAIN.structural_joint_acceptance(m, 2π * fc; a=inp.fuse.a, L=inp.fuse.L, c0=inp.c_ext)
+    j2(m) = PAIN.structural_joint_acceptance(m, 2π * fc; a = inp.fuse.a, L = inp.fuse.L, c0 = inp.c_ext)
     @test b.sum_j2sq_below ≈ sum(j2(m)^2 for m in inp.structural.modes if 2π * m.f_Hz < lo) rtol = 1e-12
     lf = PAIN.hf_band_loss_factors(inp, fc, b)
     Abar = PAIN.cylinder_surface_area(inp.fuse.a, inp.fuse.L)
@@ -37,8 +37,8 @@ end
     @test PAIN.hf_broadband_band_p2(inp, fc, 0.0) == 0.0
 end
 @testset "hf_broadband_spectrum" begin
-    rp = run_pain_pipeline(; source=:e11, n_harmonics=5, bpf_Hz=200.0, blocking=R2)
-    sp = PAIN.hf_broadband_spectrum(rp.inputs; bpf_Hz=200.0, n_harmonics=5)
+    rp = run_pain_pipeline(; source = :e11, n_harmonics = 5, bpf_Hz = 200.0, blocking = R2)
+    sp = PAIN.hf_broadband_spectrum(rp.inputs; bpf_Hz = 200.0, n_harmonics = 5)
     b = PAIN.nearest_third_octave(1600.0, PAIN.resolve_bands(rp.inputs))
     p2 = PAIN.blocked_broadband_band_p2(rp.inputs, b, 200.0)
     @test sp.third_octave_SPL_dB[b] ≈ 10log10(PAIN.hf_broadband_band_p2(rp.inputs, b, p2) / 4e-10 + 1e-30) atol = 1e-9

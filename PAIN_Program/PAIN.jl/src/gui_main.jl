@@ -34,15 +34,20 @@ set_gui_input_from_qml(key::AbstractString, text::AbstractString) =
     _gui_try(obs -> gui_set_input!(obs, String(key), String(text)), "Input")
 
 """QML Run tab: open a project file into the fields."""
-open_project_from_qml(path::AbstractString) =
-    _gui_try(obs -> (gui_open_project!(obs, _qml_path(path)); obs["status"][] = "Opened $(obs["project_path"][])."), "Open")
+open_project_from_qml(path::AbstractString) = _gui_try(
+    obs -> (gui_open_project!(obs, _qml_path(path)); obs["status"][] = "Opened $(obs["project_path"][])."),
+    "Open",
+)
 
 """QML Run tab: save the fields as a project file."""
-save_project_from_qml(path::AbstractString) =
-    _gui_try(obs -> (gui_save_project!(obs, _qml_path(path)); obs["status"][] = "Saved $(obs["project_path"][])."), "Save")
+save_project_from_qml(path::AbstractString) = _gui_try(
+    obs -> (gui_save_project!(obs, _qml_path(path)); obs["status"][] = "Saved $(obs["project_path"][])."),
+    "Save",
+)
 
 """QML Run tab: back to the built-in default project."""
-reset_project_from_qml() = _gui_try(obs -> (gui_reset_project!(obs); obs["status"][] = "Default project loaded."), "Defaults")
+reset_project_from_qml() =
+    _gui_try(obs -> (gui_reset_project!(obs); obs["status"][] = "Default project loaded."), "Defaults")
 
 """A path from QML: a file:/// URL from a file dialog, or a plain path."""
 function _qml_path(p::AbstractString)
@@ -100,7 +105,7 @@ function select_validation_case_from_qml(id::AbstractString)
     obs["val_selected"][] = sid
     obs["val_runnable"][] = validation_case_runnable(sid)
     obs["val_criterion"][] = _criterion_for(sid)
-    obs["val_info_json"][] = case_info_json(sid; session_errors=_GUI_LAST_ERRORS)
+    obs["val_info_json"][] = case_info_json(sid; session_errors = _GUI_LAST_ERRORS)
     src = validation_source_figure_path(sid)
     obs["val_source_path"][] = isfile(src) ? src : ""
     png = validation_figure_path(sid)
@@ -109,7 +114,8 @@ function select_validation_case_from_qml(id::AbstractString)
     if isfile(png)
         obs["val_plot_path"][] = png
     end
-    obs["val_status"][] = !validation_case_runnable(sid) ? "Selected $sid — unavailable (greyed)." :
+    obs["val_status"][] =
+        !validation_case_runnable(sid) ? "Selected $sid — unavailable (greyed)." :
         validation_figure_stale(sid) ?
         "Selected $sid — the saved figure is older than the recorded result ($(recorded_case_errors()[sid].run_date)); press Run to redraw it." :
         "Selected $sid — press Run."
@@ -138,11 +144,11 @@ function open_validation_report_from_qml()
     isempty(path) && return nothing
     isfile(path) || return nothing
     if Sys.iswindows()
-        run(`cmd /c start "" $path`; wait=false)
+        run(`cmd /c start "" $path`; wait = false)
     elseif Sys.isapple()
-        run(`open $path`; wait=false)
+        run(`open $path`; wait = false)
     else
-        run(`xdg-open $path`; wait=false)
+        run(`xdg-open $path`; wait = false)
     end
     return nothing
 end
@@ -208,8 +214,12 @@ function cabin_modes_open_window_from_qml()
     q = max(0, Int(round(Float64(obs["cm_q"][]))))
     log = joinpath(mode_animation_cache_dir(), "mode_window.log")
     open_mode_window(mode, q; log)
-    gui_log!(obs, "cm", "opening mode $mode (q = $q) in its own window (GLMakie; the first opening compiles for a while); " *
-                        "if no window appears, see $log")
+    gui_log!(
+        obs,
+        "cm",
+        "opening mode $mode (q = $q) in its own window (GLMakie; the first opening compiles for a while); " *
+        "if no window appears, see $log",
+    )
     return nothing
 end
 
@@ -224,11 +234,11 @@ function cabin_modes_step_frame_from_qml(delta)
     try
         paths = JSON3.read(String(obs["cm_frame_paths_json"][]), Vector{String})
         if 1 ≤ idx + 1 ≤ length(paths)
-            obs["cm_frame_path"][] = paths[idx + 1]
+            obs["cm_frame_path"][] = paths[idx+1]
         end
         spaths = JSON3.read(String(obs["cm_struct_frame_paths_json"][]), Vector{String})
         if 1 ≤ idx + 1 ≤ length(spaths)
-            obs["cm_struct_path"][] = spaths[idx + 1]    # Phase 63: structural animation in step
+            obs["cm_struct_path"][] = spaths[idx+1]    # Phase 63: structural animation in step
         end
     catch
     end
@@ -275,10 +285,16 @@ button), waits until Done, then quits (for button-path smoke tests).
 `guide_dir` non-empty: the window saves a picture of every input tab and of every page after a run into that folder,
 then quits (ISSUE-055; `scripts/run/capture_gui_guide.jl` makes the user guide's pictures with it).
 """
-function main(args=ARGS; smoke_ms::Real=0, smoke_case::AbstractString="",
-              smoke_runbox_png::AbstractString="", smoke_inputs_png::AbstractString="",
-              smoke_coverage_png::AbstractString="", smoke_cabin_png::AbstractString="",
-              guide_dir::AbstractString="")
+function main(
+    args = ARGS;
+    smoke_ms::Real = 0,
+    smoke_case::AbstractString = "",
+    smoke_runbox_png::AbstractString = "",
+    smoke_inputs_png::AbstractString = "",
+    smoke_coverage_png::AbstractString = "",
+    smoke_cabin_png::AbstractString = "",
+    guide_dir::AbstractString = "",
+)
     ENV["QT_QUICK_CONTROLS_STYLE"] = get(ENV, "QT_QUICK_CONTROLS_STYLE", "Fusion")
     # Offscreen Qt often has no bundled fonts; point at the OS font dir so titles render.
     if lowercase(get(ENV, "QT_QPA_PLATFORM", "")) == "offscreen" && !haskey(ENV, "QT_QPA_FONTDIR")
@@ -344,7 +360,7 @@ function main(args=ARGS; smoke_ms::Real=0, smoke_case::AbstractString="",
     qml_file = joinpath(@__DIR__, "..", "gui", "main.qml")
     isfile(qml_file) || error("missing QML file: $qml_file")
     println("Loading GUI: ", qml_file)
-    loadqml(qml_file; pain=props)
+    loadqml(qml_file; pain = props)
     _exec_until_gui_closed()
     return 0
 end

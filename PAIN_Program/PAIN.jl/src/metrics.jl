@@ -28,7 +28,7 @@ empty (hand-built spectra), sum tonal harmonics at exact harmonic frequencies.
 Uncertainty band ~3.5 dB 1σ per CR-172428 §6.1 when marked X-EXTRAP.
 Returns (dBA, dBA−σ, dBA+σ).
 """
-function overall_dBA(spectrum::InteriorSpectrum; uncertainty_1sigma_dB::Float64=3.5)
+function overall_dBA(spectrum::InteriorSpectrum; uncertainty_1sigma_dB::Float64 = 3.5)
     pref2 = (20e-6)^2
     p2 = 0.0
     bands = spectrum.third_octave_SPL_dB

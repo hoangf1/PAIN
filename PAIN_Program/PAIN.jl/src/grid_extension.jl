@@ -28,15 +28,17 @@ parameters and must not be tuned to Fig. E-16 or E-9:
 - `falloff_floor` f in [0, 1]: lower bound on the falloff. 0 is the nominal hard clip.
 - `delay_scale`: multiplies the geometric phase delay. 1 nominal, 0 off, −1 sign flip.
 """
-function extend_line_to_grid(line_amps::AbstractArray{<:Real,2},
-                             line_phases::AbstractArray{<:Real,2},
-                             pts;
-                             hub_xyz::NTuple{3,Float64}=(0.0, 0.0, 0.0),
-                             c0::Float64=340.0,
-                             omega_H::AbstractVector{<:Real}=Float64[],
-                             falloff_exponent::Float64=1.0,
-                             falloff_floor::Float64=0.0,
-                             delay_scale::Float64=1.0)
+function extend_line_to_grid(
+    line_amps::AbstractArray{<:Real,2},
+    line_phases::AbstractArray{<:Real,2},
+    pts;
+    hub_xyz::NTuple{3,Float64} = (0.0, 0.0, 0.0),
+    c0::Float64 = 340.0,
+    omega_H::AbstractVector{<:Real} = Float64[],
+    falloff_exponent::Float64 = 1.0,
+    falloff_floor::Float64 = 0.0,
+    delay_scale::Float64 = 1.0,
+)
     falloff_exponent >= 0 || throw(ArgumentError("falloff_exponent must be ≥ 0"))
     0.0 <= falloff_floor <= 1.0 || throw(ArgumentError("falloff_floor must be in [0, 1]"))
     k_max = size(line_amps, 1)
@@ -64,7 +66,7 @@ function extend_line_to_grid(line_amps::AbstractArray{<:Real,2},
         falloff = max(falloff, falloff_floor)
         R = hypot(p.x1, p.x2, p.x3)
         R0 = get(ref_R, p.k, R)
-        for H in 1:nH
+        for H = 1:nH
             A0 = line_amps[p.k, H]
             ϕ0 = line_phases[p.k, H]
             amps[p.k, p.ell, H] = A0 * falloff

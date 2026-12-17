@@ -33,7 +33,10 @@ end
     end
     @test_logs PAIN.grid_points(fuse, prop, PAIN.GridSpec())                          # on the cylinder: no warning
     # a grid longer than the cabin (a = 1.32 m: 15 × πa/18 = 3.45 m > L) warns with the count off the cylinder
-    @test_logs (:warn, r"80 of 160 grid points lie off the cylinder") PAIN.grid_points(PAIN.FuselageGeometry(1.83, 1.32, 56.6), PAIN.PropellerPlacement(1.777, 90.0, 0.90))
+    @test_logs (:warn, r"80 of 160 grid points lie off the cylinder") PAIN.grid_points(
+        PAIN.FuselageGeometry(1.83, 1.32, 56.6),
+        PAIN.PropellerPlacement(1.777, 90.0, 0.90),
+    )
     pm = PAIN.grid_points(fuse, PAIN.PropellerPlacement(0.965, 90.0, 0.662, -1))
     @test pm[2].theta_deg ≈ 90 - 10 atol = 1e-10
     @test pm[2].x2 ≈ 0.508 * sind(10) atol = 1e-12
@@ -44,19 +47,20 @@ end
     @test PAIN.incidence_angle_deg(fuse, prop, 90.0, 0.662) ≈ 0 atol = 1e-6          # normal incidence below the hub
     # axial offset d on ℓ = 1: tan γ = d / (r_p − a)
     @test PAIN.incidence_angle_deg(fuse, prop, 90.0, 0.662 + 0.457) ≈ 45.0 atol = 1e-9
-    @test PAIN.incidence_angle_deg(fuse, prop, 90.0, 0.2) ≈ PAIN.incidence_angle_deg(fuse, prop, 90.0, 1.124) atol = 1e-9  # symmetric
+    @test PAIN.incidence_angle_deg(fuse, prop, 90.0, 0.2) ≈ PAIN.incidence_angle_deg(fuse, prop, 90.0, 1.124) atol =
+        1e-9  # symmetric
 end
 
 # Phase 120 (2026-11-03): floor angle θ₀ from the floor height or width, and the auto value (printed aircraft nearest in radius)
 @testset "floor angle and auto θ₀" begin
     # θ from the bottom centreline: a floor through the axis is 90°, a floor a/2 above the bottom is 60°
-    @test floor_angle_deg(1.0; floor_height=1.0) ≈ 90.0
-    @test floor_angle_deg(1.0; floor_width=2.0) ≈ 90.0
-    @test floor_angle_deg(1.0; floor_height=0.5) ≈ 60.0
-    @test floor_angle_deg(2.0; floor_width=2sqrt(3)) ≈ 60.0
-    @test floor_angle_deg(1.0; floor_height=1.5) ≈ 120.0
+    @test floor_angle_deg(1.0; floor_height = 1.0) ≈ 90.0
+    @test floor_angle_deg(1.0; floor_width = 2.0) ≈ 90.0
+    @test floor_angle_deg(1.0; floor_height = 0.5) ≈ 60.0
+    @test floor_angle_deg(2.0; floor_width = 2sqrt(3)) ≈ 60.0
+    @test floor_angle_deg(1.0; floor_height = 1.5) ≈ 120.0
     @test_throws ErrorException floor_angle_deg(1.0)
-    @test_throws ErrorException floor_angle_deg(1.0; floor_width=2.5)
+    @test_throws ErrorException floor_angle_deg(1.0; floor_width = 2.5)
     @test auto_floor_angle(0.508).theta0_deg == 56.6
     @test auto_floor_angle(0.725).theta0_deg == 50.0     # Commander 695A (Phase 121): Merlin IVC, a = 0.84 m
     @test auto_floor_angle(1.25).theta0_deg == 62.6      # 2.5 m fuselage -> CR-172428 small diameter
@@ -65,10 +69,13 @@ end
 end
 @testset "grid coverage check (ISSUE-053, option 2)" begin
     # NASA's test article: 16 × 10 grid at πa/18 and 10°, k_p = 8, z_p = 0.662 m
-    fuse = FuselageGeometry(1.83, 0.508, 56.6); prop = PropellerPlacement(0.965, 90.0, 0.662)
-    spec = GridSpec(16, 10, 8, 10.0); dz = π * 0.508 / 18
+    fuse = FuselageGeometry(1.83, 0.508, 56.6)
+    prop = PropellerPlacement(0.965, 90.0, 0.662)
+    spec = GridSpec(16, 10, 8, 10.0)
+    dz = π * 0.508 / 18
     # what is covered: z(k) = z_p − dz (k_p − k) ± dz/2, inside 0…L; 90° round
-    A = zeros(16, 10, 2); A[8, 1, :] .= 1.0                     # pressure only at the peak: nothing outside to add
+    A = zeros(16, 10, 2)
+    A[8, 1, :] .= 1.0                     # pressure only at the peak: nothing outside to add
     c = grid_coverage(fuse, prop, spec, A)
     @test c.arc_deg == 90.0 && c.z_hi ≈ 0.662 + 8.5dz && c.z_lo == 0.0 && c.covered_m ≈ c.z_hi
     @test all(==(0.0), c.rise_dB) && !c.warn
@@ -87,12 +94,13 @@ end
     @test isempty(full.edges) && !full.warn && full.covered_m ≈ 1.83 && occursin("no open edge", full.message)
     # The issue's test: a long, wide cabin whose field falls off slowly along it warns (a 22.7 m cabin of 2.64 m
     # diameter, the synthetic 1/R field, blocked as a run blocks it) ...
-    lf = FuselageGeometry(22.7, 1.32, 56.6); lp = PropellerPlacement(2.2, 90.0, 6.0)
+    lf = FuselageGeometry(22.7, 1.32, 56.6)
+    lp = PropellerPlacement(2.2, 90.0, 6.0)
     sp = GridSpec(16, 10, 8, 10.0)
-    bl = PAIN.apply_blocking(PAIN.synthetic_freefield_grid(lf, lp, sp; n_harmonics=3), lf, lp)
+    bl = PAIN.apply_blocking(PAIN.synthetic_freefield_grid(lf, lp, sp; n_harmonics = 3), lf, lp)
     lc = grid_coverage(lf, lp, sp, bl.amplitudes)
     @test lc.warn && maximum(lc.rise_dB) ≥ GRID_EDGE_RISE_DB
     # ... and NASA's test article, run as the validation cases run it, does not
-    r = run_pain_pipeline(; source=:e11, n_harmonics=3, bpf_Hz=200.0)
+    r = run_pain_pipeline(; source = :e11, n_harmonics = 3, bpf_Hz = 200.0)
     @test !r.grid_coverage.warn && r.grid_coverage.covered_m < 1.83
 end

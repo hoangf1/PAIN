@@ -22,12 +22,22 @@ struct CaseInfo
 end
 
 """The program chain, in order: the stages a case's `**Chain span:**` names (Phase 134), labels as written in §2.13."""
-const CHAIN_STAGES = ("Blade and polars", "Blade loads", "Free field", "Skin field", "Wall modes", "Cabin modes",
-                      "Damping and trim", "Interior tones", "Bands and dB(A)")
-const CASE_REFERENCES = ("measurement" => :measurement, "NASA's printed prediction" => :nasa, "verification" => :verification)
+const CHAIN_STAGES = (
+    "Blade and polars",
+    "Blade loads",
+    "Free field",
+    "Skin field",
+    "Wall modes",
+    "Cabin modes",
+    "Damping and trim",
+    "Interior tones",
+    "Bands and dB(A)",
+)
+const CASE_REFERENCES =
+    ("measurement" => :measurement, "NASA's printed prediction" => :nasa, "verification" => :verification)
 reference_label(r::Symbol) = only(k for (k, v) in CASE_REFERENCES if v === r)
 
-function _parse_chain_span(s::AbstractString; id::AbstractString="")
+function _parse_chain_span(s::AbstractString; id::AbstractString = "")
     p = split(strip(String(s)), r"\s*(?:→|->)\s*")
     length(p) == 2 || error("CASE_RECORDS.md: Case $id bad Chain span: $s (want <stage> → <stage>)")
     idx = map(p) do t
@@ -39,10 +49,12 @@ function _parse_chain_span(s::AbstractString; id::AbstractString="")
     return idx[1], idx[2]
 end
 
-function _parse_reference(s::AbstractString; id::AbstractString="")
+function _parse_reference(s::AbstractString; id::AbstractString = "")
     i = findfirst(p -> p.first == strip(String(s)), CASE_REFERENCES)
-    i === nothing && error("CASE_RECORDS.md: Case $id bad Compared with: $s " *
-                           "(want measurement, NASA's printed prediction or verification)")
+    i === nothing && error(
+        "CASE_RECORDS.md: Case $id bad Compared with: $s " *
+        "(want measurement, NASA's printed prediction or verification)",
+    )
     return CASE_REFERENCES[i].second
 end
 
@@ -87,7 +99,7 @@ case_records_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "CASE_RECO
 """Path of `docs/VALIDATION.md`: the generated status page (the old §0), Phase 148c (2026-11-11)."""
 validation_status_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "VALIDATION.md"))
 
-function _field_value(fields::Dict{String,String}, key::AbstractString; required::Bool=true, id::AbstractString="")
+function _field_value(fields::Dict{String,String}, key::AbstractString; required::Bool = true, id::AbstractString = "")
     v = get(fields, key, "")
     if required && isempty(strip(v))
         error("CASE_RECORDS.md: missing or empty **$key:** for $id")
@@ -117,7 +129,7 @@ function _parse_bold_fields(body::AbstractString)
     return fields
 end
 
-function _parse_position(s::AbstractString; id::AbstractString="")
+function _parse_position(s::AbstractString; id::AbstractString = "")
     t = strip(String(s))
     isempty(t) && return (0, 0)
     m = match(r"^(-?\d+)\s*,\s*(-?\d+)$", t)
@@ -147,9 +159,9 @@ function parse_validation_guideline_section(md::AbstractString)
 
     function flush_map!()
         isempty(cur_map_id) && return
-        title = _field_value(cur_map_fields, "Title"; id="Map: $cur_map_id")
-        what = _field_value(cur_map_fields, "What this map is"; id="Map: $cur_map_id")
-        how = _field_value(cur_map_fields, "How to read it"; id="Map: $cur_map_id")
+        title = _field_value(cur_map_fields, "Title"; id = "Map: $cur_map_id")
+        what = _field_value(cur_map_fields, "What this map is"; id = "Map: $cur_map_id")
+        how = _field_value(cur_map_fields, "How to read it"; id = "Map: $cur_map_id")
         push!(maps, ValidationMap(cur_map_id, title, what, what, how, copy(cur_blocks)))
         empty!(cur_blocks)
         empty!(cur_map_fields)
@@ -158,11 +170,11 @@ function parse_validation_guideline_section(md::AbstractString)
     end
 
     function finish_block!(bid, bfields)
-        title = _field_value(bfields, "Title"; id="Block: $bid")
-        what = _field_value(bfields, "What this stage does"; id="Block: $bid")
+        title = _field_value(bfields, "Title"; id = "Block: $bid")
+        what = _field_value(bfields, "What this stage does"; id = "Block: $bid")
         code = get(bfields, "Code", "")
         note = get(bfields, "Note", "")
-        col, row = _parse_position(get(bfields, "Position", "0,0"); id=bid)
+        col, row = _parse_position(get(bfields, "Position", "0,0"); id = bid)
         feeds = _parse_feeds(get(bfields, "Feeds", ""))
         group = strip(get(bfields, "Group", ""))
         role = strip(get(bfields, "Role", ""))
@@ -189,30 +201,34 @@ function parse_validation_guideline_section(md::AbstractString)
         elseif (mm = match(r"(?ms)^### Case:\s*(\S+)\s*\n(.*)$", part)) !== nothing
             id = String(mm.captures[1])
             fields = _parse_bold_fields(mm.captures[2])
-            title = _field_value(fields, "Title"; id="Case: $id")
-            map_block = _field_value(fields, "Map / block"; id="Case: $id")
-            parts_mb = split(map_block, r"\s*/\s*"; limit=2)
+            title = _field_value(fields, "Title"; id = "Case: $id")
+            map_block = _field_value(fields, "Map / block"; id = "Case: $id")
+            parts_mb = split(map_block, r"\s*/\s*"; limit = 2)
             length(parts_mb) == 2 || error("CASE_RECORDS.md: Case $id bad Map / block: $map_block")
             map_id = String(strip(parts_mb[1]))
             block_id = String(strip(parts_mb[2]))
-            cat = Symbol(_field_value(fields, "Category"; id="Case: $id"))
-            kind = Symbol(_field_value(fields, "Kind"; id="Case: $id"))
+            cat = Symbol(_field_value(fields, "Category"; id = "Case: $id"))
+            kind = Symbol(_field_value(fields, "Kind"; id = "Case: $id"))
             cat in (:verification, :experiment, :calibrated, :input_qa, :extrap, :deferred, :display) ||
                 error("CASE_RECORDS.md: Case $id bad Category: $cat")
             kind in (:runnable, :replay, :report, :pkgtest, :deferred) ||
                 error("CASE_RECORDS.md: Case $id bad Kind: $kind")
             cases[id] = CaseInfo(
-                id, title, cat, kind,
-                _field_value(fields, "Source"; id="Case: $id"),
-                _field_value(fields, "What it tests"; id="Case: $id"),
-                _field_value(fields, "Why it is here"; id="Case: $id"),
-                _field_value(fields, "A pass means"; id="Case: $id"),
-                _field_value(fields, "Not covered"; id="Case: $id"),
-                _field_value(fields, "Recorded outcome"; id="Case: $id"),
-                _field_value(fields, "Explanation"; id="Case: $id"),
-                map_id, block_id,
-                _parse_chain_span(_field_value(fields, "Chain span"; id="Case: $id"); id)...,
-                _parse_reference(_field_value(fields, "Compared with"; id="Case: $id"); id),
+                id,
+                title,
+                cat,
+                kind,
+                _field_value(fields, "Source"; id = "Case: $id"),
+                _field_value(fields, "What it tests"; id = "Case: $id"),
+                _field_value(fields, "Why it is here"; id = "Case: $id"),
+                _field_value(fields, "A pass means"; id = "Case: $id"),
+                _field_value(fields, "Not covered"; id = "Case: $id"),
+                _field_value(fields, "Recorded outcome"; id = "Case: $id"),
+                _field_value(fields, "Explanation"; id = "Case: $id"),
+                map_id,
+                block_id,
+                _parse_chain_span(_field_value(fields, "Chain span"; id = "Case: $id"); id)...,
+                _parse_reference(_field_value(fields, "Compared with"; id = "Case: $id"); id),
             )
             push!(case_order, id)
         end
@@ -282,7 +298,8 @@ function parse_validation_guideline_section(md::AbstractString)
             end
         end
         missing = setdiff(ids, seen)
-        isempty(missing) || error("CASE_RECORDS.md: Map $(m.id) unreachable blocks: $(join(sort!(collect(missing)), ", "))")
+        isempty(missing) ||
+            error("CASE_RECORDS.md: Map $(m.id) unreachable blocks: $(join(sort!(collect(missing)), ", "))")
     end
 
     return maps, cases
@@ -290,7 +307,7 @@ end
 
 """Load the case records (§2.13, in `CASE_RECORDS.md` since Phase 148b) into CASE_INFO and VALIDATION_MAPS. Raises on
 missing required fields."""
-function load_validation_docs!(path::AbstractString=case_records_path())
+function load_validation_docs!(path::AbstractString = case_records_path())
     isfile(path) || error("case records not found at $path")
     md = read(path, String)
     maps, cases = parse_validation_guideline_section(md)
@@ -325,7 +342,7 @@ placed elsewhere"). Information cases, diagnostic re-runs, cases with no criteri
 listed in `docs/NO_VERDICT_CASES.md` and in the Validation tab. Phase 147a (2026-11-10): renamed from
 `on_validation_map` when the block map was retired; the old name is kept as an alias.
 """
-function has_verdict(id::AbstractString; rec::AbstractDict=recorded_case_errors())
+function has_verdict(id::AbstractString; rec::AbstractDict = recorded_case_errors())
     no_verdict_by_rule(id) && return false
     r = get(rec, String(id), nothing)
     return r !== nothing && r.verdict in ("met", "not_met")
@@ -340,19 +357,34 @@ function _case_info_or_missing(id::AbstractString)
         return CASE_INFO[id]
     end
     return CaseInfo(
-        String(id), _MISSING_DOC, :deferred, :deferred,
-        _MISSING_DOC, _MISSING_DOC, _MISSING_DOC, _MISSING_DOC,
-        _MISSING_DOC, _MISSING_DOC, _MISSING_DOC, "", "", 0, 0, :verification,
+        String(id),
+        _MISSING_DOC,
+        :deferred,
+        :deferred,
+        _MISSING_DOC,
+        _MISSING_DOC,
+        _MISSING_DOC,
+        _MISSING_DOC,
+        _MISSING_DOC,
+        _MISSING_DOC,
+        _MISSING_DOC,
+        "",
+        "",
+        0,
+        0,
+        :verification,
     )
 end
 
 """JSON of CaseInfo + criterion (if registered) + source image path + error summary when present."""
-function case_info_json(id::AbstractString;
-                        session_errors::Dict{String,NamedTuple}=Dict{String,NamedTuple}(),
-                        recorded_errors::Union{Nothing,Dict{String,NamedTuple}}=nothing)
+function case_info_json(
+    id::AbstractString;
+    session_errors::Dict{String,NamedTuple} = Dict{String,NamedTuple}(),
+    recorded_errors::Union{Nothing,Dict{String,NamedTuple}} = nothing,
+)
     info = _case_info_or_missing(id)
     recorded = recorded_errors === nothing ? recorded_case_errors() : recorded_errors
-    err = _case_error_json_fields(id; session=session_errors, recorded=recorded)
+    err = _case_error_json_fields(id; session = session_errors, recorded = recorded)
     d = Dict{String,Any}(
         "id" => info.id,
         "title" => info.title,
@@ -365,7 +397,8 @@ function case_info_json(id::AbstractString;
         "missing" => info.missing,
         "recorded" => info.recorded,
         "explanation" => info.explanation,
-        "chain_span" => info.span_from == 0 ? "" : CHAIN_STAGES[info.span_from] * " → " * CHAIN_STAGES[info.span_to],
+        "chain_span" =>
+            info.span_from == 0 ? "" : CHAIN_STAGES[info.span_from] * " → " * CHAIN_STAGES[info.span_to],
         "compared_with" => info.span_from == 0 ? "" : reference_label(info.reference),
         "criterion_text" => "",
         "criterion_date" => "",

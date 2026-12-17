@@ -65,14 +65,32 @@ struct InsulationTable
     W_rayl::Vector{Float64}
     source::String
     per_band::Bool
-    function InsulationTable(name, density, f_Hz, lambda_m, alpha_dB_per_m, phi_deg, W_rayl, source,
-                             per_band::Bool=false)
+    function InsulationTable(
+        name,
+        density,
+        f_Hz,
+        lambda_m,
+        alpha_dB_per_m,
+        phi_deg,
+        W_rayl,
+        source,
+        per_band::Bool = false,
+    )
         n = length(f_Hz)
         all(==(n), length.((lambda_m, alpha_dB_per_m, phi_deg, W_rayl))) ||
             error("insulation table $name: every column needs one value per frequency")
         per_band && _check_band_rows(f_Hz, name)
-        return new(String(name), Float64(density), Float64.(f_Hz), Float64.(lambda_m), Float64.(alpha_dB_per_m),
-                   Float64.(phi_deg), Float64.(W_rayl), String(source), per_band)
+        return new(
+            String(name),
+            Float64(density),
+            Float64.(f_Hz),
+            Float64.(lambda_m),
+            Float64.(alpha_dB_per_m),
+            Float64.(phi_deg),
+            Float64.(W_rayl),
+            String(source),
+            per_band,
+        )
     end
 end
 
@@ -81,21 +99,39 @@ function _check_band_rows(f_Hz, name)
     std = standard_third_octave_centers()
     idx = map(f_Hz) do f
         c = snap_third_octave_center(f)
-        c === nothing && error("insulation table $name: $(f) Hz is not a 1/3-octave band centre; a table given per " *
-                               "band (cards 22–33) needs one row per band")
+        c === nothing && error(
+            "insulation table $name: $(f) Hz is not a 1/3-octave band centre; a table given per " *
+            "band (cards 22–33) needs one row per band",
+        )
         findfirst(==(c), std)
     end
-    all(diff(idx) .== 1) || error("insulation table $name: a table given per band needs one row for every 1/3-octave " *
-                                  "band from its first to its last, in order, none left out")
+    all(diff(idx) .== 1) || error(
+        "insulation table $name: a table given per band needs one row for every 1/3-octave " *
+        "band from its first to its last, in order, none left out",
+    )
     return nothing
 end
 
-function load_insulation_table(path::AbstractString; name::String="PF-105", density::Float64=9.6, per_band::Bool=false)
+function load_insulation_table(
+    path::AbstractString;
+    name::String = "PF-105",
+    density::Float64 = 9.6,
+    per_band::Bool = false,
+)
     c = _read_csv_numeric(path)
     f = c[:f_Hz]
     issorted(f) || error("insulation table $path: f_Hz must be increasing")
-    return InsulationTable(name, density, f, c[:lambda_m], c[:alpha_dB_per_m], c[:phi_deg], c[:W_rayl], String(path),
-                           per_band)
+    return InsulationTable(
+        name,
+        density,
+        f,
+        c[:lambda_m],
+        c[:alpha_dB_per_m],
+        c[:phi_deg],
+        c[:W_rayl],
+        String(path),
+        per_band,
+    )
 end
 
 """Fig. A-2 (Owens-Corning PF-105, 9.6 kg/m³), digitized at its six marked frequencies, 100–6300 Hz (`data/cr3813/fig_a2_pf105.csv`)."""
@@ -104,8 +140,11 @@ pf105_table() = load_insulation_table(joinpath(_TRIM_DATA_DIR, "cr3813", "fig_a2
 """NASA's per-band PF-105 table (CR-172428 App. D input deck, cards 22–33; 21 bands, 50–5000 Hz), as printed: λ at
 1600 Hz is NASA's 0.01 m (`data/cr172428/appD_pf105_deck.csv`, Phase 100). Read per band, as PAIN reads its cards: it
 covers the 50 Hz band's lower edge to the 5 kHz band's upper edge (ISSUE-057, 2026-12-16)."""
-pf105_deck_table() = load_insulation_table(joinpath(_TRIM_DATA_DIR, "cr172428", "appD_pf105_deck.csv");
-                                           name="PF-105 (App. D deck)", per_band=true)
+pf105_deck_table() = load_insulation_table(
+    joinpath(_TRIM_DATA_DIR, "cr172428", "appD_pf105_deck.csv");
+    name = "PF-105 (App. D deck)",
+    per_band = true,
+)
 
 """
 The insulation table a run takes when it names none: NASA's per-band PF-105 deck (`pf105_deck_table`), as printed.
@@ -129,9 +168,11 @@ The frequencies a table gives values for: from its first to its last row for a c
 band to the upper edge of its last for a table given per band.
 """
 function insulation_range(t::InsulationTable)
-    t.per_band || return (lo=first(t.f_Hz), hi=last(t.f_Hz))
-    return (lo=third_octave_band_edges(snap_third_octave_center(first(t.f_Hz))).lo,
-            hi=third_octave_band_edges(snap_third_octave_center(last(t.f_Hz))).hi)
+    t.per_band || return (lo = first(t.f_Hz), hi = last(t.f_Hz))
+    return (
+        lo = third_octave_band_edges(snap_third_octave_center(first(t.f_Hz))).lo,
+        hi = third_octave_band_edges(snap_third_octave_center(last(t.f_Hz))).hi,
+    )
 end
 
 """
@@ -143,26 +184,34 @@ A table given per band: the row of the band holding `f_Hz` (the first, where two
 `insulation_range` an error unless `allow_extrapolation`; the end segment is then continued in the same variables and
 `extrapolated = true` (the result is X-EXTRAP and must be carried as such).
 """
-function insulation_properties(t::InsulationTable, f_Hz::Real; allow_extrapolation::Bool=false)
+function insulation_properties(t::InsulationTable, f_Hz::Real; allow_extrapolation::Bool = false)
     f = float(f_Hz)
     f > 0 || error("insulation_properties: f must be positive")
     rg = insulation_range(t)
     out = f < rg.lo || f > rg.hi
-    out && !allow_extrapolation &&
-        error("insulation table $(t.name) covers $(round(rg.lo; digits=1))–$(round(rg.hi; digits=1)) Hz; $(f) Hz is " *
-              "outside. Pass allow_extrapolation=true to extend the end segment (X-EXTRAP).")
+    out &&
+        !allow_extrapolation &&
+        error(
+            "insulation table $(t.name) covers $(round(rg.lo; digits=1))–$(round(rg.hi; digits=1)) Hz; $(f) Hz is " *
+            "outside. Pass allow_extrapolation=true to extend the end segment (X-EXTRAP).",
+        )
     if t.per_band && !out
         i = findfirst(fr -> (e = third_octave_band_edges(snap_third_octave_center(fr)); e.lo ≤ f ≤ e.hi), t.f_Hz)
         # a band width c_ω set below 2^(1/3) − 2^(-1/3) leaves gaps between bands: there the nearest centre in log f
         i === nothing && (i = argmin(abs.(log.(t.f_Hz) .- log(f))))
-        return (lambda_m=t.lambda_m[i], alpha_Np_per_m=t.alpha_dB_per_m[i] * NP_PER_DB, phi_rad=deg2rad(t.phi_deg[i]),
-                W_abs=t.W_rayl[i], extrapolated=false)
+        return (
+            lambda_m = t.lambda_m[i],
+            alpha_Np_per_m = t.alpha_dB_per_m[i] * NP_PER_DB,
+            phi_rad = deg2rad(t.phi_deg[i]),
+            W_abs = t.W_rayl[i],
+            extrapolated = false,
+        )
     end
     λ = 10^_interp_logf(f, t.f_Hz, log10.(t.lambda_m))
     α_dB = 10^_interp_logf(f, t.f_Hz, log10.(t.alpha_dB_per_m))
     W = 10^_interp_logf(f, t.f_Hz, log10.(t.W_rayl))
     φ = _interp_logf(f, t.f_Hz, t.phi_deg)
-    return (lambda_m=λ, alpha_Np_per_m=α_dB * NP_PER_DB, phi_rad=deg2rad(φ), W_abs=W, extrapolated=out)
+    return (lambda_m = λ, alpha_Np_per_m = α_dB * NP_PER_DB, phi_rad = deg2rad(φ), W_abs = W, extrapolated = out)
 end
 
 # --- trim elements and the transfer matrix --------------------------------------------------
@@ -191,7 +240,7 @@ end
 TrimStack(elements::AbstractVector{<:TrimElement}) = TrimStack(collect(TrimElement, elements), "")
 
 """Insulation matrix of Eq. (A.10): `[C  iωWS; −iS/(ωW)  C]`, γ = α − ik, W = |W|e^{iφ}."""
-function element_matrix(el::InsulationLayer, ω::Real; allow_extrapolation::Bool=false)
+function element_matrix(el::InsulationLayer, ω::Real; allow_extrapolation::Bool = false)
     p = insulation_properties(el.material, ω / 2π; allow_extrapolation)
     k = 2π / p.lambda_m
     x = complex(p.alpha_Np_per_m, -k) * el.thickness
@@ -204,7 +253,7 @@ end
 element_matrix(el::LimpMass, ω::Real; kw...) = ComplexF64[1 ω^2 * el.m * (1 + im * el.η); 0 1]
 
 """Cascade `M_n ⋯ M_2 M_1` of Eq. (A.12); the empty stack is the identity."""
-function stack_matrix(st::TrimStack, ω::Real; allow_extrapolation::Bool=false)
+function stack_matrix(st::TrimStack, ω::Real; allow_extrapolation::Bool = false)
     M = ComplexF64[1 0; 0 1]
     for el in st.elements
         M = element_matrix(el, ω; allow_extrapolation) * M
@@ -237,7 +286,7 @@ end
 Eq. (A.16) with the structural impedance of Eq. (A.17), Z₁ = ρ0c0 − iωm. `m_wall = Inf` is the rigid
 backing limit β = iωρ0c0 a21/a11 (used for the end plates, whose mass CR-3813 does not give).
 """
-function trim_admittance(st::TrimStack, ω::Real, m_wall::Real; ρ0::Real=1.225, c0::Real=340.0, kw...)
+function trim_admittance(st::TrimStack, ω::Real, m_wall::Real; ρ0::Real = 1.225, c0::Real = 340.0, kw...)
     M = stack_matrix(st, ω; kw...)
     a11, a12, a21, a22 = M[1, 1], M[1, 2], M[2, 1], M[2, 2]
     isinf(m_wall) && return im * ω * ρ0 * c0 * a21 / a11
@@ -256,8 +305,15 @@ skin (`h` thickness, `c_l` dilatational wavespeed). The modal densities are thos
 n = A√3/(2π h c) per rad/s (assumption j of the register, V-ASSUMED), unless given.
 """
 Base.@kwdef struct MechanicalPath
-    m_t::Float64; A_t::Float64; h_t::Float64; c_t::Float64; η_t::Float64
-    m::Float64;   A::Float64;   h::Float64;   c_l::Float64
+    m_t::Float64
+    A_t::Float64
+    h_t::Float64
+    c_t::Float64
+    η_t::Float64
+    m::Float64
+    A::Float64
+    h::Float64
+    c_l::Float64
     N_points::Int = 0
     line_length::Float64 = 0.0
     n_t::Float64 = A_t * sqrt(3) / (2π * h_t * c_t)
@@ -267,11 +323,11 @@ end
 """Coupling loss factor η21, trim to skin: N point connections (A.20) plus line supports (A.21, per unit length × `line_length`)."""
 function coupling_loss_factor_21(mp::MechanicalPath, ω::Real)
     Zs, Zt = mp.m * mp.h * mp.c_l, mp.m_t * mp.h_t * mp.c_t
-    pts = mp.N_points == 0 ? 0.0 :
-          4mp.N_points / (sqrt(3) * mp.A_t) * (mp.h_t * mp.c_t / ω) * (Zs * Zt) / (Zs + Zt)^2
+    pts = mp.N_points == 0 ? 0.0 : 4mp.N_points / (sqrt(3) * mp.A_t) * (mp.h_t * mp.c_t / ω) * (Zs * Zt) / (Zs + Zt)^2
     Ys, Yt = mp.m * sqrt(mp.h * mp.c_l), mp.m_t * sqrt(mp.h_t * mp.c_t)
-    line = mp.line_length == 0 ? 0.0 :
-           (2 / 3)^0.25 / mp.A_t * sqrt(mp.h_t * mp.c_t / ω) * (Ys * Yt) / (Ys + Yt)^2 * mp.line_length
+    line =
+        mp.line_length == 0 ? 0.0 :
+        (2 / 3)^0.25 / mp.A_t * sqrt(mp.h_t * mp.c_t / ω) * (Ys * Yt) / (Ys + Yt)^2 * mp.line_length
     return pts + line
 end
 
@@ -282,7 +338,7 @@ function trim_tau_mechanical(mp::MechanicalPath, ω::Real)
 end
 
 """τ_t = |a11|⁻² + τ_t^m, Eq. (A.22) (`mech = nothing`: insulation path only)."""
-function trim_tau(st::TrimStack, ω::Real; mech::Union{Nothing,MechanicalPath}=nothing, kw...)
+function trim_tau(st::TrimStack, ω::Real; mech::Union{Nothing,MechanicalPath} = nothing, kw...)
     return trim_tau_insulation(st, ω; kw...) + (mech === nothing ? 0.0 : trim_tau_mechanical(mech, ω))
 end
 
@@ -297,33 +353,57 @@ The Phase III trim of App. E p. E-8. Curved wall: four 1.3 cm layers of 9.61 kg/
 (CR-3813 p. E-24; default changed from 0.05 on 2026-10-20 by the author's decision, plan 19; the aircraft register default 0.05 stays
 in `VALIDATION_GUIDELINE.md` register f and is revisited in phase 31, `phase3_trim` being the test article only). Values CR-3813 does not give (V-ASSUMED, register f): which side the facing is on (`:cabin` default), the G-10 dilatational wavespeed, nine point connections plus two floor-edge lines.
 """
-function phase3_trim(; a::Real=0.508, L::Real=test_article_length(), theta0_deg::Real=56.6,
-                     material::InsulationTable=default_insulation_table(),
-                     η_lining::Real=0.5, facing_side::Symbol=:cabin,
-                     septum_mass::Real=6.58, layer_thickness::Real=0.013, n_layers::Int=4,
-                     facing_mass::Real=0.095, G10_thickness::Real=0.00079, G10_wavespeed::Real=3200.0,
-                     N_points::Int=9, n_lines::Int=2,
-                     E::Real=MRP_E_2024, ν::Real=MRP_NU_2024, ρ::Real=MRP_RHO_2024)
+function phase3_trim(;
+    a::Real = 0.508,
+    L::Real = test_article_length(),
+    theta0_deg::Real = 56.6,
+    material::InsulationTable = default_insulation_table(),
+    η_lining::Real = 0.5,
+    facing_side::Symbol = :cabin,
+    septum_mass::Real = 6.58,
+    layer_thickness::Real = 0.013,
+    n_layers::Int = 4,
+    facing_mass::Real = 0.095,
+    G10_thickness::Real = 0.00079,
+    G10_wavespeed::Real = 3200.0,
+    N_points::Int = 9,
+    n_lines::Int = 2,
+    E::Real = MRP_E_2024,
+    ν::Real = MRP_NU_2024,
+    ρ::Real = MRP_RHO_2024,
+)
     facing_side in (:cabin, :skin) || error("facing_side must be :cabin or :skin")
     θ0 = deg2rad(theta0_deg)
     A_curved = 2a * (π - θ0) * L
     facing = LimpMass(facing_mass, η_lining, "vinyl facing")
     els = TrimElement[]
-    for _ in 1:n_layers
+    for _ = 1:n_layers
         ins = InsulationLayer(layer_thickness, material)
         facing_side === :cabin ? push!(els, ins, facing) : push!(els, facing, ins)
     end
     septum = LimpMass(septum_mass / A_curved, η_lining, "septum")
     push!(els, septum)
     sidewall = TrimStack(els, "Phase III curved wall")
-    ends = TrimStack(TrimElement[InsulationLayer(layer_thickness, material),
-                                 LimpMass(facing_mass, η_lining, "vinyl facing")], "Phase III end plate")
+    ends = TrimStack(
+        TrimElement[InsulationLayer(layer_thickness, material), LimpMass(facing_mass, η_lining, "vinyl facing")],
+        "Phase III end plate",
+    )
     t_eq = MRP_T_SKIN + MRP_A_STRINGER / MRP_D_STRINGER + MRP_A_FRAME / MRP_ELL_FRAME
     m_wall = ρ * t_eq
-    mech = MechanicalPath(m_t=septum.m, A_t=A_curved, h_t=G10_thickness, c_t=G10_wavespeed, η_t=η_lining,
-                          m=m_wall, A=A_curved, h=MRP_T_SKIN, c_l=sqrt(E / (ρ * (1 - ν^2))),
-                          N_points=N_points, line_length=n_lines * L)
-    return (; sidewall, ends, mech, m_wall, A_curved, septum_mass_per_area=septum.m)
+    mech = MechanicalPath(
+        m_t = septum.m,
+        A_t = A_curved,
+        h_t = G10_thickness,
+        c_t = G10_wavespeed,
+        η_t = η_lining,
+        m = m_wall,
+        A = A_curved,
+        h = MRP_T_SKIN,
+        c_l = sqrt(E / (ρ * (1 - ν^2))),
+        N_points = N_points,
+        line_length = n_lines * L,
+    )
+    return (; sidewall, ends, mech, m_wall, A_curved, septum_mass_per_area = septum.m)
 end
 
 # --- special functions: Si and Cin to machine precision -------------------------------------
@@ -338,12 +418,17 @@ function _si_cin(x::Float64)
     x == 0 && return (0.0, 0.0)
     if x < 4
         x2 = x^2
-        t = x; si = x
-        c = x2 / 2; cin = c / 2
-        for k in 1:200
-            t *= -x2 / ((2k) * (2k + 1)); dsi = t / (2k + 1)
-            c *= -x2 / ((2k + 1) * (2k + 2)); dcin = c / (2k + 2)
-            si += dsi; cin += dcin
+        t = x
+        si = x
+        c = x2 / 2
+        cin = c / 2
+        for k = 1:200
+            t *= -x2 / ((2k) * (2k + 1))
+            dsi = t / (2k + 1)
+            c *= -x2 / ((2k + 1) * (2k + 2))
+            dcin = c / (2k + 2)
+            si += dsi
+            cin += dcin
             abs(dsi) ≤ eps() * abs(si) && abs(dcin) ≤ eps() * abs(cin) && break
         end
         return (si, cin)
@@ -351,7 +436,7 @@ function _si_cin(x::Float64)
     b = complex(1.0, x)
     c = 1 / 1e-300
     d = h = 1 / b
-    for i in 2:100_000
+    for i = 2:100_000
         an = -float(i - 1)^2
         b += 2
         d = 1 / (an * d + b)
@@ -394,7 +479,7 @@ Eqs. (65), (69), (70) for the cosine (`:psi`) and sine (`:phi`) circumferential 
 joint acceptance normalized by the mode's own mean square (found 2026-10-20 by direct quadrature: j²ψ = 2(I₂+I₃−I₁), j²φ = 2(I₁+I₂+I₃)
 while the n = 0 form, Eq. 65, is the full value). `mode_normalized = true` returns the doubled n > 0 forms; the default is the printed text.
 """
-function ring_joint_acceptance(n::Integer, ka::Real, kind::Symbol; mode_normalized::Bool=false)
+function ring_joint_acceptance(n::Integer, ka::Real, kind::Symbol; mode_normalized::Bool = false)
     kind in (:psi, :phi) || error("kind must be :psi or :phi")
     if n == 0
         kind === :phi && error("a sine mode has n ≥ 1")
@@ -408,7 +493,7 @@ function ring_joint_acceptance(n::Integer, ka::Real, kind::Symbol; mode_normaliz
 end
 
 """Axial joint acceptance j_M²(ω) of Eq. (63) for sin(Mπz/L): the ring formulas with n = M/2 and ka → kL/(2π) (L = 2πa_eff)."""
-function axial_joint_acceptance(M::Integer, kL::Real; mode_normalized::Bool=false)
+function axial_joint_acceptance(M::Integer, kL::Real; mode_normalized::Bool = false)
     I1, I2, I3 = _joint_I123(M / 2, kL / 2π)
     j = I1 + I2 + I3
     return mode_normalized ? 2j : j
@@ -420,8 +505,14 @@ end
 Eq. (66): j_M² (axial, Eq. 63) × j_N² (circumferential, Eq. 67 for symmetric modes with n = 0, 1, …; Eq. 68 for anti-symmetric with n = 1, …),
 using the shell coefficients C_Mn of the mode.
 """
-function structural_joint_acceptance(mode::StructuralMode, ω::Real; a::Real, L::Real, c0::Real=340.0,
-                                     mode_normalized::Bool=false)
+function structural_joint_acceptance(
+    mode::StructuralMode,
+    ω::Real;
+    a::Real,
+    L::Real,
+    c0::Real = 340.0,
+    mode_normalized::Bool = false,
+)
     k = ω / c0
     jM = axial_joint_acceptance(mode.M_axial, k * L; mode_normalized)
     jN = 0.0
@@ -443,31 +534,51 @@ end
 Eq. (77) for the cabin mode n = (q, i) with trim: η_n = ωc0ε_n/(ω_n²V) {ξ (L/2) ε_q a Σ_j φ_i²(j)(θ2j − θ1j) + 2ξ_e a² Φ_G(i)}. `N = η_n ω_n²` is the
 form that stays finite at ω_n = 0 (the rigid-body mode); `η_n = N/ω_n²` is `Inf` there. ε_n is the 3-D normalization (`cabin_eps_3d`), ε_q = 2 for q = 0, 1 otherwise.
 """
-function acoustic_loss_modal(mode::AcousticMode, q::Int, ω::Real, ω_n::Real;
-                             a::Real, L::Real, V::Real, c0::Real=340.0, ξ::Real, ξ_e::Real)
+function acoustic_loss_modal(
+    mode::AcousticMode,
+    q::Int,
+    ω::Real,
+    ω_n::Real;
+    a::Real,
+    L::Real,
+    V::Real,
+    c0::Real = 340.0,
+    ξ::Real,
+    ξ_e::Real,
+)
     εq = q == 0 ? 2.0 : 1.0
     wall = sum(mode.phi_boundary .^ 2 .* (mode.theta_hi_rad .- mode.theta_lo_rad))
     N = ω * c0 * cabin_eps_3d(mode, q) / V * (ξ * (L / 2) * εq * a * wall + 2ξ_e * a^2 * mode.gen_mass_unit)
-    return (; N, η_n=ω_n == 0 ? Inf : N / ω_n^2)
+    return (; N, η_n = ω_n == 0 ? Inf : N / ω_n^2)
 end
 
 """Average acoustic loss factor at high frequency, Eq. (78): 8c0/(4ωV) [ξS + 2ξ_e S_e]."""
-acoustic_loss_average(ω::Real; V::Real, S::Real, S_e::Real, ξ::Real, ξ_e::Real, c0::Real=340.0) =
+acoustic_loss_average(ω::Real; V::Real, S::Real, S_e::Real, ξ::Real, ξ_e::Real, c0::Real = 340.0) =
     8c0 / (4ω * V) * (ξ * S + 2ξ_e * S_e)
 
 """ᾱ from η̄_n = ᾱc0S/(4ωV) (Eq. 24 form, p. 25): ᾱ = 4ωVη̄_n/(c0 S) with `S` the absorbing area."""
-absorption_from_loss_factor(η̄::Real, ω::Real; V::Real, S::Real, c0::Real=340.0) = 4ω * V * η̄ / (c0 * S)
+absorption_from_loss_factor(η̄::Real, ω::Real; V::Real, S::Real, c0::Real = 340.0) = 4ω * V * η̄ / (c0 * S)
 
 """C/f_r of Eq. (80), C typically 2–4 (register g: 3)."""
-structural_loss_vacuo(f_r::Real; C::Real=3.0) = C / f_r
+structural_loss_vacuo(f_r::Real; C::Real = 3.0) = C / f_r
 
 """External radiation loss factor of Eq. (81): 2ρ0ωĀ/(πmc0) j_r²(ω)."""
-radiation_loss_factor(j2::Real, ω::Real; Abar::Real, m::Real, ρ0::Real=1.225, c0::Real=340.0) =
+radiation_loss_factor(j2::Real, ω::Real; Abar::Real, m::Real, ρ0::Real = 1.225, c0::Real = 340.0) =
     2ρ0 * ω * Abar / (π * m * c0) * j2
 
 """η_r = η_r^struc + η_r^rad (Eqs. 79–81) at ω = ω_r, `C` of Eq. (80)."""
-function structural_loss_total(mode::StructuralMode, ω_r::Real; a::Real, L::Real, m::Real, C::Real=3.0,
-                               ρ0::Real=1.225, c0::Real=340.0, Abar::Real=2π * a * L, mode_normalized::Bool=false)
+function structural_loss_total(
+    mode::StructuralMode,
+    ω_r::Real;
+    a::Real,
+    L::Real,
+    m::Real,
+    C::Real = 3.0,
+    ρ0::Real = 1.225,
+    c0::Real = 340.0,
+    Abar::Real = 2π * a * L,
+    mode_normalized::Bool = false,
+)
     j2 = structural_joint_acceptance(mode, ω_r; a, L, c0, mode_normalized)
     return structural_loss_vacuo(ω_r / 2π; C) + radiation_loss_factor(j2, ω_r; Abar, m, ρ0, c0)
 end
@@ -481,8 +592,13 @@ Eq. (82): η_r' = {|C_w|²/(m²ω_r⁴) − 2 C_w^I η_r/(mω_r²) + η_r²}^{1/
 unchanged). NASA's E-18/E-21 run setting is `η_r_cap=0.15` (CR-3813 p. E-30); pass that only
 where those comparisons are intended — never fitted to the comparison data.
 """
-function structural_loss_with_trim(η_r::Real, ω_r::Real, m::Real, Cw::Complex;
-                                   η_r_cap::Union{Nothing,Float64}=nothing)
+function structural_loss_with_trim(
+    η_r::Real,
+    ω_r::Real,
+    m::Real,
+    Cw::Complex;
+    η_r_cap::Union{Nothing,Float64} = nothing,
+)
     v = abs2(Cw) / (m^2 * ω_r^4) - 2imag(Cw) * η_r / (m * ω_r^2) + η_r^2
     v > 0 || error("η_r'² = $v ≤ 0 (Eq. 82); the loss factor is undefined")
     η = sqrt(v)
@@ -495,7 +611,17 @@ end
 Eq. (83), written with N = η_nω_n² so that it stays finite at ω_n = 0:
 η_r'' = ρ0c0²A²ε_n f'²/(M_r V) · N / [(ω_n² − ω_r²)² + N²].
 """
-function structural_loss_coupled(N::Real, ω_n::Real, ω_r::Real, f_coupling::Real, ε_n::Real, M_r::Real,
-                                 V::Real, A::Real; ρ0::Real=1.225, c0::Real=340.0)
+function structural_loss_coupled(
+    N::Real,
+    ω_n::Real,
+    ω_r::Real,
+    f_coupling::Real,
+    ε_n::Real,
+    M_r::Real,
+    V::Real,
+    A::Real;
+    ρ0::Real = 1.225,
+    c0::Real = 340.0,
+)
     return ρ0 * c0^2 * A^2 * ε_n * f_coupling^2 / (M_r * V) * N / ((ω_n^2 - ω_r^2)^2 + N^2)
 end

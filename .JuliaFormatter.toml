@@ -1,0 +1,16 @@
+# JuliaFormatter settings for the whole repository (release 1.0.0, 2026-12-17).
+# Layout only: no rewriting of docstrings, loops, imports, function forms or returns.
+indent = 4
+margin = 120
+always_for_in = false
+whitespace_typedefs = false
+whitespace_ops_in_indices = false
+remove_extra_newlines = false
+format_docstrings = false
+import_to_using = false
+pipe_to_function_call = false
+short_to_long_function_def = false
+long_to_short_function_def = false
+always_use_return = false
+conditional_to_if = false
+normalize_line_endings = "auto"

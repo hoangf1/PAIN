@@ -6,8 +6,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 using PAIN
 
-const REPORT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports",
-                                 "parametric_regression.md"))
+const REPORT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "history", "reports", "parametric_regression.md"))
 const T1_CSV = joinpath(dirname(default_e11_paths().A), "t1_interior_targets.csv")
 const T2_CSV = joinpath(dirname(default_e11_paths().A), "t2_third_octave_targets.csv")
 
@@ -16,8 +15,8 @@ function _loss_rows(inp::PainInputs; bpf_Hz::Float64, bands_Hz)
     rows = NamedTuple[]
     for fc in bands_Hz
         band = hf_structural_band(inp, fc)
-        losses = hf_band_loss_factors(inp, fc, band; η_r_cap=nothing)
-        push!(rows, (; fc_Hz=fc, η_n=losses.η̄_n, η_r′=losses.η̄_r′))
+        losses = hf_band_loss_factors(inp, fc, band; η_r_cap = nothing)
+        push!(rows, (; fc_Hz = fc, η_n = losses.η̄_n, η_r′ = losses.η̄_r′))
     end
     return rows
 end
@@ -25,28 +24,32 @@ end
 function _run_chain(; cabin_blocks::Symbol, broadband_model::Symbol, structural_solver::Symbol)
     # Same free field / geometry as T1–T2 (e11, Phase III trim). cabin_blocks selects
     # the cabin chain only; free-field path is unchanged.
-    r = run_pain_pipeline(; source=:e11, n_harmonics=5, bpf_Hz=200.0, blocking=R2,
-                          trim=:phase3, cabin_blocks=cabin_blocks,
-                          broadband_model=broadband_model,
-                          structural_solver=structural_solver,
-                          use_table_d1=(structural_solver === :table_d1))
+    r = run_pain_pipeline(;
+        source = :e11,
+        n_harmonics = 5,
+        bpf_Hz = 200.0,
+        blocking = R2,
+        trim = :phase3,
+        cabin_blocks = cabin_blocks,
+        broadband_model = broadband_model,
+        structural_solver = structural_solver,
+        use_table_d1 = (structural_solver === :table_d1),
+    )
     return r
 end
 
 function main()
     println("30d parametric regression: surrogate (Table D-1) vs parametric (App. D + Eq.19)…")
-    r_s = _run_chain(; cabin_blocks=:surrogate, broadband_model=:surrogate,
-                     structural_solver=:table_d1)
-    r_p = _run_chain(; cabin_blocks=:parametric, broadband_model=:eq19,
-                     structural_solver=:appd)
+    r_s = _run_chain(; cabin_blocks = :surrogate, broadband_model = :surrogate, structural_solver = :table_d1)
+    r_p = _run_chain(; cabin_blocks = :parametric, broadband_model = :eq19, structural_solver = :appd)
 
     bpf = 200.0
     tone_bands = [200.0, 400.0, 630.0]          # H1–H3 1/3-oct centres
     t2_bands = [1250.0, 1600.0, 2000.0]
     all_bands = vcat(tone_bands, t2_bands)
 
-    loss_s = _loss_rows(r_s.inputs; bpf_Hz=bpf, bands_Hz=all_bands)
-    loss_p = _loss_rows(r_p.inputs; bpf_Hz=bpf, bands_Hz=all_bands)
+    loss_s = _loss_rows(r_s.inputs; bpf_Hz = bpf, bands_Hz = all_bands)
+    loss_p = _loss_rows(r_p.inputs; bpf_Hz = bpf, bands_Hz = all_bands)
 
     t1 = _read_csv_numeric(T1_CSV)
     t2 = _read_csv_numeric(T2_CSV)
@@ -71,25 +74,49 @@ function main()
         @assert a.fc_Hz == b.fc_Hz
         dηn = b.η_n - a.η_n
         dηr = b.η_r′ - a.η_r′
-        println(io, "| ", Int(round(a.fc_Hz)), " | ",
-                round(a.η_n; sigdigits=4), " | ", round(b.η_n; sigdigits=4), " | ",
-                round(dηn; sigdigits=4), " | ",
-                round(a.η_r′; sigdigits=4), " | ", round(b.η_r′; sigdigits=4), " | ",
-                round(dηr; sigdigits=4), " |")
+        println(
+            io,
+            "| ",
+            Int(round(a.fc_Hz)),
+            " | ",
+            round(a.η_n; sigdigits = 4),
+            " | ",
+            round(b.η_n; sigdigits = 4),
+            " | ",
+            round(dηn; sigdigits = 4),
+            " | ",
+            round(a.η_r′; sigdigits = 4),
+            " | ",
+            round(b.η_r′; sigdigits = 4),
+            " | ",
+            round(dηr; sigdigits = 4),
+            " |",
+        )
     end
     println(io)
     println(io, "## Interior SPL H1–H3 (Fig. E-16) and T2 bands (Fig. E-9)")
     println(io)
     println(io, "| Quantity | Measured mean [dB] | Surrogate [dB] | Parametric [dB] | Δ (par − sur) [dB] |")
     println(io, "|----------|-------------------:|---------------:|----------------:|-------------------:|")
-    for i in 1:3
+    for i = 1:3
         H = Int(round(t1[:harmonic][i]))
         mean = t1[:measured_mean_SPL_dB][i]
         gs = r_s.spectrum.harmonic_SPL_dB[H]
         gp = r_p.spectrum.harmonic_SPL_dB[H]
-        println(io, "| H$H @ ", Int(round(t1[:band_Hz][i])), " Hz | ", mean, " | ",
-                round(gs; digits=2), " | ", round(gp; digits=2), " | ",
-                round(gp - gs; digits=2), " |")
+        println(
+            io,
+            "| H$H @ ",
+            Int(round(t1[:band_Hz][i])),
+            " Hz | ",
+            mean,
+            " | ",
+            round(gs; digits = 2),
+            " | ",
+            round(gp; digits = 2),
+            " | ",
+            round(gp - gs; digits = 2),
+            " |",
+        )
     end
     for i in eachindex(t2[:fc_Hz])
         fc = t2[:fc_Hz][i]
@@ -98,9 +125,20 @@ function main()
         bp = nearest_third_octave(fc, collect(keys(r_p.spectrum.third_octave_SPL_dB)))
         gs = get(r_s.spectrum.third_octave_SPL_dB, bs, NaN)
         gp = get(r_p.spectrum.third_octave_SPL_dB, bp, NaN)
-        println(io, "| T2 fc=", Int(round(fc)), " Hz | ", mean, " | ",
-                round(gs; digits=2), " | ", round(gp; digits=2), " | ",
-                round(gp - gs; digits=2), " |")
+        println(
+            io,
+            "| T2 fc=",
+            Int(round(fc)),
+            " Hz | ",
+            mean,
+            " | ",
+            round(gs; digits = 2),
+            " | ",
+            round(gp; digits = 2),
+            " | ",
+            round(gp - gs; digits = 2),
+            " |",
+        )
     end
     println(io)
     println(io, "## Geometry check (parametric path)")
@@ -125,8 +163,8 @@ function main()
     mkpath(dirname(REPORT))
     write(REPORT, String(take!(io)))
     println("wrote $REPORT")
-    println("H1–H3 surrogate: ", round.(r_s.spectrum.harmonic_SPL_dB[1:3]; digits=2))
-    println("H1–H3 parametric: ", round.(r_p.spectrum.harmonic_SPL_dB[1:3]; digits=2))
+    println("H1–H3 surrogate: ", round.(r_s.spectrum.harmonic_SPL_dB[1:3]; digits = 2))
+    println("H1–H3 parametric: ", round.(r_p.spectrum.harmonic_SPL_dB[1:3]; digits = 2))
 end
 
 # Private CSV helper already in the package

@@ -92,7 +92,7 @@ end
 loss factor or a ratio would otherwise print as 0.0 (Phase 145b, 2026-11-10)."""
 function _fmt_err_sig(x::Real)
     y = Float64(x)
-    return isfinite(y) && abs(y) >= 1 ? string(round(y; digits=1)) : string(round(y; sigdigits=2))
+    return isfinite(y) && abs(y) >= 1 ? string(round(y; digits = 1)) : string(round(y; sigdigits = 2))
 end
 
 """Text inside the last `(...)` of a label, or `nothing` if absent/empty."""
@@ -131,11 +131,11 @@ function _count_rule(criterion::AbstractString)
     m !== nothing && return "needs ≥ $(m.captures[1]) %"
     return ""
 end
-_case_count_rule(id::AbstractString) = (c = get(VALIDATION_CASES, String(id), nothing); c === nothing ? "" : _count_rule(c.criterion_text))
+_case_count_rule(id::AbstractString) =
+    (c = get(VALIDATION_CASES, String(id), nothing); c === nothing ? "" : _count_rule(c.criterion_text))
 
 """Short chip label from a full error summary (fits ~130 px with a date line below)."""
-function _error_chip_text(; text::AbstractString, n_within::Int, n_rows::Int,
-                          max_abs::Float64, unit::AbstractString)
+function _error_chip_text(; text::AbstractString, n_within::Int, n_rows::Int, max_abs::Float64, unit::AbstractString)
     t = String(text)
     (t == "no criterion" || occursin("within criterion", t)) && return t
     if startswith(t, "no verdict")
@@ -178,12 +178,22 @@ function case_error_summary(result::ValidationCaseResult, spec::PlotSpec)
         if !isempty(rows) && underlying_verdict(result) in (:met, :not_met)
             n_within = count(r -> r.within_tolerance, rows)
             n_rows = length(rows)
-            chip_text = (result.verdict === :no_verdict ? "no verdict · " : "") * "$(n_within)/$(n_rows) within criterion" * shown
+            chip_text =
+                (result.verdict === :no_verdict ? "no verdict · " : "") *
+                "$(n_within)/$(n_rows) within criterion" *
+                shown
             text = chip_text * " · count only"   # Phase 145b: no error size, said so
-            return (; n_within, n_rows, max_abs=NaN, median_abs=NaN, unit="", text, chip_text)
+            return (; n_within, n_rows, max_abs = NaN, median_abs = NaN, unit = "", text, chip_text)
         end
-        return (; n_within=0, n_rows=0, max_abs=NaN, median_abs=NaN, unit="",
-                text="no criterion", chip_text="no criterion")
+        return (;
+            n_within = 0,
+            n_rows = 0,
+            max_abs = NaN,
+            median_abs = NaN,
+            unit = "",
+            text = "no criterion",
+            chip_text = "no criterion",
+        )
     end
 
     n_within = count(r -> r.within_tolerance, rows)
@@ -208,23 +218,22 @@ function case_error_summary(result::ValidationCaseResult, spec::PlotSpec)
     text = if isempty(result.table)
         "no criterion"
     elseif isempty(errs)   # Phase 145b: no "NaN" in the summary
-        (result.verdict === :no_verdict ? "no verdict · " : "$(n_within)/$(n_rows) in tol$(shown) · ") * "no error size (count only)"
+        (result.verdict === :no_verdict ? "no verdict · " : "$(n_within)/$(n_rows) in tol$(shown) · ") *
+        "no error size (count only)"
     elseif result.verdict === :no_verdict
         "no verdict · max |err| $(_fmt_err_sig(max_abs))$(su) · med $(_fmt_err_sig(med_abs))$(su)"
     else
         "$(n_within)/$(n_rows) in tol$(shown) · max |err| $(_fmt_err_sig(max_abs))$(su) · med $(_fmt_err_sig(med_abs))$(su)"
     end
     chip_text = _error_chip_text(; text, n_within, n_rows, max_abs, unit)
-    return (; n_within, n_rows, max_abs, median_abs=med_abs, unit, text, chip_text)
+    return (; n_within, n_rows, max_abs, median_abs = med_abs, unit, text, chip_text)
 end
 
 """Default path for the case-error snapshot CSV (not written by run / Pkg.test)."""
-case_error_summary_path() =
-    joinpath(@__DIR__, "..", "..", "docs", "validation_reports", "case_error_summary.csv")
+case_error_summary_path() = joinpath(@__DIR__, "..", "..", "docs", "validation_reports", "case_error_summary.csv")
 
 """Cache: (abspath, mtime, dict). Re-read only when the file mtime changes."""
-const _RECORDED_ERRORS_CACHE =
-    Ref{Union{Nothing,Tuple{String,Float64,Dict{String,NamedTuple}}}}(nothing)
+const _RECORDED_ERRORS_CACHE = Ref{Union{Nothing,Tuple{String,Float64,Dict{String,NamedTuple}}}}(nothing)
 
 """
     write_case_error_summary(path; run_date) -> String
@@ -233,8 +242,10 @@ Run every registered case and write the display-only error snapshot CSV.
 Comment line records generation date and script. Does not change criteria.
 `run_date` is the snapshot date; `source_date` is each result's own `date` field.
 """
-function write_case_error_summary(path::AbstractString=case_error_summary_path();
-                                  run_date::AbstractString=string(Dates.today()))
+function write_case_error_summary(
+    path::AbstractString = case_error_summary_path();
+    run_date::AbstractString = string(Dates.today()),
+)
     mkpath(dirname(path))
     open(path, "w") do io
         println(io, "# generated ", run_date, " by scripts/run/write_case_error_summary.jl")
@@ -247,9 +258,28 @@ function write_case_error_summary(path::AbstractString=case_error_summary_path()
             med_s = isfinite(s.median_abs) ? _fmt_err_sig(s.median_abs) : ""
             text_q = "\"" * replace(s.text, "\"" => "\"\"") * "\""
             unit_q = "\"" * replace(s.unit, "\"" => "\"\"") * "\""
-            println(io, id, ",", run_date, ",", result.date, ",", String(result.verdict), ",",
-                    s.n_within, ",", s.n_rows, ",", max_s, ",", med_s, ",",
-                    unit_q, ",", text_q)
+            println(
+                io,
+                id,
+                ",",
+                run_date,
+                ",",
+                result.date,
+                ",",
+                String(result.verdict),
+                ",",
+                s.n_within,
+                ",",
+                s.n_rows,
+                ",",
+                max_s,
+                ",",
+                med_s,
+                ",",
+                unit_q,
+                ",",
+                text_q,
+            )
         end
     end
     # Invalidate cache so the next load sees the new file.
@@ -263,7 +293,8 @@ const _SCOREBOARD_END = "<!-- scoreboard:end -->"
 """Block status for the scoreboard: `:met` (every case with a criterion met), `:partial` (some met, some not),
 `:not_met` (none met), `:none` (no case with a criterion: no verdict, not run, or no cases)."""
 function _scoreboard_block_status(verdicts::AbstractVector{<:AbstractString})
-    n_met = count(==("met"), verdicts); n_not = count(==("not_met"), verdicts)
+    n_met = count(==("met"), verdicts)
+    n_not = count(==("not_met"), verdicts)
     n_met + n_not == 0 && return :none
     return n_not == 0 ? :met : (n_met == 0 ? :not_met : :partial)
 end
@@ -284,61 +315,99 @@ compared with, and the independence records of the verdicts reached after a chan
 block map is no longer drawn here (ISSUE-015). Cases without a verdict are listed in `docs/NO_VERDICT_CASES.md`.
 Built from §2.13 and the recorded snapshot `case_error_summary.csv`. Display only: no criterion or verdict is computed.
 """
-function validation_scoreboard_markdown(; map_id::AbstractString="total",
-                                        rec::AbstractDict=recorded_case_errors())
+function validation_scoreboard_markdown(; map_id::AbstractString = "total", rec::AbstractDict = recorded_case_errors())
     get_rec(id) = get(rec, id, nothing)
     snap = isempty(rec) ? "none" : maximum(r.run_date for r in values(rec))
     title(id) = case_plain_title(id)   # Phase 146c
     n_off = length(_no_verdict_case_ids(map_id; rec))
-    rows = coverage_rows(; rec, verdict_only=true)
+    rows = coverage_rows(; rec, verdict_only = true)
     io = IOBuffer()
     println(io, _SCOREBOARD_START)
     println(io, "## 0. Validation status at a glance\n")
-    println(io, "Snapshot of the recorded case results (`docs/validation_reports/case_error_summary.csv`, latest run ",
-            snap, "). ", length(rows), " cases carry a verdict: ", count(r -> r.verdict == "met", rows), " met, ",
-            count(r -> r.verdict == "not met", rows), " not met. A case carries one only if it runs the shipped code, every ",
-            "input it compares on is printed or measured, and it is compared with a measurement or with NASA's program ",
-            "output (author 2026-11-09). The ", n_off, " cases without one are listed in `NO_VERDICT_CASES.md`. ",
-            "**Points** = table rows within the case's criterion / all rows. Regenerated by ",
-            "`scripts/run/write_case_error_summary.jl`; the criteria and records are in §2.13.\n")
+    println(
+        io,
+        "Snapshot of the recorded case results (`docs/validation_reports/case_error_summary.csv`, latest run ",
+        snap,
+        "). ",
+        length(rows),
+        " cases carry a verdict: ",
+        count(r -> r.verdict == "met", rows),
+        " met, ",
+        count(r -> r.verdict == "not met", rows),
+        " not met. A case carries one only if it runs the shipped code, every ",
+        "input it compares on is printed or measured, and it is compared with a measurement or with NASA's program ",
+        "output (author 2026-11-09). The ",
+        n_off,
+        " cases without one are listed in `NO_VERDICT_CASES.md`. ",
+        "**Points** = table rows within the case's criterion / all rows. Regenerated by ",
+        "`scripts/run/write_case_error_summary.jl`; the criteria and records are in §2.13.\n",
+    )
     print(io, coverage_markdown(; rec))   # Phase 134 chart and table; Phase 145e why not met
     println(io, "### Not met (fewest points within criterion first)\n")
-    println(io, "| Case | Chain span | Compared with | Points | Error |
-|---|---|---|---|---|")
+    println(
+        io,
+        "| Case | Chain span | Compared with | Points | Error |
+|---|---|---|---|---|",
+    )
     notmet = [r for r in rows if r.verdict == "not met"]
-    sort!(notmet; by=r -> (get_rec(r.id).n_rows == 0 ? 0.0 : get_rec(r.id).n_within / get_rec(r.id).n_rows, r.id))
+    sort!(notmet; by = r -> (get_rec(r.id).n_rows == 0 ? 0.0 : get_rec(r.id).n_within / get_rec(r.id).n_rows, r.id))
     for r in notmet
         rr = get_rec(r.id)
-        println(io, "| ", _md_cell(title(r.id)), " (`", r.id, "`) | ", CHAIN_STAGES[r.from], " → ", CHAIN_STAGES[r.to], " | ",
-                reference_label(r.reference), " | ", _scoreboard_points(rr), " | ", _md_cell(rr.text), " |")
+        println(
+            io,
+            "| ",
+            _md_cell(title(r.id)),
+            " (`",
+            r.id,
+            "`) | ",
+            CHAIN_STAGES[r.from],
+            " → ",
+            CHAIN_STAGES[r.to],
+            " | ",
+            reference_label(r.reference),
+            " | ",
+            _scoreboard_points(rr),
+            " | ",
+            _md_cell(rr.text),
+            " |",
+        )
     end
     println(io)
     println(io, "### Verdicts reached after a change\n")
-    println(io, "Every met verdict that was not met at its first run, and every change in between, is listed with what the ",
-            "change rests on and whether the compared data was used to choose it (author 2026-11-09: \"this needs to be ",
-            "proven that its not circular\"): `history/reports/phase145_independence_records.md` (Phase 145c).\n")
+    println(
+        io,
+        "Every met verdict that was not met at its first run, and every change in between, is listed with what the ",
+        "change rests on and whether the compared data was used to choose it (author 2026-11-09: \"this needs to be ",
+        "proven that its not circular\"): `history/reports/phase145_independence_records.md` (Phase 145c).\n",
+    )
     print(io, _SCOREBOARD_END)
     return String(take!(io))
 end
 
 """Ids of the documented cases that are not on the map: the map's own off-map cases in block order, then the cases
 placed on no block (`Map / block: none`), sorted."""
-function _no_verdict_case_ids(map_id::AbstractString="total"; rec::AbstractDict=recorded_case_errors())
+function _no_verdict_case_ids(map_id::AbstractString = "total"; rec::AbstractDict = recorded_case_errors())
     ids = [id for b in _map_by_id(map_id).blocks for id in b.cases if !has_verdict(id; rec)]
     append!(ids, sort!([id for (id, info) in CASE_INFO if info.map_id == "none"]))
     return ids
 end
 
-const _NO_VERDICT_KIND_ORDER = ("Diagnostic re-runs", "Information and verification under the meaningfulness rule",
-                                "Inputs not printed or measured (input-completeness rule, Phase 118)",
-                                "No criterion (displays and records)", "Not in the snapshot",
-                                "Fixed using their own data, or calibrated (independence rule, 2026-11-09; labels 2026-12-01)")
+const _NO_VERDICT_KIND_ORDER = (
+    "Diagnostic re-runs",
+    "Information and verification under the meaningfulness rule",
+    "Inputs not printed or measured (input-completeness rule, Phase 118)",
+    "No criterion (displays and records)",
+    "Not in the snapshot",
+    "Fixed using their own data, or calibrated (independence rule, 2026-11-09; labels 2026-12-01)",
+)
 
 """Why a case is off the map, as (kind, reason): the diagnostic and information lists first, then the snapshot."""
 function _no_verdict_kind(id::AbstractString, r)
     haskey(DIAGNOSTIC_CASES, id) && return (_NO_VERDICT_KIND_ORDER[1], DIAGNOSTIC_CASES[id])
-    haskey(INFORMATION_ONLY_CASES, id) &&
-        return (_NO_VERDICT_KIND_ORDER[input_incomplete(id) ? 3 : independence_rule(id) ? 6 : 2], INFORMATION_ONLY_CASES[id])
+    haskey(INFORMATION_ONLY_CASES, id) && return (
+        _NO_VERDICT_KIND_ORDER[input_incomplete(id) ? 3 : independence_rule(id) ? 6 : 2],
+        INFORMATION_ONLY_CASES[id],
+    )
     r === nothing && return (_NO_VERDICT_KIND_ORDER[5], _scoreboard_unrun(id))
     return (_NO_VERDICT_KIND_ORDER[4], "the case registers no pass criterion")
 end
@@ -350,7 +419,7 @@ end
 (diagnostic re-run, information under the meaningfulness rule, inputs not printed or measured, no criterion, not in
 the snapshot), with its chain span, the reason and the recorded result. Display only, from the same snapshot as §0.
 """
-function no_verdict_cases_markdown(; map_id::AbstractString="total", rec::AbstractDict=recorded_case_errors())
+function no_verdict_cases_markdown(; map_id::AbstractString = "total", rec::AbstractDict = recorded_case_errors())
     title(id) = haskey(CASE_INFO, id) ? CASE_INFO[id].title : id
     span = Dict(r.id => string(CHAIN_STAGES[r.from], " → ", CHAIN_STAGES[r.to]) for r in coverage_rows(; rec))   # Phase 147c
     blk(id) = get(span, id, "—")
@@ -359,24 +428,47 @@ function no_verdict_cases_markdown(; map_id::AbstractString="total", rec::Abstra
     for id in _no_verdict_case_ids(map_id; rec)
         r = get(rec, id, nothing)
         kind, why = _no_verdict_kind(id, r)
-        res = r === nothing ? "" : (r.n_rows > 0 ? "$(r.n_within)/$(r.n_rows) rows within the band (not a pass); " : "") * r.text
+        res =
+            r === nothing ? "" :
+            (r.n_rows > 0 ? "$(r.n_within)/$(r.n_rows) rows within the band (not a pass); " : "") * r.text
         push!(rows[kind], (id, why, res))
     end
     io = IOBuffer()
     println(io, "# Cases without a verdict (not on the coverage chart)\n")
-    println(io, "Generated by `scripts/run/write_case_error_summary.jl` from the snapshot ",
-            "`validation_reports/case_error_summary.csv` (latest run ", snap, "); do not edit by hand. The coverage chart ",
-            "(`VALIDATION.md` and the GUI's Coverage tab) shows only the cases with a verdict (author ",
-            "2026-10-29; the block map was retired in Phase 147, 2026-11-10). The cases below still run, in the GUI's Validation tab and in the tests; their records and ",
-            "criteria are in `VALIDATION_GUIDELINE.md` and the records in `CASE_RECORDS.md`. A recorded outcome listed here is not a pass.\n")
-    println(io, "Every case, with and without a verdict, on the program chain (pale dashed bars: no verdict; Phase 134):\n\n",
-            "![Chain coverage, every case](validation_reports/figures/coverage/chain_coverage_all.png)\n")
+    println(
+        io,
+        "Generated by `scripts/run/write_case_error_summary.jl` from the snapshot ",
+        "`validation_reports/case_error_summary.csv` (latest run ",
+        snap,
+        "); do not edit by hand. The coverage chart ",
+        "(`VALIDATION.md` and the GUI's Coverage tab) shows only the cases with a verdict (author ",
+        "2026-10-29; the block map was retired in Phase 147, 2026-11-10). The cases below still run, in the GUI's Validation tab and in the tests; their records and ",
+        "criteria are in `VALIDATION_GUIDELINE.md` and the records in `CASE_RECORDS.md`. A recorded outcome listed here is not a pass.\n",
+    )
+    println(
+        io,
+        "Every case, with and without a verdict, on the program chain (pale dashed bars: no verdict; Phase 134):\n\n",
+        "![Chain coverage, every case](validation_reports/figures/coverage/chain_coverage_all.png)\n",
+    )
     for kind in _NO_VERDICT_KIND_ORDER
         isempty(rows[kind]) && continue
         println(io, "## ", kind, " (", length(rows[kind]), ")\n")
         println(io, "| Case | Chain span | Why it has no verdict | Recorded result |\n|---|---|---|---|")
         for (id, why, res) in rows[kind]
-            println(io, "| `", id, "` ", _md_cell(title(id)), " | ", _md_cell(blk(id)), " | ", _md_cell(why), " | ", _md_cell(res), " |")
+            println(
+                io,
+                "| `",
+                id,
+                "` ",
+                _md_cell(title(id)),
+                " | ",
+                _md_cell(blk(id)),
+                " | ",
+                _md_cell(why),
+                " | ",
+                _md_cell(res),
+                " |",
+            )
         end
         println(io)
     end
@@ -391,7 +483,7 @@ no_verdict_cases_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "NO_VE
 
 Write `no_verdict_cases_markdown(; kw...)` to `path` (the whole file, CRLF line endings like the other docs). Returns the path.
 """
-function write_no_verdict_cases(path::AbstractString=no_verdict_cases_path(); kw...)
+function write_no_verdict_cases(path::AbstractString = no_verdict_cases_path(); kw...)
     write(path, replace(no_verdict_cases_markdown(; kw...), "\n" => "\r\n"))
     return String(path)
 end
@@ -403,12 +495,13 @@ Replace the generated section between the scoreboard markers in `VALIDATION.md` 
 since Phase 148c; or insert it directly under the title when the markers are absent), keeping the file's line endings.
 Returns the path.
 """
-function write_validation_scoreboard(path::AbstractString=validation_status_path(); kw...)
+function write_validation_scoreboard(path::AbstractString = validation_status_path(); kw...)
     s = read(path, String)
     crlf = occursin("\r\n", s)
     s = replace(s, "\r\n" => "\n")
     sec = validation_scoreboard_markdown(; kw...)
-    i = findfirst(_SCOREBOARD_START, s); j = findfirst(_SCOREBOARD_END, s)
+    i = findfirst(_SCOREBOARD_START, s)
+    j = findfirst(_SCOREBOARD_END, s)
     if i !== nothing && j !== nothing
         s = s[1:prevind(s, first(i))] * sec * s[nextind(s, last(j)):end]
     else
@@ -437,17 +530,18 @@ function _parse_recorded_error_row(fields::Vector{String}, col::Dict{String,Int}
     # Old CSVs omit source_date → fall back to run_date (snapshot date).
     source_date = haskey(col, "source_date") ? String(fields[col["source_date"]]) : run_date
     chip_text = _error_chip_text(; text, n_within, n_rows, max_abs, unit)
-    return id, (;
-        run_date=run_date,
-        source_date=source_date,
-        verdict=String(fields[col["verdict"]]),
-        n_within=n_within,
-        n_rows=n_rows,
-        max_abs=max_abs,
-        median_abs=median_abs,
-        unit=unit,
-        text=text,
-        chip_text=chip_text,
+    return id,
+    (;
+        run_date = run_date,
+        source_date = source_date,
+        verdict = String(fields[col["verdict"]]),
+        n_within = n_within,
+        n_rows = n_rows,
+        max_abs = max_abs,
+        median_abs = median_abs,
+        unit = unit,
+        text = text,
+        chip_text = chip_text,
     )
 end
 
@@ -463,7 +557,7 @@ function _load_recorded_case_errors(path::AbstractString)
     required = ("id", "run_date", "verdict", "n_within", "n_rows", "max_abs", "median_abs", "unit", "text")
     all(h -> haskey(col, h), required) || return out
     skipped = 0
-    for line in lines[(header_i + 1):end]
+    for line in lines[(header_i+1):end]
         strip(line) == "" && continue
         startswith(strip(line), "#") && continue
         try
@@ -487,7 +581,7 @@ end
 Load the snapshot CSV (cached by path + mtime). Missing or bad header → empty Dict.
 Malformed data rows are skipped (warned); other rows still load.
 """
-function recorded_case_errors(path::AbstractString=case_error_summary_path())
+function recorded_case_errors(path::AbstractString = case_error_summary_path())
     ap = abspath(path)
     mt = isfile(ap) ? mtime(ap) : 0.0
     c = _RECORDED_ERRORS_CACHE[]
@@ -504,36 +598,44 @@ function recorded_case_errors(path::AbstractString=case_error_summary_path())
 end
 
 """Resolve display error text + source for map / case JSON (session first, then snapshot)."""
-function _case_error_json_fields(id::AbstractString;
-                                 session::AbstractDict=Dict{String,NamedTuple}(),
-                                 recorded::AbstractDict=Dict{String,NamedTuple}())
+function _case_error_json_fields(
+    id::AbstractString;
+    session::AbstractDict = Dict{String,NamedTuple}(),
+    recorded::AbstractDict = Dict{String,NamedTuple}(),
+)
     sid = String(id)
     if haskey(session, sid)
         s = session[sid]
         chip = hasproperty(s, :chip_text) ? String(s.chip_text) : String(s.text)
-        return (error=String(s.text), error_chip=chip, error_source="run", error_snapshot="")
+        return (error = String(s.text), error_chip = chip, error_source = "run", error_snapshot = "")
     elseif haskey(recorded, sid)
         r = recorded[sid]
         src_date = hasproperty(r, :source_date) ? String(r.source_date) : String(r.run_date)
-        chip = hasproperty(r, :chip_text) ? String(r.chip_text) :
-               _error_chip_text(; text=String(r.text), n_within=Int(r.n_within),
-                                n_rows=Int(r.n_rows), max_abs=Float64(r.max_abs),
-                                unit=String(r.unit))
-        return (error=String(r.text), error_chip=chip,
-                error_source="recorded $(src_date)",
-                error_snapshot="snapshot $(r.run_date)")
+        chip =
+            hasproperty(r, :chip_text) ? String(r.chip_text) :
+            _error_chip_text(;
+                text = String(r.text),
+                n_within = Int(r.n_within),
+                n_rows = Int(r.n_rows),
+                max_abs = Float64(r.max_abs),
+                unit = String(r.unit),
+            )
+        return (
+            error = String(r.text),
+            error_chip = chip,
+            error_source = "recorded $(src_date)",
+            error_snapshot = "snapshot $(r.run_date)",
+        )
     else
-        return (error="", error_chip="", error_source="", error_snapshot="")
+        return (error = "", error_chip = "", error_source = "", error_snapshot = "")
     end
 end
 
 """Round log10 tick candidates (R996 Fig. 14 and similar pressure axes)."""
-const _LOG_ROUND_TICKS = Float64[
-    1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000,
-]
+const _LOG_ROUND_TICKS = Float64[1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]
 
 """Plain tick labels for log10 axes; prefer a few round ticks when the span is wide."""
-function _apply_log_ticks!(ax, vals; dim::Symbol=:x)
+function _apply_log_ticks!(ax, vals; dim::Symbol = :x)
     finite = filter(isfinite, Float64.(vals))
     isempty(finite) && return
     lo, hi = extrema(finite)
@@ -548,7 +650,7 @@ function _apply_log_ticks!(ax, vals; dim::Symbol=:x)
         end
         nums
     end
-    labels = string.(round.(nums; sigdigits=4))
+    labels = string.(round.(nums; sigdigits = 4))
     if all(v -> isfinite(v) && abs(v - round(v)) < 1e-9 * max(1.0, abs(v)), nums)
         labels = string.(round.(Int, nums))
     end
@@ -560,7 +662,7 @@ function _apply_log_ticks!(ax, vals; dim::Symbol=:x)
 end
 
 """Plot kwargs: omit `label` entirely when empty so Makie does not add a blank legend entry."""
-_legend_kw(label::AbstractString) = isempty(label) ? (;) : (; label=String(label))
+_legend_kw(label::AbstractString) = isempty(label) ? (;) : (; label = String(label))
 
 function _percentile(v::Vector{Float64}, p::Float64)
     isempty(v) && return NaN
@@ -571,7 +673,7 @@ function _percentile(v::Vector{Float64}, p::Float64)
     i = floor(Int, t)
     f = t - i
     i >= n && return s[n]
-    return s[i] * (1 - f) + s[i + 1] * f
+    return s[i] * (1 - f) + s[i+1] * f
 end
 
 function _error_ylims(errs::Vector{Float64}, tol::Union{Nothing,Float64})
@@ -600,8 +702,13 @@ function _shade_trim_range!(ax, spec::PlotSpec, result::ValidationCaseResult, p:
     (startswith(_panel_ylabel(spec, p), "NR") && occursin("Hz", _panel_xlabel(spec, p))) || return nothing
     xs = Float64[x for s in result.series if s.panel == p for x in s.x if isfinite(x)]
     (isempty(xs) || maximum(xs) <= TRIM_RANGE_TOP_HZ) && return nothing
-    vspan!(ax, TRIM_RANGE_TOP_HZ, maximum(xs) * 1.12; color=(:gray, 0.12),
-           label="above 1 kHz: outside the trim model's stated range (CR-172428 p. 168)")
+    vspan!(
+        ax,
+        TRIM_RANGE_TOP_HZ,
+        maximum(xs) * 1.12;
+        color = (:gray, 0.12),
+        label = "above 1 kHz: outside the trim model's stated range (CR-172428 p. 168)",
+    )
     return nothing
 end
 
@@ -612,19 +719,20 @@ Render `result.series` to PNG (and PDF) at `validation_figure_path(id)`
 (`docs/validation_reports/figures/<block folder>/<id>.png`) unless `path` is given. Returns the PNG path. Empty series writes a placeholder image.
 """
 plot_case(result::ValidationCaseResult, spec::PlotSpec; kw...) = _with_cairomakie(_plot_case_makie, result, spec; kw...)
-function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Union{Nothing,AbstractString}=nothing)
+function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Union{Nothing,AbstractString} = nothing)
     png = path === nothing ? validation_figure_path(result.id) : String(path)
     mkpath(dirname(png))
     pdf = replace(png, r"\.png$"i => ".pdf")
 
-    n_panels = max(1, maximum(s.panel for s in result.series; init=1))
+    n_panels = max(1, maximum(s.panel for s in result.series; init = 1))
     # Display cases may stash per-run titles on inputs_echo.panel_titles (e.g. Re / section).
-    echo_titles = (:panel_titles in propertynames(result.inputs_echo)) ?
-        collect(String, result.inputs_echo.panel_titles) : String[]
+    echo_titles =
+        (:panel_titles in propertynames(result.inputs_echo)) ? collect(String, result.inputs_echo.panel_titles) :
+        String[]
     if !isempty(echo_titles)
         titles = echo_titles
     elseif isempty(spec.panel_titles)
-        titles = ["panel $i" for i in 1:n_panels]
+        titles = ["panel $i" for i = 1:n_panels]
     else
         titles = copy(spec.panel_titles)
     end
@@ -639,19 +747,28 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
     if isempty(result.series) && !show_error
         fig_h = max(fig_h, 360)
     end
-    fig = Figure(size=(900, max(fig_h, 240)), fontsize=12)
+    fig = Figure(size = (900, max(fig_h, 240)), fontsize = 12)
 
     if isempty(result.series)
-        ax = Axis(fig[1, 1]; title="$(result.id): $(result.verdict)",
-                  xlabel=spec.xlabel, ylabel=spec.ylabel)
-        text!(ax, 0.5, 0.5; text=isempty(result.reason) ? String(result.verdict) : result.reason,
-              align=(:center, :center), space=:relative)
+        ax = Axis(fig[1, 1]; title = "$(result.id): $(result.verdict)", xlabel = spec.xlabel, ylabel = spec.ylabel)
+        text!(
+            ax,
+            0.5,
+            0.5;
+            text = isempty(result.reason) ? String(result.verdict) : result.reason,
+            align = (:center, :center),
+            space = :relative,
+        )
     else
-        for p in 1:n_panels
-            ax = Axis(fig[p, 1]; title=titles[p],
-                      xlabel=_panel_xlabel(spec, p), ylabel=_panel_ylabel(spec, p),
-                      xscale=spec.xscale === :log10 ? log10 : identity,
-                      yscale=spec.yscale === :log10 ? log10 : identity)
+        for p = 1:n_panels
+            ax = Axis(
+                fig[p, 1];
+                title = titles[p],
+                xlabel = _panel_xlabel(spec, p),
+                ylabel = _panel_ylabel(spec, p),
+                xscale = spec.xscale === :log10 ? log10 : identity,
+                yscale = spec.yscale === :log10 ? log10 : identity,
+            )
             xlim_p = _panel_xlim(spec, p)
             ylim_p = _panel_ylim(spec, p)
             _shade_trim_range!(ax, spec, result, p)
@@ -670,8 +787,7 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
             # NACA996_SECTION_POLARS_DISPLAY panel 4: one colour per α shared by TN 1546 curve + XFOIL markers.
             alpha_colors = Dict{Float64,Symbol}()
             alpha_order = Float64[]
-            use_alpha_legend = any(s -> s.panel == p && _alpha_from_series_name(s.name) !== nothing,
-                                   result.series)
+            use_alpha_legend = any(s -> s.panel == p && _alpha_from_series_name(s.name) !== nothing, result.series)
             alpha_legend_elems = Any[]
             alpha_legend_labs = String[]
             for s in result.series
@@ -685,31 +801,39 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
                 labeled = !isempty(label)
                 lkw = _legend_kw(label)
                 if s.kind === :reference_band && !isempty(s.ylow) && !isempty(s.yhigh)
-                    band!(ax, s.x, s.ylow, s.yhigh; color=(:gray, 0.25), lkw...)
+                    band!(ax, s.x, s.ylow, s.yhigh; color = (:gray, 0.25), lkw...)
                     if use_alpha_legend
-                        push!(alpha_legend_elems, PolyElement(color=(:gray, 0.25)))
+                        push!(alpha_legend_elems, PolyElement(color = (:gray, 0.25)))
                         push!(alpha_legend_labs, s.name)
                     else
                         labeled && (legend_n += 1)
                     end
                 elseif s.kind === :reference_points
-                    scatter!(ax, s.x, s.y; marker=:circle, markersize=10,
-                             color=:transparent, strokewidth=1.5, strokecolor=:black, lkw...)
+                    scatter!(
+                        ax,
+                        s.x,
+                        s.y;
+                        marker = :circle,
+                        markersize = 10,
+                        color = :transparent,
+                        strokewidth = 1.5,
+                        strokecolor = :black,
+                        lkw...,
+                    )
                     labeled && (legend_n += 1)
                     if has_crit && !tol_drawn && spec.tolerance_band !== nothing && !isempty(s.y)
                         tol = spec.tolerance_band
                         tol_label = legend_n < _MAX_DATA_LEGEND ? "±tol (criterion)" : ""
-                        band!(ax, s.x, s.y .- tol, s.y .+ tol;
-                              color=(:steelblue, 0.12), _legend_kw(tol_label)...)
+                        band!(ax, s.x, s.y .- tol, s.y .+ tol; color = (:steelblue, 0.12), _legend_kw(tol_label)...)
                         tol_drawn = true
                         !isempty(tol_label) && (legend_n += 1)
                     end
                 elseif s.kind === :reference_curve
                     if Akey !== nothing
                         col = _color_for_alpha!(alpha_colors, alpha_order, Akey)
-                        lines!(ax, s.x, s.y; color=col, linestyle=:dash, linewidth=2)
+                        lines!(ax, s.x, s.y; color = col, linestyle = :dash, linewidth = 2)
                     else
-                        lines!(ax, s.x, s.y; color=:black, linestyle=:dash, lkw...)
+                        lines!(ax, s.x, s.y; color = :black, linestyle = :dash, lkw...)
                         labeled && (legend_n += 1)
                     end
                 elseif s.kind === :computed
@@ -717,43 +841,59 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
                     col = _COMPUTED_COLORS[mod1(computed_i, length(_COMPUTED_COLORS))]
                     Mkey = _mach_from_series_name(s.name)
                     Mkey !== nothing && (mach_colors[Mkey] = col)
-                    lines!(ax, s.x, s.y; color=col, linewidth=2, lkw...)
-                    scatter!(ax, s.x, s.y; marker=:circle, markersize=8, color=col)
+                    lines!(ax, s.x, s.y; color = col, linewidth = 2, lkw...)
+                    scatter!(ax, s.x, s.y; marker = :circle, markersize = 8, color = col)
                     labeled && (legend_n += 1)
                 elseif s.kind === :computed_points
                     # Markers only (phase / single-station) — no connecting lines across wraps.
                     if Akey !== nothing
                         col = _color_for_alpha!(alpha_colors, alpha_order, Akey)
-                        scatter!(ax, s.x, s.y; marker=:circle, markersize=10, color=col)
+                        scatter!(ax, s.x, s.y; marker = :circle, markersize = 10, color = col)
                     else
                         computed_i += 1
                         col = _COMPUTED_COLORS[mod1(computed_i, length(_COMPUTED_COLORS))]
-                        scatter!(ax, s.x, s.y; marker=:circle, markersize=10, color=col, lkw...)
+                        scatter!(ax, s.x, s.y; marker = :circle, markersize = 10, color = col, lkw...)
                         labeled && (legend_n += 1)
                     end
                 elseif s.kind === :inside_points
                     # Coverage / in-grid markers (display cases) — neutral steel blue.
-                    scatter!(ax, s.x, s.y; marker=:circle, markersize=10, color=:steelblue, lkw...)
+                    scatter!(ax, s.x, s.y; marker = :circle, markersize = 10, color = :steelblue, lkw...)
                     labeled && (legend_n += 1)
                 elseif s.kind === :outside_points
                     # Coverage / out-of-grid markers (display cases) — always red.
-                    scatter!(ax, s.x, s.y; marker=:circle, markersize=10, color=:red, lkw...)
+                    scatter!(ax, s.x, s.y; marker = :circle, markersize = 10, color = :red, lkw...)
                     labeled && (legend_n += 1)
                 elseif s.kind === :measured_points
                     # Digitized airfoil overlay; colour matches XFOIL series of the same Mach when present.
                     Mkey = _mach_from_series_name(s.name)
-                    col = (Mkey !== nothing && haskey(mach_colors, Mkey)) ?
-                        mach_colors[Mkey] : :gray40
-                    scatter!(ax, s.x, s.y; marker=:diamond, markersize=12, color=col,
-                             strokewidth=1, strokecolor=:black, lkw...)
+                    col = (Mkey !== nothing && haskey(mach_colors, Mkey)) ? mach_colors[Mkey] : :gray40
+                    scatter!(
+                        ax,
+                        s.x,
+                        s.y;
+                        marker = :diamond,
+                        markersize = 12,
+                        color = col,
+                        strokewidth = 1,
+                        strokecolor = :black,
+                        lkw...,
+                    )
                     labeled && (legend_n += 1)
                 elseif s.kind === :colored_scatter
                     # x,y = plane coordinates; ylow = scalar colour (e.g. incidence γ).
                     cvals = isempty(s.ylow) ? fill(0.0, length(s.x)) : s.ylow
-                    sc = scatter!(ax, s.x, s.y; marker=:circle, markersize=10,
-                                  color=cvals, colormap=:viridis, lkw...)
+                    sc = scatter!(
+                        ax,
+                        s.x,
+                        s.y;
+                        marker = :circle,
+                        markersize = 10,
+                        color = cvals,
+                        colormap = :viridis,
+                        lkw...,
+                    )
                     labeled && (legend_n += 1)
-                    Colorbar(fig[p, 3], sc; label=isempty(s.name) ? "value" : s.name, labelsize=10)
+                    Colorbar(fig[p, 3], sc; label = isempty(s.name) ? "value" : s.name, labelsize = 10)
                 else
                     scatter!(ax, s.x, s.y; lkw...)
                     labeled && (legend_n += 1)
@@ -763,24 +903,26 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
                 for α in alpha_order
                     length(alpha_legend_labs) >= _MAX_DATA_LEGEND && break
                     col = alpha_colors[α]
-                    push!(alpha_legend_elems, [
-                        LineElement(color=col, linestyle=:dash, linewidth=2),
-                        MarkerElement(marker=:circle, color=col, markersize=10),
-                    ])
+                    push!(
+                        alpha_legend_elems,
+                        [
+                            LineElement(color = col, linestyle = :dash, linewidth = 2),
+                            MarkerElement(marker = :circle, color = col, markersize = 10),
+                        ],
+                    )
                     push!(alpha_legend_labs, "α=$(α)°: line=TN 1546, dots=XFOIL")
                 end
             end
             if spec.xscale === :log10
-                _apply_log_ticks!(ax, panel_xs; dim=:x)
+                _apply_log_ticks!(ax, panel_xs; dim = :x)
             end
             if spec.yscale === :log10
-                _apply_log_ticks!(ax, panel_ys; dim=:y)
+                _apply_log_ticks!(ax, panel_ys; dim = :y)
             end
             if !isempty(alpha_legend_labs)
-                Legend(fig[p, 2], alpha_legend_elems, alpha_legend_labs;
-                       framevisible=false, labelsize=10)
+                Legend(fig[p, 2], alpha_legend_elems, alpha_legend_labs; framevisible = false, labelsize = 10)
             elseif legend_n > 0
-                Legend(fig[p, 2], ax; framevisible=false, labelsize=10)
+                Legend(fig[p, 2], ax; framevisible = false, labelsize = 10)
             end
         end
     end
@@ -800,10 +942,13 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
         # When error_xlabel is set, error-panel x is not the main-panel coordinate:
         # keep linear scale and do not inherit main xlim / log ticks.
         err_same_x = spec.error_xlabel === nothing
-        ax_e = Axis(fig[err_row, 1];
-                    title=title_e,
-                    xlabel=_error_xlabel(spec), ylabel=_error_ylabel(spec),
-                    xscale=(err_same_x && spec.xscale === :log10) ? log10 : identity)
+        ax_e = Axis(
+            fig[err_row, 1];
+            title = title_e,
+            xlabel = _error_xlabel(spec),
+            ylabel = _error_ylabel(spec),
+            xscale = (err_same_x && spec.xscale === :log10) ? log10 : identity,
+        )
         if err_same_x && spec.xlim !== nothing
             xlims!(ax_e, spec.xlim...)
         end
@@ -818,12 +963,12 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
             push!(err_xs, row.x)
         end
 
-        hlines!(ax_e, [0.0]; color=:gray, linestyle=:dash, linewidth=1)
+        hlines!(ax_e, [0.0]; color = :gray, linestyle = :dash, linewidth = 1)
         if crit_e && spec.error_tol !== nothing && !isempty(err_xs)
             tol = spec.error_tol
             xlo, xhi = (err_same_x && spec.xlim !== nothing) ? spec.xlim : extrema(err_xs)
-            band!(ax_e, [xlo, xhi], [-tol, -tol], [tol, tol]; color=(:steelblue, 0.12))
-            hlines!(ax_e, [-tol, tol]; color=:steelblue, linestyle=:dash, linewidth=1)
+            band!(ax_e, [xlo, xhi], [-tol, -tol], [tol, tol]; color = (:steelblue, 0.12))
+            hlines!(ax_e, [-tol, tol]; color = :steelblue, linestyle = :dash, linewidth = 1)
         end
 
         groups = String[]
@@ -838,10 +983,10 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
             end
             mk = _ERROR_MARKERS[mod1(gi, length(_ERROR_MARKERS))]
             col = _error_point_color(row, crit_e)
-            scatter!(ax_e, [row.x], [e]; marker=mk, markersize=10, color=col)
+            scatter!(ax_e, [row.x], [e]; marker = mk, markersize = 10, color = col)
         end
         if err_same_x && spec.xscale === :log10
-            _apply_log_ticks!(ax_e, err_xs; dim=:x)
+            _apply_log_ticks!(ax_e, err_xs; dim = :x)
         end
         if !isempty(groups)
             # Cap quantity-group legend entries; always keep within/outside.
@@ -850,20 +995,20 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
             for (i, g) in enumerate(groups)
                 i > _MAX_ERROR_GROUP_LEGEND && break
                 mk = _ERROR_MARKERS[mod1(i, length(_ERROR_MARKERS))]
-                push!(elems, MarkerElement(marker=mk, color=:gray40, markersize=10))
+                push!(elems, MarkerElement(marker = mk, color = :gray40, markersize = 10))
                 push!(labs, g)
             end
             if crit_e
-                push!(elems, MarkerElement(marker=:circle, color=:green, markersize=10))
+                push!(elems, MarkerElement(marker = :circle, color = :green, markersize = 10))
                 push!(labs, "within criterion")
-                push!(elems, MarkerElement(marker=:circle, color=:red, markersize=10))
+                push!(elems, MarkerElement(marker = :circle, color = :red, markersize = 10))
                 push!(labs, "outside")
                 if any(r -> _is_info_row(r), result.table)
-                    push!(elems, MarkerElement(marker=:circle, color=:gray40, markersize=10))
+                    push!(elems, MarkerElement(marker = :circle, color = :gray40, markersize = 10))
                     push!(labs, "information (no criterion)")
                 end
             end
-            Legend(fig[err_row, 2], elems, labs; framevisible=false, labelsize=10)
+            Legend(fig[err_row, 2], elems, labs; framevisible = false, labelsize = 10)
         end
     end
 
@@ -891,16 +1036,34 @@ const VALIDATION_SOURCE_FIGURE_FALLBACKS = Dict{String,String}(
 
 """Figure folder of each validation-map block (one folder per block, as on the map)."""
 const VALIDATION_FIGURE_DIRS = Dict{String,String}(
-    "A_GEO" => "Aircraft_inputs", "A_LOADS" => "CCBlade_BEMT", "X_F1A" => "F1A_source",
-    "X_FF" => "Free_field_p", "A_AMP" => "F1A_amplitude", "A_PHASE" => "F1A_phase",
-    "A_FWD" => "Forward_flight", "A_SURF" => "Surface_levels", "A_CABIN" => "Aircraft_cabin",
-    "P_FF" => "e11_free_field", "X_SRC" => "Source_select", "P_GRID" => "Grid_160_point",
-    "P_BLK" => "Blocking_Eq43", "X_BLK_OUT" => "Blocked_pressures",
-    "X_MRP_IN" => "Structure_inputs", "P_MRP" => "Structural_modes", "X_MRP_OUT" => "Modes_fr_psir",
-    "X_CYL_IN" => "Cabin_geometry", "P_CYL" => "CYL2D", "X_CYL_OUT" => "Modes_PhiG",
-    "X_TRIM_IN" => "Trim_stack", "P_TRIM" => "Trim_and_loss", "X_TRIM_OUT" => "Trim_tau_eta",
-    "X_PAIN_IN" => "Cabin_inputs", "P_EQ8" => "Coupling_Eq8", "X_OUT" => "Interior_SPL",
-    "P_REPRO" => "vs_NASA_PAIN", "P_MEAS" => "vs_measurement",
+    "A_GEO" => "Aircraft_inputs",
+    "A_LOADS" => "CCBlade_BEMT",
+    "X_F1A" => "F1A_source",
+    "X_FF" => "Free_field_p",
+    "A_AMP" => "F1A_amplitude",
+    "A_PHASE" => "F1A_phase",
+    "A_FWD" => "Forward_flight",
+    "A_SURF" => "Surface_levels",
+    "A_CABIN" => "Aircraft_cabin",
+    "P_FF" => "e11_free_field",
+    "X_SRC" => "Source_select",
+    "P_GRID" => "Grid_160_point",
+    "P_BLK" => "Blocking_Eq43",
+    "X_BLK_OUT" => "Blocked_pressures",
+    "X_MRP_IN" => "Structure_inputs",
+    "P_MRP" => "Structural_modes",
+    "X_MRP_OUT" => "Modes_fr_psir",
+    "X_CYL_IN" => "Cabin_geometry",
+    "P_CYL" => "CYL2D",
+    "X_CYL_OUT" => "Modes_PhiG",
+    "X_TRIM_IN" => "Trim_stack",
+    "P_TRIM" => "Trim_and_loss",
+    "X_TRIM_OUT" => "Trim_tau_eta",
+    "X_PAIN_IN" => "Cabin_inputs",
+    "P_EQ8" => "Coupling_Eq8",
+    "X_OUT" => "Interior_SPL",
+    "P_REPRO" => "vs_NASA_PAIN",
+    "P_MEAS" => "vs_measurement",
 )
 
 _validation_figures_root() = abspath(joinpath(@__DIR__, "..", "..", "docs", "validation_reports", "figures"))
@@ -924,8 +1087,11 @@ Phase 75b: true when the case's saved figure was written before the day its row 
 (`case_error_summary.csv`, `run_date`) was recorded, i.e. the map chip is newer than the picture the GUI shows on
 selection. Day resolution; false when either is missing.
 """
-function validation_figure_stale(id::AbstractString; png::AbstractString=validation_figure_path(id),
-                                 recorded::AbstractDict=recorded_case_errors())
+function validation_figure_stale(
+    id::AbstractString;
+    png::AbstractString = validation_figure_path(id),
+    recorded::AbstractDict = recorded_case_errors(),
+)
     isfile(png) || return false
     r = get(recorded, String(id), nothing)
     r === nothing && return false

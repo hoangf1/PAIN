@@ -3,14 +3,20 @@
 using JSON3, Printf
 
 esc(s) = replace(string(s), "&" => "&amp;", "<" => "&lt;", ">" => "&gt;", "\"" => "&quot;")
-fmt(x::Real; d=1) = @sprintf("%.*f", d, x)
+fmt(x::Real; d = 1) = @sprintf("%.*f", d, x)
 
 # Where each input comes from (fixed with the case file, 2026-11-30). Columns: part, input, value, kind, source numbers.
 const INPUT_ROWS = [
     ("Propeller", "Number of blades", "6", "Printed", [2]),
     ("Propeller", "Diameter", "3.93 m", "Printed", [2]),
     ("Propeller", "Blade chord, twist, thickness along the radius", "HP_1650 blade scaled to 3.93 m", "Assumed", [6]),
-    ("Propeller", "Airfoil sections (lift and drag)", "none: PAIN's built-in polar, lift 2π·α (no camber, capped at ±20°), drag 0.01 + 0.15·α²", "Assumed", Int[]),
+    (
+        "Propeller",
+        "Airfoil sections (lift and drag)",
+        "none: PAIN's built-in polar, lift 2π·α (no camber, capped at ±20°), drag 0.01 + 0.15·α²",
+        "Assumed",
+        Int[],
+    ),
     ("Propeller", "Propeller speed", "984 rpm (82 % NP in cruise; 100 % NP = 1200 rpm)", "Third-party", [8, 9]),
     ("Propeller", "Shaft power per engine", "2,132 hp (max cruise rating)", "Printed rating, assumed flown", [2]),
     ("Propeller", "Blade pitch", "set so the blade takes the shaft power", "Computed", Int[]),
@@ -19,12 +25,24 @@ const INPUT_ROWS = [
     ("Cabin", "Cabin radius", "1.285 m (half the 2.570 m width)", "Printed", [2]),
     ("Cabin", "Cabin length", "17.95 m", "Third-party", [3]),
     ("Cabin", "Hub to the side of the fuselage axis", "4.05 m (half of 8.10 m)", "Printed", [2]),
-    ("Cabin", "Hub distance from the fuselage axis", "4.2325 m = 1.4325 + 0.835 + 1.965", "Printed + third-party", [2, 4]),
+    (
+        "Cabin",
+        "Hub distance from the fuselage axis",
+        "4.2325 m = 1.4325 + 0.835 + 1.965",
+        "Printed + third-party",
+        [2, 4],
+    ),
     ("Cabin", "Hub angle from the bottom", "106.9° (hub 1.23 m above the axis)", "Computed", [2, 4]),
     ("Cabin", "Propeller plane behind the cabin front", "2.5 m", "Assumed", Int[]),
     ("Cabin", "Cabin air", "8,000 ft pressure, 20 °C", "Assumed", Int[]),
     ("Cabin", "Floor angle", "56.6° (PAIN's default, the NASA test article)", "Assumed", Int[]),
-    ("Structure", "Skin, stringers, frames, floor", "small turboprop of NASA CR-172428 Table 13", "Assumed (another aircraft)", [5]),
+    (
+        "Structure",
+        "Skin, stringers, frames, floor",
+        "small turboprop of NASA CR-172428 Table 13",
+        "Assumed (another aircraft)",
+        [5],
+    ),
     ("Structure", "Sidewall trim", "0.09 m blanket + 2.7 kg/m² panel", "Assumed", [6]),
     ("Structure", "Damping", "PAIN defaults (0.05, C = 3)", "Assumed", [7]),
     ("Run", "Harmonics", "5, tones only", "Tool setting", Int[]),
@@ -33,23 +51,43 @@ const INPUT_ROWS = [
 
 # Numbered sources, as in the case file's 'sources'.
 const SOURCES = [
-    ("H.M. Lee, S. Garg, K.M. Lim, H.P. Lee, “Comparison of cabin noise of turboprop and turbofan aircrafts”, Applied Acoustics 214 (2023) 109651. Gives the cruise speed and the measured cabin levels (Tables 1, 2, 5).",
-     "https://doi.org/10.1016/j.apacoust.2023.109651"),
-    ("ATR, ATR 72-500 fact sheet, pp. 20–21 (maker). Gives the propeller, the power ratings, the max cruise speed, the 8.10 m between propeller axes, the 0.835 m tip clearance, and the cabin width and height.",
-     "https://www.atr-aircraft.com/wp-content/uploads/2020/07/72-500.pdf"),
-    ("RocketRoute, ATR 72-212 aircraft page (third party). Gives the main cabin length, 17.95 m.",
-     "https://rocketroute.com/aircraft/atr-72-212"),
-    ("Brainscape flashcards (third party, low quality). Gives the fuselage outside width, 2.865 m.",
-     "https://www.brainscape.com/flashcards/4648054/packs/6867476"),
-    ("NASA CR-172428, Table 13 (PDF pp. 109–110). The structure card of a small turboprop fuselage 2.29 m across: not the ATR.", ""),
-    ("PAIN's former window project aircraft_generic_twin_turboprop.json (removed 2026-12-10; in the git history). The HP_1650 blade and the sidewall trim: not the ATR's.", ""),
+    (
+        "H.M. Lee, S. Garg, K.M. Lim, H.P. Lee, “Comparison of cabin noise of turboprop and turbofan aircrafts”, Applied Acoustics 214 (2023) 109651. Gives the cruise speed and the measured cabin levels (Tables 1, 2, 5).",
+        "https://doi.org/10.1016/j.apacoust.2023.109651",
+    ),
+    (
+        "ATR, ATR 72-500 fact sheet, pp. 20–21 (maker). Gives the propeller, the power ratings, the max cruise speed, the 8.10 m between propeller axes, the 0.835 m tip clearance, and the cabin width and height.",
+        "https://www.atr-aircraft.com/wp-content/uploads/2020/07/72-500.pdf",
+    ),
+    (
+        "RocketRoute, ATR 72-212 aircraft page (third party). Gives the main cabin length, 17.95 m.",
+        "https://rocketroute.com/aircraft/atr-72-212",
+    ),
+    (
+        "Brainscape flashcards (third party, low quality). Gives the fuselage outside width, 2.865 m.",
+        "https://www.brainscape.com/flashcards/4648054/packs/6867476",
+    ),
+    (
+        "NASA CR-172428, Table 13 (PDF pp. 109–110). The structure card of a small turboprop fuselage 2.29 m across: not the ATR.",
+        "",
+    ),
+    (
+        "PAIN's former window project aircraft_generic_twin_turboprop.json (removed 2026-12-10; in the git history). The HP_1650 blade and the sidewall trim: not the ATR's.",
+        "",
+    ),
     ("NASA CR-3813 (PAIN's theory manual). PAIN's default damping.", ""),
-    ("ATR 72-600 Propellers type course, ATA 61 (training material, copy on Scribd). States 100 % NP = 1200 rpm, and 82 % NP for climb and cruise (100 % for takeoff and max continuous).",
-     "https://www.scribd.com/document/810984971/Atr72-600-Propellers-Type-Course-Ata-61"),
-    ("ATR 72 power plant training notes (copy on PDFCoffee). The same 100 % NP = 1200 rpm and 82 % NP in cruise.",
-     "https://pdfcoffee.com/atr72-power-plant-pdf-free.html"),
-    ("Microsoft Flight Simulator forum, “How do you determine the cruise altitude of ATR 72 based on weight?” (pilots' posts, anecdotal): typical cruise 14,000–16,000 ft, rarely above FL190; ceiling 25,000 ft.",
-     "https://forums.flightsimulator.com/t/how-do-you-determine-the-cruise-altitude-of-atr-72-based-on-weight/593149"),
+    (
+        "ATR 72-600 Propellers type course, ATA 61 (training material, copy on Scribd). States 100 % NP = 1200 rpm, and 82 % NP for climb and cruise (100 % for takeoff and max continuous).",
+        "https://www.scribd.com/document/810984971/Atr72-600-Propellers-Type-Course-Ata-61",
+    ),
+    (
+        "ATR 72 power plant training notes (copy on PDFCoffee). The same 100 % NP = 1200 rpm and 82 % NP in cruise.",
+        "https://pdfcoffee.com/atr72-power-plant-pdf-free.html",
+    ),
+    (
+        "Microsoft Flight Simulator forum, “How do you determine the cruise altitude of ATR 72 based on weight?” (pilots' posts, anecdotal): typical cruise 14,000–16,000 ft, rarely above FL190; ceiling 25,000 ft.",
+        "https://forums.flightsimulator.com/t/how-do-you-determine-the-cruise-altitude-of-atr-72-based-on-weight/593149",
+    ),
 ]
 
 const HOW_SET = [
@@ -82,21 +120,36 @@ function dot_chart(rows, key, unit, band, avgs, title)
     print(io, "<figure class=\"chart\"><figcaption>$(esc(title))</figcaption>")
     print(io, "<svg viewBox=\"0 0 $W $H\" role=\"img\" aria-label=\"$(esc(title))\">")
     # grid and axis
-    for t in lo:5:hi
+    for t = lo:5:hi
         print(io, "<line class=\"grid\" x1=\"$(x(t))\" x2=\"$(x(t))\" y1=\"$(top - 8)\" y2=\"$(H - 44)\"/>")
         print(io, "<text class=\"tick\" x=\"$(x(t))\" y=\"$(H - 28)\" text-anchor=\"middle\">$(Int(t))</text>")
     end
     # measured band
-    print(io, "<rect class=\"band\" x=\"$(x(band[1]))\" y=\"$(top - 8)\" width=\"$(x(band[2]) - x(band[1]))\" height=\"$(rowh * length(rows) + 8)\"><title>Measured cruise segments, both flights: $(fmt(band[1]))–$(fmt(band[2])) $unit (all noise sources, one seat)</title></rect>")
-    print(io, "<text class=\"bandlabel\" x=\"$((x(band[1]) + x(band[2])) / 2)\" y=\"$(top - 14)\" text-anchor=\"middle\">measured in cruise (all sources)</text>")
+    print(
+        io,
+        "<rect class=\"band\" x=\"$(x(band[1]))\" y=\"$(top - 8)\" width=\"$(x(band[2]) - x(band[1]))\" height=\"$(rowh * length(rows) + 8)\"><title>Measured cruise segments, both flights: $(fmt(band[1]))–$(fmt(band[2])) $unit (all noise sources, one seat)</title></rect>",
+    )
+    print(
+        io,
+        "<text class=\"bandlabel\" x=\"$((x(band[1]) + x(band[2])) / 2)\" y=\"$(top - 14)\" text-anchor=\"middle\">measured in cruise (all sources)</text>",
+    )
     for a in avgs
-        print(io, "<line class=\"avg\" x1=\"$(x(a))\" x2=\"$(x(a))\" y1=\"$(top - 8)\" y2=\"$(top + rowh * length(rows))\"/>")
+        print(
+            io,
+            "<line class=\"avg\" x1=\"$(x(a))\" x2=\"$(x(a))\" y1=\"$(top - 8)\" y2=\"$(top + rowh * length(rows))\"/>",
+        )
     end
     for (i, r) in enumerate(rows)
         y = top + rowh * (i - 0.5)
         v = r[key]
-        print(io, "<text class=\"rowlabel\" x=\"$(left - 12)\" y=\"$(y + 4)\" text-anchor=\"end\">$(esc(r["label"]))</text>")
-        print(io, "<g class=\"pt\"><circle class=\"hit\" cx=\"$(x(v))\" cy=\"$y\" r=\"12\"/><circle class=\"dot\" cx=\"$(x(v))\" cy=\"$y\" r=\"5\"/>")
+        print(
+            io,
+            "<text class=\"rowlabel\" x=\"$(left - 12)\" y=\"$(y + 4)\" text-anchor=\"end\">$(esc(r["label"]))</text>",
+        )
+        print(
+            io,
+            "<g class=\"pt\"><circle class=\"hit\" cx=\"$(x(v))\" cy=\"$y\" r=\"12\"/><circle class=\"dot\" cx=\"$(x(v))\" cy=\"$y\" r=\"5\"/>",
+        )
         print(io, "<title>$(esc(r["label"])): $(fmt(v)) $unit (propeller tones, cabin average)</title></g>")
         print(io, "<text class=\"val\" x=\"$(x(v) + 10)\" y=\"$(y + 4)\">$(fmt(v))</text>")
     end
@@ -119,34 +172,59 @@ function tone_chart(tones, title)
     x(v) = left + (v - lo) / (hi - lo) * (W - left - right)
     io = IOBuffer()
     print(io, "<figure class=\"chart\"><figcaption>$(esc(title))</figcaption>")
-    print(io, "<div class=\"legend\"><span><i class=\"sw sw-ext\"></i>Outside the fuselage, propeller plane (one propeller)</span>",
-          "<span><i class=\"sw sw-cab\"></i>Predicted cabin average (both propellers)</span>",
-          "<span><i class=\"sw sw-meas\"></i>Measured cabin, possible range</span></div>")
+    print(
+        io,
+        "<div class=\"legend\"><span><i class=\"sw sw-ext\"></i>Outside the fuselage, propeller plane (one propeller)</span>",
+        "<span><i class=\"sw sw-cab\"></i>Predicted cabin average (both propellers)</span>",
+        "<span><i class=\"sw sw-meas\"></i>Measured cabin, possible range</span></div>",
+    )
     print(io, "<svg viewBox=\"0 0 $W $H\" role=\"img\" aria-label=\"$(esc(title))\">")
-    for t in lo:10:hi
+    for t = lo:10:hi
         print(io, "<line class=\"grid\" x1=\"$(x(t))\" x2=\"$(x(t))\" y1=\"$(top - 12)\" y2=\"$(H - 44)\"/>")
         print(io, "<text class=\"tick\" x=\"$(x(t))\" y=\"$(H - 28)\" text-anchor=\"middle\">$(Int(t))</text>")
     end
     for (i, t) in enumerate(tones)
         y = top + rowh * (i - 0.5)
-        print(io, "<text class=\"rowlabel\" x=\"$(left - 12)\" y=\"$(y + 4)\" text-anchor=\"end\">Tone $(t.H), $(round(Int, t.f_Hz)) Hz</text>")
+        print(
+            io,
+            "<text class=\"rowlabel\" x=\"$(left - 12)\" y=\"$(y + 4)\" text-anchor=\"end\">Tone $(t.H), $(round(Int, t.f_Hz)) Hz</text>",
+        )
         mlo = t.meas_low === nothing ? t.meas_high - 0.01 : t.meas_low
         if t.meas_low === nothing
-            print(io, "<g class=\"pt\"><line class=\"cap\" x1=\"$(x(t.meas_high))\" x2=\"$(x(t.meas_high))\" y1=\"$(y - 9)\" y2=\"$(y + 9)\"/>",
-                  "<title>Tone $(t.H) measured: at most $(fmt(t.meas_high)) dB (the measured total); no lower bound readable</title></g>")
-            print(io, "<text class=\"val\" x=\"$(x(t.meas_high))\" y=\"$(y - 13)\" text-anchor=\"middle\">≤ $(fmt(t.meas_high))</text>")
+            print(
+                io,
+                "<g class=\"pt\"><line class=\"cap\" x1=\"$(x(t.meas_high))\" x2=\"$(x(t.meas_high))\" y1=\"$(y - 9)\" y2=\"$(y + 9)\"/>",
+                "<title>Tone $(t.H) measured: at most $(fmt(t.meas_high)) dB (the measured total); no lower bound readable</title></g>",
+            )
+            print(
+                io,
+                "<text class=\"val\" x=\"$(x(t.meas_high))\" y=\"$(y - 13)\" text-anchor=\"middle\">≤ $(fmt(t.meas_high))</text>",
+            )
         else
-            print(io, "<g class=\"pt\"><rect class=\"meas\" x=\"$(x(mlo))\" y=\"$(y - 7)\" width=\"$(x(t.meas_high) - x(mlo))\" height=\"14\" rx=\"3\"/>",
-                  "<title>Tone $(t.H) measured: between about $(fmt(mlo)) and $(fmt(t.meas_high)) dB</title></g>")
-            print(io, "<text class=\"val\" x=\"$((x(mlo) + x(t.meas_high)) / 2)\" y=\"$(y - 13)\" text-anchor=\"middle\">$(fmt(mlo))–$(fmt(t.meas_high))</text>")
+            print(
+                io,
+                "<g class=\"pt\"><rect class=\"meas\" x=\"$(x(mlo))\" y=\"$(y - 7)\" width=\"$(x(t.meas_high) - x(mlo))\" height=\"14\" rx=\"3\"/>",
+                "<title>Tone $(t.H) measured: between about $(fmt(mlo)) and $(fmt(t.meas_high)) dB</title></g>",
+            )
+            print(
+                io,
+                "<text class=\"val\" x=\"$((x(mlo) + x(t.meas_high)) / 2)\" y=\"$(y - 13)\" text-anchor=\"middle\">$(fmt(mlo))–$(fmt(t.meas_high))</text>",
+            )
         end
-        for (cls, v, what) in (("dot-ext", t.exterior_dB, "outside the fuselage"), ("dot", t.cabin_dB, "predicted cabin average"))
-            print(io, "<g class=\"pt\"><circle class=\"hit\" cx=\"$(x(v))\" cy=\"$y\" r=\"12\"/><circle class=\"$cls\" cx=\"$(x(v))\" cy=\"$y\" r=\"5\"/>",
-                  "<title>Tone $(t.H), $what: $(fmt(v)) dB</title></g>")
+        for (cls, v, what) in
+            (("dot-ext", t.exterior_dB, "outside the fuselage"), ("dot", t.cabin_dB, "predicted cabin average"))
+            print(
+                io,
+                "<g class=\"pt\"><circle class=\"hit\" cx=\"$(x(v))\" cy=\"$y\" r=\"12\"/><circle class=\"$cls\" cx=\"$(x(v))\" cy=\"$y\" r=\"5\"/>",
+                "<title>Tone $(t.H), $what: $(fmt(v)) dB</title></g>",
+            )
             print(io, "<text class=\"val\" x=\"$(x(v))\" y=\"$(y + 22)\" text-anchor=\"middle\">$(fmt(v))</text>")
         end
     end
-    print(io, "<text class=\"tick\" x=\"$((left + W - right) / 2)\" y=\"$(H - 6)\" text-anchor=\"middle\">dB re 20 µPa (unweighted)</text>")
+    print(
+        io,
+        "<text class=\"tick\" x=\"$((left + W - right) / 2)\" y=\"$(H - 6)\" text-anchor=\"middle\">dB re 20 µPa (unweighted)</text>",
+    )
     print(io, "</svg></figure>")
     return String(take!(io))
 end
@@ -155,24 +233,33 @@ end
 function trim_chart(T, bpf, title)
     W, H, left, right, top, bot = 640, 300, 56, 24, 40, 50
     fs = Float64.(T.f_Hz)
-    series = (("2.7 kg/m² panel (the example)", Float64.(T.panel_2p7_dB), "line1"), ("8.1 kg/m² panel (what-if)", Float64.(T.panel_8p1_dB), "line2"))
+    series = (
+        ("2.7 kg/m² panel (the example)", Float64.(T.panel_2p7_dB), "line1"),
+        ("8.1 kg/m² panel (what-if)", Float64.(T.panel_8p1_dB), "line2"),
+    )
     ys = vcat(series[1][2], series[2][2])
     lo, hi = floor(minimum(ys) / 10) * 10, ceil(maximum(ys) / 10) * 10
     x(f) = left + (log10(f) - log10(fs[1])) / (log10(fs[end]) - log10(fs[1])) * (W - left - right)
     y(v) = top + (hi - v) / (hi - lo) * (H - top - bot)
     io = IOBuffer()
     print(io, "<figure class=\"chart\"><figcaption>$(esc(title))</figcaption>")
-    print(io, "<div class=\"legend\"><span><i class=\"sw sw-cab\"></i>$(esc(series[1][1]))</span><span><i class=\"sw sw-ext\"></i>$(esc(series[2][1]))</span></div>")
+    print(
+        io,
+        "<div class=\"legend\"><span><i class=\"sw sw-cab\"></i>$(esc(series[1][1]))</span><span><i class=\"sw sw-ext\"></i>$(esc(series[2][1]))</span></div>",
+    )
     print(io, "<svg viewBox=\"0 0 $W $H\" role=\"img\" aria-label=\"$(esc(title))\">")
-    for v in lo:10:hi
+    for v = lo:10:hi
         print(io, "<line class=\"grid\" x1=\"$left\" x2=\"$(W - right)\" y1=\"$(y(v))\" y2=\"$(y(v))\"/>")
-        print(io, "<text class=\"tick\" x=\"$(left - 6)\" y=\"$(y(v) + 4)\" text-anchor=\"end\">$(v > 0 ? "+" : "")$(Int(v))</text>")
+        print(
+            io,
+            "<text class=\"tick\" x=\"$(left - 6)\" y=\"$(y(v) + 4)\" text-anchor=\"end\">$(v > 0 ? "+" : "")$(Int(v))</text>",
+        )
     end
     print(io, "<line class=\"zero\" x1=\"$left\" x2=\"$(W - right)\" y1=\"$(y(0))\" y2=\"$(y(0))\"/>")
     for f in (50, 100, 200, 400)
         print(io, "<text class=\"tick\" x=\"$(x(f))\" y=\"$(H - bot + 18)\" text-anchor=\"middle\">$f</text>")
     end
-    for k in 1:3
+    for k = 1:3
         f = k * bpf
         print(io, "<line class=\"avg\" x1=\"$(x(f))\" x2=\"$(x(f))\" y1=\"$top\" y2=\"$(H - bot)\"/>")
         print(io, "<text class=\"bandlabel\" x=\"$(x(f) + 4)\" y=\"$(top + 12)\">tone $k</text>")
@@ -181,11 +268,20 @@ function trim_chart(T, bpf, title)
         pts = join(("$(x(f)),$(y(d))" for (f, d) in zip(fs, v)), " ")
         print(io, "<polyline class=\"$cls\" points=\"$pts\"/>")
         for (f, d) in zip(fs, v)
-            print(io, "<g class=\"pt\"><circle class=\"hit\" cx=\"$(x(f))\" cy=\"$(y(d))\" r=\"10\"/><circle class=\"$(cls)pt\" cx=\"$(x(f))\" cy=\"$(y(d))\" r=\"4\"/><title>$(esc(name)), $(fmt(f)) Hz: $(d > 0 ? "+" : "")$(fmt(d)) dB</title></g>")
+            print(
+                io,
+                "<g class=\"pt\"><circle class=\"hit\" cx=\"$(x(f))\" cy=\"$(y(d))\" r=\"10\"/><circle class=\"$(cls)pt\" cx=\"$(x(f))\" cy=\"$(y(d))\" r=\"4\"/><title>$(esc(name)), $(fmt(f)) Hz: $(d > 0 ? "+" : "")$(fmt(d)) dB</title></g>",
+            )
         end
     end
-    print(io, "<text class=\"tick\" x=\"$((left + W - right) / 2)\" y=\"$(H - 8)\" text-anchor=\"middle\">Frequency (Hz)</text>")
-    print(io, "<text class=\"tick\" x=\"14\" y=\"$((top + H - bot) / 2)\" text-anchor=\"middle\" transform=\"rotate(-90 14 $((top + H - bot) / 2))\">dB through the lining (+ = amplifies)</text>")
+    print(
+        io,
+        "<text class=\"tick\" x=\"$((left + W - right) / 2)\" y=\"$(H - 8)\" text-anchor=\"middle\">Frequency (Hz)</text>",
+    )
+    print(
+        io,
+        "<text class=\"tick\" x=\"14\" y=\"$((top + H - bot) / 2)\" text-anchor=\"middle\" transform=\"rotate(-90 14 $((top + H - bot) / 2))\">dB through the lining (+ = amplifies)</text>",
+    )
     print(io, "</svg></figure>")
     return String(take!(io))
 end
@@ -195,21 +291,43 @@ function gap_section(diag_path, base)
     isfile(diag_path) || return ""
     D = JSON3.read(read(diag_path, String))
     b = D.rows[1]
-    tones = [(; H=k, f_Hz=k * base.bpf_Hz, exterior_dB=b.ext_pp[k], cabin_dB=base.both_engines_harmonic_SPL_dB[k],
-              meas_low=(k <= length(D.measured_tone_low) ? D.measured_tone_low[k] : nothing),
-              meas_high=D.measured_tone_high[k]) for k in 1:length(b.ext_pp)]
+    tones = [
+        (;
+            H = k,
+            f_Hz = k * base.bpf_Hz,
+            exterior_dB = b.ext_pp[k],
+            cabin_dB = base.both_engines_harmonic_SPL_dB[k],
+            meas_low = (k <= length(D.measured_tone_low) ? D.measured_tone_low[k] : nothing),
+            meas_high = D.measured_tone_high[k],
+        ) for k = 1:length(b.ext_pp)
+    ]
     ref = D.c695a_reference
     io = IOBuffer()
     print(io, "<h2>Why the prediction is so high</h2>")
-    print(io, "<p>A diagnostic run ($(esc(D.written)); nothing in the example was changed) splits the prediction into the noise outside the fuselage and the loss through the wall into the cabin.</p>")
+    print(
+        io,
+        "<p>A diagnostic run ($(esc(D.written)); nothing in the example was changed) splits the prediction into the noise outside the fuselage and the loss through the wall into the cabin.</p>",
+    )
     print(io, tone_chart(tones, "Tone levels: outside, predicted inside, measured inside"))
-    print(io, "<p>The measured range comes from the paper <a href=\"#src1\">[1]</a>. Its cabin spectrum (Fig. 1, cruise segment 17) shows the strongest tones at about 98 and 197 Hz, the propeller's first two tones at 984 rpm; their peaks reach the top of the plot, 70 dB(C), so each is at least about 70 dB (the plot's bandwidth is not given, so this is a reading, not a measurement). No tone can be louder than the measured total of that segment, 89.4 dB(C), which sets the upper end. For tone 3 only that upper end is known.</p>")
-    print(io, "<div class=\"scroll\"><table><thead><tr><th>Run (one propeller)</th><th class=\"num\">Outside, tone 1/2/3 (dB)</th><th class=\"num\">Cabin, tone 1/2/3 (dB)</th><th class=\"num\">Wall loss, tone 1/2/3 (dB)</th></tr></thead><tbody>\n")
+    print(
+        io,
+        "<p>The measured range comes from the paper <a href=\"#src1\">[1]</a>. Its cabin spectrum (Fig. 1, cruise segment 17) shows the strongest tones at about 98 and 197 Hz, the propeller's first two tones at 984 rpm; their peaks reach the top of the plot, 70 dB(C), so each is at least about 70 dB (the plot's bandwidth is not given, so this is a reading, not a measurement). No tone can be louder than the measured total of that segment, 89.4 dB(C), which sets the upper end. For tone 3 only that upper end is known.</p>",
+    )
+    print(
+        io,
+        "<div class=\"scroll\"><table><thead><tr><th>Run (one propeller)</th><th class=\"num\">Outside, tone 1/2/3 (dB)</th><th class=\"num\">Cabin, tone 1/2/3 (dB)</th><th class=\"num\">Wall loss, tone 1/2/3 (dB)</th></tr></thead><tbody>\n",
+    )
     j3(v) = join((fmt(x) for x in v), " / ")
     for r in D.rows
-        print(io, "<tr><td>$(esc(r.label))</td><td class=\"num\">$(j3(r.ext_pp))</td><td class=\"num\">$(j3(r.cabin))</td><td class=\"num\">$(j3(r.loss))</td></tr>\n")
+        print(
+            io,
+            "<tr><td>$(esc(r.label))</td><td class=\"num\">$(j3(r.ext_pp))</td><td class=\"num\">$(j3(r.cabin))</td><td class=\"num\">$(j3(r.loss))</td></tr>\n",
+        )
     end
-    print(io, "<tr><td>Commander 695A, bare cabin, measured (NASA CR-178004, condition 1 port; smaller propeller)</td><td class=\"num\">$(fmt(ref.exterior_H1)) / – / –</td><td class=\"num\">$(fmt(ref.cabin_H1)) / – / –</td><td class=\"num\">$(fmt(ref.loss_H1)) / – / –</td></tr>\n")
+    print(
+        io,
+        "<tr><td>Commander 695A, bare cabin, measured (NASA CR-178004, condition 1 port; smaller propeller)</td><td class=\"num\">$(fmt(ref.exterior_H1)) / – / –</td><td class=\"num\">$(fmt(ref.cabin_H1)) / – / –</td><td class=\"num\">$(fmt(ref.loss_H1)) / – / –</td></tr>\n",
+    )
     print(io, "</tbody></table></div>\n")
     print(io, trim_chart(D.trim_tau, base.bpf_Hz, "The assumed lining resonates at the first tone"))
     print(io, "<p class=\"small\">$(esc(D.trim_tau.stack)).</p>")
@@ -236,7 +354,9 @@ function write_page(results_path, out_path)
     highest = maximum(r.tones_dBA for r in rows)
 
     io = IOBuffer()
-    print(io, """<!doctype html>
+    print(
+        io,
+        """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATR 72-500 Example</title>
 <style>
@@ -294,9 +414,13 @@ code{font-size:13px} h3{font-size:15px;margin:20px 0 6px} .how li{color:var(--in
 <h2>Inputs</h2>
 <p>The baseline inputs, what kind of value each one is, and where it comes from (the numbers point to the source list at the end). <strong>Printed</strong>: printed for the ATR 72-500 by the maker or the paper. <strong>Third-party</strong>: from a web page, not checked against an ATR or EASA document. <strong>Assumed</strong>: no source found; chosen before the runs. The full file is <code>atr72_500_cruise.json</code> in this folder.</p>
 <div class="scroll"><table><thead><tr><th>Part</th><th>Input</th><th>Value</th><th>Kind</th><th>Source</th></tr></thead><tbody>
-""")
+""",
+    )
     for (part, name, val, kind, ns) in INPUT_ROWS
-        print(io, "<tr><td>$(esc(part))</td><td>$(esc(name))</td><td>$(esc(val))</td><td>$(chip(kind))</td><td>$(cite(ns))</td></tr>\n")
+        print(
+            io,
+            "<tr><td>$(esc(part))</td><td>$(esc(name))</td><td>$(esc(val))</td><td>$(chip(kind))</td><td>$(cite(ns))</td></tr>\n",
+        )
     end
     print(io, "</tbody></table></div>\n<h3>How the uncertain inputs were set</h3><ul class=\"how\">")
     for line in HOW_SET
@@ -304,42 +428,72 @@ code{font-size:13px} h3{font-size:15px;margin:20px 0 6px} .how li{color:var(--in
     end
     print(io, "</ul>\n")
 
-    print(io, "<h2>Outputs</h2><p>Propeller tones of both engines, averaged over the cabin. Each row changes one assumed input from the baseline. The grey band is the range of the measured cruise segments; the dashed lines are the two flights' cruise averages.</p>")
+    print(
+        io,
+        "<h2>Outputs</h2><p>Propeller tones of both engines, averaged over the cabin. Each row changes one assumed input from the baseline. The grey band is the range of the measured cruise segments; the dashed lines are the two flights' cruise averages.</p>",
+    )
     gapA = lowest - maximum(avgA)
-    print(io, "<div class=\"note\"><strong>What the numbers show.</strong> In every row the predicted propeller tones alone are $(fmt(gapA))–$(fmt(highest - minimum(avgA))) dB(A) above the measured cruise level of all noise sources together. A part cannot be louder than the whole, so with these inputs the run over-predicts this cabin by at least $(fmt(gapA)) dB(A). Most of it is the first tone (98 Hz), and the diagnostic below traces it to the assumed sidewall lining, which resonates at that frequency and amplifies the tone instead of blocking it. This is not a verdict: too many inputs are assumed to say which part is wrong.</div>")
+    print(
+        io,
+        "<div class=\"note\"><strong>What the numbers show.</strong> In every row the predicted propeller tones alone are $(fmt(gapA))–$(fmt(highest - minimum(avgA))) dB(A) above the measured cruise level of all noise sources together. A part cannot be louder than the whole, so with these inputs the run over-predicts this cabin by at least $(fmt(gapA)) dB(A). Most of it is the first tone (98 Hz), and the diagnostic below traces it to the assumed sidewall lining, which resonates at that frequency and amplifies the tone instead of blocking it. This is not a verdict: too many inputs are assumed to say which part is wrong.</div>",
+    )
     print(io, dot_chart(rows, "tones_dBA", "dB(A)", bandA, avgA, "Predicted propeller tones, dB(A)"))
     print(io, dot_chart(rows, "tones_dBC", "dB(C)", bandC, avgC, "Predicted propeller tones, dB(C)"))
 
     print(io, gap_section(joinpath(dirname(results_path), "diagnostic_gap.json"), base))
-    print(io, "<h2>Study table</h2><div class=\"scroll\"><table><thead><tr><th>Case</th><th class=\"num\">rpm</th><th class=\"num\">Power (hp)</th><th class=\"num\">Altitude (ft)</th><th class=\"num\">Plane (m)</th><th class=\"num\">Hub (m)</th><th class=\"num\">Pitch (deg)</th><th class=\"num\">Thrust (kN)</th><th class=\"num\">Tip Mach</th><th class=\"num\">Tones dB</th><th class=\"num\">dB(A)</th><th class=\"num\">dB(C)</th></tr></thead><tbody>\n")
+    print(
+        io,
+        "<h2>Study table</h2><div class=\"scroll\"><table><thead><tr><th>Case</th><th class=\"num\">rpm</th><th class=\"num\">Power (hp)</th><th class=\"num\">Altitude (ft)</th><th class=\"num\">Plane (m)</th><th class=\"num\">Hub (m)</th><th class=\"num\">Pitch (deg)</th><th class=\"num\">Thrust (kN)</th><th class=\"num\">Tip Mach</th><th class=\"num\">Tones dB</th><th class=\"num\">dB(A)</th><th class=\"num\">dB(C)</th></tr></thead><tbody>\n",
+    )
     for r in rows
         i, p = r.inputs, r.propeller
-        print(io, "<tr><td>$(esc(r.label))</td><td class=\"num\">$(Int(i.rpm))</td><td class=\"num\">$(Int(i.shaft_power_hp))</td><td class=\"num\">$(Int(i.altitude_ft))</td><td class=\"num\">$(fmt(i.z_p_m))</td><td class=\"num\">$(fmt(i.r_p_m; d=2))</td><td class=\"num\">$(fmt(p.pitch_offset_deg; d=2))</td><td class=\"num\">$(fmt(p.thrust_N_per_engine / 1000; d=2))</td><td class=\"num\">$(fmt(p.helical_tip_mach; d=3))</td><td class=\"num\">$(fmt(r.tones_dB))</td><td class=\"num\">$(fmt(r.tones_dBA))</td><td class=\"num\">$(fmt(r.tones_dBC))</td></tr>\n")
+        print(
+            io,
+            "<tr><td>$(esc(r.label))</td><td class=\"num\">$(Int(i.rpm))</td><td class=\"num\">$(Int(i.shaft_power_hp))</td><td class=\"num\">$(Int(i.altitude_ft))</td><td class=\"num\">$(fmt(i.z_p_m))</td><td class=\"num\">$(fmt(i.r_p_m; d=2))</td><td class=\"num\">$(fmt(p.pitch_offset_deg; d=2))</td><td class=\"num\">$(fmt(p.thrust_N_per_engine / 1000; d=2))</td><td class=\"num\">$(fmt(p.helical_tip_mach; d=3))</td><td class=\"num\">$(fmt(r.tones_dB))</td><td class=\"num\">$(fmt(r.tones_dBA))</td><td class=\"num\">$(fmt(r.tones_dBC))</td></tr>\n",
+        )
     end
     print(io, "</tbody></table></div>\n")
 
-    print(io, "<h2>Baseline tones by harmonic</h2><p>Cabin-average level of each tone (dB re 20 µPa).</p><div class=\"scroll\"><table><thead><tr><th>Harmonic</th><th class=\"num\">Frequency (Hz)</th><th class=\"num\">Port engine</th><th class=\"num\">Starboard engine</th><th class=\"num\">Both</th></tr></thead><tbody>\n")
+    print(
+        io,
+        "<h2>Baseline tones by harmonic</h2><p>Cabin-average level of each tone (dB re 20 µPa).</p><div class=\"scroll\"><table><thead><tr><th>Harmonic</th><th class=\"num\">Frequency (Hz)</th><th class=\"num\">Port engine</th><th class=\"num\">Starboard engine</th><th class=\"num\">Both</th></tr></thead><tbody>\n",
+    )
     for H in eachindex(base.both_engines_harmonic_SPL_dB)
-        print(io, "<tr><td>$H</td><td class=\"num\">$(fmt(H * base.bpf_Hz))</td><td class=\"num\">$(fmt(base.engines[1].harmonic_SPL_dB[H]))</td><td class=\"num\">$(fmt(base.engines[2].harmonic_SPL_dB[H]))</td><td class=\"num\">$(fmt(base.both_engines_harmonic_SPL_dB[H]))</td></tr>\n")
+        print(
+            io,
+            "<tr><td>$H</td><td class=\"num\">$(fmt(H * base.bpf_Hz))</td><td class=\"num\">$(fmt(base.engines[1].harmonic_SPL_dB[H]))</td><td class=\"num\">$(fmt(base.engines[2].harmonic_SPL_dB[H]))</td><td class=\"num\">$(fmt(base.both_engines_harmonic_SPL_dB[H]))</td></tr>\n",
+        )
     end
     print(io, "</tbody></table></div>\n")
 
-    print(io, "<h2>Measured on the aircraft (context only)</h2><p>From <a href=\"#src1\">[1]</a>, Tables 1, 2 and 5: a phone app calibrated against a type 1 meter, at the aisle seat of the front section. The row, altitude, power and propeller speed are not given.</p><div class=\"scroll\"><table><thead><tr><th>Flight</th><th class=\"num\">Cruise dB(A)</th><th class=\"num\">Cruise dB(C)</th><th class=\"num\">Takeoff dB(A)</th><th class=\"num\">Takeoff dB(C)</th></tr></thead><tbody>\n")
-    for k in 1:2
-        print(io, "<tr><td>$k</td><td class=\"num\">$(fmt(m.cruise_avg[k].dBA))</td><td class=\"num\">$(fmt(m.cruise_avg[k].dBC))</td><td class=\"num\">$(fmt(m.takeoff[k].dBA))</td><td class=\"num\">$(fmt(m.takeoff[k].dBC))</td></tr>\n")
+    print(
+        io,
+        "<h2>Measured on the aircraft (context only)</h2><p>From <a href=\"#src1\">[1]</a>, Tables 1, 2 and 5: a phone app calibrated against a type 1 meter, at the aisle seat of the front section. The row, altitude, power and propeller speed are not given.</p><div class=\"scroll\"><table><thead><tr><th>Flight</th><th class=\"num\">Cruise dB(A)</th><th class=\"num\">Cruise dB(C)</th><th class=\"num\">Takeoff dB(A)</th><th class=\"num\">Takeoff dB(C)</th></tr></thead><tbody>\n",
+    )
+    for k = 1:2
+        print(
+            io,
+            "<tr><td>$k</td><td class=\"num\">$(fmt(m.cruise_avg[k].dBA))</td><td class=\"num\">$(fmt(m.cruise_avg[k].dBC))</td><td class=\"num\">$(fmt(m.takeoff[k].dBA))</td><td class=\"num\">$(fmt(m.takeoff[k].dBC))</td></tr>\n",
+        )
     end
     print(io, "</tbody></table></div>\n")
 
-    print(io, """<h2>Why this is not a validation</h2>
+    print(
+        io,
+        """<h2>Why this is not a validation</h2>
 <p>A verdict needs every input printed or measured. Here the blade shape, its airfoils, the structure, the altitude, the power actually flown and the seat are missing (the propeller speed comes from training copies, not the flight manual), and the measured level includes noise PAIN does not model (engine, airflow, air conditioning). The study shows how far the prediction moves when one unknown input changes at a time: $(fmt(highest - lowest)) dB(A) from the lowest row to the highest, before counting the blade, the polar and the structure, which have no alternative to try. So this paper cannot show whether the tool is right or wrong for this aircraft.</p>
-<h2 id="sources">Sources</h2><ol class="sources">""")
+<h2 id="sources">Sources</h2><ol class="sources">""",
+    )
     for (k, (txt, url)) in enumerate(SOURCES)
         link = isempty(url) ? "" : " <a href=\"$(esc(url))\">$(esc(url))</a>"
         print(io, "<li id=\"src$k\">$(esc(txt))$link</li>")
     end
-    print(io, """</ol>
+    print(
+        io,
+        """</ol>
 <p>Rerun: <code>julia --project=../.. run_atr72_study.jl</code> from this folder (writes <code>results.json</code> and this page).</p>
 </main></body></html>
-""")
+""",
+    )
     write(out_path, String(take!(io)))
 end

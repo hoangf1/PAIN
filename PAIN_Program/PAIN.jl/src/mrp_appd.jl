@@ -89,24 +89,40 @@ function appd_test_article_geometry()
     )
 end
 
-function AppDGeometry(fuse::FuselageGeometry;
-                      t_skin::Float64=MRP_T_SKIN,
-                      t_floor::Float64=MRP_T_SKIN,
-                      A_stringer::Float64=MRP_A_STRINGER,
-                      d_stringer::Float64=MRP_D_STRINGER,
-                      I_stringer::Float64=MRP_I_STRINGER,
-                      A_frame::Float64=MRP_A_FRAME,
-                      ell_frame::Float64=MRP_ELL_FRAME,
-                      I_frame::Float64=MRP_I_FRAME,
-                      A_floor_beam::Float64=MRP_A_FLOOR_BEAM,
-                      I_floor_beam::Float64=MRP_I_FLOOR_BEAM,
-                      E::Float64=MRP_E_2024,
-                      ν::Float64=MRP_NU_2024,
-                      ρ::Float64=MRP_RHO_2024)
-    return AppDGeometry(fuse.L, fuse.a, fuse.theta0_deg, t_skin, t_floor,
-                        A_stringer, d_stringer, I_stringer,
-                        A_frame, ell_frame, I_frame,
-                        A_floor_beam, I_floor_beam, E, ν, ρ)
+function AppDGeometry(
+    fuse::FuselageGeometry;
+    t_skin::Float64 = MRP_T_SKIN,
+    t_floor::Float64 = MRP_T_SKIN,
+    A_stringer::Float64 = MRP_A_STRINGER,
+    d_stringer::Float64 = MRP_D_STRINGER,
+    I_stringer::Float64 = MRP_I_STRINGER,
+    A_frame::Float64 = MRP_A_FRAME,
+    ell_frame::Float64 = MRP_ELL_FRAME,
+    I_frame::Float64 = MRP_I_FRAME,
+    A_floor_beam::Float64 = MRP_A_FLOOR_BEAM,
+    I_floor_beam::Float64 = MRP_I_FLOOR_BEAM,
+    E::Float64 = MRP_E_2024,
+    ν::Float64 = MRP_NU_2024,
+    ρ::Float64 = MRP_RHO_2024,
+)
+    return AppDGeometry(
+        fuse.L,
+        fuse.a,
+        fuse.theta0_deg,
+        t_skin,
+        t_floor,
+        A_stringer,
+        d_stringer,
+        I_stringer,
+        A_frame,
+        ell_frame,
+        I_frame,
+        A_floor_beam,
+        I_floor_beam,
+        E,
+        ν,
+        ρ,
+    )
 end
 
 """
@@ -139,7 +155,9 @@ struct AppDDeck <: AbstractAppDInput
 end
 
 """NASA's MRP deck for the test article (`data/cr3813/um_mrp_input_deck.csv`, User Manual pp. 42-43)."""
-function appd_nasa_deck(path::AbstractString=normpath(joinpath(@__DIR__, "..", "..", "data", "cr3813", "um_mrp_input_deck.csv")))
+function appd_nasa_deck(
+    path::AbstractString = normpath(joinpath(@__DIR__, "..", "..", "data", "cr3813", "um_mrp_input_deck.csv")),
+)
     v = Dict{Tuple{String,String},Float64}()
     for l in eachline(path)
         (isempty(l) || startswith(l, "#") || startswith(l, "part,")) && continue
@@ -154,12 +172,26 @@ function appd_nasa_deck(path::AbstractString=normpath(joinpath(@__DIR__, "..", "
     end
     v[("general", "M_first")] == 1 && v[("general", "ns_first")] == 0 && v[("general", "np_first")] == 0 ||
         error("appd_nasa_deck: series must start at M = 1, ns = 0, np = 0")
-    return AppDDeck(v[("shell", "length")], v[("shell", "radius")], v[("general", "theta0_deg")],
-        v[("shell", "Ex")], v[("shell", "nu_x")], v[("shell", "t")], v[("shell", "mass_per_area")],
-        v[("shell", "Dprime_stringers")], v[("shell", "Dprime_frames")],
-        v[("plate", "Ex")], v[("plate", "nu_x")], v[("plate", "t")], v[("plate", "mass_per_area")],
-        v[("plate", "Dprime_long_beams")], v[("plate", "Dprime_transverse_supports")],
-        Int(v[("general", "M_last")]), Int(v[("general", "ns_last")]), Int(v[("general", "np_last")]))
+    return AppDDeck(
+        v[("shell", "length")],
+        v[("shell", "radius")],
+        v[("general", "theta0_deg")],
+        v[("shell", "Ex")],
+        v[("shell", "nu_x")],
+        v[("shell", "t")],
+        v[("shell", "mass_per_area")],
+        v[("shell", "Dprime_stringers")],
+        v[("shell", "Dprime_frames")],
+        v[("plate", "Ex")],
+        v[("plate", "nu_x")],
+        v[("plate", "t")],
+        v[("plate", "mass_per_area")],
+        v[("plate", "Dprime_long_beams")],
+        v[("plate", "Dprime_transverse_supports")],
+        Int(v[("general", "M_last")]),
+        Int(v[("general", "ns_last")]),
+        Int(v[("general", "np_last")]),
+    )
 end
 
 # ---------------------------------------------------------------------------
@@ -176,8 +208,7 @@ function _appd_kD(E, ν, t)
 end
 
 function _appd_shell_props(g::AppDGeometry)
-    t_eq = g.t_skin + g.A_stringer / max(g.d_stringer, 1e-12) +
-           g.A_frame / max(g.ell_frame, 1e-12)                          # (D.26) text
+    t_eq = g.t_skin + g.A_stringer / max(g.d_stringer, 1e-12) + g.A_frame / max(g.ell_frame, 1e-12)                          # (D.26) text
     k_eq, D_eq = _appd_kD(g.E, g.ν, t_eq)
     _, D_skin = _appd_kD(g.E, g.ν, g.t_skin)
     # (D.24) bending augmentation with actual-skin D (p. D-10 third-diagonal rule)
@@ -187,7 +218,7 @@ function _appd_shell_props(g::AppDGeometry)
     Gt = G * t_eq
     Gt3 = G * t_eq^3 / 12
     ms = g.ρ * t_eq
-    return (; t_eq, k_eq, D_eq, D_xs, D_θR, Gt, Gt3, ms, ν=g.ν, a=g.a, E=g.E, ρ=g.ρ)
+    return (; t_eq, k_eq, D_eq, D_xs, D_θR, Gt, Gt3, ms, ν = g.ν, a = g.a, E = g.E, ρ = g.ρ)
 end
 
 function _appd_floor_props(g::AppDGeometry)
@@ -202,7 +233,7 @@ function _appd_floor_props(g::AppDGeometry)
     H = D_f_skin
     G = g.E / (2 * (1 + g.ν))
     mf = g.ρ * t_eq_f
-    return (; Lp, t_eq_f, k_f, Dx, Dy, H, Gt=G * t_eq_f, Gt3=G * t_eq_f^3 / 12, mf, ν=g.ν)
+    return (; Lp, t_eq_f, k_f, Dx, Dy, H, Gt = G * t_eq_f, Gt3 = G * t_eq_f^3 / 12, mf, ν = g.ν)
 end
 
 # PAIN's cards give the smeared thickness and mass directly; the sheet's own bending rigidity is computed from the card
@@ -211,8 +242,20 @@ function _appd_shell_props(d::AppDDeck)
     t = d.t_shell
     k, D = _appd_kD(d.E_shell, d.ν_shell, t)
     G = d.E_shell / (2 * (1 + d.ν_shell))
-    return (; t_eq=t, k_eq=k, D_eq=D, D_xs=D + d.Dp_stringers, D_θR=D + d.Dp_frames, Gt=G * t, Gt3=G * t^3 / 12,
-            ms=d.m_shell, ν=d.ν_shell, a=d.a, E=d.E_shell, ρ=d.m_shell / t)
+    return (;
+        t_eq = t,
+        k_eq = k,
+        D_eq = D,
+        D_xs = D + d.Dp_stringers,
+        D_θR = D + d.Dp_frames,
+        Gt = G * t,
+        Gt3 = G * t^3 / 12,
+        ms = d.m_shell,
+        ν = d.ν_shell,
+        a = d.a,
+        E = d.E_shell,
+        ρ = d.m_shell / t,
+    )
 end
 
 function _appd_floor_props(d::AppDDeck)
@@ -220,8 +263,18 @@ function _appd_floor_props(d::AppDDeck)
     t = d.t_floor
     k, D = _appd_kD(d.E_floor, d.ν_floor, t)
     G = d.E_floor / (2 * (1 + d.ν_floor))
-    return (; Lp, t_eq_f=t, k_f=k, Dx=D + d.Dp_floor_beams, Dy=D + d.Dp_floor_supports, H=D, Gt=G * t,
-            Gt3=G * t^3 / 12, mf=d.m_floor, ν=d.ν_floor)
+    return (;
+        Lp,
+        t_eq_f = t,
+        k_f = k,
+        Dx = D + d.Dp_floor_beams,
+        Dy = D + d.Dp_floor_supports,
+        H = D,
+        Gt = G * t,
+        Gt3 = G * t^3 / 12,
+        mf = d.m_floor,
+        ν = d.ν_floor,
+    )
 end
 
 # ---------------------------------------------------------------------------
@@ -259,7 +312,7 @@ Trial amplitudes (symmetric family; standard SS Donnell / Peterson φ=sin μx):
 Love/Donnell strains + (D.23)/(D.25) constitutive (p. D-10 thickness rule).
 Returns (K3, M3) with energy = ½ qᵀ K3 q.
 """
-function _appd_shell_harmonic_KM(M::Int, n::Int, L, sp; arc_frac::Float64=1.0)
+function _appd_shell_harmonic_KM(M::Int, n::Int, L, sp; arc_frac::Float64 = 1.0)
     a = sp.a
     μ = M * π / L
     ν = sp.ν
@@ -313,14 +366,14 @@ end
 """Eigenfrequency (Hz) of one (M,n) from the App. D shell 3×3 (closed cylinder)."""
 function appd_shell_harmonic_frequency_Hz(M::Int, n::Int, g::AbstractAppDInput)
     sp = _appd_shell_props(g)
-    K, Mass = _appd_shell_harmonic_KM(M, n, g.L, sp; arc_frac=1.0)
+    K, Mass = _appd_shell_harmonic_KM(M, n, g.L, sp; arc_frac = 1.0)
     if n == 0
         idx = [1, 3]
         K = K[idx, idx]
         Mass = Mass[idx, idx]
     end
     vals = eigen(Symmetric(0.5 * (K + K')), Symmetric(0.5 * (Mass + Mass'))).values
-    ω2 = minimum(v for v in vals if v > 0; init=Inf)
+    ω2 = minimum(v for v in vals if v > 0; init = Inf)
     return sqrt(ω2) / (2π)
 end
 
@@ -330,7 +383,7 @@ Donnell–Mushtari frequency from static condensation of the App. D shell 3×3
 """
 function appd_shell_condensed_frequency_Hz(M::Int, n::Int, g::AbstractAppDInput)
     sp = _appd_shell_props(g)
-    K, Mass = _appd_shell_harmonic_KM(M, n, g.L, sp; arc_frac=1.0)
+    K, Mass = _appd_shell_harmonic_KM(M, n, g.L, sp; arc_frac = 1.0)
     if n == 0
         Kii = K[[1, 3], [1, 3]]
         Kww = Kii[2, 2] - Kii[1, 2]^2 / max(Kii[1, 1], 1e-30)
@@ -392,7 +445,7 @@ end
 
 """Gauss–Legendre nodes and weights on [lo, hi] (Golub–Welsch)."""
 function _gauss_legendre(n::Int, lo::Float64, hi::Float64)
-    β = [k / sqrt(4k^2 - 1) for k in 1:n-1]
+    β = [k / sqrt(4k^2 - 1) for k = 1:(n-1)]
     F = eigen(SymTridiagonal(zeros(n), β))
     x = F.values
     w = 2 .* F.vectors[1, :] .^ 2
@@ -427,11 +480,12 @@ function _appd_floor_block_KM(b, L, fp)
     Ix = L / 2
     ys, ws = _gauss_legendre(64, -Lp / 2, Lp / 2)
     np = b.np
-    K = zeros(3np, 3np); M = zeros(3np, 3np)
+    K = zeros(3np, 3np)
+    M = zeros(3np, 3np)
     d(j, c) = 3 * (j - 1) + c
     for (y, wq) in zip(ys, ws)
         F = [_appd_floor_funcs(p, y, Lp, b.sym) for p in b.p_floor]
-        for i in 1:np, j in 1:np
+        for i = 1:np, j = 1:np
             ui, dui, vi, dvi, wi, dwi, d2wi = F[i]
             uj, duj, vj, dvj, wj, dwj, d2wj = F[j]
             c = Ix * wq
@@ -439,8 +493,11 @@ function _appd_floor_block_KM(b, L, fp)
             K[d(i, 2), d(j, 2)] += c * (kf * dvi * dvj + Gt * μ^2 * vi * vj)
             K[d(i, 1), d(j, 2)] += c * (-ν * kf * μ * ui * dvj + Gt * μ * dui * vj)
             K[d(j, 2), d(i, 1)] += c * (-ν * kf * μ * ui * dvj + Gt * μ * dui * vj)
-            K[d(i, 3), d(j, 3)] += c * (fp.Dx * μ^4 * wi * wj + fp.Dy * d2wi * d2wj -
-                                        D1 * μ^2 * (wi * d2wj + d2wi * wj) + 4D66 * μ^2 * dwi * dwj)
+            K[d(i, 3), d(j, 3)] +=
+                c * (
+                    fp.Dx * μ^4 * wi * wj + fp.Dy * d2wi * d2wj - D1 * μ^2 * (wi * d2wj + d2wi * wj) +
+                    4D66 * μ^2 * dwi * dwj
+                )
             M[d(i, 1), d(j, 1)] += c * fp.mf * ui * uj
             M[d(i, 2), d(j, 2)] += c * fp.mf * vi * vj
             M[d(i, 3), d(j, 3)] += c * fp.mf * wi * wj
@@ -465,10 +522,11 @@ struct _AppDBasis
     ndof::Int
 end
 
-function _appd_basis(M::Int, sym::Bool; n_circ::Int=8, n_floor_max::Int=5)
+function _appd_basis(M::Int, sym::Bool; n_circ::Int = 8, n_floor_max::Int = 5)
     # PAIN's own limit (User Manual card 8: final np ≤ 8). Beyond it cos(pπy/Lp) of both parities on the half period
     # are numerically dependent: the floor mass matrix reaches cond 1e13 at np = 9 and is singular at 11 (Phase 80b).
-    0 ≤ n_floor_max ≤ 8 || error("n_floor_max = $n_floor_max outside 0–8 (PAIN's limit; the floor series is singular beyond)")
+    0 ≤ n_floor_max ≤ 8 ||
+        error("n_floor_max = $n_floor_max outside 0–8 (PAIN's limit; the floor series is singular beyond)")
     ns_list = collect(0:n_circ)
     ps = collect(0:n_floor_max)          # antisymmetric p = 0: uniform floor sway (Phase 78d-4 J5)
     ns = length(ns_list)
@@ -482,8 +540,14 @@ _floor_dof(b::_AppDBasis, i_p::Int, comp::Int) = 3 * b.ns + 3 * (i_p - 1) + comp
 # `floor_cross_terms`: see `appd_modes`. `floor_block`: a precomputed `_appd_floor_block_KM` result. `shell_kscale` multiplies the shell stiffness only, `floor_mscale` the floor
 # mass only (test-only limiting cases of Phase 80a: a near-rigid shell; a floor whose own modes lie far above the
 # range); production always uses 1.
-function _appd_assemble_KM(b::_AppDBasis, g::AbstractAppDInput; floor_cross_terms::Bool=false,
-                           shell_kscale::Float64=1.0, floor_mscale::Float64=1.0, floor_block=nothing)
+function _appd_assemble_KM(
+    b::_AppDBasis,
+    g::AbstractAppDInput;
+    floor_cross_terms::Bool = false,
+    shell_kscale::Float64 = 1.0,
+    floor_mscale::Float64 = 1.0,
+    floor_block = nothing,
+)
     sp = _appd_shell_props(g)
     fp = _appd_floor_props(g)
     N = b.ndof
@@ -493,9 +557,9 @@ function _appd_assemble_KM(b::_AppDBasis, g::AbstractAppDInput; floor_cross_term
     # partition and (D.14) integrates over the whole shell, so the harmonics are orthogonal (diagonal per n).
     # Until 2026-10-28 the shell energy and mass were scaled by the cabin arc fraction (246.8°/360°).
     for (i, n) in enumerate(b.n_shell)
-        K3, M3 = _appd_shell_harmonic_KM(b.M, n, g.L, sp; arc_frac=1.0)
+        K3, M3 = _appd_shell_harmonic_KM(b.M, n, g.L, sp; arc_frac = 1.0)
         K3 = shell_kscale * K3
-        for c1 in 1:3, c2 in 1:3
+        for c1 = 1:3, c2 = 1:3
             K[_shell_dof(b, i, c1), _shell_dof(b, i, c2)] += K3[c1, c2]
             M[_shell_dof(b, i, c1), _shell_dof(b, i, c2)] += M3[c1, c2]
         end
@@ -507,16 +571,17 @@ function _appd_assemble_KM(b::_AppDBasis, g::AbstractAppDInput; floor_cross_term
     # form puts the second and third clamped-plate floor modes of the near-rigid-shell limit 50–78 % low (80a).
     Kf, Mf = floor_block === nothing ? _appd_floor_block_KM(b, g.L, fp) : floor_block
     if !floor_cross_terms
-        mask = [div(i - 1, 3) == div(j - 1, 3) for i in 1:3b.np, j in 1:3b.np]
-        Kf = Kf .* mask; Mf = Mf .* mask
+        mask = [div(i - 1, 3) == div(j - 1, 3) for i = 1:3b.np, j = 1:3b.np]
+        Kf = Kf .* mask
+        Mf = Mf .* mask
     end
-    fd = [_floor_dof(b, j, c) for j in 1:b.np for c in 1:3]
+    fd = [_floor_dof(b, j, c) for j = 1:b.np for c = 1:3]
     K[fd, fd] .+= Kf
     M[fd, fd] .+= floor_mscale .* Mf
     # Symmetrize / floor tiny masses
     K = 0.5 * (K + K')
     M = 0.5 * (M + M')
-    for i in 1:N
+    for i = 1:N
         M[i, i] = max(M[i, i], 1e-18)
     end
     return K, M, sp, fp
@@ -534,7 +599,7 @@ Constraint matrix [C] for (D.17): C q = 0, from (D.4) at the +θ0 junction
 
 Axial φ factors cancel for a single M. Evaluated on the cos/sin amplitudes.
 """
-function _appd_constraint_matrix(b::_AppDBasis, g::AbstractAppDInput; rigid::Bool=true)
+function _appd_constraint_matrix(b::_AppDBasis, g::AbstractAppDInput; rigid::Bool = true)
     θ0 = deg2rad(g.theta0_deg)
     a = g.a
     Lp = 2 * a * sin(θ0)
@@ -602,30 +667,32 @@ function _appd_null_rows(b::_AppDBasis)
         i0 = findfirst(==(0), list)
         i0 === nothing && continue
         for c in comps
-            r = zeros(b.ndof); r[dof(b, i0, c)] = 1.0; push!(rows, r)
+            r = zeros(b.ndof)
+            r[dof(b, i0, c)] = 1.0
+            push!(rows, r)
         end
     end
     return isempty(rows) ? zeros(0, b.ndof) : permutedims(reduce(hcat, rows))
 end
 
 """(D.4) junction rows plus the n = 0 null-function rows: the constraint set the eigenproblem is reduced with."""
-_appd_all_constraints(b::_AppDBasis, g::AbstractAppDInput; rigid::Bool=true) =
-    vcat(_appd_constraint_matrix(b, g; rigid=rigid), _appd_null_rows(b))
+_appd_all_constraints(b::_AppDBasis, g::AbstractAppDInput; rigid::Bool = true) =
+    vcat(_appd_constraint_matrix(b, g; rigid = rigid), _appd_null_rows(b))
 
 """Reduced eigenproblem via nullspace of C (≡ Eqs. D.18–D.21)."""
-function _appd_reduce(K, M, C; rtol=1e-10)
+function _appd_reduce(K, M, C; rtol = 1e-10)
     # SVD nullspace
-    F = svd(C; full=true)
+    F = svd(C; full = true)
     tol = rtol * maximum(F.S)
     r = count(>(tol), F.S)
     V = F.Vt'
-    E = V[:, r+1:end]                          # (D.20) columns spanning null(C)
+    E = V[:, (r+1):end]                          # (D.20) columns spanning null(C)
     size(E, 2) == 0 && return nothing
     Kr = E' * K * E
     Mr = E' * M * E
     Kr = 0.5 * (Kr + Kr')
     Mr = 0.5 * (Mr + Mr')
-    for i in 1:size(Mr, 1)
+    for i = 1:size(Mr, 1)
         Mr[i, i] = max(Mr[i, i], 1e-18)
     end
     return Kr, Mr, E
@@ -635,8 +702,8 @@ end
 Evaluate (D.4) residuals at +θ0 for a full DOF vector (per-M amplitudes).
 Returns the 4 residuals (or 3 if hinged).
 """
-function appd_constraint_residuals(q::AbstractVector, b::_AppDBasis, g::AbstractAppDInput; rigid::Bool=true)
-    C = _appd_constraint_matrix(b, g; rigid=rigid)
+function appd_constraint_residuals(q::AbstractVector, b::_AppDBasis, g::AbstractAppDInput; rigid::Bool = true)
+    C = _appd_constraint_matrix(b, g; rigid = rigid)
     return C * q
 end
 
@@ -649,20 +716,24 @@ circumference and the floor over its width. Coarse grid, then golden-section ref
 the result is the continuous maximum to ~1e-12 (Phase 80d).
 """
 function _appd_shape_peak(C_shell, n_shell, C_floor, n_floor, sym::Bool, θ0::Float64, Lp::Float64)
-    ws(θ) = abs(sum((sym ? C * (-1)^n * cos(n * θ) : -C * (-1)^n * sin(n * θ) for (C, n) in zip(C_shell, n_shell)); init=0.0))
-    wf(x) = abs(sum((sym ? C * cos(n * π * x / Lp) : C * sin(n * π * x / Lp) for (C, n) in zip(C_floor, n_floor)); init=0.0))
+    ws(θ) = abs(
+        sum((sym ? C * (-1)^n * cos(n * θ) : -C * (-1)^n * sin(n * θ) for (C, n) in zip(C_shell, n_shell)); init = 0.0),
+    )
+    wf(x) = abs(
+        sum((sym ? C * cos(n * π * x / Lp) : C * sin(n * π * x / Lp) for (C, n) in zip(C_floor, n_floor)); init = 0.0),
+    )
     function refine(f, lo, hi)
         φ = (sqrt(5) - 1) / 2
         a, b = lo, hi
         c, d = b - φ * (b - a), a + φ * (b - a)
-        for _ in 1:80
+        for _ = 1:80
             f(c) > f(d) ? (b = d) : (a = c)
             c, d = b - φ * (b - a), a + φ * (b - a)
         end
         return max(f((a + b) / 2), f(lo), f(hi))
     end
     function gridmax(f, lo, hi, n)
-        xs = range(lo, hi; length=n)
+        xs = range(lo, hi; length = n)
         vals = f.(xs)
         k = argmax(vals)
         h = step(xs)
@@ -672,8 +743,14 @@ function _appd_shape_peak(C_shell, n_shell, C_floor, n_floor, sym::Bool, θ0::Fl
     return isempty(C_floor) ? p : max(p, gridmax(wf, -Lp / 2, Lp / 2, 201))
 end
 
-function _appd_extract_shapes(q::AbstractVector, b::_AppDBasis, g::AbstractAppDInput, Mr::Float64;
-                              n_keep_shell::Int=5, n_keep_floor::Int=3)
+function _appd_extract_shapes(
+    q::AbstractVector,
+    b::_AppDBasis,
+    g::AbstractAppDInput,
+    Mr::Float64;
+    n_keep_shell::Int = 5,
+    n_keep_floor::Int = 3,
+)
     # Phase 78d-4 J1: the solver applies (D.4) at θ0 with the cos nθ / sin nθ basis, i.e. App. D's equations on the
     # structure mirrored top to bottom; its amplitudes c_n are in θ from the bottom with the floor w positive
     # downward. App. D (Fig. D-1, (D.3)) and Table D-1 measure θ from the top (`shell_circumferential` applies
@@ -700,7 +777,15 @@ function _appd_extract_shapes(q::AbstractVector, b::_AppDBasis, g::AbstractAppDI
     # search covered the cabin arc only; Table D-1 mode 14 peaks below the floor and was then scaled 1.26× too large
     # (Phase 80, NASA's deck). The maximum is continuous (`_appd_shape_peak`); NASA's printed coefficients are up to
     # 2.3 % larger, consistent with a peak taken on its 36-point output grid (deck card MODE SHAPES), not reproduced here.
-    peak = _appd_shape_peak(C_shell, n_shell, C_floor, n_floor, b.sym, deg2rad(g.theta0_deg), 2 * g.a * sin(deg2rad(g.theta0_deg)))
+    peak = _appd_shape_peak(
+        C_shell,
+        n_shell,
+        C_floor,
+        n_floor,
+        b.sym,
+        deg2rad(g.theta0_deg),
+        2 * g.a * sin(deg2rad(g.theta0_deg)),
+    )
     if peak > 0
         C_shell ./= peak
         C_floor ./= peak
@@ -710,7 +795,7 @@ function _appd_extract_shapes(q::AbstractVector, b::_AppDBasis, g::AbstractAppDI
     # has exactly 5 and 3). Phase 107 (2026-10-30), was 8 and 5. M_r and the peak normalization stay those of the full shape.
     function topk(C, n, k)
         isempty(C) && return C, n
-        ord = sortperm(abs.(C); rev=true)
+        ord = sortperm(abs.(C); rev = true)
         kk = min(k, length(C))
         return C[ord[1:kk]], n[ord[1:kk]]
     end
@@ -725,15 +810,24 @@ the assembled `K`, `Mass` (the matrices solved) and `Mass_exact` (with the floor
 and the basis `b`; `nothing` when the constraints leave no freedom or the solve fails. `shell_kscale` and
 `floor_mscale` are the test-only factors of `_appd_assemble_KM` (Phase 80a).
 """
-function _appd_family(g::AbstractAppDInput, M::Int, sym::Bool; n_circ::Int=8, n_floor_max::Int=5,
-                      rigid::Bool=true, floor_cross_terms::Bool=false, shell_kscale::Float64=1.0,
-                      floor_mscale::Float64=1.0)
-    b = _appd_basis(M, sym; n_circ=n_circ, n_floor_max=n_floor_max)
+function _appd_family(
+    g::AbstractAppDInput,
+    M::Int,
+    sym::Bool;
+    n_circ::Int = 8,
+    n_floor_max::Int = 5,
+    rigid::Bool = true,
+    floor_cross_terms::Bool = false,
+    shell_kscale::Float64 = 1.0,
+    floor_mscale::Float64 = 1.0,
+)
+    b = _appd_basis(M, sym; n_circ = n_circ, n_floor_max = n_floor_max)
     fb = _appd_floor_block_KM(b, g.L, _appd_floor_props(g))     # the floor quadrature, once per family
-    K, Mass, _, _ = _appd_assemble_KM(b, g; floor_cross_terms, shell_kscale, floor_mscale, floor_block=fb)
-    Mass_exact = floor_cross_terms ? Mass :
-        _appd_assemble_KM(b, g; floor_cross_terms=true, shell_kscale, floor_mscale, floor_block=fb)[2]
-    red = _appd_reduce(K, Mass, _appd_all_constraints(b, g; rigid=rigid))
+    K, Mass, _, _ = _appd_assemble_KM(b, g; floor_cross_terms, shell_kscale, floor_mscale, floor_block = fb)
+    Mass_exact =
+        floor_cross_terms ? Mass :
+        _appd_assemble_KM(b, g; floor_cross_terms = true, shell_kscale, floor_mscale, floor_block = fb)[2]
+    red = _appd_reduce(K, Mass, _appd_all_constraints(b, g; rigid = rigid))
     red === nothing && return nothing
     Kr, Mr, E = red
     F = try
@@ -742,7 +836,15 @@ function _appd_family(g::AbstractAppDInput, M::Int, sym::Bool; n_circ::Int=8, n_
         return nothing
     end
     keep = findall(≥(1.0), F.values)
-    return (; b, K, Mass, Mass_exact, ω2=F.values[keep], f_Hz=sqrt.(F.values[keep]) ./ 2π, Q=E * F.vectors[:, keep])
+    return (;
+        b,
+        K,
+        Mass,
+        Mass_exact,
+        ω2 = F.values[keep],
+        f_Hz = sqrt.(F.values[keep]) ./ 2π,
+        Q = E * F.vectors[:, keep],
+    )
 end
 
 """Shell share of a mode's kinetic (`Mass`) or strain (`K`) energy: shell DOFs over the total (Phase 80)."""
@@ -766,21 +868,24 @@ spanwise term; on NASA's deck (`appd_nasa_deck()`) this reproduces Table D-1. `t
 terms of different parity (the exact Ritz energy of the same basis). Either way M_r is the generalized mass of the
 returned shape with the exact floor integral, as Table D-1's TOTAL MASS is (Phase 80, 2026-10-29).
 """
-function appd_modes(geometry::AbstractAppDInput;
-                    n_modes::Int=32,
-                    # series limits NASA ran the test article with (User Manual card 8, pp. 42-43): M 1-10, ns 0-12,
-                    # np 0-5 (Phase 80, 2026-10-29; was 6, 8, 5); Phase 127: defaults from `pain_settings()`
-                    n_axial::Int=pain_settings().appd_n_axial,
-                    n_circ::Int=pain_settings().appd_n_circ,
-                    n_floor_max::Int=pain_settings().appd_n_floor_max,
-                    include_antisym::Bool=true,
-                    rigid::Bool=true,
-                    floor_cross_terms::Bool=pain_settings().appd_floor_cross_terms,
-                    f_max_Hz::Float64=5000.0,
-                    # MRPMOD's term budget (Phase 107: 5 and 3)
-                    n_keep_shell::Int=pain_settings().appd_n_keep_shell, n_keep_floor::Int=pain_settings().appd_n_keep_floor)
+function appd_modes(
+    geometry::AbstractAppDInput;
+    n_modes::Int = 32,
+    # series limits NASA ran the test article with (User Manual card 8, pp. 42-43): M 1-10, ns 0-12,
+    # np 0-5 (Phase 80, 2026-10-29; was 6, 8, 5); Phase 127: defaults from `pain_settings()`
+    n_axial::Int = pain_settings().appd_n_axial,
+    n_circ::Int = pain_settings().appd_n_circ,
+    n_floor_max::Int = pain_settings().appd_n_floor_max,
+    include_antisym::Bool = true,
+    rigid::Bool = true,
+    floor_cross_terms::Bool = pain_settings().appd_floor_cross_terms,
+    f_max_Hz::Float64 = 5000.0,
+    # MRPMOD's term budget (Phase 107: 5 and 3)
+    n_keep_shell::Int = pain_settings().appd_n_keep_shell,
+    n_keep_floor::Int = pain_settings().appd_n_keep_floor,
+)
     cands = NamedTuple[]
-    for M in 1:n_axial
+    for M = 1:n_axial
         for sym in (true, false)
             sym || include_antisym || continue
             fam = _appd_family(geometry, M, sym; n_circ, n_floor_max, rigid, floor_cross_terms)
@@ -793,29 +898,53 @@ function appd_modes(geometry::AbstractAppDInput;
                 Mr_raw = abs(dot(q, Mass * q))
                 Cs, ns, Cf, nf, Mr_n = _appd_extract_shapes(q, b, geometry, Mr_raw; n_keep_shell, n_keep_floor)
                 (isempty(Cs) && isempty(Cf)) && continue
-                push!(cands, (; f, sym, Mr=Mr_n, m=M, C_shell=Cs, n_shell=ns,
-                               C_floor=Cf, n_floor=nf, q=q, key=(M, sym)))
+                push!(
+                    cands,
+                    (;
+                        f,
+                        sym,
+                        Mr = Mr_n,
+                        m = M,
+                        C_shell = Cs,
+                        n_shell = ns,
+                        C_floor = Cf,
+                        n_floor = nf,
+                        q = q,
+                        key = (M, sym),
+                    ),
+                )
             end
         end
     end
-    sort!(cands; by=c -> c.f)
+    sort!(cands; by = c -> c.f)
     # No frequency dedup (Phase 78d-4 J4): the (M, parity) families are disjoint, so close frequencies are distinct
     # modes (near-degenerate symmetric/antisymmetric pairs). Until 2026-10-28 a 0.5 % dedup dropped one of them.
     uniq = cands
     nkeep = min(n_modes, length(uniq))
     modes = StructuralMode[]
     for (i, c) in enumerate(uniq[1:nkeep])
-        push!(modes, StructuralMode(i, c.f, c.sym, max(c.Mr, 1e-9), c.m,
-            collect(c.C_shell), collect(c.n_shell),
-            collect(c.C_floor), collect(c.n_floor)))
+        push!(
+            modes,
+            StructuralMode(
+                i,
+                c.f,
+                c.sym,
+                max(c.Mr, 1e-9),
+                c.m,
+                collect(c.C_shell),
+                collect(c.n_shell),
+                collect(c.C_floor),
+                collect(c.n_floor),
+            ),
+        )
     end
-    notes = "App. D Eqs. (D.17)–(D.26) Ritz; rigid=$(rigid); no fitted scale; " *
-            "L=$(geometry.L) (text App. E); readings=$(APPD_READINGS.d25_thickness_rule)"
+    notes =
+        "App. D Eqs. (D.17)–(D.26) Ritz; rigid=$(rigid); no fitted scale; " *
+        "L=$(geometry.L) (text App. E); readings=$(APPD_READINGS.d25_thickness_rule)"
     return StructuralModes(modes, geometry.L, geometry.a, geometry.theta0_deg, notes)
 end
 
-appd_modes(fuse::FuselageGeometry; kwargs...) =
-    appd_modes(AppDGeometry(fuse); kwargs...)
+appd_modes(fuse::FuselageGeometry; kwargs...) = appd_modes(AppDGeometry(fuse); kwargs...)
 
 """
     appd_cut_frequency(n_harmonics, bpf_Hz; settings=pain_settings()) -> Float64
@@ -823,7 +952,7 @@ appd_modes(fuse::FuselageGeometry; kwargs...) =
 The frequency up to which computed App. D modes are kept (Phase 123 rule: `appd_cut_factor` × the highest tone, rounded
 up to the next `appd_cut_round_Hz`). One function for the pipeline and the uncertainty cache (ISSUE-038, 2026-11-12).
 """
-appd_cut_frequency(n_harmonics::Integer, bpf_Hz::Real; settings=pain_settings()) =
+appd_cut_frequency(n_harmonics::Integer, bpf_Hz::Real; settings = pain_settings()) =
     settings.appd_cut_round_Hz * ceil(settings.appd_cut_factor * n_harmonics * bpf_Hz / settings.appd_cut_round_Hz)
 
 """
@@ -837,21 +966,43 @@ so a few modes keep crossing the cutoff; a limit past `max_terms` errors); every
 and at least `n_min` (the lowest). A fixed count of 32 covers the test article's tones but not a long cabin's: on
 the Commander 695A (L = 5.33 m) the 32 lowest modes end at 105 Hz. Results are cached per (geometry, cutoff).
 """
-function appd_modes_to_cutoff(geometry::AbstractAppDInput, f_cut_Hz::Real;
-                              n_min::Int=32, n_axial::Int=pain_settings().appd_n_axial,
-                              n_circ::Int=pain_settings().appd_n_circ, max_terms::Int=pain_settings().appd_max_terms)
+function appd_modes_to_cutoff(
+    geometry::AbstractAppDInput,
+    f_cut_Hz::Real;
+    n_min::Int = 32,
+    n_axial::Int = pain_settings().appd_n_axial,
+    n_circ::Int = pain_settings().appd_n_circ,
+    max_terms::Int = pain_settings().appd_max_terms,
+)
     s = pain_settings()   # the settings appd_modes and the convergence test read go in the cache key (Phase 127)
-    key = (geometry, Float64(f_cut_Hz), n_min, n_axial, n_circ, max_terms, s.appd_n_floor_max, s.appd_n_keep_shell,
-           s.appd_n_keep_floor, s.appd_floor_cross_terms, s.appd_conv_frac, s.appd_conv_min)
-    return get!(() -> _appd_modes_to_cutoff(geometry, Float64(f_cut_Hz), n_min, n_axial, n_circ, max_terms),
-                _APPD_CUTOFF_CACHE, key)
+    key = (
+        geometry,
+        Float64(f_cut_Hz),
+        n_min,
+        n_axial,
+        n_circ,
+        max_terms,
+        s.appd_n_floor_max,
+        s.appd_n_keep_shell,
+        s.appd_n_keep_floor,
+        s.appd_floor_cross_terms,
+        s.appd_conv_frac,
+        s.appd_conv_min,
+    )
+    return get!(
+        () -> _appd_modes_to_cutoff(geometry, Float64(f_cut_Hz), n_min, n_axial, n_circ, max_terms),
+        _APPD_CUTOFF_CACHE,
+        key,
+    )
 end
 
 const _APPD_CUTOFF_CACHE = Dict{Any,Any}()
 
 function _appd_modes_to_cutoff(geometry, f_cut_Hz, n_min, n_axial, n_circ, max_terms)
-    below(na, nc) = count(m -> m.f_Hz ≤ f_cut_Hz,
-                          appd_modes(geometry; n_modes=typemax(Int), n_axial=na, n_circ=nc, f_max_Hz=f_cut_Hz).modes)
+    below(na, nc) = count(
+        m -> m.f_Hz ≤ f_cut_Hz,
+        appd_modes(geometry; n_modes = typemax(Int), n_axial = na, n_circ = nc, f_max_Hz = f_cut_Hz).modes,
+    )
     na, nc = n_axial, n_circ
     nb = below(na, nc)
     while true
@@ -866,8 +1017,8 @@ function _appd_modes_to_cutoff(geometry, f_cut_Hz, n_min, n_axial, n_circ, max_t
             error("appd_modes_to_cutoff: mode count below $(f_cut_Hz) Hz not converged by $max_terms series terms")
         nb = grow_a && grow_c ? below(na, nc) : grow_a ? nb_a : nb_c   # one limit doubled: that count is already known
     end
-    sm = appd_modes(geometry; n_modes=max(n_min, nb), n_axial=na, n_circ=nc)
-    return (; modes=sm, n_axial=na, n_circ=nc, n_below=nb)
+    sm = appd_modes(geometry; n_modes = max(n_min, nb), n_axial = na, n_circ = nc)
+    return (; modes = sm, n_axial = na, n_circ = nc, n_below = nb)
 end
 
 """
@@ -878,21 +1029,23 @@ For `:appd`, pass `appd_geometry` (phase 30c) built from the aircraft JSON / fus
 when omitted, `AppDGeometry(fuse)` uses MRP_* defaults (no hard-coded 0.508/1.83 —
 L, a, θ0 come from `fuse`).
 """
-function build_structural_modes(fuse::FuselageGeometry;
-                                structural_solver::Symbol=:table_d1,
-                                n_keep::Int=32,
-                                appd_geometry::Union{Nothing,AbstractAppDInput}=nothing,
-                                f_cut_Hz::Union{Nothing,Real}=nothing)
+function build_structural_modes(
+    fuse::FuselageGeometry;
+    structural_solver::Symbol = :table_d1,
+    n_keep::Int = 32,
+    appd_geometry::Union{Nothing,AbstractAppDInput} = nothing,
+    f_cut_Hz::Union{Nothing,Real} = nothing,
+)
     if structural_solver === :table_d1 || structural_solver === :d1
-        return structural_modes_from_table_d1(; L=fuse.L, a=fuse.a,
-                                              theta0_deg=fuse.theta0_deg, n_keep=n_keep)
+        return structural_modes_from_table_d1(; L = fuse.L, a = fuse.a, theta0_deg = fuse.theta0_deg, n_keep = n_keep)
     elseif structural_solver === :ritz || structural_solver === :surrogate
-        return structural_modes(fuse; n_keep=n_keep)
+        return structural_modes(fuse; n_keep = n_keep)
     elseif structural_solver === :appd
         g = appd_geometry === nothing ? AppDGeometry(fuse) : appd_geometry
         # Phase 123: with a cutoff, the modes converged up to it (at least n_keep); without, the n_keep lowest
-        sm = f_cut_Hz === nothing ? appd_modes(g; n_modes=n_keep) :
-             appd_modes_to_cutoff(g, f_cut_Hz; n_min=n_keep).modes
+        sm =
+            f_cut_Hz === nothing ? appd_modes(g; n_modes = n_keep) :
+            appd_modes_to_cutoff(g, f_cut_Hz; n_min = n_keep).modes
         w = appd_input_warnings(g, sm)
         isempty(w) || @warn join(w, "\n")     # one message: a per-line maxlog would drop all but the first
         return sm
@@ -907,17 +1060,28 @@ shell), θ0 outside 0°–90° (floor and junction defined for a floor below the
 (`AppDGeometry`) the smearing assumption: frame spacing above a quarter of a mode's axial wavelength 2L/M, or stringer
 spacing above a quarter of its circumferential wavelength 2πa/n (n the mode's largest shell term), counted over `sm`.
 """
-function appd_input_warnings(g::AbstractAppDInput, sm::Union{Nothing,StructuralModes}=nothing)
+function appd_input_warnings(g::AbstractAppDInput, sm::Union{Nothing,StructuralModes} = nothing)
     w = String[]
     t = g isa AppDDeck ? g.t_shell : g.t_skin
     g.a / t < 20 && push!(w, "App. D: a / t = $(round(g.a / t; digits=1)) < 20, outside thin-shell theory")
     0 < g.theta0_deg < 90 || push!(w, "App. D: floor angle θ0 = $(g.theta0_deg)° outside 0°–90°")
     if g isa AppDGeometry && sm !== nothing && !isempty(sm.modes)
         nf = count(m -> g.ell_frame > (2g.L / m.M_axial) / 4, sm.modes)
-        ns = count(m -> !isempty(m.n_shell) && (n = m.n_shell[argmax(abs.(m.C_shell))]) > 0 &&
-                        g.d_stringer > (2π * g.a / n) / 4, sm.modes)
-        nf > 0 && push!(w, "App. D smearing: frame spacing $(g.ell_frame) m exceeds a quarter of the axial wavelength in $nf of $(length(sm.modes)) modes")
-        ns > 0 && push!(w, "App. D smearing: stringer spacing $(round(g.d_stringer; digits=4)) m exceeds a quarter of the circumferential wavelength in $ns of $(length(sm.modes)) modes")
+        ns = count(
+            m ->
+                !isempty(m.n_shell) &&
+                (n = m.n_shell[argmax(abs.(m.C_shell))]) > 0 &&
+                g.d_stringer > (2π * g.a / n) / 4,
+            sm.modes,
+        )
+        nf > 0 && push!(
+            w,
+            "App. D smearing: frame spacing $(g.ell_frame) m exceeds a quarter of the axial wavelength in $nf of $(length(sm.modes)) modes",
+        )
+        ns > 0 && push!(
+            w,
+            "App. D smearing: stringer spacing $(round(g.d_stringer; digits=4)) m exceeds a quarter of the circumferential wavelength in $ns of $(length(sm.modes)) modes",
+        )
     end
     return w
 end
@@ -942,14 +1106,14 @@ function appd_generalized_mass_from_shape(mode::StructuralMode, g::AbstractAppDI
     # Shell: ψ = axial * circ; ∫ ρ w² a dθ dz over arc
     nθ = 360
     dθ = (2π - 2θ0) / nθ
-    for k in 0:nθ-1
+    for k = 0:(nθ-1)
         θ = θ0 + (k + 0.5) * dθ
         w = shell_circumferential(mode, θ)
         Mr += sp.ms * w^2 * a * dθ * Iz
     end
     nx = 80
     dx = Lp / nx
-    for i in 0:nx-1
+    for i = 0:(nx-1)
         x = -Lp / 2 + (i + 0.5) * dx
         s = 0.0
         for (C, n) in zip(mode.C_floor, mode.n_floor)
@@ -979,14 +1143,19 @@ end
 Max |C q| over the lowest `n_check` modes of each (M, parity) family (Eq. D.17).
 Used by V-UNIT; the reduction forces these to numerical nullspace tolerance.
 """
-function appd_max_constraint_residual(g::AbstractAppDInput;
-                                      n_axial::Int=4, n_circ::Int=8, n_floor_max::Int=5,
-                                      n_check::Int=5, rigid::Bool=true)
+function appd_max_constraint_residual(
+    g::AbstractAppDInput;
+    n_axial::Int = 4,
+    n_circ::Int = 8,
+    n_floor_max::Int = 5,
+    n_check::Int = 5,
+    rigid::Bool = true,
+)
     worst = 0.0
-    for M in 1:n_axial, sym in (true, false)
-        b = _appd_basis(M, sym; n_circ=n_circ, n_floor_max=n_floor_max)
+    for M = 1:n_axial, sym in (true, false)
+        b = _appd_basis(M, sym; n_circ = n_circ, n_floor_max = n_floor_max)
         K, Mass, _, _ = _appd_assemble_KM(b, g)
-        C = _appd_all_constraints(b, g; rigid=rigid)
+        C = _appd_all_constraints(b, g; rigid = rigid)
         red = _appd_reduce(K, Mass, C)
         red === nothing && continue
         Kr, Mr, E = red
@@ -1004,12 +1173,18 @@ function appd_max_constraint_residual(g::AbstractAppDInput;
 end
 
 """Mass-matrix orthogonality max |q_iᵀ M q_j| / √(Mii Mjj) for i≠j in one family."""
-function appd_mode_orthogonality(g::AbstractAppDInput; M::Int=1, sym::Bool=true,
-                                 n_circ::Int=8, n_floor_max::Int=5, n_modes::Int=6,
-                                 rigid::Bool=true)
-    b = _appd_basis(M, sym; n_circ=n_circ, n_floor_max=n_floor_max)
+function appd_mode_orthogonality(
+    g::AbstractAppDInput;
+    M::Int = 1,
+    sym::Bool = true,
+    n_circ::Int = 8,
+    n_floor_max::Int = 5,
+    n_modes::Int = 6,
+    rigid::Bool = true,
+)
+    b = _appd_basis(M, sym; n_circ = n_circ, n_floor_max = n_floor_max)
     K, Mass, _, _ = _appd_assemble_KM(b, g)
-    C = _appd_all_constraints(b, g; rigid=rigid)
+    C = _appd_all_constraints(b, g; rigid = rigid)
     Kr, Mr, E = _appd_reduce(K, Mass, C)
     F = eigen(Symmetric(Kr), Symmetric(Mr))
     qs = Vector{Float64}[]
@@ -1019,7 +1194,7 @@ function appd_mode_orthogonality(g::AbstractAppDInput; M::Int=1, sym::Bool=true,
         length(qs) ≥ n_modes && break
     end
     worst = 0.0
-    for i in 1:length(qs), j in i+1:length(qs)
+    for i = 1:length(qs), j = (i+1):length(qs)
         mi = abs(dot(qs[i], Mass * qs[i]))
         mj = abs(dot(qs[j], Mass * qs[j]))
         cross = abs(dot(qs[i], Mass * qs[j]))
@@ -1038,4 +1213,4 @@ NASA's structural mode set for the 1.016 m test article: the App. D solver on NA
 which reproduces Table D-1 32/32 (Phase 80). The count is NASA's, 300 structural modes (CR-172428 Table 6), not chosen
 from a result (Phase 83, criteria dated 2026-10-29); Table D-1 prints only the first 32 (to 811 Hz).
 """
-nasa_deck_modes(; n_modes::Int=NASA_MRP_N_MODES) = appd_modes(appd_nasa_deck(); n_modes)
+nasa_deck_modes(; n_modes::Int = NASA_MRP_N_MODES) = appd_modes(appd_nasa_deck(); n_modes)

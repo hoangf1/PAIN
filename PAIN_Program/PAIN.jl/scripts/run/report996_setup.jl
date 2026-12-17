@@ -10,13 +10,13 @@ const POLAR = joinpath(DATA, "polars_phase69_ncrit8.json")  # Phase 69: free tra
 const OUT = joinpath(ROOT, "docs", "history", "reports", "report996_setup.md")
 const PROBE = joinpath(ROOT, "docs", "history", "reports", "report996_setup_probe.md")
 
-function rpm_from_Mt(Mt; D=1.2192, a=340.3)
+function rpm_from_Mt(Mt; D = 1.2192, a = 340.3)
     return Mt * a * 60 / (π * D)
 end
 
 function main()
-    af, st = load_polar_set(POLAR; set=:primary, cr75=0.1251)
-    g = blade_form_geometry(BF; D=1.2192, beta75_target_deg=15.0)
+    af, st = load_polar_set(POLAR; set = :primary, cr75 = 0.1251)
+    g = blade_form_geometry(BF; D = 1.2192, beta75_target_deg = 15.0)
     Mt = 0.75
     cfg = (
         propeller = (
@@ -37,9 +37,8 @@ function main()
     R = cfg.propeller.tip_radius_m
     D = 2R
     # Fig. 13(a) asymmetry: behind vs ahead at |x/D|=0.125
-    obs = hub_observers(R, D; x_over_D=[-0.125, 0.125], d_over_D=0.083, x_sign=R996_X_SIGN)
-    src = evaluate_propeller_source(cfg, obs; n_harmonics=12, num_src_times=64,
-                                    af=af, allow_static=true)
+    obs = hub_observers(R, D; x_over_D = [-0.125, 0.125], d_over_D = 0.083, x_sign = R996_X_SIGN)
+    src = evaluate_propeller_source(cfg, obs; n_harmonics = 12, num_src_times = 64, af = af, allow_static = true)
     A_behind = src.amplitude[1, 1]
     A_ahead = src.amplitude[2, 1]
     asym_ok = A_behind > A_ahead
@@ -47,8 +46,8 @@ function main()
     # RMS convergence at behind point: how many harmonics until Δ < 0.1 dB
     As = src.amplitude[1, :]
     n_conv = length(As)
-    for n in 2:length(As)
-        r0 = total_rms(As[1:n-1])
+    for n = 2:length(As)
+        r0 = total_rms(As[1:(n-1)])
         r1 = total_rms(As[1:n])
         dB0 = 20 * log10(r0 / 20e-6 + 1e-30)
         dB1 = 20 * log10(r1 / 20e-6 + 1e-30)
@@ -68,11 +67,17 @@ function main()
         println(io)
         println(io, "## 25a static probe")
         println(io)
-        println(io, "See prior `report996_setup.md` / the Phase 25a static probe's results (finite at V=0 with `allow_static=true`; continuity |A(0)−A(1)|/A(1)≈0.23).")
+        println(
+            io,
+            "See prior `report996_setup.md` / the Phase 25a static probe's results (finite at V=0 with `allow_static=true`; continuity |A(0)−A(1)|/A(1)≈0.23).",
+        )
         println(io)
         println(io, "## x-sign / Fig. 13(a) asymmetry")
         println(io)
-        println(io, "Convention: `x_sign=R996_X_SIGN` (+1): report x/D positive ahead, AA +X ahead (the rotor travels along +X); Phase 72.")
+        println(
+            io,
+            "Convention: `x_sign=R996_X_SIGN` (+1): report x/D positive ahead, AA +X ahead (the rotor travels along +X); Phase 72.",
+        )
         println(io, "Case: β₇₅=15°, M_t=0.75, d/D=0.083, H1, CCBlade loads (unscaled).")
         println(io)
         println(io, "| side | x/D | A_H1 Pa | A_H1 dyne/cm² |")
@@ -81,7 +86,10 @@ function main()
         println(io, "| ahead | +0.125 | $(round(A_ahead; digits=2)) | $(round(pa_to_dyne_cm2(A_ahead); digits=1)) |")
         println(io)
         println(io, "behind > ahead: **$(asym_ok)** (Fig. 13(a) measured ~1328 vs ~1009 dyne/cm²).")
-        println(io, "Absolute levels remain far above measured (near-field F1A at d/D=0.083); pass/fail waits on 23c [AUTHOR].")
+        println(
+            io,
+            "Absolute levels remain far above measured (near-field F1A at d/D=0.083); pass/fail waits on 23c [AUTHOR].",
+        )
         println(io)
         println(io, "## Blade-angle shift (25b)")
         println(io)
@@ -89,11 +97,17 @@ function main()
         println(io)
         println(io, "## Polar coverage (25c)")
         println(io)
-        println(io, "Phase 69 polar (`polars_phase69_ncrit8.json`, free transition, N_crit 8): clamped_Re=$(st.clamped_Re), clamped_M=$(st.clamped_M), viterna_evals=$(st.viterna_evals), nearest_polar=$(st.nearest_polar).")
+        println(
+            io,
+            "Phase 69 polar (`polars_phase69_ncrit8.json`, free transition, N_crit 8): clamped_Re=$(st.clamped_Re), clamped_M=$(st.clamped_M), viterna_evals=$(st.viterna_evals), nearest_polar=$(st.nearest_polar).",
+        )
         println(io)
         println(io, "## Harmonic count for total-rms convergence (25k)")
         println(io)
-        println(io, "At behind x/D=−0.125: adding harmonic n changes total SPL by < 0.1 dB starting at **n = $(n_conv)** (of $(length(As)) computed).")
+        println(
+            io,
+            "At behind x/D=−0.125: adding harmonic n changes total SPL by < 0.1 dB starting at **n = $(n_conv)** (of $(length(As)) computed).",
+        )
         println(io)
         println(io, "## Related")
         println(io)

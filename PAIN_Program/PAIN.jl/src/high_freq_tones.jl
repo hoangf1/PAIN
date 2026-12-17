@@ -54,11 +54,11 @@ Numerical integral of the resonance-local integrand that produces the arctan
 closed form: with δ = ω − ω_H and (1 − ω_H²/ω²) ≈ 2δ/ω_H,
 ∫ 1/[(2δ/ω_H)² + η̄²] dω / Δω over [−Δω/2, Δω/2].
 """
-function expected_g_quad(ωH::Real, η̄::Real, Δω::Real; N::Int=100_000)
+function expected_g_quad(ωH::Real, η̄::Real, Δω::Real; N::Int = 100_000)
     η̄ > 0 && Δω > 0 || return Inf
     h = Δω / N
     s = 0.0
-    for i in 1:N
+    for i = 1:N
         δ = -Δω / 2 + (i - 0.5) * h
         s += h / ((2δ / ωH)^2 + η̄^2)
     end
@@ -72,28 +72,26 @@ function tone_Q_H(ρ0::Real, c0::Real, A::Real, V::Real, ωH::Real, τ_t::Real)
 end
 
 """Collect acoustic / structural modes whose resonance lies in the Δω band about ω_H."""
-function modes_in_tone_band(inp::PainInputs, ωH::Real; c_ω::Real=c_omega(),
-                            q_max::Union{Nothing,Int}=nothing)
+function modes_in_tone_band(inp::PainInputs, ωH::Real; c_ω::Real = c_omega(), q_max::Union{Nothing,Int} = nothing)
     lo = ωH * (1 - c_ω / 2)
     hi = ωH * (1 + c_ω / 2)
     a, L_c, c_int = inp.fuse.a, inp.L_c, inp.c_int
     qtop = something(q_max, inp.q_max, axial_truncation(hi, L_c, c_int))
     ac_list = NamedTuple[]
-    for q in 0:qtop, ac in inp.acoustic.modes
-        ωn = 2π * cabin_frequency_3d(ac, a, L_c, q; c0=c_int, c2d=inp.c_cyl2d)
-        (lo ≤ ωn ≤ hi) && push!(ac_list, (; ac, q, ωn, εn=cabin_eps_3d(ac, q)))
+    for q = 0:qtop, ac in inp.acoustic.modes
+        ωn = 2π * cabin_frequency_3d(ac, a, L_c, q; c0 = c_int, c2d = inp.c_cyl2d)
+        (lo ≤ ωn ≤ hi) && push!(ac_list, (; ac, q, ωn, εn = cabin_eps_3d(ac, q)))
     end
     st_list = NamedTuple[]
     for st in inp.structural.modes
         ωr = 2π * st.f_Hz
         (lo ≤ ωr ≤ hi) && push!(st_list, (; st, ωr))
     end
-    return (; ac_list, st_list, lo, hi, Δω=c_ω * ωH, qtop)
+    return (; ac_list, st_list, lo, hi, Δω = c_ω * ωH, qtop)
 end
 
 """Average η_n / η_r' over modes in the harmonic's Δω band (readings §3)."""
-function band_average_loss_factors(inp::PainInputs, ωH::Real, band;
-                                   η_r_cap::Union{Nothing,Float64}=nothing)
+function band_average_loss_factors(inp::PainInputs, ωH::Real, band; η_r_cap::Union{Nothing,Float64} = nothing)
     fuse = inp.fuse
     a, L = fuse.a, fuse.L
     L_c = inp.L_c
@@ -103,13 +101,15 @@ function band_average_loss_factors(inp::PainInputs, ωH::Real, band;
     A = coupling_area(fuse)
     ext = inp.allow_extrapolation
     trimmed = has_trim(inp)
-    ξ = trimmed ? trim_conductance(inp.sidewall, ωH, inp.m_wall; ρ0=ρ_int, c0=c_int, allow_extrapolation=ext) : 0.0
-    ξe = trimmed ? trim_conductance(inp.endplates, ωH, Inf; ρ0=ρ_int, c0=c_int, allow_extrapolation=ext) : 0.0
+    ξ =
+        trimmed ? trim_conductance(inp.sidewall, ωH, inp.m_wall; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) :
+        0.0
+    ξe = trimmed ? trim_conductance(inp.endplates, ωH, Inf; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) : 0.0
 
     fH = ωH / 2π
     ηn_vals = Float64[]
     for m in band.ac_list
-        N = tone_acoustic_N(inp, m.ac, m.q, fH, m.ωn; ξ, ξ_e=ξe, V)
+        N = tone_acoustic_N(inp, m.ac, m.q, fH, m.ωn; ξ, ξ_e = ξe, V)
         η = m.ωn == 0 ? NaN : N / m.ωn^2
         isfinite(η) && η > 0 && push!(ηn_vals, η)
     end
@@ -129,11 +129,15 @@ CR-3813 Eqs. (14)–(16): expected value of the high-frequency tone ⟨p_i²⟩.
 Returns ⟨p²⟩ from Eq. (16), mode counts, η̄, E[g], and the Eq. (15) form that
 still carries ⟨ε_n f̄′²⟩ (barred, no extra τ_t — reading §4).
 """
-function tone_expected_value(inp::PainInputs, H::Int, ωH::Float64;
-                             c_ω::Real=c_omega(),
-                             q_max::Union{Nothing,Int}=nothing,
-                             η_r_cap::Union{Nothing,Float64}=nothing,
-                             use_pi_limit::Bool=true)
+function tone_expected_value(
+    inp::PainInputs,
+    H::Int,
+    ωH::Float64;
+    c_ω::Real = c_omega(),
+    q_max::Union{Nothing,Int} = nothing,
+    η_r_cap::Union{Nothing,Float64} = nothing,
+    use_pi_limit::Bool = true,
+)
     fuse = inp.fuse
     a, L = fuse.a, fuse.L
     ρ_ext, c_ext = inp.ρ_ext, inp.c_ext
@@ -150,9 +154,25 @@ function tone_expected_value(inp::PainInputs, H::Int, ωH::Float64;
 
     # Empty band → no high-frequency contribution
     if N_n == 0 || N_r == 0 || !(isfinite(η̄_n) && isfinite(η̄_r) && η̄_n > 0 && η̄_r > 0)
-        return (; p2=0.0, p2_eq15=0.0, p2_eq16=0.0, N_n, N_r, η̄_n, η̄_r,
-                E_g_n=NaN, E_g_r=NaN, n_n=0.0, n_r=0.0, Δω, τ_t, c_ω, use_pi_limit,
-                sum_r_15=0.0, sum_r_16=0.0)   # same fields as the non-empty return
+        return (;
+            p2 = 0.0,
+            p2_eq15 = 0.0,
+            p2_eq16 = 0.0,
+            N_n,
+            N_r,
+            η̄_n,
+            η̄_r,
+            E_g_n = NaN,
+            E_g_r = NaN,
+            n_n = 0.0,
+            n_r = 0.0,
+            Δω,
+            τ_t,
+            c_ω,
+            use_pi_limit,
+            sum_r_15 = 0.0,
+            sum_r_16 = 0.0,
+        )   # same fields as the non-empty return
     end
 
     E_g_n = use_pi_limit ? expected_g_pi(ωH, η̄_n, Δω) : expected_g_closed(ωH, η̄_n, Δω)
@@ -168,11 +188,11 @@ function tone_expected_value(inp::PainInputs, H::Int, ωH::Float64;
     mA4_τML = mass_law_factor(ρ_ext, c_ext, A, ωH)   # (mA/4)² τ_ML, no τ_t
     sum_r_15 = 0.0
     for mr in band.st_list
-        Ψ = generalized_force(mr.st, H, inp.amplitudes, inp.phases, inp.pts, fuse; ΔA=inp.ΔA)
+        Ψ = generalized_force(mr.st, H, inp.amplitudes, inp.phases, inp.pts, fuse; ΔA = inp.ΔA)
         # ⟨ε_n f̄′²⟩_Δω = (1/N_n) Σ_n ε_n f̄′²(n,r)
         s_nf = 0.0
         for mn in band.ac_list
-            f = coupling_factor(mn.ac, mr.st, inp; τ_t, q=mn.q)   # barred
+            f = coupling_factor(mn.ac, mr.st, inp; τ_t, q = mn.q)   # barred
             s_nf += mn.εn * f^2
         end
         avg_εf2 = s_nf / N_n
@@ -192,15 +212,32 @@ function tone_expected_value(inp::PainInputs, H::Int, ωH::Float64;
     # E = (ω_H²/(c_int V)) (n_r τ_ML τ_t)/(η̄_r η̄_n) (mA/4)² [(1/N_r) Σ_r Ψ_G j_r^rev / M_r²]
     sum_r_16 = 0.0
     for mr in band.st_list
-        Ψ = generalized_force(mr.st, H, inp.amplitudes, inp.phases, inp.pts, fuse; ΔA=inp.ΔA)
-        j2 = structural_joint_acceptance(mr.st, ωH; a, L, c0=c_ext)
+        Ψ = generalized_force(mr.st, H, inp.amplitudes, inp.phases, inp.pts, fuse; ΔA = inp.ΔA)
+        j2 = structural_joint_acceptance(mr.st, ωH; a, L, c0 = c_ext)
         sum_r_16 += Ψ * j2 / mr.st.M_r^2
     end
     sum_r_16 /= N_r
     p2_16 = (ωH^2 / (c_int * V)) * (n_r * τ_t) / (η̄_r * η̄_n) * mA4_τML * sum_r_16
 
-    return (; p2=p2_16, p2_eq15, p2_eq16=p2_16, N_n, N_r, η̄_n, η̄_r,
-            E_g_n, E_g_r, n_n, n_r, Δω, τ_t, c_ω, use_pi_limit, sum_r_15, sum_r_16)
+    return (;
+        p2 = p2_16,
+        p2_eq15,
+        p2_eq16 = p2_16,
+        N_n,
+        N_r,
+        η̄_n,
+        η̄_r,
+        E_g_n,
+        E_g_r,
+        n_n,
+        n_r,
+        Δω,
+        τ_t,
+        c_ω,
+        use_pi_limit,
+        sum_r_15,
+        sum_r_16,
+    )
 end
 
 """
@@ -209,11 +246,16 @@ end
 One draw of Eq. (13): resonances fixed to the drawn values, g_n/g_r from η̄,
 sums over modes in the band. Used for the Monte-Carlo V-UNIT check.
 """
-function tone_eq13_sample(inp::PainInputs, H::Int, ωH::Float64,
-                          ωn_draw::AbstractVector{<:Real}, ωr_draw::AbstractVector{<:Real};
-                          c_ω::Real=c_omega(),
-                          q_max::Union{Nothing,Int}=nothing,
-                          η_r_cap::Union{Nothing,Float64}=nothing)
+function tone_eq13_sample(
+    inp::PainInputs,
+    H::Int,
+    ωH::Float64,
+    ωn_draw::AbstractVector{<:Real},
+    ωr_draw::AbstractVector{<:Real};
+    c_ω::Real = c_omega(),
+    q_max::Union{Nothing,Int} = nothing,
+    η_r_cap::Union{Nothing,Float64} = nothing,
+)
     fuse = inp.fuse
     ρ_ext, c_ext = inp.ρ_ext, inp.c_ext
     c_int = inp.c_int
@@ -233,10 +275,10 @@ function tone_eq13_sample(inp::PainInputs, H::Int, ωH::Float64,
     for (i, mn) in enumerate(band.ac_list)
         gn = g_resonance(ωH, ωn_draw[i], η̄_n)
         for (j, mr) in enumerate(band.st_list)
-            f = coupling_factor(mn.ac, mr.st, inp; τ_t, q=mn.q)
+            f = coupling_factor(mn.ac, mr.st, inp; τ_t, q = mn.q)
             f == 0 && continue
             gr = g_resonance(ωH, ωr_draw[j], η̄_r)
-            Ψ = generalized_force(mr.st, H, inp.amplitudes, inp.phases, inp.pts, fuse; ΔA=inp.ΔA)
+            Ψ = generalized_force(mr.st, H, inp.amplitudes, inp.phases, inp.pts, fuse; ΔA = inp.ΔA)
             s += mn.εn * gn * f^2 * gr * Ψ / mr.st.M_r^2
         end
     end
@@ -249,10 +291,12 @@ end
 Manual card 10: use `inp.crossover_band_Hz` when set, else `acoustic_crossover_band`
 with `rule` (default `:volume` = card 10 option a; `:ten_modes` = phase 38b option).
 """
-function resolve_crossover_Hz(inp::PainInputs;
-                              bands::Union{Nothing,AbstractVector{<:Real}}=nothing,
-                              c_ω::Real=c_omega(),
-                              rule::Symbol=:volume)
+function resolve_crossover_Hz(
+    inp::PainInputs;
+    bands::Union{Nothing,AbstractVector{<:Real}} = nothing,
+    c_ω::Real = c_omega(),
+    rule::Symbol = :volume,
+)
     inp.crossover_band_Hz !== nothing && return float(inp.crossover_band_Hz)
     return acoustic_crossover_band(inp; bands, c_ω, rule).fc_Hz
 end
@@ -264,14 +308,17 @@ Both formulations always; `p2` is the production value for `tone_model`:
 `:eq8` (default) → Eq. (8); `:eq15_16` → Eq. (16); `:auto` → Eq. (8) below the
 crossover band centre and Eq. (16) at/above it.
 """
-function tone_mean_square_pressure_pair(inp::PainInputs, H::Int, ωH::Float64;
-                                        q_max::Union{Nothing,Int}=nothing,
-                                        η_r_cap::Union{Nothing,Float64}=nothing,
-                                        tone_model::Symbol=:eq8,
-                                        c_ω::Real=c_omega(),
-                                        crossover_Hz::Union{Nothing,Float64}=nothing)
-    tone_model in (:eq8, :eq15_16, :auto) ||
-        error("tone_model must be :eq8, :eq15_16, or :auto; got $tone_model")
+function tone_mean_square_pressure_pair(
+    inp::PainInputs,
+    H::Int,
+    ωH::Float64;
+    q_max::Union{Nothing,Int} = nothing,
+    η_r_cap::Union{Nothing,Float64} = nothing,
+    tone_model::Symbol = :eq8,
+    c_ω::Real = c_omega(),
+    crossover_Hz::Union{Nothing,Float64} = nothing,
+)
+    tone_model in (:eq8, :eq15_16, :auto) || error("tone_model must be :eq8, :eq15_16, or :auto; got $tone_model")
     p2_8 = tone_mean_square_pressure(inp, H, ωH; q_max, η_r_cap)
     ev = tone_expected_value(inp, H, ωH; c_ω, q_max, η_r_cap)
     p2_hf = ev.p2
@@ -289,6 +336,17 @@ function tone_mean_square_pressure_pair(inp::PainInputs, H::Int, ωH::Float64;
             p2, used = p2_8, :eq8
         end
     end
-    return (; p2_eq8=p2_8, p2_eq15_16=p2_hf, p2, model=used, crossover_Hz=xover,
-            N_n=ev.N_n, N_r=ev.N_r, η̄_n=ev.η̄_n, η̄_r=ev.η̄_r, E_g_n=ev.E_g_n, E_g_r=ev.E_g_r)
+    return (;
+        p2_eq8 = p2_8,
+        p2_eq15_16 = p2_hf,
+        p2,
+        model = used,
+        crossover_Hz = xover,
+        N_n = ev.N_n,
+        N_r = ev.N_r,
+        η̄_n = ev.η̄_n,
+        η̄_r = ev.η̄_r,
+        E_g_n = ev.E_g_n,
+        E_g_r = ev.E_g_r,
+    )
 end

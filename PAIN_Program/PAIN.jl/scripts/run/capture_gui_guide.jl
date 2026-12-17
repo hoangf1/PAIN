@@ -18,7 +18,7 @@ isdir(OUT) && foreach(f -> endswith(f, ".png") && rm(joinpath(OUT, f)), readdir(
 fig = PAIN.validation_figure_path("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN")
 kept = Dict(f => read(f) for f in (fig, replace(fig, r"\.png$" => ".pdf")) if isfile(f))
 try
-    main(; guide_dir=OUT)
+    main(; guide_dir = OUT)
 finally
     foreach(((f, b),) -> write(f, b), kept)
 end

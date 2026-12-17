@@ -21,7 +21,7 @@ function _smoke_button_path_blk_p68()
     png = validation_figure_path("CR172428_P68_BLOCKING_VS_PRINTED")
     t0 = time()
     println("smoke_qml_load: button path main(; smoke_case=\"CR172428_P68_BLOCKING_VS_PRINTED\")")
-    main(; smoke_case="CR172428_P68_BLOCKING_VS_PRINTED")
+    main(; smoke_case = "CR172428_P68_BLOCKING_VS_PRINTED")
     obs = PAIN._GUI_OBS[]
     @assert obs !== nothing "_GUI_OBS missing after main"
     st = String(obs["val_status"][])
@@ -40,7 +40,7 @@ the frame index the animation reached must be a valid frame of the list the Obse
 function _smoke_cabin_animation()
     png = get(ENV, "PAIN_SMOKE_CABIN_PNG", joinpath(mktempdir(), "CABIN_ANIM.png"))
     println("smoke_qml_load: cabin-mode animation main(; smoke_cabin_png=…)")
-    main(; smoke_cabin_png=png)
+    main(; smoke_cabin_png = png)
     obs = PAIN._GUI_OBS[]
     @assert obs !== nothing
     frames = JSON3.read(String(obs["cm_frame_paths_json"][]), Vector{String})
@@ -60,7 +60,7 @@ that just happened (not a recorded one). The PNG goes to a temp folder, never in
 function _smoke_run_status_box()
     png = get(ENV, "PAIN_SMOKE_RUNBOX_PNG", joinpath(mktempdir(), "RUN_STATUS_BOX.png"))
     println("smoke_qml_load: run-status box main(; smoke_runbox_png=…)")
-    main(; smoke_runbox_png=png)
+    main(; smoke_runbox_png = png)
     obs = PAIN._GUI_OBS[]
     @assert obs !== nothing
     for k in ("run_state", "run_log", "val_state", "val_log", "po_state", "po_log", "cm_state", "cm_log")
@@ -74,8 +74,7 @@ function _smoke_run_status_box()
     @assert occursin("verdict: ", log) "verbose log missing the verdict line:\n$log"   # CR172428_P68_BLOCKING_VS_PRINTED has no verdict since Phase 144d
     @assert occursin("finished in", log) || occursin(" — ", log) "verbose log missing the finish line:\n$log"
     @assert isfile(png) && filesize(png) > 0 "expected a run-status-box screenshot at $png"
-    println("smoke_qml_load: run-status box PASS (", filesize(png), " bytes, ",
-            count(==('\n'), log) + 1, " log lines)")
+    println("smoke_qml_load: run-status box PASS (", filesize(png), " bytes, ", count(==('\n'), log) + 1, " log lines)")
 end
 
 """
@@ -85,7 +84,7 @@ a temp folder; the inputs are generated from `gui_input_specs`, so an empty grab
 function _smoke_run_inputs()
     png = get(ENV, "PAIN_SMOKE_INPUTS_PNG", joinpath(mktempdir(), "RUN_INPUTS.png"))
     println("smoke_qml_load: run-tab inputs main(; smoke_inputs_png=…)")
-    main(; smoke_inputs_png=png)
+    main(; smoke_inputs_png = png)
     png2 = replace(png, ".png" => "_numerics.png")
     @assert isfile(png) && filesize(png) > 0 "expected a Run-tab inputs screenshot at $png"
     @assert isfile(png2) && filesize(png2) > 0 "expected a Numerics-tab screenshot at $png2"
@@ -99,7 +98,7 @@ folder. The rows come from `coverage_json`, so an empty or blank grab means the 
 function _smoke_coverage()
     png = get(ENV, "PAIN_SMOKE_COVERAGE_PNG", joinpath(mktempdir(), "COVERAGE.png"))
     println("smoke_qml_load: coverage tab main(; smoke_coverage_png=…)")
-    main(; smoke_coverage_png=png)
+    main(; smoke_coverage_png = png)
     png2 = replace(png, ".png" => "_all.png")
     @assert isfile(png) && filesize(png) > 0 "expected a Coverage-tab screenshot at $png"
     @assert isfile(png2) && read(png2) != read(png) "expected the every-case shot ($png2) to differ from $png (toggle had no effect)"
@@ -141,7 +140,7 @@ end
 # Phase 36: Cabin modes tab Observables present (display only).
 # The block map tab was retired in Phase 147 (2026-11-10); the Coverage tab is the one chart.
 println("smoke_qml_load: calling main(; smoke_ms=1000)")
-main(; smoke_ms=1000)
+main(; smoke_ms = 1000)
 obs_after = PAIN._GUI_OBS[]
 @assert obs_after !== nothing
 @assert haskey(obs_after, "po_status") && haskey(obs_after, "po_text") && haskey(obs_after, "po_json")
@@ -151,8 +150,7 @@ obs_after = PAIN._GUI_OBS[]
 @assert haskey(obs_after, "cm_status") && haskey(obs_after, "cm_mode") && haskey(obs_after, "cm_frame_path")
 @assert haskey(obs_after, "cm_f") && haskey(obs_after, "cm_Phi_G") && haskey(obs_after, "cm_symmetry")
 @assert haskey(obs_after, "cm_c0") && haskey(obs_after, "cm_theta0") && haskey(obs_after, "cm_NY")
-@assert occursin("Ready", String(obs_after["cm_status"][])) ||
-        occursin("Done", String(obs_after["cm_status"][]))
+@assert occursin("Ready", String(obs_after["cm_status"][])) || occursin("Done", String(obs_after["cm_status"][]))
 @assert haskey(obs_after, "coverage_json")
 println("smoke_qml_load: plain load PASS (Printed outputs + Cabin modes + coverage Observables present)")
 

@@ -22,8 +22,7 @@ function write_validation_record(io::IO, r::ValidationRecord)
     println(io)
 end
 
-function write_validation_record(path::AbstractString, records::Vector{ValidationRecord};
-                                  header::AbstractString="")
+function write_validation_record(path::AbstractString, records::Vector{ValidationRecord}; header::AbstractString = "")
     open(path, "w") do io
         if !isempty(header)
             println(io, header)

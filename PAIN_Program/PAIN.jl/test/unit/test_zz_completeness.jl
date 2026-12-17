@@ -2,16 +2,15 @@
 # The inventory comes from Julia's method table (file of each method), so one-line and multi-line
 # definitions are all found. A name counts as tested when it appears as a whole word in test/unit/*.jl.
 
-const _UNIT_EXEMPT_FILES = Dict(
-    "gui_main.jl" => "QML bindings: they need a running Qt engine; exercised by scripts/smoke/smoke_qml_load.jl",
-)
+const _UNIT_EXEMPT_FILES =
+    Dict("gui_main.jl" => "QML bindings: they need a running Qt engine; exercised by scripts/smoke/smoke_qml_load.jl")
 _unit_exempt_name(n) = startswith(n, "_run_") || occursin(r"^_\w+_validation_cases$", n)   # covered by run_validation_case
 # ISSUE-036 (2026-11-12): starts a separate GUI process; the command it runs is tested through `mode_window_cmd`
 const _UNIT_EXEMPT_NAMES = ("open_mode_window",)
 
 function _unit_inventory()
     byfile = Dict{String,Vector{String}}()
-    for n in names(PAIN; all=true)
+    for n in names(PAIN; all = true)
         s = String(n)
         (startswith(s, "#") || s in ("eval", "include")) && continue
         isdefined(PAIN, n) || continue
@@ -28,13 +27,20 @@ function _unit_inventory()
 end
 
 function _unit_untested()
-    text = join((read(joinpath(@__DIR__, f), String) for f in readdir(@__DIR__) if endswith(f, ".jl") && f != basename(@__FILE__)), "\n")
+    text = join(
+        (
+            read(joinpath(@__DIR__, f), String) for
+            f in readdir(@__DIR__) if endswith(f, ".jl") && f != basename(@__FILE__)
+        ),
+        "\n",
+    )
     missing = Tuple{String,String}[]
     for (file, ns) in sort(collect(_unit_inventory()))
         haskey(_UNIT_EXEMPT_FILES, file) && continue
         for n in ns
             (_unit_exempt_name(n) || n in _UNIT_EXEMPT_NAMES) && continue
-            occursin(Regex("(?<![A-Za-z0-9_!])" * replace(n, "!" => "\\!") * "(?![A-Za-z0-9_!])"), text) || push!(missing, (file, n))
+            occursin(Regex("(?<![A-Za-z0-9_!])" * replace(n, "!" => "\\!") * "(?![A-Za-z0-9_!])"), text) ||
+                push!(missing, (file, n))
         end
     end
     return missing

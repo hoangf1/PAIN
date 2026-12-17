@@ -34,17 +34,25 @@ function main()
         cR = parse(Float64, p[2])
         tc = parse(Float64, p[3])
         beta = parse(Float64, p[4])
-        bfrows[round(rR; digits=3)] = (cR / 2, tc, beta)
+        bfrows[round(rR; digits = 3)] = (cR / 2, tc, beta)
     end
     keys_bf = collect(keys(bfrows))
-    max_bd = 0.0; max_hb = 0.0; max_beta = 0.0
+    max_bd = 0.0
+    max_hb = 0.0
+    max_beta = 0.0
     open(OUT, "w") do io
         println(io, "# Source: NACA Report 996 Fig. 3(c) NACA 4-(5)(08)-03, PDF p. 9")
         println(io, "# Method: hand reading of panel (c); b/D curve confirmed (not h/b); compare blade_form.csv (I-11)")
         println(io, "# Digitized 2026-10-21; regenerated I-11 2026-10-21; script data/digitizers/dig_tr996_fig3.py")
-        println(io, "# Finding I-11: panel (c) caption is NACA 4-(5)(08)-03; curve read as b/D. Author Fig 3.txt (B-3) disagrees — wrong panel/curve; blade_form.csv stays geometry input (25b).")
+        println(
+            io,
+            "# Finding I-11: panel (c) caption is NACA 4-(5)(08)-03; curve read as b/D. Author Fig 3.txt (B-3) disagrees — wrong panel/curve; blade_form.csv stays geometry input (25b).",
+        )
         println(io, "# Conventions: b/D = c/(2R); h/b = t/c; beta_deg section pitch")
-        println(io, "r_over_R,b_over_D,h_over_b,beta_deg,b_over_D_blade_form,h_over_b_blade_form,beta_deg_blade_form,blade_form_r_over_R")
+        println(
+            io,
+            "r_over_R,b_over_D,h_over_b,beta_deg,b_over_D_blade_form,h_over_b_blade_form,beta_deg_blade_form,blade_form_r_over_R",
+        )
         for rR in sort(collect(keys(FIG3C)))
             bd, hb, beta = FIG3C[rR]
             rk = keys_bf[argmin(abs.(keys_bf .- rR))]
@@ -56,7 +64,9 @@ function main()
         end
     end
     println("wrote $OUT")
-    println("I-11 max |d(b/D)|=$(round(max_bd; digits=4)) |d(h/b)|=$(round(max_hb; digits=4)) |d beta|=$(round(max_beta; digits=2)) deg")
+    println(
+        "I-11 max |d(b/D)|=$(round(max_bd; digits=4)) |d(h/b)|=$(round(max_hb; digits=4)) |d beta|=$(round(max_beta; digits=2)) deg",
+    )
     println("panel (c) confirmed NACA 4-(5)(08)-03; blade_form.csv unchanged as 25b input")
 end
 

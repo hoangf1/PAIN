@@ -15,7 +15,7 @@ using JSON3
 
 @assert make_gui_observables()["bpf_text"][] == "BPF = 200.0 Hz"   # GUI default: the scale Hartzell project (2026-12-10) with HP_1650 blades at helical Mach 0.85
 # The runs below use the scale Hartzell project (seconds; the full-size default takes minutes); 3 harmonics for speed
-obs = make_gui_observables(; default_project=joinpath(pkgdir(PAIN), "examples", "aircraft_scale_hartzell.json"))
+obs = make_gui_observables(; default_project = joinpath(pkgdir(PAIN), "examples", "aircraft_scale_hartzell.json"))
 @assert obs["bpf_text"][] == "BPF = 200.0 Hz"
 gui_set_input!(obs, "n_harmonics", "3")
 ok = run_pain_gui!(obs)
@@ -27,7 +27,7 @@ println("tag=", obs["validity_tag"][])
 @assert obs["source_out"][] == "aircraft"
 
 # Phase 34f: Validation tab list holds every registry entry; CR3813_CABIN_MODES_VS_TABLEC1 runs through GUI helper.
-listed = String.(split(obs["val_cases"][], '\n'; keepempty=false))
+listed = String.(split(obs["val_cases"][], '\n'; keepempty = false))
 @assert length(listed) == length(VALIDATION_CASE_ORDER) "got $(length(listed)) lines, expected $(length(VALIDATION_CASE_ORDER))"
 for id in VALIDATION_CASE_ORDER
     @assert any(startswith(line, id * "\t") for line in listed) "missing $id in val_cases"
@@ -39,7 +39,7 @@ PAIN.select_validation_case_from_qml("CR3813_CABIN_MODES_VS_TABLEC1")
 # Selection stays keyed by case id after a run (highlight root-cause fix).
 direct = run_validation_case("CR3813_CABIN_MODES_VS_TABLEC1")
 const _SMOKE_FIG_DIR = mktempdir()   # Phase 150 (2026-11-11): the smoke writes no figure into docs/
-gui_result = run_validation_gui!(obs, "CR3813_CABIN_MODES_VS_TABLEC1"; figure_dir=_SMOKE_FIG_DIR)
+gui_result = run_validation_gui!(obs, "CR3813_CABIN_MODES_VS_TABLEC1"; figure_dir = _SMOKE_FIG_DIR)
 @assert gui_result !== nothing
 @assert obs["val_selected"][] == "CR3813_CABIN_MODES_VS_TABLEC1"
 @assert gui_result.verdict === direct.verdict
@@ -70,7 +70,7 @@ detail = JSON3.read(case_info_json("NACA996_FIG14_HARMONICS_VS_MEAS"))
 @assert String(detail.id) == "NACA996_FIG14_HARMONICS_VS_MEAS"
 @assert !isempty(String(detail.source))
 @assert haskey(detail, :explanation)
-replay = run_validation_gui!(obs, "NACA996_FIG14_HARMONICS_VS_MEAS"; figure_dir=_SMOKE_FIG_DIR)
+replay = run_validation_gui!(obs, "NACA996_FIG14_HARMONICS_VS_MEAS"; figure_dir = _SMOKE_FIG_DIR)
 @assert replay !== nothing
 @assert replay.verdict === :met  # after A_rms = A/√2 (I-17 / F4 2026-10-21, post-hoc)
 png14 = obs["val_plot_path"][]
@@ -94,7 +94,7 @@ for row in po_parsed.top5
     push!(get!(() -> Any[], by_H, H), row)
 end
 for (H, rows) in by_H
-    sort!(rows; by=r -> Int(r.rank))
+    sort!(rows; by = r -> Int(r.rank))
     for (k, row) in enumerate(rows)
         @assert Int(row.rank) == k "H$H top5 not sorted by rank"
         @assert 0 ≤ Float64(row.share) ≤ 1
@@ -124,4 +124,6 @@ cm = fill_cabin_modes_gui!(obs)
 @assert !isempty(String(obs["cm_f_prime"][]))
 @assert isfile(String(obs["cm_struct_path"][]))
 
-println("smoke_gui_model PASS (incl. Validation CR3813_CABIN_MODES_VS_TABLEC1 / total map NACA996_FIG14_HARMONICS_VS_MEAS / F2 §2.13 / 38h printed outputs / 36 cabin modes)")
+println(
+    "smoke_gui_model PASS (incl. Validation CR3813_CABIN_MODES_VS_TABLEC1 / total map NACA996_FIG14_HARMONICS_VS_MEAS / F2 §2.13 / 38h printed outputs / 36 cabin modes)",
+)

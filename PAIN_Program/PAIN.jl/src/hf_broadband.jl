@@ -52,18 +52,18 @@
 Cavity length `L_c` (card 9) sets V and the absorbing sidewall/end areas; structure
 length `fuse.L` is unchanged for transmitting/`Ā` elsewhere.
 """
-function hf_absorbing_areas(fuse::FuselageGeometry; L_c::Real=fuse.L)
+function hf_absorbing_areas(fuse::FuselageGeometry; L_c::Real = fuse.L)
     a = fuse.a
     θ0 = deg2rad(fuse.theta0_deg)
     Lc = float(L_c)
-    V = cabin_volume(fuse; L_c=Lc)
+    V = cabin_volume(fuse; L_c = Lc)
     S_side = 2a * (π - θ0) * Lc
     S_e = V / Lc
     S = S_side + 2 * S_e
     return (; S, S_side, S_e, V)
 end
 
-hf_absorbing_areas(inp::PainInputs) = hf_absorbing_areas(inp.fuse; L_c=inp.L_c)
+hf_absorbing_areas(inp::PainInputs) = hf_absorbing_areas(inp.fuse; L_c = inp.L_c)
 
 """
 Trim / bare transmitting areas for Eqs. (19)–(23).
@@ -73,9 +73,9 @@ With trim: A_t = coupling area, A′ = 0. Bare: A_t = 0, A′ = coupling area.
 function hf_trim_areas(inp::PainInputs)
     A = coupling_area(inp.fuse)
     if has_trim(inp)
-        return (; A_t=A, A′=0.0, A)
+        return (; A_t = A, A′ = 0.0, A)
     else
-        return (; A_t=0.0, A′=A, A)
+        return (; A_t = 0.0, A′ = A, A)
     end
 end
 
@@ -83,7 +83,7 @@ end
 Structural modes resonant in the 1/3-octave about `fc`, plus band averages for
 Eqs. (19)–(20) (readings §1–§2).
 """
-function hf_structural_band(inp::PainInputs, fc::Real; c_ω::Real=c_omega(), sparse_guard::Bool=false)
+function hf_structural_band(inp::PainInputs, fc::Real; c_ω::Real = c_omega(), sparse_guard::Bool = false)
     ω = 2π * fc
     Δω = c_ω * ω
     lo = ω * (1 - c_ω / 2)
@@ -96,7 +96,7 @@ function hf_structural_band(inp::PainInputs, fc::Real; c_ω::Real=c_omega(), spa
     sum_j2sq_below = 0.0
     for st in inp.structural.modes
         ωr = 2π * st.f_Hz
-        j2 = structural_joint_acceptance(st, ω; a, L, c0=c_ext)
+        j2 = structural_joint_acceptance(st, ω; a, L, c0 = c_ext)
         if lo ≤ ωr ≤ hi
             push!(in_band, (; st, ωr, j2))
             push!(j2s, j2)
@@ -108,8 +108,9 @@ function hf_structural_band(inp::PainInputs, fc::Real; c_ω::Real=c_omega(), spa
     # the whole mode set (⟨j²⟩_band below the all-mode mean) takes the asymptotic branch, as a band with
     # no resonant mode does. Without it, two poorly radiating modes give NR ≈ 100 dB (E-21 inputs, 400 Hz).
     if sparse_guard && !isempty(j2s) && !isempty(inp.structural.modes)
-        j2_all = sum(st -> structural_joint_acceptance(st, ω; a, L, c0=c_ext), inp.structural.modes) /
-                 length(inp.structural.modes)
+        j2_all =
+            sum(st -> structural_joint_acceptance(st, ω; a, L, c0 = c_ext), inp.structural.modes) /
+            length(inp.structural.modes)
         sum(j2s) / length(j2s) < j2_all && (empty!(j2s); empty!(in_band))
     end
     if !isempty(j2s)
@@ -117,11 +118,11 @@ function hf_structural_band(inp::PainInputs, fc::Real; c_ω::Real=c_omega(), spa
         j2_mean = sum(j2s) / length(j2s)
         sum_j2sq = sum(x -> x^2, j2s)
         j2sq_mean = sum_j2sq / length(j2s)
-        return (; ω, Δω, lo, hi, n_r, j2_mean, sum_j2sq, j2sq_mean, sum_j2sq_below, in_band, asymptotic=false)
+        return (; ω, Δω, lo, hi, n_r, j2_mean, sum_j2sq, j2sq_mean, sum_j2sq_below, in_band, asymptotic = false)
     end
     # Sparse / above Table D-1: asymptotic density + all-mode ⟨j²⟩ at band ω
     n_r = structural_modal_density(inp.structural, float(fc))
-    all_j2 = Float64[structural_joint_acceptance(st, ω; a, L, c0=c_ext) for st in inp.structural.modes]
+    all_j2 = Float64[structural_joint_acceptance(st, ω; a, L, c0 = c_ext) for st in inp.structural.modes]
     if isempty(all_j2)
         j2_mean = pain_settings().j2_fallback   # 2.5e-4 by default (Phase 127)
         j2sq_mean = j2_mean^2
@@ -131,14 +132,13 @@ function hf_structural_band(inp::PainInputs, fc::Real; c_ω::Real=c_omega(), spa
     end
     N_eff = max(n_r * Δω, 0.0)
     sum_j2sq = N_eff * j2sq_mean
-    return (; ω, Δω, lo, hi, n_r, j2_mean, sum_j2sq, j2sq_mean, sum_j2sq_below, in_band, asymptotic=true)
+    return (; ω, Δω, lo, hi, n_r, j2_mean, sum_j2sq, j2sq_mean, sum_j2sq_below, in_band, asymptotic = true)
 end
 
 """
 Band-average η̄_n (Eq. 78 or η_n_bare), η̄_r′ (Eqs. 79–82), and η_rad from ⟨j²⟩.
 """
-function hf_band_loss_factors(inp::PainInputs, fc::Real, band;
-                              η_r_cap::Union{Nothing,Float64}=nothing)
+function hf_band_loss_factors(inp::PainInputs, fc::Real, band; η_r_cap::Union{Nothing,Float64} = nothing)
     fuse = inp.fuse
     a, L = fuse.a, fuse.L
     ρ_ext, c_ext = inp.ρ_ext, inp.c_ext
@@ -150,14 +150,14 @@ function hf_band_loss_factors(inp::PainInputs, fc::Real, band;
     trimmed = has_trim(inp)
     m = inp.m_wall
 
-    ξ = trimmed ? trim_conductance(inp.sidewall, ω, m; ρ0=ρ_int, c0=c_int, allow_extrapolation=ext) : 0.0
-    ξe = trimmed ? trim_conductance(inp.endplates, ω, Inf; ρ0=ρ_int, c0=c_int, allow_extrapolation=ext) : 0.0
-    η̄_n = resolve_η_n_band(inp, fc; ξ, ξ_e=ξe, V=areas.V, S=areas.S_side, S_e=areas.S_e)
-    ᾱ = absorption_from_loss_factor(η̄_n, ω; V=areas.V, S=areas.S, c0=c_int)
+    ξ = trimmed ? trim_conductance(inp.sidewall, ω, m; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) : 0.0
+    ξe = trimmed ? trim_conductance(inp.endplates, ω, Inf; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) : 0.0
+    η̄_n = resolve_η_n_band(inp, fc; ξ, ξ_e = ξe, V = areas.V, S = areas.S_side, S_e = areas.S_e)
+    ᾱ = absorption_from_loss_factor(η̄_n, ω; V = areas.V, S = areas.S, c0 = c_int)
 
     # η_rad from band-average joint acceptance (printed after Eq. 19): ρ0 exterior, ρ interior
-    η_rad_ext = radiation_loss_factor(band.j2_mean, ω; Abar, m, ρ0=ρ_ext, c0=c_ext)
-    η_rad_int = radiation_loss_factor(band.j2_mean, ω; Abar, m, ρ0=ρ_int, c0=c_int)
+    η_rad_ext = radiation_loss_factor(band.j2_mean, ω; Abar, m, ρ0 = ρ_ext, c0 = c_ext)
+    η_rad_int = radiation_loss_factor(band.j2_mean, ω; Abar, m, ρ0 = ρ_int, c0 = c_int)
 
     # ⟨η_r'⟩ over modes used for the j² average
     st_list = if !isempty(band.in_band)
@@ -181,10 +181,13 @@ end
 
 τ_f (Eq. 20), τ_R (p. 24), τ = τ_f + τ_R, plus the band averages used.
 """
-function hf_transmission_coeffs(inp::PainInputs, fc::Real;
-                                c_ω::Real=c_omega(),
-                                η_r_cap::Union{Nothing,Float64}=nothing,
-                                sparse_guard::Bool=false)
+function hf_transmission_coeffs(
+    inp::PainInputs,
+    fc::Real;
+    c_ω::Real = c_omega(),
+    η_r_cap::Union{Nothing,Float64} = nothing,
+    sparse_guard::Bool = false,
+)
     band = hf_structural_band(inp, fc; c_ω, sparse_guard)
     losses = hf_band_loss_factors(inp, fc, band; η_r_cap)
     ρ_ext, c_ext = inp.ρ_ext, inp.c_ext
@@ -198,10 +201,11 @@ function hf_transmission_coeffs(inp::PainInputs, fc::Real;
     # τ_R = (2 n_r π² c0 η_rad^ext η_rad^int)/(ρ0 ω η̄_r) · (4 ρ c0 / Ā)
     # printed: ρ0,c0 in the first factor exterior; ρ,c0 in (4ρc/Ā) interior (c_int)
     η̄_r = max(losses.η̄_r, floatmin(Float64))
-    τ_R = (2 * band.n_r * π^2 * c_ext * losses.η_rad_ext * losses.η_rad_int) /
-          (ρ_ext * ω * η̄_r) * (4 * ρ_int * c_int / Abar)
+    τ_R =
+        (2 * band.n_r * π^2 * c_ext * losses.η_rad_ext * losses.η_rad_int) / (ρ_ext * ω * η̄_r) *
+        (4 * ρ_int * c_int / Abar)
     τ = τ_f + τ_R
-    return (; τ_f, τ_R, τ, band, losses, Abar, ω, ρ0=ρ_ext, c0=c_ext, ρ=ρ_int, m)
+    return (; τ_f, τ_R, τ, band, losses, Abar, ω, ρ0 = ρ_ext, c0 = c_ext, ρ = ρ_int, m)
 end
 
 """
@@ -210,11 +214,14 @@ end
 Eq. (23): ⟨p_e²⟩/⟨p_i²⟩ = (ᾱ S + [τ_f + τ_R (η̄_r/η_rad^ext)] A′) / (τ_t τ A_t + τ A′),
 with τ = τ_f + τ_R. NR_dB = 10 log10(ratio).
 """
-function hf_pressure_ratio(inp::PainInputs, fc::Real;
-                           c_ω::Real=c_omega(),
-                           η_r_cap::Union{Nothing,Float64}=nothing,
-                           sparse_guard::Bool=false,
-                           bridges::Bool=false)
+function hf_pressure_ratio(
+    inp::PainInputs,
+    fc::Real;
+    c_ω::Real = c_omega(),
+    η_r_cap::Union{Nothing,Float64} = nothing,
+    sparse_guard::Bool = false,
+    bridges::Bool = false,
+)
     tc = hf_transmission_coeffs(inp, fc; c_ω, η_r_cap, sparse_guard)
     areas_t = hf_trim_areas(inp)
     A_t, A′ = areas_t.A_t, areas_t.A′
@@ -230,7 +237,7 @@ function hf_pressure_ratio(inp::PainInputs, fc::Real;
     den = (τ_t * τ + τ_B) * A_t + τ * A′
     ratio = den > 0 ? num / den : Inf
     NR = ratio > 0 && isfinite(ratio) ? 10 * log10(ratio) : Inf
-    return (; ratio, NR_dB=NR, τ_t, τ_f, τ_R, τ, τ_B, A_t, A′, S, ᾱ, num, den, tc...)
+    return (; ratio, NR_dB = NR, τ_t, τ_f, τ_R, τ, τ_B, A_t, A′, S, ᾱ, num, den, tc...)
 end
 
 """
@@ -239,10 +246,14 @@ end
 Interior band ⟨p_i²⟩ from blocked ⟨p_bl²⟩ via Eqs. (19)–(23):
 ⟨p_e²⟩ = ⟨p_bl²⟩/2, ⟨p_i²⟩ = ⟨p_e²⟩ / (Eq. 23 ratio).
 """
-function hf_broadband_band_p2(inp::PainInputs, fc::Real, p2_bl::Real;
-                              c_ω::Real=c_omega(),
-                              η_r_cap::Union{Nothing,Float64}=nothing,
-                              bridges::Bool=false)
+function hf_broadband_band_p2(
+    inp::PainInputs,
+    fc::Real,
+    p2_bl::Real;
+    c_ω::Real = c_omega(),
+    η_r_cap::Union{Nothing,Float64} = nothing,
+    bridges::Bool = false,
+)
     p2_bl ≤ 0 && return 0.0
     pr = hf_pressure_ratio(inp, fc; c_ω, η_r_cap, bridges)
     p_e2 = p2_bl / 2
@@ -256,11 +267,23 @@ end
 Same 1/3-octave layout as `interior_spl`'s broadband path, but cabin transmission
 is printed Eq. (19)–(23). Tones still use the default Eq. (8) path.
 """
-function hf_broadband_spectrum(inp::PainInputs; bpf_Hz::Float64, n_harmonics::Int=10,
-                               bb_α::Float64=2.0,
-                               tone_model::Symbol=:eq8,
-                               η_r_cap::Union{Nothing,Float64}=nothing)
-    return interior_spl(inp; bpf_Hz, n_harmonics, broadband=true, bb_α,
-                        bb_j2_scale=0.5, tone_model, broadband_model=:eq19,
-                        η_r_cap)
+function hf_broadband_spectrum(
+    inp::PainInputs;
+    bpf_Hz::Float64,
+    n_harmonics::Int = 10,
+    bb_α::Float64 = 2.0,
+    tone_model::Symbol = :eq8,
+    η_r_cap::Union{Nothing,Float64} = nothing,
+)
+    return interior_spl(
+        inp;
+        bpf_Hz,
+        n_harmonics,
+        broadband = true,
+        bb_α,
+        bb_j2_scale = 0.5,
+        tone_model,
+        broadband_model = :eq19,
+        η_r_cap,
+    )
 end

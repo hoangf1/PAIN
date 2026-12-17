@@ -23,63 +23,91 @@ const BPF_HZ = 200.0
 const N_HARM = 3
 const ETA_T = 0.5
 
-trim = phase3_trim(; η_lining=ETA_T)
-res = run_pain_pipeline(; source=:e11, e11_amp_csv=PAIN.default_e11_paths().anopp_spl,
-                        n_harmonics=N_HARM, bpf_Hz=BPF_HZ, blocking=R1,
-                        sidewall_trim_stack=trim.sidewall, end_trim_stack=trim.ends, mech=trim.mech)
+trim = phase3_trim(; η_lining = ETA_T)
+res = run_pain_pipeline(;
+    source = :e11,
+    e11_amp_csv = PAIN.default_e11_paths().anopp_spl,
+    n_harmonics = N_HARM,
+    bpf_Hz = BPF_HZ,
+    blocking = R1,
+    sidewall_trim_stack = trim.sidewall,
+    end_trim_stack = trim.ends,
+    mech = trim.mech,
+)
 inp = res.inputs
 
 # ---- figures -----------------------------------------------------------------------------------------------
-fig1 = Figure(size=(760, 330))
-let ax = Axis(fig1[1, 1]; xlabel="axial position z (m)", ylabel="θ (deg from the bottom)",
-              title="The 160 skin points (16 stations k × 10 lines ℓ)")
-    scatter!(ax, [p.z for p in inp.pts], [p.theta_deg for p in inp.pts]; markersize=7)
-    vlines!(ax, [res.prop.z_p]; linestyle=:dash, color=:gray)
+fig1 = Figure(size = (760, 330))
+let ax = Axis(
+        fig1[1, 1];
+        xlabel = "axial position z (m)",
+        ylabel = "θ (deg from the bottom)",
+        title = "The 160 skin points (16 stations k × 10 lines ℓ)",
+    )
+    scatter!(ax, [p.z for p in inp.pts], [p.theta_deg for p in inp.pts]; markersize = 7)
+    vlines!(ax, [res.prop.z_p]; linestyle = :dash, color = :gray)
 end
 f_grid = savefig(fig1, "grid_160.png")
 
 γgrid = [incidence_angle_deg(res.fuse, res.prop, p.theta_deg, p.z) for p in inp.pts]
 γmax = max(90.0, ceil(maximum(γgrid) / 10) * 10)
 γaxis = 0:1:γmax
-fig2 = Figure(size=(960, 330))
-let ax = Axis(fig2[1, 1]; xlabel="incidence angle γ (deg)", ylabel="increase over free field (dB)",
-              title="Eq. (43), both revisions")
-    lines!(ax, γaxis, delta_L_blocking_dB.(γaxis; variant=R1); label="R1 (Eq. 43, F ≥ 1)")
-    lines!(ax, γaxis, delta_L_blocking_dB.(γaxis; variant=R2); label="R2 (CR-172428)")
-    hlines!(ax, [0.0]; color=:gray, linestyle=:dot)
-    axislegend(ax; position=:lb)
-    ax2 = Axis(fig2[1, 2]; xlabel="γ at the 160 grid points (deg)", ylabel="count",
-               title="Where this grid sits on the curve")
-    hist!(ax2, γgrid; bins=18)
+fig2 = Figure(size = (960, 330))
+let ax = Axis(
+        fig2[1, 1];
+        xlabel = "incidence angle γ (deg)",
+        ylabel = "increase over free field (dB)",
+        title = "Eq. (43), both revisions",
+    )
+    lines!(ax, γaxis, delta_L_blocking_dB.(γaxis; variant = R1); label = "R1 (Eq. 43, F ≥ 1)")
+    lines!(ax, γaxis, delta_L_blocking_dB.(γaxis; variant = R2); label = "R2 (CR-172428)")
+    hlines!(ax, [0.0]; color = :gray, linestyle = :dot)
+    axislegend(ax; position = :lb)
+    ax2 = Axis(
+        fig2[1, 2];
+        xlabel = "γ at the 160 grid points (deg)",
+        ylabel = "count",
+        title = "Where this grid sits on the curve",
+    )
+    hist!(ax2, γgrid; bins = 18)
 end
 f_blk = savefig(fig2, "blocking_eq43.png")
 
 A = inp.amplitudes
-fig3 = Figure(size=(320 * size(A, 3) + 90, 320))
-for h in 1:size(A, 3)
-    ax = Axis(fig3[1, h]; xlabel="line ℓ", ylabel="station k", title="H$h ($(Int(round(h * BPF_HZ))) Hz)")
-    hm = heatmap!(ax, 1:size(A, 2), 1:size(A, 1),
-                  permutedims(20 .* log10.(A[:, :, h] ./ (sqrt(2) * 2e-5))))
-    h == size(A, 3) && Colorbar(fig3[1, h + 1], hm; label="dB re 20 μPa")
+fig3 = Figure(size = (320 * size(A, 3) + 90, 320))
+for h = 1:size(A, 3)
+    ax = Axis(fig3[1, h]; xlabel = "line ℓ", ylabel = "station k", title = "H$h ($(Int(round(h * BPF_HZ))) Hz)")
+    hm = heatmap!(ax, 1:size(A, 2), 1:size(A, 1), permutedims(20 .* log10.(A[:, :, h] ./ (sqrt(2) * 2e-5))))
+    h == size(A, 3) && Colorbar(fig3[1, h+1], hm; label = "dB re 20 μPa")
 end
 f_blocked = savefig(fig3, "blocked_pressure.png")
 
-fig4 = Figure(size=(860, 300))
-let ax = Axis(fig4[1, 1]; xlabel="frequency (Hz)", yticks=([1, 2], ["structural", "cabin (q = 0…3)"]),
-              title="Mode frequencies up to 900 Hz; dashed red = the tones")
+fig4 = Figure(size = (860, 300))
+let ax = Axis(
+        fig4[1, 1];
+        xlabel = "frequency (Hz)",
+        yticks = ([1, 2], ["structural", "cabin (q = 0…3)"]),
+        title = "Mode frequencies up to 900 Hz; dashed red = the tones",
+    )
     fs = [m.f_Hz for m in inp.structural.modes]
-    fa = [PAIN.cabin_frequency_3d(m, inp.fuse.a, inp.L_c, q; c0=inp.c_int) for m in inp.acoustic.modes for q in 0:3]
-    scatter!(ax, fs, fill(1, length(fs)); marker=:vline, markersize=18)
-    scatter!(ax, filter(<(900), fa), fill(2, count(<(900), fa)); marker=:vline, markersize=18)
-    vlines!(ax, BPF_HZ .* (1:N_HARM); color=:red, linestyle=:dash)
-    xlims!(ax, 0, 900); ylims!(ax, 0.5, 2.5)
+    fa = [PAIN.cabin_frequency_3d(m, inp.fuse.a, inp.L_c, q; c0 = inp.c_int) for m in inp.acoustic.modes for q = 0:3]
+    scatter!(ax, fs, fill(1, length(fs)); marker = :vline, markersize = 18)
+    scatter!(ax, filter(<(900), fa), fill(2, count(<(900), fa)); marker = :vline, markersize = 18)
+    vlines!(ax, BPF_HZ .* (1:N_HARM); color = :red, linestyle = :dash)
+    xlims!(ax, 0, 900)
+    ylims!(ax, 0.5, 2.5)
 end
 f_modes = savefig(fig4, "mode_frequencies.png")
 
 spl = res.spectrum.harmonic_SPL_dB
-fig5 = Figure(size=(520, 330))
-let ax = Axis(fig5[1, 1]; xlabel="harmonic", ylabel="interior SPL (dB re 20 μPa)", xticks=1:N_HARM,
-              title="Space-averaged interior tones")
+fig5 = Figure(size = (520, 330))
+let ax = Axis(
+        fig5[1, 1];
+        xlabel = "harmonic",
+        ylabel = "interior SPL (dB re 20 μPa)",
+        xticks = 1:N_HARM,
+        title = "Space-averaged interior tones",
+    )
     barplot!(ax, 1:N_HARM, spl[1:N_HARM])
 end
 f_tones = savefig(fig5, "interior_tones.png")
@@ -94,12 +122,21 @@ n_met = count(id -> rec[id].verdict == "met", on_map)
 n_off = length(PAIN._no_verdict_case_ids("total"; rec))   # as VALIDATION.md counts them
 
 f3(x) = @sprintf("%.1f", x)
-mode_rows = join(["| $(m.index) | $(@sprintf("%.1f", m.f_Hz)) | $(@sprintf("%.3f", m.M_r)) | $(m.M_axial) |"
-                  for m in inp.structural.modes[1:min(12, end)]], "\n")
-case_rows = join(["| $(r.quantity) | $(@sprintf("%.4g", r.reference)) | $(@sprintf("%.4g", r.computed)) | " *
-                  "$(@sprintf("%+.3g", r.residual)) | $(r.within_tolerance ? "yes" : "no") |"
-                  for r in result.table], "\n")
-tone_line = join(["H$h $(f3(spl[h])) dB" for h in 1:N_HARM], ", ")
+mode_rows = join(
+    [
+        "| $(m.index) | $(@sprintf("%.1f", m.f_Hz)) | $(@sprintf("%.3f", m.M_r)) | $(m.M_axial) |" for
+        m in inp.structural.modes[1:min(12, end)]
+    ],
+    "\n",
+)
+case_rows = join(
+    [
+        "| $(r.quantity) | $(@sprintf("%.4g", r.reference)) | $(@sprintf("%.4g", r.computed)) | " *
+        "$(@sprintf("%+.3g", r.residual)) | $(r.within_tolerance ? "yes" : "no") |" for r in result.table
+    ],
+    "\n",
+)
+tone_line = join(["H$h $(f3(spl[h])) dB" for h = 1:N_HARM], ", ")
 
 md = """
 # Walk-through: the program, and how to read a validation case

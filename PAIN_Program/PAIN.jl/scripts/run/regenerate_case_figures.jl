@@ -32,8 +32,21 @@ function main(args)
         max_s = isfinite(s.max_abs) ? PAIN._fmt_err_sig(s.max_abs) : ""
         med_s = isfinite(s.median_abs) ? PAIN._fmt_err_sig(s.median_abs) : ""
         q(x) = "\"" * replace(x, "\"" => "\"\"") * "\""
-        row = join((id, string(Dates.today()), result.date, String(result.verdict), s.n_within, s.n_rows,
-                    max_s, med_s, q(s.unit), q(s.text)), ",")
+        row = join(
+            (
+                id,
+                string(Dates.today()),
+                result.date,
+                String(result.verdict),
+                s.n_within,
+                s.n_rows,
+                max_s,
+                med_s,
+                q(s.unit),
+                q(s.text),
+            ),
+            ",",
+        )
         k = findfirst(l -> startswith(l, id * ","), lines)
         k === nothing ? push!(lines, row) : (lines[k] = row)
         println(row, "\n  figure: ", png)

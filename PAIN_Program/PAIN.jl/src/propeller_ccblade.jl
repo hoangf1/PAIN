@@ -15,7 +15,7 @@ hub-relative as (X,Y,Z)_AA = (z − z_p, x − x_h, y − y_h).
 """
 
 struct FreeFieldHarmonicGrid
-    pts
+    pts::Any
     harmonics::Vector{Int}
     amplitudes::Array{Float64,3}  # (k_max, ell_max, nH) [Pa]
     phases::Array{Float64,3}
@@ -64,26 +64,35 @@ end
 Build a simple analytic free-field surrogate for pipeline testing when
 CCBlade/AcousticAnalogies are unavailable. Not for validation claims.
 """
-function synthetic_freefield_grid(fuse::FuselageGeometry, prop::PropellerPlacement,
-                                  spec::GridSpec=GridSpec();
-                                  n_harmonics::Int=5,
-                                  bpf_Hz::Float64=150.0,
-                                  p_ref::Float64=20.0)
+function synthetic_freefield_grid(
+    fuse::FuselageGeometry,
+    prop::PropellerPlacement,
+    spec::GridSpec = GridSpec();
+    n_harmonics::Int = 5,
+    bpf_Hz::Float64 = 150.0,
+    p_ref::Float64 = 20.0,
+)
     pts = grid_points(fuse, prop, spec)
     amps = zeros(spec.k_max, spec.ell_max, n_harmonics)
     phases = zeros(spec.k_max, spec.ell_max, n_harmonics)
     for p in pts
         R = hypot(p.x1, p.x2, p.x3)
-        for H in 1:n_harmonics
-            A = p_ref / H * exp(-0.8 * abs(p.k - spec.k_p) / spec.k_max) *
-                max(cos(deg2rad(p.alpha_deg)), 0.05)
+        for H = 1:n_harmonics
+            A = p_ref / H * exp(-0.8 * abs(p.k - spec.k_p) / spec.k_max) * max(cos(deg2rad(p.alpha_deg)), 0.05)
             amps[p.k, p.ell, H] = A / max(R, 0.05)
             # Axial delay; card 36 sense multiplies the blade-passage-like phase sign.
             phases[p.k, p.ell, H] = prop.rotation_direction * (-H * (p.x3 / 0.2))
         end
     end
-    return FreeFieldHarmonicGrid(pts, collect(1:n_harmonics), amps, phases,
-        :synthetic, "Synthetic free-field for pipeline smoke test (not V-EXP).", bpf_Hz)
+    return FreeFieldHarmonicGrid(
+        pts,
+        collect(1:n_harmonics),
+        amps,
+        phases,
+        :synthetic,
+        "Synthetic free-field for pipeline smoke test (not V-EXP).",
+        bpf_Hz,
+    )
 end
 
 """
@@ -95,23 +104,25 @@ to true: off by default (author 2026-12-16, ISSUE-056), because it makes the fie
 0.762 m test propeller, whatever propeller is run.
 No GEXT on this path (e11 path only).
 """
-function propeller_freefield_grid(aircraft_json_path::AbstractString,
-                                  fuse::FuselageGeometry,
-                                  prop::PropellerPlacement,
-                                  spec::GridSpec=GridSpec();
-                                  n_harmonics::Int=10,
-                                  num_src_times::Int=pain_settings().num_src_times)
+function propeller_freefield_grid(
+    aircraft_json_path::AbstractString,
+    fuse::FuselageGeometry,
+    prop::PropellerPlacement,
+    spec::GridSpec = GridSpec();
+    n_harmonics::Int = 10,
+    num_src_times::Int = pain_settings().num_src_times,
+)
     cfg = _load_aircraft_json(aircraft_json_path)
     # Observer velocity matches the static-guard substitution inside evaluate_propeller_source
     st = pain_settings()
     Vinf_use = Float64(_get(cfg.operating_point, :forward_speed_mps, 20.0))
     Vinf_use < st.static_v_min_mps && (Vinf_use = st.static_v_sub_mps)
-    observers, pts = grid_observers(fuse, prop, spec; Vinf=Vinf_use)
-    src = evaluate_propeller_source(cfg, observers; n_harmonics, num_src_times, loads=:ccblade)
+    observers, pts = grid_observers(fuse, prop, spec; Vinf = Vinf_use)
+    src = evaluate_propeller_source(cfg, observers; n_harmonics, num_src_times, loads = :ccblade)
     amps = zeros(spec.k_max, spec.ell_max, n_harmonics)
     phases = zeros(spec.k_max, spec.ell_max, n_harmonics)
     for (i, pnt) in enumerate(pts)
-        for H in 1:n_harmonics
+        for H = 1:n_harmonics
             amps[pnt.k, pnt.ell, H] = src.amplitude[i, H]
             phases[pnt.k, pnt.ell, H] = src.phase[i, H]
         end
@@ -121,19 +132,28 @@ function propeller_freefield_grid(aircraft_json_path::AbstractString,
     cal_note = ""
     if cal === true || cal === "true"
         tab = _get(cfg, :anopp_table8_csv, nothing)
-        csv = tab === nothing ?
-            joinpath(@__DIR__, "..", "..", "data", "cr3813", "anopp_table8_spl_dB.csv") :
-            String(tab)
+        csv =
+            tab === nothing ? joinpath(@__DIR__, "..", "..", "data", "cr3813", "anopp_table8_spl_dB.csv") : String(tab)
         grid, scales = apply_table8_calibration(grid, csv)
         !isempty(scales) && (cal_note = " Table8 peak-cal scales=$(round.(scales; digits=3));")
     end
     echo = src.echo
-    notes = "CCBlade+F1A all 160 points, no GEXT (X-EXTRAP). Vinf=$(echo.Vinf)" *
-            (echo.vinf_substituted ? " (static guard)" : "") *
-            "; c0=$(echo.c0); t/c=$(echo.t_over_c); pitch_off=$(echo.pitch_offset_deg)°; " *
-            "AA (x3,x1,x2); DC-removed FFT; asound fixed." * cal_note * " Tables 7–9."
-    return FreeFieldHarmonicGrid(grid.pts, grid.harmonics, grid.amplitudes, grid.phases,
-                                 grid.source, notes, grid.bpf_Hz)
+    notes =
+        "CCBlade+F1A all 160 points, no GEXT (X-EXTRAP). Vinf=$(echo.Vinf)" *
+        (echo.vinf_substituted ? " (static guard)" : "") *
+        "; c0=$(echo.c0); t/c=$(echo.t_over_c); pitch_off=$(echo.pitch_offset_deg)°; " *
+        "AA (x3,x1,x2); DC-removed FFT; asound fixed." *
+        cal_note *
+        " Tables 7–9."
+    return FreeFieldHarmonicGrid(
+        grid.pts,
+        grid.harmonics,
+        grid.amplitudes,
+        grid.phases,
+        grid.source,
+        notes,
+        grid.bpf_Hz,
+    )
 end
 
 function _load_aircraft_json(path::AbstractString)
@@ -169,12 +189,10 @@ end
 
 Observers in `grid_points` order. `v = [Vinf, 0, 0]`, label `"k=…,ell=…"`.
 """
-function grid_observers(fuse::FuselageGeometry, prop::PropellerPlacement, spec::GridSpec;
-                        Vinf::Float64)
+function grid_observers(fuse::FuselageGeometry, prop::PropellerPlacement, spec::GridSpec; Vinf::Float64)
     pts = grid_points(fuse, prop, spec)
     v = [Vinf, 0.0, 0.0]
-    observers = [Observer(_observer_aa(fuse, prop, pnt), copy(v), "k=$(pnt.k),ell=$(pnt.ell)")
-                 for pnt in pts]
+    observers = [Observer(_observer_aa(fuse, prop, pnt), copy(v), "k=$(pnt.k),ell=$(pnt.ell)") for pnt in pts]
     return observers, pts
 end
 
@@ -185,12 +203,15 @@ Hub-centred observers for Report 996 / Pereira. `x_sign` has **no default**
 (ahead/behind convention stated by every caller). AA +X is ahead of the propeller, so a positive
 `x_sign` puts positive `x_over_D` ahead; Report 996 uses `R996_X_SIGN` (positive x/D ahead).
 """
-function hub_observers(R::Float64, D::Float64;
-                       x_over_D::AbstractVector{<:Real},
-                       d_over_D::Float64,
-                       x_sign::Real,
-                       azimuth_deg::Float64=0.0,
-                       v::AbstractVector{<:Real}=zeros(3))
+function hub_observers(
+    R::Float64,
+    D::Float64;
+    x_over_D::AbstractVector{<:Real},
+    d_over_D::Float64,
+    x_sign::Real,
+    azimuth_deg::Float64 = 0.0,
+    v::AbstractVector{<:Real} = zeros(3),
+)
     r = R + d_over_D * D
     c, s = cosd(azimuth_deg), sind(azimuth_deg)
     vv = Float64.(collect(v))
@@ -214,7 +235,7 @@ Pereira et al. microphone arc: radius `r` [m] about the centre of rotation, angl
 plane, **positive downstream** (Pereira Fig. 2b). Downstream is AA −X, so x = −r sin φ (Phase 72;
 until 2026-10-28 the script used +r sin φ). The observers move with the rotor at `V` (wind-tunnel frame).
 """
-pereira_observers(φs; r::Real=1.0, V::Real=16.0) =
+pereira_observers(φs; r::Real = 1.0, V::Real = 16.0) =
     [Observer([-r * sind(φ), r * cosd(φ), 0.0], [Float64(V), 0.0, 0.0], "φ=$φ") for φ in φs]
 
 """
@@ -252,9 +273,11 @@ function _assert_reception_inside_elements(apth, t_common, observer_label::Abstr
     t0 = first(t_common)
     t1 = last(t_common)
     if t1 > minimum(t_lasts) || t0 < maximum(t_firsts)
-        error("F1A reception window outside element data for observer $(observer_label): " *
-              "t_common=[$(t0), $(t1)], element t_first max=$(maximum(t_firsts)), " *
-              "t_last min=$(minimum(t_lasts)) (plan I-01 guard)")
+        error(
+            "F1A reception window outside element data for observer $(observer_label): " *
+            "t_common=[$(t0), $(t1)], element t_first max=$(maximum(t_firsts)), " *
+            "t_last min=$(minimum(t_lasts)) (plan I-01 guard)",
+        )
     end
     return nothing
 end
@@ -266,8 +289,13 @@ The CCBlade rotor, sections, operating points and solved section loads for a pro
 `evaluate_propeller_source`, `ccblade_section_operating_points` and the Phase 66 checks; factored out 2026-10-24,
 behaviour unchanged). Vinf < 1 m/s is replaced by 20 m/s unless `allow_static` (plan 25a).
 """
-function _ccblade_setup(cfg; af=nothing, allow_static::Bool=false,
-                        use_tip_correction::Bool=pain_settings().tip_correction, warn_static::Bool=false)
+function _ccblade_setup(
+    cfg;
+    af = nothing,
+    allow_static::Bool = false,
+    use_tip_correction::Bool = pain_settings().tip_correction,
+    warn_static::Bool = false,
+)
     p = cfg.propeller
     op = cfg.operating_point
     B = Int(p.num_blades)
@@ -279,7 +307,8 @@ function _ccblade_setup(cfg; af=nothing, allow_static::Bool=false,
     vinf_substituted = false
     st = pain_settings()   # Phase 127: static guard (defaults 1 and 20 m/s)
     if Vinf < st.static_v_min_mps && !allow_static
-        warn_static && @warn "Vinf < $(st.static_v_min_mps) m/s replaced by $(st.static_v_sub_mps) m/s (static guard; plan 25a)" maxlog=1
+        warn_static &&
+            @warn "Vinf < $(st.static_v_min_mps) m/s replaced by $(st.static_v_sub_mps) m/s (static guard; plan 25a)" maxlog=1
         Vinf = st.static_v_sub_mps
         vinf_substituted = true
     end
@@ -293,21 +322,40 @@ function _ccblade_setup(cfg; af=nothing, allow_static::Bool=false,
         theta = Float64.(collect(p.twist_deg)) .* (π / 180) .+ deg2rad(pitch_off)
     else
         nsec = 12
-        r = collect(range(Rhub + 1e-3, Rtip - 1e-3; length=nsec))
+        r = collect(range(Rhub + 1e-3, Rtip - 1e-3; length = nsec))
         chord = fill(0.08 * Rtip, nsec)
-        theta = collect(range(40.0, 10.0; length=nsec)) .* (π / 180) .+ deg2rad(pitch_off)
+        theta = collect(range(40.0, 10.0; length = nsec)) .* (π / 180) .+ deg2rad(pitch_off)
     end
     afs = _station_afs(af, p, length(r))
     # Default Rotor uses PrandtlTipHub(); use_tip_correction=false → tip=nothing (F=1).
-    rotor = use_tip_correction ? CCBlade.Rotor(Rhub, Rtip, B) :
-            CCBlade.Rotor(Rhub, Rtip, B; tip=nothing)
+    rotor = use_tip_correction ? CCBlade.Rotor(Rhub, Rtip, B) : CCBlade.Rotor(Rhub, Rtip, B; tip = nothing)
     sections = [CCBlade.Section(r[i], chord[i], theta[i], afs[i]) for i in eachindex(r)]
     # μ must be passed: CCBlade's default μ = 1 makes the Re given to the polars ~10⁵ too low (Phase 69 defect 5).
     μ = Float64(_get(op, :mu_Pa_s, AIR_MU_PA_S))
-    ops = [CCBlade.OperatingPoint(Vinf, Ω * r[i], ρ; mu=μ, asound=c0) for i in eachindex(r)]
+    ops = [CCBlade.OperatingPoint(Vinf, Ω * r[i], ρ; mu = μ, asound = c0) for i in eachindex(r)]
     outs = CCBlade.solve.(Ref(rotor), sections, ops)
-    return (; rotor, sections, ops, outs, r, chord, theta, B, Rtip, Rhub, rpm, Ω, Vinf, vinf_substituted,
-            ρ, c0, t_over_c, pitch_off, afs, μ)
+    return (;
+        rotor,
+        sections,
+        ops,
+        outs,
+        r,
+        chord,
+        theta,
+        B,
+        Rtip,
+        Rhub,
+        rpm,
+        Ω,
+        Vinf,
+        vinf_substituted,
+        ρ,
+        c0,
+        t_over_c,
+        pitch_off,
+        afs,
+        μ,
+    )
 end
 
 """
@@ -351,18 +399,25 @@ naca4_area_over_chord2(t::Real) = 10 * t * (0.2969 * 2 / 3 - 0.1260 / 2 - 0.3516
 Per-station A/c², linear in t/c between the two sections that bracket each station and clamped at the
 thinnest and thickest section, the same blending as the station polars (Phase 76).
 """
-function station_area_over_chord2(section_tc::AbstractVector{<:Real}, section_a::AbstractVector{<:Real},
-                                  station_tc::AbstractVector{<:Real})
+function station_area_over_chord2(
+    section_tc::AbstractVector{<:Real},
+    section_a::AbstractVector{<:Real},
+    station_tc::AbstractVector{<:Real},
+)
     length(section_tc) == length(section_a) || error("section t/c and area lengths differ")
     isempty(section_tc) && error("no sections")
-    o = sortperm(section_tc); tc = Float64.(section_tc[o]); a = Float64.(section_a[o])
+    o = sortperm(section_tc)
+    tc = Float64.(section_tc[o])
+    a = Float64.(section_a[o])
     length(tc) == 1 && return fill(a[1], length(station_tc))
-    return [begin
-                t = clamp(Float64(ts), tc[1], tc[end])
-                j = clamp(searchsortedlast(tc, t), 1, length(tc) - 1)
-                w = tc[j+1] == tc[j] ? 0.0 : (t - tc[j]) / (tc[j+1] - tc[j])
-                (1 - w) * a[j] + w * a[j+1]
-            end for ts in station_tc]
+    return [
+        begin
+            t = clamp(Float64(ts), tc[1], tc[end])
+            j = clamp(searchsortedlast(tc, t), 1, length(tc) - 1)
+            w = tc[j+1] == tc[j] ? 0.0 : (t - tc[j]) / (tc[j+1] - tc[j])
+            (1 - w) * a[j] + w * a[j+1]
+        end for ts in station_tc
+    ]
 end
 
 """
@@ -371,8 +426,10 @@ end
 Station A/c² for the Report 996 blade from the ten NACA 16 section contours in `dir`
 (`data/report996/xfoil_sections`), t/c from the section names (Phase 76).
 """
-function report996_area_over_chord2(station_tc::AbstractVector{<:Real};
-                                    dir::AbstractString=_data_path("report996", "xfoil_sections"))
+function report996_area_over_chord2(
+    station_tc::AbstractVector{<:Real};
+    dir::AbstractString = _data_path("report996", "xfoil_sections"),
+)
     files = sort(filter(f -> endswith(f, ".dat"), readdir(dir)))
     tcs = [_section_t_over_c(splitext(f)[1]) for f in files]
     as = [airfoil_area_over_chord2(joinpath(dir, f)) for f in files]
@@ -421,15 +478,21 @@ observer (`_f1a_harmonics`). No calibration, no GEXT, no grid knowledge.
 Source span is `n_rev_src` revolutions (default 2, plan I-01); reception window is one bpp.
 Phase is referenced to absolute observer time (I-02). `force_short_source` is test-only.
 """
-function evaluate_propeller_source(cfg, observers::Vector{Observer};
-                                   n_harmonics::Int=10, num_src_times::Int=pain_settings().num_src_times,
-                                   loads=:ccblade, af=nothing, allow_static::Bool=false,
-                                   n_rev_src::Int=pain_settings().n_rev_src, force_short_source::Bool=false,
-                                   use_tip_correction::Bool=pain_settings().tip_correction)
-    loads === :ccblade || loads isa ScaledLoads ||
-        error("loads=$loads not supported; use :ccblade or ScaledLoads(T,Q)")
+function evaluate_propeller_source(
+    cfg,
+    observers::Vector{Observer};
+    n_harmonics::Int = 10,
+    num_src_times::Int = pain_settings().num_src_times,
+    loads = :ccblade,
+    af = nothing,
+    allow_static::Bool = false,
+    n_rev_src::Int = pain_settings().n_rev_src,
+    force_short_source::Bool = false,
+    use_tip_correction::Bool = pain_settings().tip_correction,
+)
+    loads === :ccblade || loads isa ScaledLoads || error("loads=$loads not supported; use :ccblade or ScaledLoads(T,Q)")
     n_rev_src >= 1 || error("n_rev_src must be ≥ 1")
-    su = _ccblade_setup(cfg; af, allow_static, use_tip_correction, warn_static=true)
+    su = _ccblade_setup(cfg; af, allow_static, use_tip_correction, warn_static = true)
     (; rotor, sections, ops, outs, B, Rtip, Rhub, rpm, Ω, Vinf, vinf_substituted, ρ, c0, t_over_c, pitch_off) = su
     nsec = length(sections)
     bpf = B * rpm / 60
@@ -468,17 +531,42 @@ function evaluate_propeller_source(cfg, observers::Vector{Observer};
         period_src = n_rev_src * (2π / Ω)
         n_src = n_rev_src * B * num_src_times
     end
-    amplitude, phase = _f1a_harmonics(rotor, sections, ops, outs, area_over_chord2, observers;
-                                      period_src, n_src, num_src_times, n_harmonics, bpf)
+    amplitude, phase = _f1a_harmonics(
+        rotor,
+        sections,
+        ops,
+        outs,
+        area_over_chord2,
+        observers;
+        period_src,
+        n_src,
+        num_src_times,
+        n_harmonics,
+        bpf,
+    )
 
     echo = (
-        Vinf=Vinf, vinf_substituted=vinf_substituted, c0=c0, rho=ρ,
-        polar=polar_tag, t_over_c=t_over_c, pitch_offset_deg=pitch_off,
-        loads=loads, s_T=s_T, s_Q=s_Q, num_src_times=num_src_times,
-        B=B, Rhub=Rhub, Rtip=Rtip, rpm=rpm, allow_static=allow_static,
-        period_src=period_src, n_src=n_src, n_rev_src=n_rev_src,
-        force_short_source=force_short_source,
-        use_tip_correction=use_tip_correction,
+        Vinf = Vinf,
+        vinf_substituted = vinf_substituted,
+        c0 = c0,
+        rho = ρ,
+        polar = polar_tag,
+        t_over_c = t_over_c,
+        pitch_offset_deg = pitch_off,
+        loads = loads,
+        s_T = s_T,
+        s_Q = s_Q,
+        num_src_times = num_src_times,
+        B = B,
+        Rhub = Rhub,
+        Rtip = Rtip,
+        rpm = rpm,
+        allow_static = allow_static,
+        period_src = period_src,
+        n_src = n_src,
+        n_rev_src = n_rev_src,
+        force_short_source = force_short_source,
+        use_tip_correction = use_tip_correction,
     )
     return SourceResult(amplitude, phase, collect(1:n_harmonics), bpf, T, Q, CT, CQ, CP, echo)
 end
@@ -490,11 +578,30 @@ end
 The F1A → one-blade-pass reception → DC-removed FFT step of `evaluate_propeller_source`, on given
 CCBlade loads `outs` (factored out 2026-10-24 so Phase 66h can feed prescribed loads; behaviour unchanged).
 """
-function _f1a_harmonics(rotor, sections, ops, outs, area_over_chord2, observers::Vector{Observer};
-                        period_src::Real, n_src::Int, num_src_times::Int, n_harmonics::Int, bpf::Real)
+function _f1a_harmonics(
+    rotor,
+    sections,
+    ops,
+    outs,
+    area_over_chord2,
+    observers::Vector{Observer};
+    period_src::Real,
+    n_src::Int,
+    num_src_times::Int,
+    n_harmonics::Int,
+    bpf::Real,
+)
     bpp = 1 / bpf
     ses = AcousticAnalogies.f1a_source_elements_ccblade(
-        rotor, sections, ops, outs, area_over_chord2, period_src, n_src, true)
+        rotor,
+        sections,
+        ops,
+        outs,
+        area_over_chord2,
+        period_src,
+        n_src,
+        true,
+    )
     n_obs = length(observers)
     amplitude = zeros(n_obs, n_harmonics)
     phase = zeros(n_obs, n_harmonics)
@@ -513,7 +620,7 @@ function _f1a_harmonics(rotor, sections, ops, outs, area_over_chord2, observers:
         df = 1 / max(n * dt, eps())
         # I-02: rfft phase is φ + ω_H·t₀ for p(t)=A cos(ω_H t + φ) on t=t₀+jΔt.
         t0 = first(t)
-        for H in 1:n_harmonics
+        for H = 1:n_harmonics
             fH = H * bpf
             bin = clamp(round(Int, fH / df) + 1, 1, length(P))
             c = P[bin]
@@ -537,25 +644,42 @@ without F1A. Returns per-section `r_m`, `r_over_R`, `alpha_deg`, `Mach`, `Re`
 (Re = ρ W₀ c / μ, the same μ CCBlade uses; Mach = W₀/c₀ as in CCBlade), the section loads `Np`, `Tp` [N/m]
 and the station polars `afs`.
 """
-function ccblade_section_operating_points(cfg; af=nothing, allow_static::Bool=false,
-                                          use_tip_correction::Bool=pain_settings().tip_correction)
+function ccblade_section_operating_points(
+    cfg;
+    af = nothing,
+    allow_static::Bool = false,
+    use_tip_correction::Bool = pain_settings().tip_correction,
+)
     su = _ccblade_setup(cfg; af, allow_static, use_tip_correction)
     (; rotor, sections, ops, outs, B, Rtip, Rhub, rpm, Vinf, ρ, c0, μ) = su
     r, chord = su.r, su.chord
     nsec = length(sections)
 
-    alpha_deg = Float64[rad2deg(outs[i].alpha) for i in 1:nsec]
+    alpha_deg = Float64[rad2deg(outs[i].alpha) for i = 1:nsec]
     Mach = Float64[]
     Re = Float64[]
-    for i in 1:nsec
+    for i = 1:nsec
         W0 = hypot(ops[i].Vx, ops[i].Vy)
         push!(Mach, W0 / c0)
         push!(Re, ρ * W0 * chord[i] / μ)
     end
     return (
-        r_m=r, r_over_R=r ./ Rtip, chord_m=chord, alpha_deg=alpha_deg, Mach=Mach, Re=Re,
-        Rtip=Rtip, Rhub=Rhub, Vinf=Vinf, rho=ρ, c0=c0, B=B, rpm=rpm,
-        Np=Float64[outs[i].Np for i in 1:nsec], Tp=Float64[outs[i].Tp for i in 1:nsec], afs=su.afs,
+        r_m = r,
+        r_over_R = r ./ Rtip,
+        chord_m = chord,
+        alpha_deg = alpha_deg,
+        Mach = Mach,
+        Re = Re,
+        Rtip = Rtip,
+        Rhub = Rhub,
+        Vinf = Vinf,
+        rho = ρ,
+        c0 = c0,
+        B = B,
+        rpm = rpm,
+        Np = Float64[outs[i].Np for i = 1:nsec],
+        Tp = Float64[outs[i].Tp for i = 1:nsec],
+        afs = su.afs,
     )
 end
 
@@ -573,9 +697,8 @@ function apply_table8_calibration(grid::FreeFieldHarmonicGrid, csv::AbstractStri
         return grid, scales
     end
     anopp = _read_csv_numeric(csv)
-    for H in 1:min(n_harmonics, 5)
-        key = H == 1 ? :SPL_H1_dB : H == 2 ? :SPL_H2_dB :
-              H == 3 ? :SPL_H3_dB : H == 4 ? :SPL_H4_dB : :SPL_H5_dB
+    for H = 1:min(n_harmonics, 5)
+        key = H == 1 ? :SPL_H1_dB : H == 2 ? :SPL_H2_dB : H == 3 ? :SPL_H3_dB : H == 4 ? :SPL_H4_dB : :SPL_H5_dB
         haskey(anopp, key) || continue
         peak_f1a = maximum(amps[:, 1, H])   # ℓ = 1 subset
         peak_an = maximum(spl_dB_to_peak_Pa.(anopp[key]))
@@ -584,8 +707,16 @@ function apply_table8_calibration(grid::FreeFieldHarmonicGrid, csv::AbstractStri
         amps[:, :, H] .*= s
         push!(scales, s)
     end
-    return FreeFieldHarmonicGrid(grid.pts, grid.harmonics, amps, copy(grid.phases),
-                                 grid.source, grid.notes, grid.bpf_Hz), scales
+    return FreeFieldHarmonicGrid(
+        grid.pts,
+        grid.harmonics,
+        amps,
+        copy(grid.phases),
+        grid.source,
+        grid.notes,
+        grid.bpf_Hz,
+    ),
+    scales
 end
 
 """
@@ -620,11 +751,11 @@ dyne_cm2_to_pa(p::Real) = Float64(p) / 10.0
 function _besselj_int(n::Int, x::Float64)
     n = abs(n)
     term = (x / 2)^n
-    for i in 1:n
+    for i = 1:n
         term /= i
     end
     s = term
-    for k in 1:60
+    for k = 1:60
         term *= -(x / 2)^2 / (k * (n + k))
         s += term
         abs(term) < 1e-16 * (1 + abs(s)) && break
@@ -649,9 +780,10 @@ within 0.03 %, test/unit/test_case_helpers_iso.jl); its near-agreement with F1A 
 evaluating J_mB at the tip.
 """
 function f1a_gutin_h1_comparison(;
-        aircraft_json::AbstractString=joinpath(@__DIR__, "..", "examples", "aircraft_scale_hartzell.json"),
-        r_over_Rtip::Float64=100.0,
-        num_src_times::Int=128)
+    aircraft_json::AbstractString = joinpath(@__DIR__, "..", "examples", "aircraft_scale_hartzell.json"),
+    r_over_Rtip::Float64 = 100.0,
+    num_src_times::Int = 128,
+)
     txt = read(aircraft_json, String)
     txt = replace(txt, r"\"forward_speed_mps\"\s*:\s*[0-9.eE+-]+" => "\"forward_speed_mps\": 0.0")
     txt = replace(txt, r"\"thickness_over_chord\"\s*:\s*[0-9.eE+-]+" => "\"thickness_over_chord\": 0.0")
@@ -662,9 +794,8 @@ function f1a_gutin_h1_comparison(;
         Rtip = Float64(cfg.propeller.tip_radius_m)
         r_ff = r_over_Rtip * Rtip
         obs = [Observer([0.0, r_ff, 0.0], zeros(3), "ff_plane")]
-        src = evaluate_propeller_source(cfg, obs; n_harmonics=1, num_src_times=num_src_times,
-                                        allow_static=true)
-        sec = ccblade_section_operating_points(cfg; allow_static=true)
+        src = evaluate_propeller_source(cfg, obs; n_harmonics = 1, num_src_times = num_src_times, allow_static = true)
+        sec = ccblade_section_operating_points(cfg; allow_static = true)
         Ω = Float64(cfg.propeller.rpm) * 2π / 60
         B = Int(cfg.propeller.num_blades)
         c0 = src.echo.c0
@@ -674,25 +805,38 @@ function f1a_gutin_h1_comparison(;
         rr = vcat(sec.Rhub, sec.r_m, Rtip)
         Tp = vcat(0.0, sec.Tp, 0.0)
         w = zeros(length(rr))
-        for k in 1:length(rr)-1
+        for k = 1:(length(rr)-1)
             h = rr[k+1] - rr[k]
-            w[k] += h / 2; w[k+1] += h / 2
+            w[k] += h / 2
+            w[k+1] += h / 2
         end
         Q_sum = B * sum(w .* Tp .* rr)
         # in-plane: Σ (mBΩ/(2√2π c₀ r)) · dQ c₀/(Ω R²) · J_mB(mBΩR/c₀), dQ = B Tp R dR
-        p_rms = sum(w[k] * (m * B / (2 * sqrt(2) * π * r_ff)) * B * Tp[k] / rr[k] *
-                    _besselj_int(m * B, m * B * Ω * rr[k] / c0) for k in eachindex(rr))
+        p_rms = sum(
+            w[k] * (m * B / (2 * sqrt(2) * π * r_ff)) * B * Tp[k] / rr[k] * _besselj_int(m * B, m * B * Ω * rr[k] / c0) for k in eachindex(rr)
+        )
         p_peak = sqrt(2) * abs(p_rms)
         spl_f1a = 20 * log10(max(src.amplitude[1, 1], 1e-30) / 2e-5)   # SPL of the peak
         spl_gutin = 20 * log10(max(p_peak, 1e-30) / 2e-5)              # SPL of the peak
         Δ = spl_f1a - spl_gutin
         return (;
-            spl_f1a, spl_gutin, delta_dB=Δ, ok=abs(Δ) ≤ 1.0,
-            T=src.T, Q=src.Q, Q_sum, Mt, B, Rtip, r_ff, c0, Ω,
-            aircraft_json=abspath(aircraft_json),
+            spl_f1a,
+            spl_gutin,
+            delta_dB = Δ,
+            ok = abs(Δ) ≤ 1.0,
+            T = src.T,
+            Q = src.Q,
+            Q_sum,
+            Mt,
+            B,
+            Rtip,
+            r_ff,
+            c0,
+            Ω,
+            aircraft_json = abspath(aircraft_json),
         )
     finally
-        rm(tmp; force=true)
+        rm(tmp; force = true)
     end
 end
 
@@ -705,11 +849,13 @@ Returns radii_m, chord_m, twist_deg, t_over_c. The design β₇₅ is the file's
 stations) unless given; Phase 154 (2026-11-14): it was fixed at 42.64°, the value of `blade_form.csv`, which the
 Fig. 3(c) blade file does not share.
 """
-function blade_form_geometry(csv_path::AbstractString;
-                             D::Float64=1.2192,
-                             beta75_target_deg::Float64=15.0,
-                             r_tip_frac::Float64=0.995,
-                             beta75_design_deg::Union{Nothing,Float64}=nothing)
+function blade_form_geometry(
+    csv_path::AbstractString;
+    D::Float64 = 1.2192,
+    beta75_target_deg::Float64 = 15.0,
+    r_tip_frac::Float64 = 0.995,
+    beta75_design_deg::Union{Nothing,Float64} = nothing,
+)
     R = D / 2
     rows = NamedTuple[]
     for raw in eachline(csv_path)
@@ -719,16 +865,20 @@ function blade_form_geometry(csv_path::AbstractString;
         length(parts) >= 4 || continue
         rR = parse(Float64, parts[1])
         rR > r_tip_frac && continue
-        push!(rows, (
-            r_over_R=rR,
-            c_over_R=parse(Float64, parts[2]),
-            t_over_c=parse(Float64, parts[3]),
-            beta_deg=parse(Float64, parts[4]),
-        ))
+        push!(
+            rows,
+            (
+                r_over_R = rR,
+                c_over_R = parse(Float64, parts[2]),
+                t_over_c = parse(Float64, parts[3]),
+                beta_deg = parse(Float64, parts[4]),
+            ),
+        )
     end
     isempty(rows) && error("no blade_form rows in $csv_path")
     if beta75_design_deg === nothing
-        rr = [r.r_over_R for r in rows]; i = searchsortedlast(rr, 0.75)
+        rr = [r.r_over_R for r in rows]
+        i = searchsortedlast(rr, 0.75)
         (1 <= i < length(rr)) || error("blade-form file $csv_path does not span r/R 0.75")
         t = (0.75 - rr[i]) / (rr[i+1] - rr[i])
         beta75_design_deg = rows[i].beta_deg + t * (rows[i+1].beta_deg - rows[i].beta_deg)
@@ -740,21 +890,35 @@ function blade_form_geometry(csv_path::AbstractString;
         chord_m = [r.c_over_R * R for r in rows],
         twist_deg = twist,
         t_over_c = [r.t_over_c for r in rows],
-        D=D, R=R, beta75_target_deg=beta75_target_deg,
-        beta75_design_deg=beta75_design_deg, r_tip_frac=r_tip_frac,
+        D = D,
+        R = R,
+        beta75_target_deg = beta75_target_deg,
+        beta75_design_deg = beta75_design_deg,
+        r_tip_frac = r_tip_frac,
     )
 end
 
 """Apply Eq. (43) blocking to a free-field grid."""
-function apply_blocking(ff::FreeFieldHarmonicGrid, fuse::FuselageGeometry,
-                        prop::PropellerPlacement; variant::BlockingVariant=R1)
+function apply_blocking(
+    ff::FreeFieldHarmonicGrid,
+    fuse::FuselageGeometry,
+    prop::PropellerPlacement;
+    variant::BlockingVariant = R1,
+)
     amps = copy(ff.amplitudes)
     for p in ff.pts
         γ = incidence_angle_deg(fuse, prop, p.theta_deg, p.z)
-        for H in 1:size(amps, 3)
+        for H = 1:size(amps, 3)
             amps[p.k, p.ell, H] = blocked_amplitude(amps[p.k, p.ell, H], γ; variant)
         end
     end
-    return FreeFieldHarmonicGrid(ff.pts, ff.harmonics, amps, copy(ff.phases),
-        ff.source, ff.notes * " + blocking $(variant)", ff.bpf_Hz)
+    return FreeFieldHarmonicGrid(
+        ff.pts,
+        ff.harmonics,
+        amps,
+        copy(ff.phases),
+        ff.source,
+        ff.notes * " + blocking $(variant)",
+        ff.bpf_Hz,
+    )
 end

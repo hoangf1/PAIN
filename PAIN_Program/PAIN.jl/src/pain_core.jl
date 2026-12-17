@@ -51,7 +51,7 @@ struct PainInputs
     # Blocked pressure grid: amplitudes[k,ell,H], phases[k,ell,H]
     amplitudes::Array{Float64,3}
     phases::Array{Float64,3}
-    pts
+    pts::Any
     ΔA::Float64                 # grid cell area Δ² [m²]
     sidewall::Union{Nothing,TrimStack}
     endplates::Union{Nothing,TrimStack}
@@ -106,27 +106,51 @@ struct PainInputs
     c_cyl2d::Float64
 end
 
-function PainInputs(fuse, prop, structural, acoustic, amplitudes, phases, pts, ΔA::Real;
-                    sidewall::Union{Nothing,TrimStack}=nothing,
-                    endplates::Union{Nothing,TrimStack}=nothing,
-                    mech::Union{Nothing,MechanicalPath}=nothing,
-                    m_wall::Real=NaN, η_n_bare::Real=0.05, C_struc::Real=3.0,
-                    q_max::Union{Nothing,Integer}=nothing, allow_extrapolation::Bool=false,
-                    ρ0::Real=1.225, c0::Real=340.0,
-                    ρ_ext::Union{Nothing,Real}=nothing, c_ext::Union{Nothing,Real}=nothing,
-                    ρ_int::Union{Nothing,Real}=nothing, c_int::Union{Nothing,Real}=nothing,
-                    L_c::Union{Nothing,Real}=nothing, d::Real=0.0,
-                    crossover_band_Hz::Union{Nothing,Real}=nothing,
-                    bands=nothing, η_r_band=nothing, η_n_band=nothing,
-                    η_r_band_is_prime::Bool=false,
-                    η_r_trimmed_area::Bool=true,
-                    floor_sign::Real=1.0, q0_coupled::Bool=false, η_n_per_mode::Bool=true, η_n_band_omega::Bool=true,
-                    trim_band_centre::Bool=false, c_cyl2d::Union{Nothing,Real}=CYL2D_C0)
+function PainInputs(
+    fuse,
+    prop,
+    structural,
+    acoustic,
+    amplitudes,
+    phases,
+    pts,
+    ΔA::Real;
+    sidewall::Union{Nothing,TrimStack} = nothing,
+    endplates::Union{Nothing,TrimStack} = nothing,
+    mech::Union{Nothing,MechanicalPath} = nothing,
+    m_wall::Real = NaN,
+    η_n_bare::Real = 0.05,
+    C_struc::Real = 3.0,
+    q_max::Union{Nothing,Integer} = nothing,
+    allow_extrapolation::Bool = false,
+    ρ0::Real = 1.225,
+    c0::Real = 340.0,
+    ρ_ext::Union{Nothing,Real} = nothing,
+    c_ext::Union{Nothing,Real} = nothing,
+    ρ_int::Union{Nothing,Real} = nothing,
+    c_int::Union{Nothing,Real} = nothing,
+    L_c::Union{Nothing,Real} = nothing,
+    d::Real = 0.0,
+    crossover_band_Hz::Union{Nothing,Real} = nothing,
+    bands = nothing,
+    η_r_band = nothing,
+    η_n_band = nothing,
+    η_r_band_is_prime::Bool = false,
+    η_r_trimmed_area::Bool = true,
+    floor_sign::Real = 1.0,
+    q0_coupled::Bool = false,
+    η_n_per_mode::Bool = true,
+    η_n_band_omega::Bool = true,
+    trim_band_centre::Bool = false,
+    c_cyl2d::Union{Nothing,Real} = CYL2D_C0,
+)
     abs(floor_sign) == 1 || error("PainInputs: floor_sign must be +1 or −1 (got $floor_sign)")
     (sidewall === nothing) == (endplates === nothing) ||
         error("PainInputs: give both `sidewall` and `endplates` trim stacks, or neither (bare cabin)")
     mech !== nothing && sidewall === nothing && error("PainInputs: `mech` needs a `sidewall` stack")
-    m = isnan(m_wall) ? MRP_RHO_2024 * (MRP_T_SKIN + MRP_A_STRINGER / MRP_D_STRINGER + MRP_A_FRAME / MRP_ELL_FRAME) : float(m_wall)
+    m =
+        isnan(m_wall) ? MRP_RHO_2024 * (MRP_T_SKIN + MRP_A_STRINGER / MRP_D_STRINGER + MRP_A_FRAME / MRP_ELL_FRAME) :
+        float(m_wall)
     xover = crossover_band_Hz === nothing ? nothing : float(crossover_band_Hz)
     ρ0f, c0f = float(ρ0), float(c0)
     ρe = float(something(ρ_ext, ρ0f))
@@ -135,12 +159,44 @@ function PainInputs(fuse, prop, structural, acoustic, amplitudes, phases, pts, �
     ci = float(something(c_int, c0f))
     Lc = float(something(L_c, fuse.L))
     bands_n, ηr_n, ηn_n = normalize_band_card_inputs(bands, η_r_band, η_n_band)
-    return PainInputs(fuse, prop, structural, acoustic, amplitudes, phases, pts, float(ΔA),
-                      sidewall, endplates, mech, m, float(η_n_bare), float(C_struc),
-                      q_max === nothing ? nothing : Int(q_max), allow_extrapolation, ρ0f, c0f,
-                      ρe, ce, ρi, ci, Lc, float(d), xover, bands_n, ηr_n, ηn_n,
-                      η_r_band_is_prime, η_r_trimmed_area, float(floor_sign), q0_coupled, η_n_per_mode, η_n_band_omega,
-                      trim_band_centre, float(something(c_cyl2d, ci)))
+    return PainInputs(
+        fuse,
+        prop,
+        structural,
+        acoustic,
+        amplitudes,
+        phases,
+        pts,
+        float(ΔA),
+        sidewall,
+        endplates,
+        mech,
+        m,
+        float(η_n_bare),
+        float(C_struc),
+        q_max === nothing ? nothing : Int(q_max),
+        allow_extrapolation,
+        ρ0f,
+        c0f,
+        ρe,
+        ce,
+        ρi,
+        ci,
+        Lc,
+        float(d),
+        xover,
+        bands_n,
+        ηr_n,
+        ηn_n,
+        η_r_band_is_prime,
+        η_r_trimmed_area,
+        float(floor_sign),
+        q0_coupled,
+        η_n_per_mode,
+        η_n_band_omega,
+        trim_band_centre,
+        float(something(c_cyl2d, ci)),
+    )
 end
 
 """Trim stacks present (sidewall and end plates)?"""
@@ -149,7 +205,7 @@ has_trim(inp::PainInputs) = inp.sidewall !== nothing
 """τ_t(ω) of Eq. (A.22) for the sidewall trim (1 for a bare cabin)."""
 sidewall_tau(inp::PainInputs, ω::Real) =
     inp.sidewall === nothing ? 1.0 :
-    trim_tau(inp.sidewall, _trim_ω(inp, ω); mech=inp.mech, allow_extrapolation=inp.allow_extrapolation)
+    trim_tau(inp.sidewall, _trim_ω(inp, ω); mech = inp.mech, allow_extrapolation = inp.allow_extrapolation)
 
 """ω at which the trim is evaluated: ω itself, or the nominal 1/3-octave centre holding it (`inp.trim_band_centre`)."""
 _trim_ω(inp::PainInputs, ω::Real) = inp.trim_band_centre ? 2π * nominal_band_centre(ω / 2π) : float(ω)
@@ -166,13 +222,26 @@ struct InteriorSpectrum
     tone_model::Symbol
 end
 
-function InteriorSpectrum(bpf_Hz::Real, harmonic_SPL_dB::Vector{Float64},
-                          third_octave_SPL_dB::Dict{Float64,Float64}, notes::AbstractString;
-                          harmonic_SPL_eq8_dB::Vector{Float64}=copy(harmonic_SPL_dB),
-                          harmonic_SPL_eq15_dB::Vector{Float64}=copy(harmonic_SPL_dB),
-                          crossover_Hz::Real=NaN, tone_model::Symbol=:eq8)
-    return InteriorSpectrum(float(bpf_Hz), harmonic_SPL_dB, third_octave_SPL_dB, String(notes),
-                            harmonic_SPL_eq8_dB, harmonic_SPL_eq15_dB, float(crossover_Hz), tone_model)
+function InteriorSpectrum(
+    bpf_Hz::Real,
+    harmonic_SPL_dB::Vector{Float64},
+    third_octave_SPL_dB::Dict{Float64,Float64},
+    notes::AbstractString;
+    harmonic_SPL_eq8_dB::Vector{Float64} = copy(harmonic_SPL_dB),
+    harmonic_SPL_eq15_dB::Vector{Float64} = copy(harmonic_SPL_dB),
+    crossover_Hz::Real = NaN,
+    tone_model::Symbol = :eq8,
+)
+    return InteriorSpectrum(
+        float(bpf_Hz),
+        harmonic_SPL_dB,
+        third_octave_SPL_dB,
+        String(notes),
+        harmonic_SPL_eq8_dB,
+        harmonic_SPL_eq15_dB,
+        float(crossover_Hz),
+        tone_model,
+    )
 end
 
 """
@@ -192,7 +261,7 @@ For a structure inside the cavity this is CR-159363 (Ref. [3]) Eq. (25) with c_d
 (Phase 117) the cavity was placed at [d, d+L_c], the opposite sign; every recorded case uses d = 0, where both agree.
 Closed form; the L = L_c, d = 0 branch is the printed Eq. (57) (bitwise same as pre-38f-1).
 """
-function axial_coupling(q::Int, M::Int; L::Real=1.0, L_c::Real=L, d::Real=0.0)
+function axial_coupling(q::Int, M::Int; L::Real = 1.0, L_c::Real = L, d::Real = 0.0)
     Lf, Lcf, df = float(L), float(L_c), float(d)
     if abs(Lf - Lcf) ≤ 1e-15 * max(Lf, 1.0) && abs(df) ≤ 1e-15 * max(Lf, 1.0)
         M == q && return 0.0
@@ -206,8 +275,7 @@ function axial_coupling(q::Int, M::Int; L::Real=1.0, L_c::Real=L, d::Real=0.0)
 end
 
 """∫_{z0}^{z1} cos(qπ(z−s)/L_c) sin(Mπz/L) dz (indefinite closed form); s is the cavity start in the structure's frame."""
-function _axial_overlap_integral(q::Int, M::Int, L::Float64, L_c::Float64, s::Float64,
-                                 z0::Float64, z1::Float64)
+function _axial_overlap_integral(q::Int, M::Int, L::Float64, L_c::Float64, s::Float64, z0::Float64, z1::Float64)
     α = q * π / L_c
     β = M * π / L
     # cos(α(z−s)) = cos(αz)cos(αs) + sin(αz)sin(αs)
@@ -265,8 +333,7 @@ function coupling_shell_integral(ac::AcousticMode, st::StructuralMode, a::Real)
         c = C * (-1)^n
         for j in eachindex(φ)
             if st.symmetric
-                acc += n == 0 ? c * φ[j] * (hi[j] - lo[j]) * a :
-                                c * φ[j] * (a / n) * (sin(n * hi[j]) - sin(n * lo[j]))
+                acc += n == 0 ? c * φ[j] * (hi[j] - lo[j]) * a : c * φ[j] * (a / n) * (sin(n * hi[j]) - sin(n * lo[j]))
             else
                 n == 0 && continue   # antisymmetric sum starts at n = 1 (Eq. 47)
                 acc += c * φ[j] * (a / n) * (cos(n * hi[j]) - cos(n * lo[j]))
@@ -289,8 +356,9 @@ function coupling_floor_integral(ac::AcousticMode, st::StructuralMode, a::Real, 
     for (C, n) in zip(st.C_floor, st.n_floor)
         for j in eachindex(φ)
             if st.symmetric
-                acc += n == 0 ? C * φ[j] * (hi[j] - lo[j]) :
-                                (Lp / π) * C * φ[j] * (1 / n) * (sin(n * π * hi[j] / Lp) - sin(n * π * lo[j] / Lp))
+                acc +=
+                    n == 0 ? C * φ[j] * (hi[j] - lo[j]) :
+                    (Lp / π) * C * φ[j] * (1 / n) * (sin(n * π * hi[j] / Lp) - sin(n * π * lo[j] / Lp))
             else
                 n == 0 && continue
                 acc += (Lp / π) * C * φ[j] * (1 / n) * (cos(n * π * lo[j] / Lp) - cos(n * π * hi[j] / Lp))
@@ -320,37 +388,50 @@ which gives f' of Eq. 45). Cabin modes are the q = 0 modes of CYL2D. The bound
 (f̄′ may exceed 1 where √τ_t > 1); no clamp is applied and a violation raises an error,
 because it means a mode normalization or mode-shape defect that must be fixed, not hidden.
 """
-function coupling_factor(ac::AcousticMode, st::StructuralMode,
-                         fuse::FuselageGeometry; τ_t::Float64=1.0, q::Int=0,
-                         L_c::Real=fuse.L, d::Real=0.0, floor_sign::Real=1.0)
+function coupling_factor(
+    ac::AcousticMode,
+    st::StructuralMode,
+    fuse::FuselageGeometry;
+    τ_t::Float64 = 1.0,
+    q::Int = 0,
+    L_c::Real = fuse.L,
+    d::Real = 0.0,
+    floor_sign::Real = 1.0,
+)
     a = fuse.a
     θ0 = deg2rad(fuse.theta0_deg)
     Lp = 2a * sin(θ0)
     Is = coupling_shell_integral(ac, st, a)
     abs(floor_sign) == 1 || error("coupling_factor: floor_sign must be +1 or −1 (got $floor_sign)")
     Ip = floor_sign * coupling_floor_integral(ac, st, a, Lp)
-    ax = axial_coupling(q, st.M_axial; L=fuse.L, L_c, d)
+    ax = axial_coupling(q, st.M_axial; L = fuse.L, L_c, d)
     den = Lp + 2a * (π - θ0)
     # The bound |f′| ≤ 1 holds for the bare f′ of max-normalized modes; the trim weight √τ_t of f̄′
     # exceeds 1 at a trim resonance (TL < 0), so the check is on the bare factor.
     f_bare = ax * (Is + Ip) / den
-    abs(f_bare) <= 1 + 1e-6 ||
-        error("f'(n,r) = $f_bare exceeds 1 for acoustic mode $(ac.index), structural mode $(st.index): mode normalization or shape defect")
+    abs(f_bare) <= 1 + 1e-6 || error(
+        "f'(n,r) = $f_bare exceeds 1 for acoustic mode $(ac.index), structural mode $(st.index): mode normalization or shape defect",
+    )
     return τ_t == 1 ? f_bare : ax * (sqrt(τ_t) * Is + Ip) / den
 end
 
-coupling_factor(ac::AcousticMode, st::StructuralMode, inp::PainInputs; τ_t::Float64=1.0, q::Int=0) =
+coupling_factor(ac::AcousticMode, st::StructuralMode, inp::PainInputs; τ_t::Float64 = 1.0, q::Int = 0) =
     q == 0 && !inp.q0_coupled ? 0.0 :
-    coupling_factor(ac, st, inp.fuse; τ_t, q, L_c=inp.L_c, d=inp.d, floor_sign=inp.floor_sign)
+    coupling_factor(ac, st, inp.fuse; τ_t, q, L_c = inp.L_c, d = inp.d, floor_sign = inp.floor_sign)
 
 """Sums S_c = Σ A cos φ ψ^r(x_m), S_s = Σ A sin φ ψ^r(x_m) of Eq. (42), over the whole grid.
 
 Blade-passage phase sense (Manual card 36) is applied when the free-field grid is built
 (`grid_points` azimuth and phase sign); Eq. (42) uses the stored φ_H as given.
 """
-function generalized_force_sums(st::StructuralMode, H::Int,
-                                amps::Array{Float64,3}, phases::Array{Float64,3},
-                                pts, fuse::FuselageGeometry)
+function generalized_force_sums(
+    st::StructuralMode,
+    H::Int,
+    amps::Array{Float64,3},
+    phases::Array{Float64,3},
+    pts,
+    fuse::FuselageGeometry,
+)
     sc = 0.0
     ss = 0.0
     for p in pts
@@ -370,17 +451,29 @@ CR-3813 Eq. (42): Ψ_G = (Δ⁴/2)[(Σ A ψ cos φ)² + (Σ A ψ sin φ)²], Δ�
 and ψ dimensionless. (Before phase 17a this function returned the amplitude Δ²|Σ A e^{iφ} ψ|,
 which is √(2Ψ_G); that quantity is `generalized_force_amplitude`.)
 """
-function generalized_force(st::StructuralMode, H::Int,
-                           amps::Array{Float64,3}, phases::Array{Float64,3},
-                           pts, fuse::FuselageGeometry; ΔA::Float64)
+function generalized_force(
+    st::StructuralMode,
+    H::Int,
+    amps::Array{Float64,3},
+    phases::Array{Float64,3},
+    pts,
+    fuse::FuselageGeometry;
+    ΔA::Float64,
+)
     sc, ss = generalized_force_sums(st, H, amps, phases, pts, fuse)
     return ΔA^2 / 2 * (sc^2 + ss^2)
 end
 
 """|Δ² Σ A e^{iφ} ψ| = √(2 Ψ_G) (the force amplitude on the mode)."""
-function generalized_force_amplitude(st::StructuralMode, H::Int,
-                                     amps::Array{Float64,3}, phases::Array{Float64,3},
-                                     pts, fuse::FuselageGeometry; ΔA::Float64)
+function generalized_force_amplitude(
+    st::StructuralMode,
+    H::Int,
+    amps::Array{Float64,3},
+    phases::Array{Float64,3},
+    pts,
+    fuse::FuselageGeometry;
+    ΔA::Float64,
+)
     sc, ss = generalized_force_sums(st, H, amps, phases, pts, fuse)
     return ΔA * hypot(sc, ss)
 end
@@ -421,10 +514,14 @@ pair (register item i). Cabin modes are n = (q, i), q = 0…q_max (V-ASSUMED tru
 `terms` (a vector) collects one named tuple per (n, r) pair: q, i, r, f_n_Hz, f_r_Hz, η_n, η_r_pp, p2 (Phase 92;
 `modal_tone_contributions` sorts them).
 """
-function tone_mean_square_pressure(inp::PainInputs, H::Int, ωH::Float64;
-                                    q_max::Union{Nothing,Int}=nothing,
-                                    η_r_cap::Union{Nothing,Float64}=nothing,
-                                    terms::Union{Nothing,Vector}=nothing)
+function tone_mean_square_pressure(
+    inp::PainInputs,
+    H::Int,
+    ωH::Float64;
+    q_max::Union{Nothing,Int} = nothing,
+    η_r_cap::Union{Nothing,Float64} = nothing,
+    terms::Union{Nothing,Vector} = nothing,
+)
     fuse = inp.fuse
     a, L = fuse.a, fuse.L
     L_c = inp.L_c
@@ -440,8 +537,19 @@ function tone_mean_square_pressure(inp::PainInputs, H::Int, ωH::Float64;
 
     trimmed = has_trim(inp)
     τ_t = sidewall_tau(inp, ωH)
-    ξ = trimmed ? trim_conductance(inp.sidewall, _trim_ω(inp, ωH), inp.m_wall; ρ0=ρ_int, c0=c_int, allow_extrapolation=ext) : 0.0
-    ξe = trimmed ? trim_conductance(inp.endplates, _trim_ω(inp, ωH), Inf; ρ0=ρ_int, c0=c_int, allow_extrapolation=ext) : 0.0
+    ξ =
+        trimmed ?
+        trim_conductance(
+            inp.sidewall,
+            _trim_ω(inp, ωH),
+            inp.m_wall;
+            ρ0 = ρ_int,
+            c0 = c_int,
+            allow_extrapolation = ext,
+        ) : 0.0
+    ξe =
+        trimmed ?
+        trim_conductance(inp.endplates, _trim_ω(inp, ωH), Inf; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) : 0.0
 
     # per structural mode: Ψ_G, ω_r, η_r' (radiation uses exterior air; card 11–14 η_r override)
     nst = length(inp.structural.modes)
@@ -449,7 +557,7 @@ function tone_mean_square_pressure(inp::PainInputs, H::Int, ωH::Float64;
     ωr = Vector{Float64}(undef, nst)
     ηrp = Vector{Float64}(undef, nst)
     for (j, st) in enumerate(inp.structural.modes)
-        Ψ[j] = generalized_force(st, H, inp.amplitudes, inp.phases, inp.pts, fuse; ΔA=inp.ΔA)
+        Ψ[j] = generalized_force(st, H, inp.amplitudes, inp.phases, inp.pts, fuse; ΔA = inp.ΔA)
         ωr[j] = 2π * st.f_Hz
         ηrp[j] = structural_η_r_prime(inp, st, ωr[j]; η_r_cap)
     end
@@ -458,24 +566,35 @@ function tone_mean_square_pressure(inp::PainInputs, H::Int, ωH::Float64;
     pref = (c_int / V)^2 * (ρ_ext * c_ext * A)^2 * ωH^4
     fH = ωH / 2π
     p2 = 0.0
-    for q in 0:qtop, ac in inp.acoustic.modes
-        ωn = 2π * cabin_frequency_3d(ac, a, L_c, q; c0=c_int, c2d=inp.c_cyl2d)
+    for q = 0:qtop, ac in inp.acoustic.modes
+        ωn = 2π * cabin_frequency_3d(ac, a, L_c, q; c0 = c_int, c2d = inp.c_cyl2d)
         εn = cabin_eps_3d(ac, q)
-        N = tone_acoustic_N(inp, ac, q, fH, ωn; ξ, ξ_e=ξe, V)
+        N = tone_acoustic_N(inp, ac, q, fH, ωn; ξ, ξ_e = ξe, V)
         Dn = (ωn^2 - ωH^2)^2 + N^2
         for (j, st) in enumerate(inp.structural.modes)
             f = coupling_factor(ac, st, inp; τ_t, q)
             f == 0 && continue
             # Eq. (83) uses the bare f′(n,r) (no trim weighting; CR-3813 p. 43, CR-172428 p. 177/178:
             # TONE line 107 / NRED line 79). f̄′ (with √τ_t) is only for transmission (Eq. 8 / 18).
-            f′ = τ_t == 1 ? f : coupling_factor(ac, st, inp; τ_t=1.0, q)
-            ηrpp = structural_loss_coupled(N, ωn, ωr[j], f′, εn, st.M_r, V, A; ρ0=ρ_int, c0=c_int)
+            f′ = τ_t == 1 ? f : coupling_factor(ac, st, inp; τ_t = 1.0, q)
+            ηrpp = structural_loss_coupled(N, ωn, ωr[j], f′, εn, st.M_r, V, A; ρ0 = ρ_int, c0 = c_int)
             Dr = (ωr[j]^2 - ωH^2)^2 + ((ηrp[j] + ηrpp) * ωr[j]^2)^2
             t = pref * εn * f^2 * Ψ[j] / (st.M_r^2 * Dn * Dr)
             p2 += t
             # Phase 92: per-pair terms, as CR-172428 App. B prints its largest contributors
-            terms === nothing || push!(terms, (; q, i=ac.index, r=st.index, f_n_Hz=ωn / 2π, f_r_Hz=st.f_Hz,
-                                               η_n=ωn > 0 ? N / ωn^2 : 0.0, η_r_pp=ηrpp, p2=t))   # rigid mode: η_n = 0
+            terms === nothing || push!(
+                terms,
+                (;
+                    q,
+                    i = ac.index,
+                    r = st.index,
+                    f_n_Hz = ωn / 2π,
+                    f_r_Hz = st.f_Hz,
+                    η_n = ωn > 0 ? N / ωn^2 : 0.0,
+                    η_r_pp = ηrpp,
+                    p2 = t,
+                ),
+            )   # rigid mode: η_n = 0
         end
     end
     return p2
@@ -485,13 +604,13 @@ end
 Cabin (cavity) volume. CR-3813 App. C: V = a² L_c (π − θ₀ + cosθ₀ sinθ₀).
 `L_c` defaults to the structure length `fuse.L` (card 9 default L_c = L).
 """
-function cabin_volume(fuse::FuselageGeometry; L_c::Real=fuse.L)
+function cabin_volume(fuse::FuselageGeometry; L_c::Real = fuse.L)
     θ0 = deg2rad(fuse.theta0_deg)
     a = fuse.a
     return a^2 * float(L_c) * (π - θ0 + cos(θ0) * sin(θ0))
 end
 
-cabin_volume(inp::PainInputs) = cabin_volume(inp.fuse; L_c=inp.L_c)
+cabin_volume(inp::PainInputs) = cabin_volume(inp.fuse; L_c = inp.L_c)
 
 """
 Apply Manual card 36 rotation sense to a free-field phase array built for +1 (Fig. 3).
@@ -499,8 +618,7 @@ Negates every φ_H (blade-passage phase). Azimuth of `pts` must already match
 `prop.rotation_direction` via `grid_points`. No-op when direction is +1.
 """
 function apply_rotation_direction_phases!(phases::AbstractArray{<:Real}, rotation_direction::Integer)
-    abs(Int(rotation_direction)) == 1 ||
-        error("rotation_direction must be ±1, got $rotation_direction")
+    abs(Int(rotation_direction)) == 1 || error("rotation_direction must be ±1, got $rotation_direction")
     if Int(rotation_direction) == -1
         phases .*= -1
     end
@@ -520,8 +638,13 @@ fix 2026-10-23, Phase 40i): ∫_{f1}^{f2} Spbl_a (f_anchor/f)^α · 2π df with
 exact 1/3-octave edges f1 = fc·2^{-1/6}, f2 = fc·2^{1/6} (closed form; α = 1
 uses the log branch). Replaces the prior Spbl(fc)·c_ω·2π·fc rectangle.
 """
-function blocked_broadband_band_p2(inp::PainInputs, fc::Float64, bpf_Hz::Float64;
-                                   α::Float64=2.0, spbl_anchor_H::Int=3)
+function blocked_broadband_band_p2(
+    inp::PainInputs,
+    fc::Float64,
+    bpf_Hz::Float64;
+    α::Float64 = 2.0,
+    spbl_anchor_H::Int = 3,
+)
     nH = size(inp.amplitudes, 3)
     nH < 1 && return 0.0
     H_anchor = min(nH, max(1, spbl_anchor_H))
@@ -566,7 +689,7 @@ end
 Average joint acceptance ⟨j²⟩_rev in band — discrete Eq.42 / §3.6 surrogate
 from blocked grid and structural mode shapes resonant near fc.
 """
-function band_joint_acceptance(inp::PainInputs, fc::Float64; H_anchor::Int=3)
+function band_joint_acceptance(inp::PainInputs, fc::Float64; H_anchor::Int = 3)
     H = clamp(H_anchor, 1, size(inp.amplitudes, 3))
     s = pain_settings()
     df = s.surr_bw_rel * fc
@@ -574,7 +697,7 @@ function band_joint_acceptance(inp::PainInputs, fc::Float64; H_anchor::Int=3)
     js = Float64[]
     for st in inp.structural.modes
         (lo ≤ st.f_Hz ≤ hi) || continue
-        Ψ = generalized_force_amplitude(st, H, inp.amplitudes, inp.phases, inp.pts, inp.fuse; ΔA=inp.ΔA)
+        Ψ = generalized_force_amplitude(st, H, inp.amplitudes, inp.phases, inp.pts, inp.fuse; ΔA = inp.ΔA)
         push!(js, joint_acceptance(Ψ, inp.amplitudes, H, inp.ΔA))
     end
     isempty(js) && return s.j2_fallback   # diffuse-band fallback (educated, below unity; 2.5e-4)
@@ -595,8 +718,7 @@ All-trim form (A'=0):
 `j2_scale` absorbs Spbl-anchor overcount (H=3 tone → continuum); default
 fitted so Fig. E-9 1.25–2 kHz stay within ±3.5 dB.
 """
-function broadband_cabin_p2(inp::PainInputs, fc::Float64, p2_bl::Float64;
-                            j2_scale::Float64=1.0)
+function broadband_cabin_p2(inp::PainInputs, fc::Float64, p2_bl::Float64; j2_scale::Float64 = 1.0)
     p2_bl ≤ 0 && return 0.0
     a, L = inp.fuse.a, inp.fuse.L
     A_fc = π * a * L
@@ -627,12 +749,18 @@ above; Manual output 9(3)). Both formulations are always stored on the spectrum.
 `broadband_model`: `:surrogate` (default — existing `broadband_cabin_p2` with
 `bb_j2_scale`; outputs unchanged) or `:eq19` (printed Eqs. 19–23; no j² scale).
 """
-function interior_spl(inp::PainInputs; bpf_Hz::Float64, n_harmonics::Int=10,
-                      broadband::Bool=true, bb_α::Float64=2.0, bb_j2_scale::Float64=0.5,
-                      spbl_anchor_H::Int=3,
-                      tone_model::Symbol=:eq8,
-                      broadband_model::Symbol=:surrogate,
-                      η_r_cap::Union{Nothing,Float64}=nothing)
+function interior_spl(
+    inp::PainInputs;
+    bpf_Hz::Float64,
+    n_harmonics::Int = 10,
+    broadband::Bool = true,
+    bb_α::Float64 = 2.0,
+    bb_j2_scale::Float64 = 0.5,
+    spbl_anchor_H::Int = 3,
+    tone_model::Symbol = :eq8,
+    broadband_model::Symbol = :surrogate,
+    η_r_cap::Union{Nothing,Float64} = nothing,
+)
     broadband_model in (:surrogate, :eq19) ||
         error("broadband_model must be :surrogate or :eq19 (got $broadband_model)")
     nH = min(n_harmonics, size(inp.amplitudes, 3))
@@ -641,9 +769,9 @@ function interior_spl(inp::PainInputs; bpf_Hz::Float64, n_harmonics::Int=10,
     spl15 = zeros(Float64, nH)
     pref = 20e-6
     xover = resolve_crossover_Hz(inp)
-    for H in 1:nH
+    for H = 1:nH
         ωH = 2π * H * bpf_Hz
-        pair = tone_mean_square_pressure_pair(inp, H, ωH; tone_model, crossover_Hz=xover, η_r_cap)
+        pair = tone_mean_square_pressure_pair(inp, H, ωH; tone_model, crossover_Hz = xover, η_r_cap)
         spl[H] = 10 * log10(pair.p2 / pref^2 + 1e-30)
         spl8[H] = 10 * log10(pair.p2_eq8 / pref^2 + 1e-30)
         spl15[H] = 10 * log10(pair.p2_eq15_16 / pref^2 + 1e-30)
@@ -651,7 +779,7 @@ function interior_spl(inp::PainInputs; bpf_Hz::Float64, n_harmonics::Int=10,
     bands = resolve_bands(inp)
     band_p2 = Dict{Float64,Float64}(b => 0.0 for b in bands)
     lo_all, hi_all = third_octave_band_edges(first(bands)).lo, third_octave_band_edges(last(bands)).hi
-    for H in 1:nH
+    for H = 1:nH
         f = H * bpf_Hz
         # a tone outside every reported band is in no band level (2026-12-16; before, the nearest band took it, so with
         # the list ending at 5 kHz a 6 kHz tone would have raised the 5 kHz band); it stays in the tone list
@@ -670,11 +798,11 @@ function interior_spl(inp::PainInputs; bpf_Hz::Float64, n_harmonics::Int=10,
                 delete!(band_p2, b)   # outside the insulation table's range and no extrapolation allowed: no value
                 continue
             end
-            p2_bl = blocked_broadband_band_p2(inp, b, bpf_Hz; α=bb_α, spbl_anchor_H=spbl_anchor_H)
+            p2_bl = blocked_broadband_band_p2(inp, b, bpf_Hz; α = bb_α, spbl_anchor_H = spbl_anchor_H)
             p2_i = if broadband_model === :eq19
                 hf_broadband_band_p2(inp, b, p2_bl; η_r_cap)
             else
-                broadband_cabin_p2(inp, b, p2_bl; j2_scale=bb_j2_scale)
+                broadband_cabin_p2(inp, b, p2_bl; j2_scale = bb_j2_scale)
             end
             band_p2[b] += p2_i
         end
@@ -683,15 +811,23 @@ function interior_spl(inp::PainInputs; bpf_Hz::Float64, n_harmonics::Int=10,
         else
             notes *= " + HF Eq.19 modal-density with τ_t of Eq. (A.22) (surrogate α_abs, Spbl∝f^{-$(bb_α)}; phase 29b)."
         end
-        has_trim(inp) && !inp.allow_extrapolation &&
+        has_trim(inp) &&
+            !inp.allow_extrapolation &&
             (notes *= " Bands outside the insulation table's range omitted (allow_extrapolation=false).")
     else
         notes *= " tonal-only (no HF broadband)."
     end
     band_spl = Dict(b => 10 * log10(p2 / pref^2 + 1e-30) for (b, p2) in band_p2)
-    return InteriorSpectrum(bpf_Hz, spl, band_spl, notes;
-                            harmonic_SPL_eq8_dB=spl8, harmonic_SPL_eq15_dB=spl15,
-                            crossover_Hz=xover, tone_model=tone_model)
+    return InteriorSpectrum(
+        bpf_Hz,
+        spl,
+        band_spl,
+        notes;
+        harmonic_SPL_eq8_dB = spl8,
+        harmonic_SPL_eq15_dB = spl15,
+        crossover_Hz = xover,
+        tone_model = tone_model,
+    )
 end
 
 # ---------------------------------------------------------------------------------------------
@@ -715,11 +851,11 @@ Default reported 1/3-octave centres: the 21 bands of NASA's insulation deck, 50 
 cards 22–33; geometric, f₀ = 1000 Hz). Author 2026-12-16: the band list follows the deck, so every default band lies
 inside the default insulation table (`default_insulation_table`).
 """
-default_bands() = [1000.0 * 2.0^(k / 3) for k in -13:7]
+default_bands() = [1000.0 * 2.0^(k / 3) for k = -13:7]
 
 """Master list of standard geometric 1/3-octave centres used to validate card 3–6 inputs."""
-function standard_third_octave_centers(; k_min::Int=-20, k_max::Int=16)
-    return [1000.0 * 2.0^(k / 3) for k in k_min:k_max]
+function standard_third_octave_centers(; k_min::Int = -20, k_max::Int = 16)
+    return [1000.0 * 2.0^(k / 3) for k = k_min:k_max]
 end
 
 function nearest_third_octave(f::Real, bands::Vector{Float64})
@@ -727,16 +863,16 @@ function nearest_third_octave(f::Real, bands::Vector{Float64})
 end
 
 """1/3-octave band edges about centre `fc` [Hz] using CR-3813 c_ω (relative half-width c_ω/2)."""
-function third_octave_band_edges(fc::Real; c_ω::Real=c_omega())
+function third_octave_band_edges(fc::Real; c_ω::Real = c_omega())
     f = float(fc)
-    return (lo=f * (1 - c_ω / 2), hi=f * (1 + c_ω / 2))
+    return (lo = f * (1 - c_ω / 2), hi = f * (1 + c_ω / 2))
 end
 
 """
 Snap `f` to the nearest standard geometric 1/3-octave centre, or `nothing` if not standard
 (relative mismatch > 2 %).
 """
-function snap_third_octave_center(f::Real; rtol::Float64=0.02)
+function snap_third_octave_center(f::Real; rtol::Float64 = 0.02)
     std = standard_third_octave_centers()
     i = argmin(abs.(std .- float(f)))
     c = std[i]
@@ -769,8 +905,7 @@ resolve_bands(inp::PainInputs) = inp.bands === nothing ? default_bands() : inp.b
 Band centre among `bands` whose 1/3-octave edges contain `f_Hz`, or `nothing` if none.
 Manual lookup for a tone/mode frequency that is not itself a centre (edges via c_ω).
 """
-function containing_third_octave(f_Hz::Real, bands::AbstractVector{<:Real};
-                                 c_ω::Real=c_omega())
+function containing_third_octave(f_Hz::Real, bands::AbstractVector{<:Real}; c_ω::Real = c_omega())
     f = float(f_Hz)
     for fc in bands
         e = third_octave_band_edges(fc; c_ω)
@@ -786,8 +921,8 @@ Zero entries are dropped (Manual: 0 → compute).
 """
 function normalize_band_card_inputs(bands, η_r_band, η_n_band)
     bands_n = bands === nothing ? nothing : validate_band_set(bands)
-    ηr = _normalize_η_dict(η_r_band, bands_n; label="η_r_band")
-    ηn = _normalize_η_dict(η_n_band, bands_n; label="η_n_band")
+    ηr = _normalize_η_dict(η_r_band, bands_n; label = "η_r_band")
+    ηn = _normalize_η_dict(η_n_band, bands_n; label = "η_n_band")
     return bands_n, ηr, ηn
 end
 
@@ -807,10 +942,8 @@ function _normalize_η_dict(η, bands_n; label::AbstractString)
         end
         return isempty(d) ? nothing : d
     elseif η isa AbstractVector
-        bands_n === nothing &&
-            error("$label: vector form requires `bands` (same length, Manual cards 3–6 order)")
-        length(η) == length(bands_n) ||
-            error("$label: length $(length(η)) ≠ bands length $(length(bands_n))")
+        bands_n === nothing && error("$label: vector form requires `bands` (same length, Manual cards 3–6 order)")
+        length(η) == length(bands_n) || error("$label: length $(length(η)) ≠ bands length $(length(bands_n))")
         d = Dict{Float64,Float64}()
         for (i, v) in enumerate(η)
             fv = float(v)
@@ -827,8 +960,12 @@ end
 """
 Per-band override at frequency `f_Hz`: containing-band lookup; 0/absent → `nothing` (compute).
 """
-function loss_factor_override(η_dict::Union{Nothing,Dict{Float64,Float64}}, f_Hz::Real,
-                             bands::AbstractVector{<:Real}; c_ω::Real=c_omega())
+function loss_factor_override(
+    η_dict::Union{Nothing,Dict{Float64,Float64}},
+    f_Hz::Real,
+    bands::AbstractVector{<:Real};
+    c_ω::Real = c_omega(),
+)
     η_dict === nothing && return nothing
     fc = containing_third_octave(f_Hz, bands; c_ω)
     fc === nothing && return nothing
@@ -836,7 +973,7 @@ function loss_factor_override(η_dict::Union{Nothing,Dict{Float64,Float64}}, f_H
     return (isfinite(v) && v != 0) ? float(v) : nothing
 end
 
-loss_factor_override(inp::PainInputs, which::Symbol, f_Hz::Real; c_ω::Real=c_omega()) =
+loss_factor_override(inp::PainInputs, which::Symbol, f_Hz::Real; c_ω::Real = c_omega()) =
     loss_factor_override(which === :η_r ? inp.η_r_band : inp.η_n_band, f_Hz, resolve_bands(inp); c_ω)
 
 """
@@ -846,9 +983,13 @@ loss of Eq. (81) is always added (ISSUE-032, 2026-11-12: CR-3813 p. 42, "η_r^st
 estimate"; User Manual §5.4.3 prints the input structural and the external radiation loss factors as separate items).
 Until 2026-11-12 the card replaced the radiation loss too. Trim / η_r_cap still apply.
 """
-function structural_η_r_prime(inp::PainInputs, st::StructuralMode, ωr::Real;
-                              η_r_cap::Union{Nothing,Float64}=nothing,
-                              Abar::Union{Nothing,Real}=nothing)
+function structural_η_r_prime(
+    inp::PainInputs,
+    st::StructuralMode,
+    ωr::Real;
+    η_r_cap::Union{Nothing,Float64} = nothing,
+    Abar::Union{Nothing,Real} = nothing,
+)
     fuse = inp.fuse
     a, L = fuse.a, fuse.L
     Ab = Abar === nothing ? cylinder_surface_area(a, L) : float(Abar)
@@ -857,16 +998,26 @@ function structural_η_r_prime(inp::PainInputs, st::StructuralMode, ωr::Real;
         # Measured / card total η_r′ (phase 43b): do not re-apply Eq. (82) trim.
         return apply_η_r_cap(ov, η_r_cap)
     end
-    ηr = ov !== nothing ?
-         ov + radiation_loss_factor(structural_joint_acceptance(st, ωr; a, L, c0=inp.c_ext), ωr;
-                                    Abar=Ab, m=inp.m_wall, ρ0=inp.ρ_ext, c0=inp.c_ext) :
-         structural_loss_total(st, ωr; a, L, m=inp.m_wall, C=inp.C_struc,
-                               ρ0=inp.ρ_ext, c0=inp.c_ext, Abar=Ab)
+    ηr =
+        ov !== nothing ?
+        ov + radiation_loss_factor(
+            structural_joint_acceptance(st, ωr; a, L, c0 = inp.c_ext),
+            ωr;
+            Abar = Ab,
+            m = inp.m_wall,
+            ρ0 = inp.ρ_ext,
+            c0 = inp.c_ext,
+        ) :
+        structural_loss_total(st, ωr; a, L, m = inp.m_wall, C = inp.C_struc, ρ0 = inp.ρ_ext, c0 = inp.c_ext, Abar = Ab)
     if has_trim(inp)
         m_eq82 = inp.η_r_trimmed_area ? app_a_modal_mass_per_area(st, fuse, inp.m_wall) : inp.m_wall
-        return structural_loss_with_trim(ηr, ωr, m_eq82,
-                                         trim_Cw(inp.sidewall, _trim_ω(inp, ωr); allow_extrapolation=inp.allow_extrapolation);
-                                         η_r_cap)
+        return structural_loss_with_trim(
+            ηr,
+            ωr,
+            m_eq82,
+            trim_Cw(inp.sidewall, _trim_ω(inp, ωr); allow_extrapolation = inp.allow_extrapolation);
+            η_r_cap,
+        )
     else
         return apply_η_r_cap(ηr, η_r_cap)
     end
@@ -882,9 +1033,9 @@ the shell bending generalized mass m ∫ ψ_r² dA over the whole shell circumfe
 or −Σ C_n (−1)^n sin nθ (antisymmetric), times sin(Mπx/L), so ∫ sin² dx = L/2. Midpoint rule
 in θ (2000 points; the integrand is a trigonometric polynomial).
 """
-function trimmed_modal_mass(st::StructuralMode, fuse::FuselageGeometry, m::Real; nθ::Int=2000)
+function trimmed_modal_mass(st::StructuralMode, fuse::FuselageGeometry, m::Real; nθ::Int = 2000)
     s = 0.0
-    for j in 1:nθ
+    for j = 1:nθ
         θ = 2π * (j - 0.5) / nθ
         ψ = 0.0
         for (C, n) in zip(st.C_shell, st.n_shell)
@@ -912,24 +1063,55 @@ end
 N = η_n ω_n² for cabin mode (ac, q) at lookup frequency `f_Hz` (tone or band centre).
 Card 16–18 non-zero override replaces η_n; else trim Eq. (77) or `η_n_bare`.
 """
-function acoustic_N(inp::PainInputs, ac, q::Integer, f_Hz::Real, ωn::Real;
-                    ξ::Real=0.0, ξ_e::Real=0.0, V::Union{Nothing,Real}=nothing)
+function acoustic_N(
+    inp::PainInputs,
+    ac,
+    q::Integer,
+    f_Hz::Real,
+    ωn::Real;
+    ξ::Real = 0.0,
+    ξ_e::Real = 0.0,
+    V::Union{Nothing,Real} = nothing,
+)
     ov = loss_factor_override(inp, :η_n, f_Hz)
     if ov !== nothing
         return ov * ωn^2
     end
     if has_trim(inp)
         Vol = V === nothing ? cabin_volume(inp) : float(V)
-        return acoustic_loss_modal(ac, q, 2π * f_Hz, ωn; a=inp.fuse.a, L=inp.L_c, V=Vol,
-                                   c0=inp.c_int, ξ, ξ_e).N
+        return acoustic_loss_modal(ac, q, 2π * f_Hz, ωn; a = inp.fuse.a, L = inp.L_c, V = Vol, c0 = inp.c_int, ξ, ξ_e).N
     else
         return inp.η_n_bare * ωn^2
     end
 end
 
 """Nominal 1/3-octave centres (ISO 266), 50 Hz … 10 kHz."""
-const NOMINAL_THIRD_OCTAVES = [50.0, 63.0, 80.0, 100.0, 125.0, 160.0, 200.0, 250.0, 315.0, 400.0, 500.0, 630.0, 800.0,
-                               1000.0, 1250.0, 1600.0, 2000.0, 2500.0, 3150.0, 4000.0, 5000.0, 6300.0, 8000.0, 10000.0]
+const NOMINAL_THIRD_OCTAVES = [
+    50.0,
+    63.0,
+    80.0,
+    100.0,
+    125.0,
+    160.0,
+    200.0,
+    250.0,
+    315.0,
+    400.0,
+    500.0,
+    630.0,
+    800.0,
+    1000.0,
+    1250.0,
+    1600.0,
+    2000.0,
+    2500.0,
+    3150.0,
+    4000.0,
+    5000.0,
+    6300.0,
+    8000.0,
+    10000.0,
+]
 
 """Nominal 1/3-octave centre holding `f` [Hz]: log-nearest nominal centre (edges at the geometric means of nominal centres)."""
 nominal_band_centre(f::Real) = NOMINAL_THIRD_OCTAVES[argmin(abs.(log.(NOMINAL_THIRD_OCTAVES ./ float(f))))]
@@ -940,15 +1122,18 @@ conductance at a 1/3-octave centre holding the mode (100 Hz for modes below that
 `inp.η_n_band_omega` (Phase 96 default): the nominal centre (`nominal_band_centre`) and Eq. (77) evaluated there, ω = ω_c,
 as NASA's printed η_n show (Phase 95). Otherwise (Phase 89): the exact centre linearly nearest, ω = ω_n. Needs trim stacks.
 """
-function acoustic_N_per_mode(inp::PainInputs, ac, q::Integer, ωn::Real; V::Real=cabin_volume(inp))
+function acoustic_N_per_mode(inp::PainInputs, ac, q::Integer, ωn::Real; V::Real = cabin_volume(inp))
     fn = ωn / 2π
     fn > 0 || return 0.0
-    fc = max(pain_settings().eta_n_band_floor_Hz, inp.η_n_band_omega ? nominal_band_centre(fn) : nearest_third_octave(fn, third_octave_centers()))
+    fc = max(
+        pain_settings().eta_n_band_floor_Hz,
+        inp.η_n_band_omega ? nominal_band_centre(fn) : nearest_third_octave(fn, third_octave_centers()),
+    )
     ωc = 2π * fc
     ext = inp.allow_extrapolation
-    ξ = trim_conductance(inp.sidewall, ωc, inp.m_wall; ρ0=inp.ρ_int, c0=inp.c_int, allow_extrapolation=ext)
-    ξe = trim_conductance(inp.endplates, ωc, Inf; ρ0=inp.ρ_int, c0=inp.c_int, allow_extrapolation=ext)
-    return acoustic_N(inp, ac, q, inp.η_n_band_omega ? fc : fn, ωn; ξ, ξ_e=ξe, V)
+    ξ = trim_conductance(inp.sidewall, ωc, inp.m_wall; ρ0 = inp.ρ_int, c0 = inp.c_int, allow_extrapolation = ext)
+    ξe = trim_conductance(inp.endplates, ωc, Inf; ρ0 = inp.ρ_int, c0 = inp.c_int, allow_extrapolation = ext)
+    return acoustic_N(inp, ac, q, inp.η_n_band_omega ? fc : fn, ωn; ξ, ξ_e = ξe, V)
 end
 
 """
@@ -956,15 +1141,15 @@ N of cabin mode (ac, q) in a tone at `f_Hz`: `acoustic_N_per_mode` when `inp.η_
 else `acoustic_N` at the tone (ξ, ξ_e at the tone). Every tone path (Eq. 8, the point field, Eqs. 15–16) uses it.
 """
 tone_acoustic_N(inp::PainInputs, ac, q::Integer, f_Hz::Real, ωn::Real; ξ::Real, ξ_e::Real, V::Real) =
-    inp.η_n_per_mode && has_trim(inp) ? acoustic_N_per_mode(inp, ac, q, ωn; V) : acoustic_N(inp, ac, q, f_Hz, ωn; ξ, ξ_e, V)
+    inp.η_n_per_mode && has_trim(inp) ? acoustic_N_per_mode(inp, ac, q, ωn; V) :
+    acoustic_N(inp, ac, q, f_Hz, ωn; ξ, ξ_e, V)
 
 """Band-average η_n at centre `fc` [Hz]: card override or trim / bare as before."""
-function resolve_η_n_band(inp::PainInputs, fc::Real; ξ::Real=0.0, ξ_e::Real=0.0,
-                          V::Real, S::Real, S_e::Real)
+function resolve_η_n_band(inp::PainInputs, fc::Real; ξ::Real = 0.0, ξ_e::Real = 0.0, V::Real, S::Real, S_e::Real)
     ov = loss_factor_override(inp, :η_n, fc)
     ov !== nothing && return ov
     if has_trim(inp)
-        return acoustic_loss_average(2π * fc; V, S, S_e, ξ, ξ_e, c0=inp.c_int)
+        return acoustic_loss_average(2π * fc; V, S, S_e, ξ, ξ_e, c0 = inp.c_int)
     else
         return inp.η_n_bare
     end
