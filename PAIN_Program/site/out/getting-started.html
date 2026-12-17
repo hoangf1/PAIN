@@ -253,7 +253,7 @@ made, then follow the steps.</p><h3 id="install-step-0---check-that-julia-is-ins
 <pre><code class="language-powershell">winget install julia -s msstore</code></pre>
 <p>If Julia is installed but not found, point PowerShell at it for this window (your path in place of the example):</p>
 <pre><code class="language-powershell">function julia &#123; &amp; &quot;C:\path\to\julia.exe&quot; @args &#125;</code></pre>
-<p><code>julia --version</code> should print a version. The lock file was made with Julia 1.13.1; another version works but may re-resolve packages.</p>
+<p><code>julia --version</code> should print a version. The lock file was made with Julia 1.13.2; another version works but may re-resolve packages.</p>
 <h3 id="install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</h3>
 <pre><code class="language-powershell">cd PAIN_Program\PAIN.jl</code></pre>
 <p>Every command below runs from here: <code>PAIN.jl</code> holds the project's <code>Project.toml</code>.</p>
@@ -347,7 +347,7 @@ repository's <code>references</code> folder; the list with file names and checks
 
 </section>
 
- <footer class="foot dim">Built by <code>site/build_site.jl</code> from the
+ <footer class="foot dim">PAIN recreation v1.0.0 · <a href="https://github.com/hoangf1/PAIN/blob/HEAD/CHANGELOG.md">release notes</a>. Built by <code>site/build_site.jl</code> from the
  documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
  recorded snapshot, and the text is lifted from the documents.</footer>
  </main>
