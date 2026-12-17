@@ -224,3 +224,13 @@ end
         true,
     )
 end
+
+# Release 1.0.0 (2026-12-17): _check_band_rows, the rule a table given per band must follow (ISSUE-057)
+@testset "_check_band_rows: one row per standard band, none left out" begin
+    @test PAIN._check_band_rows([100.0, 125.0, 160.0], "t") === nothing
+    @test PAIN._check_band_rows(default_insulation_table().f_Hz, "deck") === nothing        # NASA's 21 bands
+    @test_throws ErrorException PAIN._check_band_rows([100.0, 160.0], "t")                  # 125 Hz left out
+    @test_throws ErrorException PAIN._check_band_rows([100.0, 110.0], "t")                  # 110 Hz is no band centre
+    @test_throws ErrorException PAIN._check_band_rows([125.0, 100.0], "t")                  # out of order
+    @test_throws ErrorException PAIN._check_band_rows(PAIN.pf105_table().f_Hz, "Fig. A-2")  # a curve's points skip bands
+end

@@ -471,3 +471,47 @@ end
     @test (a.ρ_ext, a.c_ext, a.ρ_int, a.c_int, a.L_c, a.m_wall, a.fuse.theta0_deg) ==
           (b.ρ_ext, b.c_ext, b.ρ_int, b.c_int, b.L_c, b.m_wall, b.fuse.theta0_deg)
 end
+
+# Release 1.0.0 (2026-12-17): the window's small helpers, each against what it must give
+@testset "window helpers: blanks, numbers, computed fields, files, JSON" begin
+    @test PAIN._blank(Dict("a" => "  "), "a") && PAIN._blank(Dict{String,String}(), "a") && !PAIN._blank(Dict("a" => "0"), "a")
+    @test PAIN._num(Dict("x" => " 2.5 "), "x") == 2.5 && PAIN._num(Dict("x" => "abc"), "x") === nothing &&
+          PAIN._num(Dict{String,String}(), "x") === nothing
+    # q_max per tone: ⌈2ω_H L_c/(π c_int)⌉ by hand, BPF = 2 blades × 6000 rpm / 60 = 200 Hz
+    qv = Dict("num_blades" => "2", "rpm" => "6000", "L_c_m" => "1.83", "c_int_mps" => "340", "n_harmonics" => "3")
+    @test startswith(PAIN._gui_q_max_text(qv), join((ceil(Int, 2 * 2π * H * 200 * 1.83 / (π * 340)) for H = 1:3), ", "))
+    @test occursin("whole number", PAIN._gui_q_max_text(merge(qv, Dict("n_harmonics" => "2.5"))))
+    @test startswith(PAIN._gui_q_max_text(merge(qv, Dict("rpm" => ""))), "(needs")
+    # section area / chord²: t/c at every station
+    @test PAIN._gui_area_text(Dict("radii_m" => "0.1, 0.2 0.3", "thickness_over_chord" => "0.12")) == "0.12, 0.12, 0.12"
+    @test startswith(PAIN._gui_area_text(Dict("radii_m" => "", "thickness_over_chord" => "0.12")), "(needs")
+    # the wall mass: the pipeline's own rule on the built-in project; a bad input says so instead of throwing
+    hzp = joinpath(pkgdir(PAIN), "examples", "aircraft_scale_hartzell.json")
+    base = PAIN._load_project_dict(hzp)
+    vals = gui_field_values(base)
+    @test isapprox(parse(Float64, PAIN._gui_wall_mass_text(base, vals)), PAIN.nasa_default_m_wall(); rtol = 1e-4)
+    @test startswith(PAIN._gui_wall_mass_text(base, merge(vals, Dict("a_m" => "x"))), "(")
+    # prefill: a blank cavity length takes the structure length, a blank end plate NASA's 13 mm, the table NASA's deck
+    pv = Dict{String,String}("L_m" => "1.83", "L_c_m" => "", "a_m" => "0.508", "theta0_deg" => "")
+    PAIN._gui_prefill!(pv, Dict{String,Any}())
+    @test pv["L_c_m"] == "1.83" && pv["trim_endplates"] == "insulation 0.013" && pv["trim"] == "bare"
+    @test pv["theta0_deg"] == PAIN._gstr(PAIN.auto_floor_angle(0.508).theta0_deg)
+    @test length(split(pv["trim_insulation_table"], '\n')) == length(default_insulation_table().f_Hz)
+    # the insulation table as text, and a file kept as a file
+    @test PAIN._insulation_rows_text(nothing) == ""
+    @test PAIN._insulation_rows_text(Dict("rows" => [[50, 1, 2, 3, 4]])) == "50.0  1.0  2.0  3.0  4.0"
+    @test startswith(PAIN._insulation_rows_text(default_insulation_table()), "50")
+    @test PAIN._insulation_file_line("# a note\nfile a.csv per_band\n") == (; path = "a.csv", per_band = true)
+    @test PAIN._insulation_file_line("file my table.csv") == (; path = "my table.csv", per_band = false)
+    @test PAIN._insulation_file_line("50 1 2 3 4\n63 1 2 3 4") === nothing
+    # the state as JSON for the window: the same fields and the same list of missing inputs
+    st = PAIN.gui_input_state(base, vals)
+    js = JSON3.read(PAIN.gui_input_state_json(base, vals))
+    @test Set(String.(keys(js["fields"]))) == Set(keys(st["fields"])) && collect(js["missing_labels"]) == st["missing_labels"]
+end
+
+# Release 1.0.0 (2026-12-17): plotting runs in the newest world after CairoMakie is loaded
+@testset "_with_cairomakie: loads the plotting package once, then runs the body" begin
+    @test PAIN._with_cairomakie((x; k = 0) -> x + k, 1; k = 2) == 3
+    @test PAIN._CAIROMAKIE_LOADED[]
+end

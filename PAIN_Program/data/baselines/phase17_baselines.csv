@@ -1,3 +1,4 @@
+# Re-recorded 2026-12-17 (ISSUE-057, author's decision of 2026-12-16: NASA's deck read one row per band, as PAIN reads cards 22-33, User Manual pp. 31-32; re-recorded with the release 1.0.0 checks, as the full suite found them unrenewed): 6 of 157 values changed, all on the Phase III trim path; previous values: spl_phase3_H1 87.00896307, spl_phase3_H2 80.2048543, spl_phase3_H3 77.04817993, band_1250 55.70277947, band_1600 53.40520193, tau_t_H3 0.03766579902.
 # Re-recorded 2026-12-16 (author's decision of the same day: the default insulation table is NASA's per-band PF-105 deck, CR-172428 App. D, the table of every verified run with a lining; it was CR-3813 Fig. A-2): 9 of 157 values changed, all on the Phase III trim path; previous values: spl_phase3_H1 86.60260896, spl_phase3_H2 80.22292223, spl_phase3_H3 76.89931992, band_1250 55.90863155, band_1600 53.55059234, band_2000 51.57687438, tau_t_H1 2.673334776, tau_t_H2 0.09468852592, tau_t_H3 0.03718691905.
 # Re-recorded 2026-10-30 (Phase 106 code-on-code fix: the 2-D part of every cabin-mode frequency at CYL2D's 341 m/s, CR-172428 App. B p. 185 / App. C p. 212; author's go-ahead 2026-10-30, "keep running until all phases are complete"; freeze script brought to the form the test pins): 6 of 157 values changed; previous values: spl_bare_H1 96.0126396, spl_bare_H2 86.97454037, spl_bare_H3 87.15129417, spl_phase3_H1 86.58579147, spl_phase3_H2 80.02437911, spl_phase3_H3 76.39465344.
 # Re-recorded 2026-10-23 (Phase 65 grid axial correction: z_k = z_p - x3 and z_p = 0.662 m, code vs User Manual pp. 8-9 / CR-3813 App. E p. E-8; not a fit): 102 of 157 values changed; previous values: spl_bare_H1 96.78208021, spl_bare_H2 88.09439097, spl_bare_H3 83.40048887, spl_phase3_H1 87.36278363, spl_phase3_H2 81.02392946, spl_phase3_H3 75.23210106 (psiG values: see git history).
@@ -155,12 +156,12 @@ fprime_n5_r5,0.006138483209
 fprime_n5_r6,0.07793260188
 fprime_n5_r7,0.008540740687
 fprime_n5_r8,0
-spl_phase3_H1,87.00896307
-spl_phase3_H2,80.2048543
-spl_phase3_H3,77.04817993
-band_1250,55.70277947
-band_1600,53.40520193
+spl_phase3_H1,87.00859992
+spl_phase3_H2,80.07465915
+spl_phase3_H3,76.72856068
+band_1250,55.74257363
+band_1600,53.33869594
 band_2000,51.56817441
 tau_t_H1,2.92368197
 tau_t_H2,0.09303637376
-tau_t_H3,0.03766579902
+tau_t_H3,0.03676082794

@@ -283,3 +283,12 @@ end
           PAIN.structural_loss_with_trim(PAIN.structural_loss_vacuo(st.f_Hz; C = bare.C_struc) + rad, ω, m82, Cw) rtol =
         1e-12
 end
+
+# Release 1.0.0 (2026-12-17): default_bands, the bands a run reports when it names none (the deck's 21, 2026-12-16)
+@testset "default_bands: NASA's deck bands, 50 Hz to 5 kHz" begin
+    b = PAIN.default_bands()
+    @test length(b) == 21
+    @test b[1] ≈ 1000 * 2^(-13 / 3) && b[end] ≈ 1000 * 2^(7 / 3)          # exact centres of the 50 Hz and 5 kHz bands
+    @test all(b[2:end] ./ b[1:end-1] .≈ 2^(1 / 3))                         # one third of an octave apart, none left out
+    @test round.(b; sigdigits = 2)[[1, 11, 21]] == [50.0, 500.0, 5000.0]
+end
