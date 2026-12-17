@@ -104,7 +104,7 @@ export
     TEST_ARTICLE_L, TEST_ARTICLE_L_DEFAULT,
     test_article_length, test_article_length_overridden,
     set_test_article_length!, reset_test_article_length!, with_test_article_length,
-    FuselageGeometry, floor_angle_deg, PRINTED_FLOOR_ANGLES, auto_floor_angle, PropellerPlacement, GridSpec, grid_points,
+    FuselageGeometry, floor_angle_deg, PRINTED_FLOOR_ANGLES, auto_floor_angle, PropellerPlacement, GridSpec, grid_points, grid_coverage, GRID_EDGE_RISE_DB,
     incidence_angle_deg,
     blocking_factor, blocked_amplitude, BlockingVariant, R1, R2,
     delta_L_blocking_dB, BLOCKING_P68_CHECKPOINTS,
@@ -160,7 +160,7 @@ export
     standard_third_octave_centers, validate_band_set, resolve_bands, containing_third_octave,
     third_octave_band_edges, snap_third_octave_center, loss_factor_override,
     structural_η_r_prime, acoustic_N, resolve_η_n_band,
-    InsulationTable, load_insulation_table, pf105_table, pf105_deck_table, default_insulation_table, insulation_properties,
+    InsulationTable, load_insulation_table, pf105_table, pf105_deck_table, default_insulation_table, insulation_properties, insulation_range,
     TrimElement, InsulationLayer, LimpMass, TrimStack, element_matrix, stack_matrix, stack_extrapolated,
     trim_tau_insulation, trim_Cw, trim_admittance, trim_conductance, trim_tau,
     MechanicalPath, coupling_loss_factor_21, trim_tau_mechanical, phase3_trim,
@@ -243,7 +243,7 @@ Cabin treatment (`trim`): `:bare` (τ_t = 1, η_n = `η_n_bare`), `:phase3` (the
 `phase3_trim`, test article only), or `:auto` (`:phase3` for `source=:e11`, `:bare` otherwise). Giving
 `sidewall_trim_stack` and `end_trim_stack` (and optionally `mech`) overrides it with the user's stacks.
 `C_struc` is the C of Eq. (80), `q_max` the axial truncation of the cabin modes, `NY` the CYL2D grid,
-`allow_extrapolation` continues the insulation table beyond Fig. A-2 (X-EXTRAP).
+`allow_extrapolation` continues the insulation table beyond its range (`insulation_range`; X-EXTRAP).
 
 **cabin_blocks (phase 30):** `:parametric` | `:surrogate` | `:auto`.
 `:auto` → `:parametric` on `source=:aircraft`, `:surrogate` otherwise (validation/e11/synthetic
@@ -471,8 +471,12 @@ function _run_pain_pipeline(;
         provenance = (; nasa_defaults=nasa_defs, inputs=prov_inputs, cabin_blocks=blocks)
     end
 
+    # ISSUE-053 (option 2, 2026-12-16): what the skin grid covers, and a warning when the skin outside it could add
+    # GRID_EDGE_RISE_DB or more; the run itself is unchanged
+    coverage = grid_coverage(fuse, prop, spec, inp.amplitudes)
+    coverage.warn && @warn coverage.message
     return (; fuse, prop, ff=bl, acoustic, structural, spectrum=spec_out, source=src,
-              trim=trim_used, inputs=inp, provenance, cabin_blocks=blocks)
+              trim=trim_used, inputs=inp, provenance, cabin_blocks=blocks, grid_coverage=coverage)
 end
 
 """

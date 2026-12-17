@@ -59,7 +59,7 @@ function _mach_from_series_name(name::AbstractString)
     return parse(Float64, m.captures[1])
 end
 
-"""Parse `α=3.77` / `alpha=3.77` from a series name for α-matched colours (POLAR_R996 panel 4)."""
+"""Parse `α=3.77` / `alpha=3.77` from a series name for α-matched colours (NACA996_SECTION_POLARS_DISPLAY panel 4)."""
 function _alpha_from_series_name(name::AbstractString)
     m = match(r"(?:α|alpha)\s*=\s*([-+]?[0-9]+(?:\.[0-9]+)?)", String(name))
     m === nothing && return nothing
@@ -667,7 +667,7 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
             legend_n = 0
             computed_i = 0
             mach_colors = Dict{Float64,Symbol}()
-            # POLAR_R996 panel 4: one colour per α shared by TN 1546 curve + XFOIL markers.
+            # NACA996_SECTION_POLARS_DISPLAY panel 4: one colour per α shared by TN 1546 curve + XFOIL markers.
             alpha_colors = Dict{Float64,Symbol}()
             alpha_order = Float64[]
             use_alpha_legend = any(s -> s.panel == p && _alpha_from_series_name(s.name) !== nothing,
@@ -878,15 +878,15 @@ end
 
 """Published / digitized source pages for the GUI “source figure” panel (paths relative to `PAIN_Program/`)."""
 const VALIDATION_SOURCE_FIGURE_FALLBACKS = Dict{String,String}(
-    "E12_BLOCK" => "data/cr3813/pages/e11_next-136.png",
-    "E14_LOSS" => "data/cr3813/pages/e14-139.png",
-    "E15_STRUCT_LOSS" => "data/cr3813/pages/e15-141.png",
-    "R996_FIG12" => "data/report996/qa/fig12a_overlay.png",
-    "R996_FIG13A" => "data/report996/qa/fig13a_overlay.png",
-    "R996_FIG14" => "data/report996/qa/fig14a_overlay.png",
-    "PER_FIG7" => "data/pereira/qa/pereira_fig7_overlay.png",
-    "PER_FIG8" => "data/pereira/qa/pereira_fig8_overlay.png",
-    "PER_FIG9" => "data/pereira/qa/pereira_fig9_overlay.png",
+    "CR3813_FIGE12_BLOCKED_SPL_VS_PAIN" => "data/cr3813/pages/e11_next-136.png",
+    "CR3813_FIGE14_CABIN_LOSS_VS_PAIN" => "data/cr3813/pages/e14-139.png",
+    "CR3813_FIGE15_WALL_LOSS_VS_MEAS" => "data/cr3813/pages/e15-141.png",
+    "NACA996_FIG12_HARMONICS_VS_MEAS" => "data/report996/qa/fig12a_overlay.png",
+    "NACA996_FIG13A_H1_VS_MEAS" => "data/report996/qa/fig13a_overlay.png",
+    "NACA996_FIG14_HARMONICS_VS_MEAS" => "data/report996/qa/fig14a_overlay.png",
+    "PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS" => "data/pereira/qa/pereira_fig7_overlay.png",
+    "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS" => "data/pereira/qa/pereira_fig8_overlay.png",
+    "PEREIRA_FIG9_HARMONICS_VS_MEAS" => "data/pereira/qa/pereira_fig9_overlay.png",
 )
 
 """Figure folder of each validation-map block (one folder per block, as on the map)."""

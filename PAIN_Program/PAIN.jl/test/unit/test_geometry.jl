@@ -63,3 +63,36 @@ end
     @test auto_floor_angle(1.345).theta0_deg == 62.6     # Dash 8-400 class, 2.69 m
     @test auto_floor_angle(1.6).theta0_deg == 73.7
 end
+@testset "grid coverage check (ISSUE-053, option 2)" begin
+    # NASA's test article: 16 × 10 grid at πa/18 and 10°, k_p = 8, z_p = 0.662 m
+    fuse = FuselageGeometry(1.83, 0.508, 56.6); prop = PropellerPlacement(0.965, 90.0, 0.662)
+    spec = GridSpec(16, 10, 8, 10.0); dz = π * 0.508 / 18
+    # what is covered: z(k) = z_p − dz (k_p − k) ± dz/2, inside 0…L; 90° round
+    A = zeros(16, 10, 2); A[8, 1, :] .= 1.0                     # pressure only at the peak: nothing outside to add
+    c = grid_coverage(fuse, prop, spec, A)
+    @test c.arc_deg == 90.0 && c.z_hi ≈ 0.662 + 8.5dz && c.z_lo == 0.0 && c.covered_m ≈ c.z_hi
+    @test all(==(0.0), c.rise_dB) && !c.warn
+    # the forward cell reaches the cabin's front (0.662 − 7.5 dz < 0): only the aft end and the last line are open
+    @test [e.name for e in c.edges] == ["aft (k = 16)", "last line (ℓ = 10, 90°)"]
+    # a uniform field: the rise is the skin beyond the open edges over the grid's area (hand value)
+    U = grid_coverage(fuse, prop, spec, ones(16, 10, 1))
+    aft = (1.83 - (0.662 + 8dz) - dz / 2) * 10dz
+    line = deg2rad(180 - 90 - 5) * 0.508 * (0.662 + 8.5dz)
+    @test U.edges[1].area_m2 ≈ aft && U.edges[2].area_m2 ≈ line && all(e -> e.level_dB == [0.0], U.edges)
+    @test U.rise_dB[1] ≈ 10log10(1 + (aft + line) / (160dz^2)) && U.warn && occursin("ISSUE-053", U.message)
+    # a last line at 180° and a grid past both ends of the cabin leave no open edge
+    @test isempty(grid_coverage(fuse, prop, GridSpec(16, 19, 8, 10.0), ones(16, 19, 1)).edges[2:end]) &&
+          grid_coverage(fuse, prop, GridSpec(16, 19, 8, 10.0), ones(16, 19, 1)).edges[1].name == "aft (k = 16)"
+    full = grid_coverage(fuse, prop, GridSpec(30, 19, 8, 10.0), ones(30, 19, 1))
+    @test isempty(full.edges) && !full.warn && full.covered_m ≈ 1.83 && occursin("no open edge", full.message)
+    # The issue's test: a long, wide cabin whose field falls off slowly along it warns (a 22.7 m cabin of 2.64 m
+    # diameter, the synthetic 1/R field, blocked as a run blocks it) ...
+    lf = FuselageGeometry(22.7, 1.32, 56.6); lp = PropellerPlacement(2.2, 90.0, 6.0)
+    sp = GridSpec(16, 10, 8, 10.0)
+    bl = PAIN.apply_blocking(PAIN.synthetic_freefield_grid(lf, lp, sp; n_harmonics=3), lf, lp)
+    lc = grid_coverage(lf, lp, sp, bl.amplitudes)
+    @test lc.warn && maximum(lc.rise_dB) ≥ GRID_EDGE_RISE_DB
+    # ... and NASA's test article, run as the validation cases run it, does not
+    r = run_pain_pipeline(; source=:e11, n_harmonics=3, bpf_Hz=200.0)
+    @test !r.grid_coverage.warn && r.grid_coverage.covered_m < 1.83
+end

@@ -38,11 +38,11 @@ Fig. 3(c) puts about 0.2° less pitch at r/R 0.5–0.65 and 0.26° to 0.39° les
 
 | Case | Before (table) | After (Fig. 3(c)) |
 |---|---|---|
-| `R996_LOADS` | not met, 24/32 within tolerance; largest 38.7 %, median 9.2 % | not met, 24/32 within tolerance; largest 39.1 %, median 9.3 % |
-| `R996_FIG14` | met, 24/24 within tolerance; largest 1.9 dB, median 0.69 dB | met, 24/24 within tolerance; largest 1.7 dB, median 0.55 dB |
-| `R996_FIG12` | met, 32/40 within tolerance; largest 3.5 dB, median 0.96 dB | met, 32/40 within tolerance; largest 3.4 dB, median 0.93 dB |
-| `R996_FIG13A` | met, 14/14 within tolerance; largest 1.6 dB, median 0.85 dB | met, 14/14 within tolerance; largest 1.6 dB, median 0.82 dB |
-| `R996_PHASE` | no verdict; difference 42.2° | no verdict; difference 42.4° |
+| `NACA996_THRUST_TORQUE_VS_MEAS` | not met, 24/32 within tolerance; largest 38.7 %, median 9.2 % | not met, 24/32 within tolerance; largest 39.1 %, median 9.3 % |
+| `NACA996_FIG14_HARMONICS_VS_MEAS` | met, 24/24 within tolerance; largest 1.9 dB, median 0.69 dB | met, 24/24 within tolerance; largest 1.7 dB, median 0.55 dB |
+| `NACA996_FIG12_HARMONICS_VS_MEAS` | met, 32/40 within tolerance; largest 3.5 dB, median 0.96 dB | met, 32/40 within tolerance; largest 3.4 dB, median 0.93 dB |
+| `NACA996_FIG13A_H1_VS_MEAS` | met, 14/14 within tolerance; largest 1.6 dB, median 0.85 dB | met, 14/14 within tolerance; largest 1.6 dB, median 0.82 dB |
+| `NACA996_P12_PHASE_VS_MEAS` | no verdict; difference 42.2° | no verdict; difference 42.4° |
 
 No verdict changes. The three acoustic cases run on loads scaled to the measured thrust and torque, so they move only through the shape of the load along the blade.
 

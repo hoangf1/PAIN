@@ -276,7 +276,7 @@ function _run_loudest_pt_grid()
     series = [PlotSeries("all nodes, Eq. (C.10) weights", :computed_points, xs, all_r; panel=1),
               PlotSeries("interior nodes only (information)", :computed_points, xs .+ 0.1, int_r; panel=1),
               PlotSeries("Eq. (8)", :reference_points, xs, ones(3); panel=1)]
-    return ValidationCaseResult("LOUDEST_PT_GRID", _today_iso(),
+    return ValidationCaseResult("CR3813_EQ8_POINT_FORM_CHECK", _today_iso(),
         (; criterion="all-node (C.10) average within 1 % of Eq. (8), H1-H3, NY = 40", date="2026-10-29", NY=_P81_LOUDEST_NY,
            all_node=round.(all_r; digits=4), interior_info=round.(int_r; digits=4)),
         table, series, n_ok == 3 ? :met : :not_met,
@@ -291,10 +291,10 @@ function _iso42_validation_cases()
         "2026-10-23", "V-UNIT", _run_loudest_pt,
         PlotSpec(; xlabel="tone frequency (Hz)", ylabel="tone SPL (dB)", panel_titles=["LOUDEST_PT"],
                  error_mode=:none), ""),
-        ValidationCase("LOUDEST_PT_GRID", "Point form of Eq. (8) on the converged CYL2D grid, NY = 40 (81d)", "81",
+        ValidationCase("CR3813_EQ8_POINT_FORM_CHECK", "Point form of Eq. (8) on the converged CYL2D grid, NY = 40 (81d)", "81",
             String[], FigureRef("CR-3813", "Eq. (8), App. C (C.9–C.11)", 30),
             "The all-node Eq. (C.10)-weighted volume average of the point values within 1 % of Eq. (8) for H1–H3 at NY = 40; interior-node ratio as information.",
             "2026-10-29", "V-UNIT", _run_loudest_pt_grid,
-            PlotSpec(; xlabel="harmonic", ylabel="volume average / Eq. (8)", panel_titles=["LOUDEST_PT_GRID"],
+            PlotSpec(; xlabel="harmonic", ylabel="volume average / Eq. (8)", panel_titles=["CR3813_EQ8_POINT_FORM_CHECK"],
                      error_mode=:relative_pct, error_tol=1.0, error_ylabel="error vs Eq. (8) (%)"), "")]
 end

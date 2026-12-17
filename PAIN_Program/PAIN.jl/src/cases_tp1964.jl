@@ -1,5 +1,5 @@
 # Phase 43 — T1/T2 root causes and bare-cylinder validation (criteria dated 2026-10-23).
-# Cases: T1_MEAS_DAMPING (43b), H3_ATTRIB (43c diagnostic), NR_TP1964 / NR_TP1964_REF2 (43d),
+# Cases: T1_MEAS_DAMPING (43b), H3_ATTRIB (43c diagnostic), TP1964_NR_VS_MEAS / TP1964_NR_VS_NASA_PRED (43d),
 # T1_F1A_FILL (43f). 43a changeover is a default-input correction; 43e is a §2.13 note.
 
 # --- helpers -----------------------------------------------------------------
@@ -242,7 +242,7 @@ function _iso43_repro_from_e12()
     return Float64.(spec_out.harmonic_SPL_dB[1:3])
 end
 
-# --- 43d NR_TP1964 -----------------------------------------------------------
+# --- 43d TP1964_NR_VS_MEAS -----------------------------------------------------------
 
 function _iso43_tp1964_setup()
     R, L = 0.252, 1.193
@@ -293,7 +293,7 @@ function _iso43_run_nr_tp1964(vs::Symbol)
     n = length(bands)
     frac = n_ok / max(n, 1)
     met = frac ≥ 0.75 - 1e-12
-    id = vs === :meas ? "NR_TP1964" : "NR_TP1964_REF2"
+    id = vs === :meas ? "TP1964_NR_VS_MEAS" : "TP1964_NR_VS_NASA_PRED"
     label = vs === :meas ? "V-EXP" : "V-CODE"
     all_f = Float64.(fig[:f_Hz])
     all_meas = Float64[x isa Real && isfinite(float(x)) ? float(x) : NaN for x in fig[:nr_meas_dB]]
@@ -469,22 +469,22 @@ function _iso43_validation_cases()
             "2026-10-23", "diagnostic", _run_h3_attrib,
             PlotSpec(; xlabel="harmonic", ylabel="SPL (dB)",
                      panel_titles=["H3_ATTRIB"], error_mode=:none), ""),
-        ValidationCase("NR_TP1964", "TP-1964 bare-cylinder NR vs measured (43d)", "43",
+        ValidationCase("TP1964_NR_VS_MEAS", "TP-1964 bare-cylinder NR vs measured (43d)", "43",
             [_iso43_data("tp1964", "tp1964_fig8_noise_reduction.csv"),
              _iso43_data("tp1964", "tp1964_fig17_reverberation.csv")],
             FigureRef("NASA TP-1964", "Fig. 8 measured", 22),
             "Within ±5 dB in ≥ 75 % of 1/3-octave bands 100–5000 Hz vs measured.",
             "2026-10-23", "V-EXP", _run_nr_tp1964,
             PlotSpec(; xlabel="band (Hz)", ylabel="NR (dB)", xscale=:log10,
-                     panel_titles=["NR_TP1964"], error_mode=:absolute, error_tol=5.0), ""),
-        ValidationCase("NR_TP1964_REF2", "TP-1964 bare-cylinder NR vs NASA ref.2 (43d)", "43",
+                     panel_titles=["TP1964_NR_VS_MEAS"], error_mode=:absolute, error_tol=5.0), ""),
+        ValidationCase("TP1964_NR_VS_NASA_PRED", "TP-1964 bare-cylinder NR vs NASA ref.2 (43d)", "43",
             [_iso43_data("tp1964", "tp1964_fig8_noise_reduction.csv"),
              _iso43_data("tp1964", "tp1964_fig17_reverberation.csv")],
             FigureRef("NASA TP-1964", "Fig. 8 predicted (ref. 2)", 22),
             "Within ±3 dB in ≥ 75 % of 1/3-octave bands 100–5000 Hz vs NASA predicted curve.",
             "2026-10-23", "V-CODE", _run_nr_tp1964_ref2,
             PlotSpec(; xlabel="band (Hz)", ylabel="NR (dB)", xscale=:log10,
-                     panel_titles=["NR_TP1964_REF2"], error_mode=:absolute, error_tol=3.0), ""),
+                     panel_titles=["TP1964_NR_VS_NASA_PRED"], error_mode=:absolute, error_tol=3.0), ""),
         ValidationCase("T1_F1A_FILL", "T1 with F1A-relative off-line free field (43f)", "43",
             [_iso43_data("cr3813", "t1_interior_targets.csv")],
             FigureRef("CR-3813", "Fig. E-16", 142),

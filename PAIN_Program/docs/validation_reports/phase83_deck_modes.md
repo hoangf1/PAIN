@@ -47,7 +47,7 @@ and no other mode count is tried.
 | 4000 | 1–3 | — | — | 102.41, 79.91, 71.94 | 102.45, 80.05, 71.69 |
 | 5000 | 1–3 | — | — | 90.15, 94.49, 80.58 | 90.35, 94.40, 78.40 |
 
-NASA's and the measured values are those of R172428_CODE / R172428_EXP (App. B, Tables 5 and 10). Counts: 4/9 within ±3 dB of NASA,
+NASA's and the measured values are those of CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN / CR172428_LEVELS_VS_MEAS (App. B, Tables 5 and 10). Counts: 4/9 within ±3 dB of NASA,
 3/9 within ±4 dB of the measurement, the same as with 32 modes. Not met.
 
 ### E21_PRE_DECK: E-21 NR, pre-correction form, 300 modes

@@ -45,7 +45,7 @@ end
     @test length(lv) == 3 * length(rpms)
     r1 = first(lv)
     @test (r1.rpm, r1.H, r1.nasa, r1.measured) == (3000, 1, 63.3, 81.0)          # App. B / Table 10 and Table 5, as transcribed
-    # the levels are the tone sum as CR-3813 prints it (R172428_CODE, Phase 93), not the code's default form (Phases 93–96)
+    # the levels are the tone sum as CR-3813 prints it (CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN, Phase 93), not the code's default form (Phases 93–96)
     inp = PAIN.r172428_inputs(r1.rpm)
     spl(i) = PAIN.interior_spl(i; bpf_Hz=3 * r1.rpm / 60, n_harmonics=3).harmonic_SPL_dB[r1.H]
     @test r1.ours ≈ spl(PAIN._with_fields(inp; q0_coupled=true, η_n_per_mode=false, η_n_band_omega=true))

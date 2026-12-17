@@ -503,7 +503,7 @@ function _appd_assemble_KM(b::_AppDBasis, g::AbstractAppDInput; floor_cross_term
     # Floor (Phase 80, 2026-10-29). cos(pπy/Lp) and sin(pπy/Lp) on [−Lp/2, Lp/2] are not orthogonal when p and q
     # differ in parity (e.g. ∫cos0·cos(πy/Lp) = 2Lp/π). NASA's program keeps only the diagonal of each spanwise term
     # (`floor_cross_terms=false`, the default): with NASA's deck it then reproduces Table D-1's 32 frequencies within
-    # 0.012 % (MRP_APPD). With the cross terms the floor is the exact Ritz energy (`floor_cross_terms=true`); NASA's
+    # 0.012 % (CR3813_APPD_SOLVER_VS_TABLED1). With the cross terms the floor is the exact Ritz energy (`floor_cross_terms=true`); NASA's
     # form puts the second and third clamped-plate floor modes of the near-rigid-shell limit 50–78 % low (80a).
     Kf, Mf = floor_block === nothing ? _appd_floor_block_KM(b, g.L, fp) : floor_block
     if !floor_cross_terms
@@ -923,7 +923,7 @@ function appd_input_warnings(g::AbstractAppDInput, sm::Union{Nothing,StructuralM
 end
 
 # ---------------------------------------------------------------------------
-# Helpers used by V-UNIT / MRP_APPD
+# Helpers used by V-UNIT / CR3813_APPD_SOLVER_VS_TABLED1
 # ---------------------------------------------------------------------------
 
 """Generalized mass ∫ ρ φ² dA of the normal displacement from returned shape coefficients, over the cabin shell arc

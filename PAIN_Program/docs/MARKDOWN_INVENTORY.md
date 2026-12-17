@@ -44,7 +44,7 @@ Generated from `git ls-files`: path, lines, date of the last commit that touched
 | `docs/specs/L183_default.md` | 15 | 2026-11-02 | Task — make 1.83 m the single test-article length (decision I-22, 2026-10-22), re-record affected results post |
 | `docs/specs/L_sensitivity.md` | 21 | 2026-11-02 | Task — test-article length sensitivity (L = 1.803 m vs 1.83 m), post-hoc, report only |
 | `docs/specs/R1_directory_reorg.md` | 56 | 2026-11-02 | Task R1 — directory reorganization (author: "I would like the directory sorted out better") |
-| `docs/specs/case_explanations.md` | 36 | 2026-11-02 | Task — plain-language reason and context for every validation case (+ a figure for UT_GRID) |
+| `docs/specs/case_explanations.md` | 36 | 2026-11-02 | Task — plain-language reason and context for every validation case (+ a figure for MANUAL_FIG3_GRID_CHECK) |
 | `docs/specs/phase29bc_guard_provenance.md` | 20 | 2026-11-02 | Task — Phase 29b (guard) and 29c (provenance tags) for the aircraft path (the author said go on 2026-10-22: "c |
 | `docs/specs/phase30_parametric_blocks.md` | 17 | 2026-11-02 | Task — Phase 30: parametric cabin blocks on the aircraft path (30a–30d) (author: "continue until no more phase |
 | `docs/specs/phase31_uncertainty.md` | 19 | 2026-11-02 | Task — Phase 31: uncertainty plan for the aircraft cabin result (31a–31f) (author: "continue until no more pha |

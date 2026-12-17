@@ -214,7 +214,7 @@ function _run_cyl2d_c1()
         PlotSeries("CYL2D Φ_G", :computed, modes, got_g; panel=2),
     ]
     return ValidationCaseResult(
-        "CYL2D_C1", _today_iso(),
+        "CR3813_CABIN_MODES_VS_TABLEC1", _today_iso(),
         (; theta0_deg=θ0, NY=NY, c0=c0, n_modes=20, scheme="App. C",
          c0_note="341 m/s back-solved from Table C-1; criterion uses ratios",
          reference_tables=["TABLE_C1_FREQ_HZ", "TABLE_C1_GENMASS", "TABLE_C1_SYMMETRIC", "TABLE_C1_C0"]),
@@ -243,7 +243,7 @@ function _run_mrp_d1()
         PlotSeries("MRP seed", :computed, idxs, got_f; panel=1),
     ]
     return ValidationCaseResult(
-        "MRP_D1", _today_iso(),
+        "CR3813_TABLED1_TRANSCRIPTION", _today_iso(),
         (; n_keep=32, source="TABLE_D1_FULL", reference_tables=["TABLE_D1_FULL"]),
         table, series, :no_verdict,
         "seed loads Table D-1 → residual 0 by construction; transcription check, not evidence (raw Ritz fit: see mrp_ritz_vs_d1.md)",
@@ -407,7 +407,7 @@ function _make_registry()
     cases = ValidationCase[]
 
     push!(cases, ValidationCase(
-        "CYL2D_C1", "Cabin acoustic modes (CYL2D) vs Table C-1 / Fig. C-3", "15",
+        "CR3813_CABIN_MODES_VS_TABLEC1", "Cabin acoustic modes (CYL2D) vs Table C-1 / Fig. C-3", "15",
         String[],
         FigureRef("CR-3813", "Table C-1 / Fig. C-3", nothing),
         "Frequency ratios f_i/f_1 of modes 2–19 within 0.1 % of Table C-1 (independent of sound speed c0; c0 = 341 m/s is back-solved from the table, so absolute frequencies are not a test); rigid mode < 0.01 Hz; generalized mass Φ_G within 0.1 %; symmetry equal. Fig. C-3 node values are checked in Pkg.test. Ratio form re-stated 2026-10-21 after the result was known.",
@@ -420,7 +420,7 @@ function _make_registry()
     ))
 
     push!(cases, ValidationCase(
-        "MRP_D1", "Structural mode frequencies from Table D-1 seed (transcription)", "15",
+        "CR3813_TABLED1_TRANSCRIPTION", "Structural mode frequencies from Table D-1 seed (transcription)", "15",
         String[],
         FigureRef("CR-3813", "Table D-1 / Fig. D-2", 113),
         "Production seed frequencies equal Table D-1 (exact load): a transcription check, no verdict. Raw Ritz vs D-1 is a calibrated fit (MRP_RITZ), not evidence.",
@@ -494,75 +494,75 @@ These compare with something else, so they run unchanged but carry no verdict (i
 recorded is kept in `inputs_echo.original_verdict` and in the reason text. Never a pass.
 """
 const INFORMATION_ONLY_CASES = Dict(
-    "BLK_GAIN_MAP" => "a 0–6.02 dB gain range is a property of Eq. (43), not a PAIN output or a measurement",
-    "F1A_GUTIN_ANGLES" => "Gutin's far-field formula is a different method, not a measurement",
+    "CR3813_EQ43_GAIN_RANGE_CHECK" => "a 0–6.02 dB gain range is a property of Eq. (43), not a PAIN output or a measurement",
+    "CODE_F1A_VS_GUTIN_OFF_PLANE" => "Gutin's far-field formula is a different method, not a measurement",
     # Phase 83d (2026-10-29): a path calibrated to the data it is compared with (CLAUDE.md); T2_EQ19 is the printed-method T2
     # Phase 85 (Q63, 2026-10-29): the met cases audited with the same rule. Each compares with an identity, a hand or closed
     # form, a property, another method or code, or checks inputs rather than reproducing a PAIN output: verification.
-    "ISO_FF_CONV" => "SPL↔Pa round trip and loader against a hand conversion: identity",
-    "ISO_TABLE8" => "the Table 8 calibration is the identity on its own peaks: identity",
-    "UT_GRID" => "grid coordinates against the User Manual's formulas: an input check, not a PAIN output",
-    "ISO_GEXT_LINE" => "grid extension returns its input on ℓ = 1: identity",
-    "ISO_BLOCKING" => "full-grid blocking against the same Eq. (43) factor: identity",
-    "MRP_TRUNC" => "a property of the solver's shapes (unit maximum), not a PAIN output or a measurement",
-    "ISO_CYL2D_EXACT" => "an analytic circular duct, not a PAIN output or a measurement",
-    "ISO_CYL2D_BOUNDARY" => "boundary values and mode list against the code's own nodes: internal consistency",
-    "TRIM_CLOSED" => "the trim stack against a closed-form transfer matrix: hand form",
-    "ISO_JOINT_ACC" => "joint acceptance against numerical quadrature of the same integral",
-    "ISO_MODAL_DENSITY" => "modal density against a count of the same modes: internal consistency",
-    "ISO_BB_BAND" => "band integral against its closed form",
-    "ISO_SIL" => "SIL against a hand evaluation",
-    "LOUDEST_PT_GRID" => "the point form against Eq. (8): internal consistency",
-    "NR_BAND_HAND" => "one NR band against a hand evaluation of Eqs. (17)–(18)",
-    "HF_MASSLAW" => "HF transmission against a hand evaluation of Eq. (20)",
-    "BPM_RP1218" => "NASA's BPM code is not PAIN, and RP-1218's tables are its output, not a measurement",
-    "SHARP_PANEL_D_SHAPE" => "CR-172490's design figure is neither PAIN nor a measurement",
-    "F1A_PLANE_PEAK" => "where the peak lies is a property of the field, not a PAIN output or a measurement",
-    "SRC_PASSTHROUGH" => "the stored inputs against the source grid: plumbing identity",
-    "MRP_INPUT_QA" => "structural inputs against App. E's printed values: an input check, not a PAIN output",
-    "CABIN_GEOM_HAND" => "cabin geometry against hand formulas",
-    "TRIM_INPUT_QA" => "trim inputs against App. E's printed values: an input check, not a PAIN output",
-    "TRIM_PASSIVITY" => "passivity is a physical bound, not a PAIN output or a measurement",
-    "PAIN_INPUT_ECHO" => "resolved inputs against the User Manual's formulas: an input check, not a PAIN output",
-    "AC_CABIN_DEMO" => "the dB(A) sum against its own bands: arithmetic",
-    "BEMT_MOMENTUM" => "BEM momentum = blade element: identity of the converged solution",
-    "BEMT_HAND_TIP" => "the BEMT wrapper against a hand BEM",
-    "BEMT_INTEGRALS" => "integrals, the Froude bound and station convergence: internal consistency",
-    "BEMT_SIMILARITY" => "coefficients at fixed J: similarity identity",
-    "F1A_GW_FLIGHT" => "Garrick–Watkins is a different method, not a measurement",
-    "F1A_THICKNESS" => "the compact monopole form is a different method, not a measurement",
-    "F1A_PROPERTIES" => "blade-count and 1/r scaling and convergence: internal consistency",
-    "BEMT_HAND" => "the BEMT wrapper against a hand BEM",
-    "F1A_GUTIN" => "Gutin's far-field formula is a different method, not a measurement",
-    "F1A_INDEP" => "an independent F1A implementation is another code, not a measurement",
-    "BBN_KIN" => "the phase step m·B·Δψ is kinematics, not a PAIN output or a measurement",
+    "CODE_FREEFIELD_CONVERSION_IDENTITY" => "SPL↔Pa round trip and loader against a hand conversion: identity",
+    "CR3813_TABLE8_SCALING_IDENTITY" => "the Table 8 calibration is the identity on its own peaks: identity",
+    "MANUAL_FIG3_GRID_CHECK" => "grid coordinates against the User Manual's formulas: an input check, not a PAIN output",
+    "CODE_GRID_EXTENSION_LINE_IDENTITY" => "grid extension returns its input on ℓ = 1: identity",
+    "CR3813_EQ43_BLOCKING_GRID_IDENTITY" => "full-grid blocking against the same Eq. (43) factor: identity",
+    "CR3813_APPD_SHAPES_TRUNCATION_CHECK" => "a property of the solver's shapes (unit maximum), not a PAIN output or a measurement",
+    "CR3813_CYL2D_VS_EXACT_CIRCLE" => "an analytic circular duct, not a PAIN output or a measurement",
+    "CR3813_CYL2D_BOUNDARY_CHECK" => "boundary values and mode list against the code's own nodes: internal consistency",
+    "CR3813_TRIM_VS_CLOSED_FORM" => "the trim stack against a closed-form transfer matrix: hand form",
+    "CR3813_JOINT_ACCEPTANCE_VS_QUADRATURE" => "joint acceptance against numerical quadrature of the same integral",
+    "CR3813_MODAL_DENSITY_VS_COUNT" => "modal density against a count of the same modes: internal consistency",
+    "CODE_BROADBAND_BAND_VS_CLOSED_FORM" => "band integral against its closed form",
+    "CODE_SIL_VS_HAND" => "SIL against a hand evaluation",
+    "CR3813_EQ8_POINT_FORM_CHECK" => "the point form against Eq. (8): internal consistency",
+    "CR3813_EQ17_18_NR_BAND_VS_HAND" => "one NR band against a hand evaluation of Eqs. (17)–(18)",
+    "CR3813_EQ20_MASS_LAW_VS_HAND" => "HF transmission against a hand evaluation of Eq. (20)",
+    "RP1218_BPM_VS_NASA_CODE" => "NASA's BPM code is not PAIN, and RP-1218's tables are its output, not a measurement",
+    "CR172490_PANEL_D_SHAPE_VS_DESIGN" => "CR-172490's design figure is neither PAIN nor a measurement",
+    "MANUAL_F1A_PEAK_ON_PROP_LINE_CHECK" => "where the peak lies is a property of the field, not a PAIN output or a measurement",
+    "CODE_SOURCE_PASSTHROUGH_IDENTITY" => "the stored inputs against the source grid: plumbing identity",
+    "CR3813_APPE_STRUCT_INPUTS_CHECK" => "structural inputs against App. E's printed values: an input check, not a PAIN output",
+    "CR3813_CABIN_GEOMETRY_VS_HAND" => "cabin geometry against hand formulas",
+    "CR3813_PE9_TRIM_INPUTS_CHECK" => "trim inputs against App. E's printed values: an input check, not a PAIN output",
+    "CR3813_TRIM_PASSIVITY_CHECK" => "passivity is a physical bound, not a PAIN output or a measurement",
+    "MANUAL_CABIN_INPUTS_CHECK" => "resolved inputs against the User Manual's formulas: an input check, not a PAIN output",
+    "CODE_AIRCRAFT_DBA_BAND_SUM_CHECK" => "the dB(A) sum against its own bands: arithmetic",
+    "CODE_BEMT_MOMENTUM_IDENTITY" => "BEM momentum = blade element: identity of the converged solution",
+    "CODE_BEMT_TIP_LOSS_VS_HAND" => "the BEMT wrapper against a hand BEM",
+    "CODE_BEMT_INTEGRALS_CHECK" => "integrals, the Froude bound and station convergence: internal consistency",
+    "CODE_BEMT_SIMILARITY_IDENTITY" => "coefficients at fixed J: similarity identity",
+    "CODE_F1A_VS_GARRICK_WATKINS" => "Garrick–Watkins is a different method, not a measurement",
+    "CODE_F1A_THICKNESS_VS_COMPACT" => "the compact monopole form is a different method, not a measurement",
+    "CODE_F1A_PROPERTIES_CHECK" => "blade-count and 1/r scaling and convergence: internal consistency",
+    "CODE_BEMT_VS_HAND" => "the BEMT wrapper against a hand BEM",
+    "CODE_F1A_VS_GUTIN" => "Gutin's far-field formula is a different method, not a measurement",
+    "CODE_F1A_VS_INDEPENDENT_F1A" => "an independent F1A implementation is another code, not a measurement",
+    "CR158919_PHASE_KINEMATICS_VS_HAND" => "the phase step m·B·Δψ is kinematics, not a PAIN output or a measurement",
     # Phase 118a (2026-11-02): input completeness. An input that enters the compared quantity is filled by an assumption,
     # an extrapolation or a stand-in rather than printed or measured for that comparison, so the outcome cannot be judged.
-    "BBN_CIRC" => "inputs incomplete: the Aero Commander blade geometry is assumed",
+    "CR158919_CIRC_PHASE_VS_MEAS" => "inputs incomplete: the Aero Commander blade geometry is assumed",
     # Phase 121 (2026-11-03): Commander 695A run from the inputs CR-178004 prints plus assumed ones
-    "AC_C695A_DBA" => "inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed)",
-    "AC_C695A_TONES" => "inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed)",
-    "AC_C695A_EXT" => "inputs incomplete: the 695A blade is not printed (assumed)",
-    "AC_C695A_SEAT" => "inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed)",
+    "CR178004_C695A_CABIN_DBA_VS_MEAS" => "inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed)",
+    "CR178004_C695A_CABIN_TONES_VS_MEAS" => "inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed)",
+    "CR178004_C695A_EXTERIOR_TONES_VS_MEAS" => "inputs incomplete: the 695A blade is not printed (assumed)",
+    "CR178004_C695A_SEAT_TONES_VS_MEAS" => "inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed)",
     # Phase 135f (2026-11-10; the author's sorting of 2026-11-09, ISSUE-029): the chart rule. Off the chart: a unit check,
     # a check of an input, or a comparison one of whose inputs is not printed or measured.
-    "BLK_P68" => "Eq. (43) against its own printed narrative (CR-172428 p. 68): a unit check of the equation (Phase 144d)",
-    "POLAR_FIDELITY" => "it tests the section data that the Report 996 cases are fed, an input rather than the tool",
-    "R996_PHASE" => "inputs incomplete: Report 996 does not state the two stations its one measured phase lies between",
-    "E22_HF_CODE" => "inputs incomplete: NASA's 1983 high-frequency routine, whose output it is compared with, is not printed",
-    "NR_TP1964_REF2" => "inputs incomplete: NASA's ref. 2 curve is CR-159363 Fig. 34, whose mode spacing, radiation damping " *
+    "CR172428_P68_BLOCKING_VS_PRINTED" => "Eq. (43) against its own printed narrative (CR-172428 p. 68): a unit check of the equation (Phase 144d)",
+    "TN1546_SECTION_POLARS_VS_MEAS" => "it tests the section data that the Report 996 cases are fed, an input rather than the tool",
+    "NACA996_P12_PHASE_VS_MEAS" => "inputs incomplete: Report 996 does not state the two stations its one measured phase lies between",
+    "CR3813_FIGE22_HF_NR_VS_PAIN" => "inputs incomplete: NASA's 1983 high-frequency routine, whose output it is compared with, is not printed",
+    "TP1964_NR_VS_NASA_PRED" => "inputs incomplete: NASA's ref. 2 curve is CR-159363 Fig. 34, whose mode spacing, radiation damping " *
                         "and excluded (1,1) mode were chosen against the measurement and are not printed (Phase 138b)",
-    "NR_TP1964_XOVER_REF2" => "inputs incomplete: NASA's ref. 2 curve is CR-159363 Fig. 34, whose mode spacing, radiation " *
+    "TP1964_NR_CHANGEOVER_VS_NASA_PRED" => "inputs incomplete: NASA's ref. 2 curve is CR-159363 Fig. 34, whose mode spacing, radiation " *
                               "damping and excluded (1,1) mode were chosen against the measurement and are not printed (Phase 138b)",
-    "E14_LOSS" => "inputs incomplete: the side the facing sits on and the end-plate backing are not printed, and the " *
+    "CR3813_FIGE14_CABIN_LOSS_VS_PAIN" => "inputs incomplete: the side the facing sits on and the end-plate backing are not printed, and the " *
                   "compared loss factor moves with them by up to 8.5 % and 43 % (tolerance 25 %; ISSUE-037, 2026-11-12)",
-    "R172428_ETA" => "fixed using its own data: met 32/32 only after the ISSUE-032 fix (2026-11-12; User Manual §5.4.3), whose place was found by comparing " *
-                     "with App. B, this case's own data; first run not met 17/32",
+    "CR172428_APPB_WALL_ETA_VS_PAIN" => "fixed using its own data: met 32/32 only after the ISSUE-032 fix (2026-11-12; User Manual §5.4.3), whose place was found by comparing " *
+                     "with App. B, this case's own data; first run not met 17/32; 31/32 since ISSUE-057 (2026-12-17, NASA's deck read per band)",
     # ISSUE-052 (author 2026-12-01: "do whats logical to mrp appd"): calibrated by one option selected with its own data
-    "MRP_APPD" => "calibrated: met 32/32 only with the diagonal floor form (floor_cross_terms=false), selected " *
-                  "by matching Table D-1, this case's own data (13/32 with the cross terms App. D prints); FLIGHT_MODES " *
+    "CR3813_APPD_SOLVER_VS_TABLED1" => "calibrated: met 32/32 only with the diagonal floor form (floor_cross_terms=false), selected " *
+                  "by matching Table D-1, this case's own data (13/32 with the cross terms App. D prints); CR172428_MERLIN_STRUCT_MODES_VS_PAIN " *
                   "tests the form held out (ISSUE-052, 2026-12-01)",
-    "NR_PROP_TP2444" => "inputs incomplete: run on CR-172428's trim, whose fiberglass weight does not match the lining TP-2444 prints (Phase 137a′)",
+    "TP2444_PROP_NR_VS_MEAS" => "inputs incomplete: run on CR-172428's trim, whose fiberglass weight does not match the lining TP-2444 prints (Phase 137a′)",
 )
 
 """
@@ -577,35 +577,35 @@ const RETIRED_CASES = Dict{String,Tuple{String,String}}(
     "E21_PRE" => ("re-runs the E-21 NASA comparison with the pre-correction Eq. (52) floor sign (Phase 61c): refuted", "phase61_cr3813_reproduction.md"),
     "REPRO_18b_DECK" => ("re-runs REPRO_18b_PRE on NASA's 300 MRP-deck modes (Phase 83e): refuted", "phase83_deck_modes.md"),
     "E21_PRE_DECK" => ("re-runs E21_PRE on NASA's 300 MRP-deck modes (Phase 84c): refuted", "phase83_deck_modes.md"),
-    "E22_HF_DECK" => ("re-runs E22_HF_CODE on NASA's 300 MRP-deck modes (Phase 83b): refuted", "phase83_deck_modes.md"),
+    "E22_HF_DECK" => ("re-runs CR3813_FIGE22_HF_NR_VS_PAIN on NASA's 300 MRP-deck modes (Phase 83b): refuted", "phase83_deck_modes.md"),
     "T2_EQ19_DECK" => ("re-runs T2_EQ19 on NASA's 300 MRP-deck modes (Phase 83c): refuted", "phase83_deck_modes.md"),
-    "R172428_CODE_DECK" => ("re-runs R172428_CODE on NASA's 300 MRP-deck modes (Phase 84b): refuted", "phase83_deck_modes.md"),
-    "R172428_EXP_DECK" => ("re-runs R172428_EXP on NASA's 300 MRP-deck modes (Phase 84b): refuted", "phase83_deck_modes.md"),
+    "R172428_CODE_DECK" => ("re-runs CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN on NASA's 300 MRP-deck modes (Phase 84b): refuted", "phase83_deck_modes.md"),
+    "R172428_EXP_DECK" => ("re-runs CR172428_LEVELS_VS_MEAS on NASA's 300 MRP-deck modes (Phase 84b): refuted", "phase83_deck_modes.md"),
     "Q0_REPRO_18b" => ("re-runs REPRO_18b_PRE with the q = 0 cabin modes uncoupled (Phase 88a)", "phase88_q0_held_out.md"),
     "Q0_E18" => ("re-runs E18_TONES in the pre-correction form with the q = 0 cabin modes uncoupled (Phase 88b)", "phase88_q0_held_out.md"),
     "Q0_E21" => ("re-runs E21_PRE with the q = 0 cabin modes uncoupled (Phase 88c)", "phase88_q0_held_out.md"),
-    "R172428_CODE_ETAN" => ("re-runs R172428_CODE with η_n per cabin mode, trim per 1/3-octave band (Phase 89b)", "phase87_appb_per_mode.md"),
+    "R172428_CODE_ETAN" => ("re-runs CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN with η_n per cabin mode, trim per 1/3-octave band (Phase 89b)", "phase87_appb_per_mode.md"),
     "APPB_PAIRS" => ("sets this code's Eq. (8) pair terms against NASA's printed largest contributors (Phase 92a)", "phase92_appb_pairs.md"),
     "APPB_PAIRS_Q0_ETAN" => ("re-runs APPB_PAIRS with q = 0 off and η_n per cabin mode, calibrated: both inferred from NASA's output (Phase 92c)", "phase92_appb_pairs.md"),
-    "R172428_CODE_Q0" => ("re-runs R172428_CODE with the q = 0 cabin modes uncoupled; 3000 rpm held out (Phase 92b)", "phase92_appb_pairs.md"),
-    "R172428_CODE_Q0_ETAN" => ("re-runs R172428_CODE with q = 0 off and η_n per cabin mode, calibrated: both inferred from NASA's output (Phase 92c)", "phase92_appb_pairs.md"),
+    "R172428_CODE_Q0" => ("re-runs CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN with the q = 0 cabin modes uncoupled; 3000 rpm held out (Phase 92b)", "phase92_appb_pairs.md"),
+    "R172428_CODE_Q0_ETAN" => ("re-runs CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN with q = 0 off and η_n per cabin mode, calibrated: both inferred from NASA's output (Phase 92c)", "phase92_appb_pairs.md"),
     "BAND_REPRO_18b" => ("re-runs REPRO_18b_PRE with the band-centre η_n of Phase 95 (Phase 99a)", "phase99_band_rule_cr3813.md"),
     "BAND_E18" => ("re-runs E18_TONES in the pre-correction form with the band-centre η_n (Phase 99b)", "phase99_band_rule_cr3813.md"),
     "FLIGHT10_FLOOR_SIGN" => ("tests on the printed H1/H5 pairs whether run 10 used the pre-correction floor-term sign (Phase 108)", "phase108_run10_floor_sign.md"),
     "E11_FREEFIELD" => ("two digitizations against each other: a data check, recorded in the data file's header", "e11_delta_dig.md"),
     "FF_E11_MAP" => ("holds by construction, which CLAUDE.md step 6 does not allow as a test", "phase62_65_map_blocks_grid.md"),
     "MRP_SHAPE_NORM" => ("tests a property of NASA's printed table, not this code", "phase62_65_map_blocks_grid.md"),
-    "CYL2D_WEYL" => ("missed through its own design; ISO_CYL2D_EXACT and CYL2D_GRID_CONV cover the same ground", "phase62_65_map_blocks_grid.md"),
-    "LOUDEST_PT" => ("missed through its own design; LOUDEST_PT_GRID covers the same ground", ""),
+    "CYL2D_WEYL" => ("missed through its own design; CR3813_CYL2D_VS_EXACT_CIRCLE and CR3813_CABIN_MODES_GRID_CONVERGENCE cover the same ground", "phase62_65_map_blocks_grid.md"),
+    "LOUDEST_PT" => ("missed through its own design; CR3813_EQ8_POINT_FORM_CHECK covers the same ground", ""),
     "SHARP_PANEL_D" => ("a design figure that is neither PAIN nor a measurement, for an option that is not the default", "phase59_60_bridges_modes.md"),
     "T2" => ("a fitted path compared with the data it was fitted to", "t2_third_octave.md"),
-    "REPRO_18b" => ("CR-3813's run on an off-line field that is not printed; T1_APPB on the printed field replaced it", "pain_reproduction_e16.md"),
-    "E18_TONES" => ("CR-3813's run on an off-line field that is not printed; T1_APPB on the printed field replaced it", "e18_tones_eta1.md"),
-    "UNC_COVER" => ("CR-3813's run on an off-line field that is not printed; T1_APPB on the printed field replaced it", "uncertainty_budget_testarticle.md"),
-    "T1" => ("CR-3813's run on an off-line field that is not printed; T1_APPB on the printed field replaced it", "t1_tonal.md"),
-    "T1_FROM_E12" => ("CR-3813's run on an off-line field that is not printed; T1_APPB on the printed field replaced it", "t1_tonal.md"),
-    "T1_MEAS_DAMPING" => ("CR-3813's run on an off-line field that is not printed; T1_MEAS_DAMPING_APPB replaced it", "h3_attribution.md"),
-    "T1_F1A_FILL" => ("CR-3813's run on an off-line field that is not printed; T1_APPB on the printed field replaced it", ""),
+    "REPRO_18b" => ("CR-3813's run on an off-line field that is not printed; CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS on the printed field replaced it", "pain_reproduction_e16.md"),
+    "E18_TONES" => ("CR-3813's run on an off-line field that is not printed; CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS on the printed field replaced it", "e18_tones_eta1.md"),
+    "UNC_COVER" => ("CR-3813's run on an off-line field that is not printed; CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS on the printed field replaced it", "uncertainty_budget_testarticle.md"),
+    "T1" => ("CR-3813's run on an off-line field that is not printed; CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS on the printed field replaced it", "t1_tonal.md"),
+    "T1_FROM_E12" => ("CR-3813's run on an off-line field that is not printed; CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS on the printed field replaced it", "t1_tonal.md"),
+    "T1_MEAS_DAMPING" => ("CR-3813's run on an off-line field that is not printed; CR3813_FIGE16_TONES_APPB_FIELD_MEAS_DAMPING_VS_MEAS replaced it", "h3_attribution.md"),
+    "T1_F1A_FILL" => ("CR-3813's run on an off-line field that is not printed; CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS on the printed field replaced it", ""),
     "T2_EQ19" => ("the test article's exterior broadband is not measured above 1250 Hz", "phase38c_hf_broadband.md"),
     "T2_MEAS_EXT" => ("the test article's exterior broadband is not measured above 1250 Hz", "t2_measured_exterior.md"),
     "T2_MEAS_EXT_BR" => ("the test article's exterior broadband is not measured above 1250 Hz", "phase59_60_bridges_modes.md"),
@@ -629,49 +629,49 @@ against a formula, an identity or another method. They stay registered, so their
 case list, the case records, the summary file and the figures. `NO_VERDICT_CASES.md` no longer lists them.
 """
 const TEST_ONLY_CASES = Set([
-    "BEMT_HAND",
-    "BEMT_MOMENTUM",
-    "BEMT_HAND_TIP",
-    "BEMT_INTEGRALS",
-    "BEMT_SIMILARITY",
-    "F1A_INDEP",
-    "F1A_PLANE_PEAK",
-    "F1A_GUTIN",
-    "F1A_GUTIN_ANGLES",
-    "F1A_GW_FLIGHT",
-    "F1A_THICKNESS",
-    "F1A_PROPERTIES",
-    "BBN_KIN",
-    "ISO_TABLE8",
-    "ISO_FF_CONV",
-    "SRC_PASSTHROUGH",
-    "UT_GRID",
-    "ISO_GEXT_LINE",
-    "ISO_BLOCKING",
-    "BLK_GAIN_MAP",
-    "MRP_INPUT_QA",
-    "MRP_TRUNC",
-    "CABIN_GEOM_HAND",
-    "ISO_CYL2D_EXACT",
-    "ISO_CYL2D_BOUNDARY",
-    "TRIM_INPUT_QA",
-    "ISO_JOINT_ACC",
-    "TRIM_CLOSED",
-    "TRIM_PASSIVITY",
-    "PAIN_INPUT_ECHO",
-    "ISO_MODAL_DENSITY",
-    "ISO_BB_BAND",
-    "NR_BAND_HAND",
-    "HF_MASSLAW",
-    "ISO_SIL",
-    "LOUDEST_PT_GRID",
-    "AC_CABIN_DEMO",
-    "R172428_TRIM_DECK",
-    "F1A_CHORDWISE",
-    "CYL2D_GRID_CONV",
-    "MRP_D1",
-    "BPM_RP1218",
-    "SHARP_PANEL_D_SHAPE"
+    "CODE_BEMT_VS_HAND",
+    "CODE_BEMT_MOMENTUM_IDENTITY",
+    "CODE_BEMT_TIP_LOSS_VS_HAND",
+    "CODE_BEMT_INTEGRALS_CHECK",
+    "CODE_BEMT_SIMILARITY_IDENTITY",
+    "CODE_F1A_VS_INDEPENDENT_F1A",
+    "MANUAL_F1A_PEAK_ON_PROP_LINE_CHECK",
+    "CODE_F1A_VS_GUTIN",
+    "CODE_F1A_VS_GUTIN_OFF_PLANE",
+    "CODE_F1A_VS_GARRICK_WATKINS",
+    "CODE_F1A_THICKNESS_VS_COMPACT",
+    "CODE_F1A_PROPERTIES_CHECK",
+    "CR158919_PHASE_KINEMATICS_VS_HAND",
+    "CR3813_TABLE8_SCALING_IDENTITY",
+    "CODE_FREEFIELD_CONVERSION_IDENTITY",
+    "CODE_SOURCE_PASSTHROUGH_IDENTITY",
+    "MANUAL_FIG3_GRID_CHECK",
+    "CODE_GRID_EXTENSION_LINE_IDENTITY",
+    "CR3813_EQ43_BLOCKING_GRID_IDENTITY",
+    "CR3813_EQ43_GAIN_RANGE_CHECK",
+    "CR3813_APPE_STRUCT_INPUTS_CHECK",
+    "CR3813_APPD_SHAPES_TRUNCATION_CHECK",
+    "CR3813_CABIN_GEOMETRY_VS_HAND",
+    "CR3813_CYL2D_VS_EXACT_CIRCLE",
+    "CR3813_CYL2D_BOUNDARY_CHECK",
+    "CR3813_PE9_TRIM_INPUTS_CHECK",
+    "CR3813_JOINT_ACCEPTANCE_VS_QUADRATURE",
+    "CR3813_TRIM_VS_CLOSED_FORM",
+    "CR3813_TRIM_PASSIVITY_CHECK",
+    "MANUAL_CABIN_INPUTS_CHECK",
+    "CR3813_MODAL_DENSITY_VS_COUNT",
+    "CODE_BROADBAND_BAND_VS_CLOSED_FORM",
+    "CR3813_EQ17_18_NR_BAND_VS_HAND",
+    "CR3813_EQ20_MASS_LAW_VS_HAND",
+    "CODE_SIL_VS_HAND",
+    "CR3813_EQ8_POINT_FORM_CHECK",
+    "CODE_AIRCRAFT_DBA_BAND_SUM_CHECK",
+    "CR172428_APPD_DECK_TRIM_VS_PAIN",
+    "NACA996_F1A_CHORDWISE_VS_COMPACT",
+    "CR3813_CABIN_MODES_GRID_CONVERGENCE",
+    "CR3813_TABLED1_TRANSCRIPTION",
+    "RP1218_BPM_VS_NASA_CODE",
+    "CR172490_PANEL_D_SHAPE_VS_DESIGN"
 ])
 
 """
@@ -683,33 +683,33 @@ to every such re-run whatever its outcome.
 """
 const DIAGNOSTIC_CASES = Dict(
     # Phase 96 (2026-10-30): the band-centre η_n rule read from App. B (post-hoc on those values)
-    "APPB_ETA_N_BAND" => "sets the default η_n rule against the App. B values it was read from: calibrated (Phase 96a)",
-    "R172428_CODE_DEFAULT" => "re-runs R172428_CODE with the code as it ships: calibrated, its default form was inferred from these points (Phase 96d)",
+    "CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN" => "sets the default η_n rule against the App. B values it was read from: calibrated (Phase 96a)",
+    "CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN" => "re-runs CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN with the code as it ships: calibrated, its default form was inferred from these points (Phase 96d)",
     # Phase 100 (2026-10-30): NASA's per-band PF-105 table against the App. B admittances (selects the insulation input)
-    "R172428_TRIM_DECK" => "sets NASA's App. D PF-105 deck table against App. B's trim admittances; selects the input (Phase 100a)",
-    # Phase 102 (2026-10-30): flight run 10, H2–H4; no criterion was fixed for it (FLIGHT_MODES was not met then; met since
+    "CR172428_APPD_DECK_TRIM_VS_PAIN" => "sets NASA's App. D PF-105 deck table against App. B's trim admittances; selects the input (Phase 100a)",
+    # Phase 102 (2026-10-30): flight run 10, H2–H4; no criterion was fixed for it (CR172428_MERLIN_STRUCT_MODES_VS_PAIN was not met then; met since
     # Phase 142, 2026-11-11, on the settled reference file). It stays the diagnostic of the trim-per-band question; the
-    # reproduction of run 10 with a verdict is FLIGHT10_REPRO (Phase 155, 2026-11-15)
-    "FLIGHT10_H234" => "sets the code as it ships and the trim per band against PAIN's printed run 10 levels (Phase 102)",
+    # reproduction of run 10 with a verdict is CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN (Phase 155, 2026-11-15)
+    "CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN" => "sets the code as it ships and the trim per band against PAIN's printed run 10 levels (Phase 102)",
     # Phase 135f / 136a (2026-11-10; the author's sorting of 2026-11-09): runs a program form or option that is not the
     # shipped default, or repeats another case's measurement. By kind, whatever the outcome.
-    "R172428_CODE" => "runs CR-3813's printed program form, not the shipped default; R172428_CODE_DEFAULT runs the shipped form on the " *
-                      "same printout (calibrated), R172428_ETAT2 tests it held out (Phase 136a, 136b)",
-    "R172428_DB_CODE" => "runs CR-3813's printed program form, not the shipped default; the shipped form on the same " *
-                         "tones is R172428_CODE_DEFAULT; no separate test of the total (ISSUE-034; Phase 136a, 136b)",
-    "R172428_DBA_CODE" => "runs CR-3813's printed program form, not the shipped default; the shipped form on the same " *
-                          "tones is R172428_CODE_DEFAULT; no separate test of the total (ISSUE-034; Phase 136a, 136b)",
-    "APPB_ETA_N" => "runs CR-3813's printed damping form, not the shipped default; APPB_ETA_N_BAND sets the shipped rule against " *
-                    "the same printout (calibrated), APPB_ETA_N_T2_BAND tests it held out (Phase 136a, 136b)",
-    "APPB_ETA_N_T2" => "η_n with the trim at the mode frequency (the Phase 93 form); APPB_ETA_N_T2_BAND carries the shipped rule",
-    "NR_TP1964" => "runs without the Eq. (18)/(19) changeover the tool uses; NR_TP1964_XOVER carries the verdict",
-    "E21_E22_NR" => "compared with NASA's program before its corrections, and with measurement above the trim model's stated range",
-    "T1_MEAS_DAMPING_APPB" => "re-runs T1_APPB with measured damping in place of the tool's damping model",
-    "E12_BLOCK" => "runs the R1 blocking, not the shipped R2, against a hand-read curve whose spread (2.91 dB) is near its tolerance",
-    "R172428_DB_EXP" => "the dB sum of R172428_EXP's tones: a row of that case, not a case of its own",
-    "R172428_DBA_EXP" => "the dB(A) sum of R172428_EXP's tones: a row of that case, not a case of its own",
-    "PER_FIG9" => "the same measured values as PER_FIG8 at its three angles (within 0.15 dB): a row of PER_FIG8",
-    "T1_APPB" => "the measurement and field of R172428_EXP's 4000 rpm points with T1's gate: a row of that case",
+    "CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN" => "runs CR-3813's printed program form, not the shipped default; CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN runs the shipped form on the " *
+                      "same printout (calibrated), CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN tests it held out (Phase 136a, 136b)",
+    "CR172428_DB_PRINTED_FORM_VS_PAIN" => "runs CR-3813's printed program form, not the shipped default; the shipped form on the same " *
+                         "tones is CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN; no separate test of the total (ISSUE-034; Phase 136a, 136b)",
+    "CR172428_DBA_PRINTED_FORM_VS_PAIN" => "runs CR-3813's printed program form, not the shipped default; the shipped form on the same " *
+                          "tones is CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN; no separate test of the total (ISSUE-034; Phase 136a, 136b)",
+    "CR172428_APPB_CABIN_ETA_VS_PAIN" => "runs CR-3813's printed damping form, not the shipped default; CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN sets the shipped rule against " *
+                    "the same printout (calibrated), CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN tests it held out (Phase 136a, 136b)",
+    "CR172428_P85_CABIN_ETA_ETAT2_VS_PAIN" => "η_n with the trim at the mode frequency (the Phase 93 form); CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN carries the shipped rule",
+    "TP1964_NR_VS_MEAS" => "runs without the Eq. (18)/(19) changeover the tool uses; TP1964_NR_CHANGEOVER_VS_MEAS carries the verdict",
+    "CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS" => "compared with NASA's program before its corrections, and with measurement above the trim model's stated range",
+    "CR3813_FIGE16_TONES_APPB_FIELD_MEAS_DAMPING_VS_MEAS" => "re-runs CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS with measured damping in place of the tool's damping model",
+    "CR3813_FIGE12_BLOCKED_SPL_VS_PAIN" => "runs the R1 blocking, not the shipped R2, against a hand-read curve whose spread (2.91 dB) is near its tolerance",
+    "CR172428_DB_VS_MEAS" => "the dB sum of CR172428_LEVELS_VS_MEAS's tones: a row of that case, not a case of its own",
+    "CR172428_DBA_VS_MEAS" => "the dB(A) sum of CR172428_LEVELS_VS_MEAS's tones: a row of that case, not a case of its own",
+    "PEREIRA_FIG9_HARMONICS_VS_MEAS" => "the same measured values as PEREIRA_FIG8_DIRECTIVITY_VS_MEAS at its three angles (within 0.15 dB): a row of PEREIRA_FIG8_DIRECTIVITY_VS_MEAS",
+    "CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS" => "the measurement and field of CR172428_LEVELS_VS_MEAS's 4000 rpm points with T1's gate: a row of that case",
 )
 
 """True for an information case whose reason is the Phase 118a input-completeness rule (an unprinted input)."""

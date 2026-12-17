@@ -4,7 +4,7 @@
 # condition: harmonics 1-3 of the near propeller (BBN-adjusted for broadband); conditions with the near propeller running
 # digitization_uncertainty_dB: 0.1 (printed table, transcribed 2026-11-02 for Cabin_Noise V5 from the PDF text layer; OCR B->8, I->1, &->6 corrected); every row's rpm matches Table 4 within 3 rpm
 # excluded: port condition 15 harmonic 1 (OCR illegible); port 11 / starboard 12 (near propeller shut down)
-# copied 2026-11-03 unchanged from Cabin_Noise/cabin_noise/data/validation/V5.csv for PAIN case AC_C695A_EXT (Phase 123)
+# copied 2026-11-03 unchanged from Cabin_Noise/cabin_noise/data/validation/V5.csv for PAIN case CR178004_C695A_EXTERIOR_TONES_VS_MEAS (Phase 123)
 # units: cond, side (0 port / 1 starboard), harmonic, L_dB re 20 uPa
 cond,side,harmonic,L_dB
 1,0,1,130.0

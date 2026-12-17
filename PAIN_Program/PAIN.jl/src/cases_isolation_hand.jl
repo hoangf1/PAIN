@@ -4,7 +4,7 @@
 
 # --- shared helpers -----------------------------------------------------------------
 
-"""Digitization A of Fig. E-12 measured blocked SPL (ℓ = 1); same reader as E12_BLOCK."""
+"""Digitization A of Fig. E-12 measured blocked SPL (ℓ = 1); same reader as CR3813_FIGE12_BLOCKED_SPL_VS_PAIN."""
 function _iso41_e12_measured_curve()
     path = joinpath(@__DIR__, "..", "..", "data", "cr3813", "e12", "e12_measured_A.csv")
     return _e12_readcurve(path)
@@ -359,7 +359,7 @@ function _run_t1_from_e12()
     )
 end
 
-# --- 41b TRIM_CLOSED ----------------------------------------------------------------
+# --- 41b CR3813_TRIM_VS_CLOSED_FORM ----------------------------------------------------------------
 
 function _run_trim_closed()
     mat = pf105_table()
@@ -400,7 +400,7 @@ function _run_trim_closed()
         PlotSeries("trim_tau / trim_conductance", :computed, xs, ygot; panel=1),
     ]
     return ValidationCaseResult(
-        "TRIM_CLOSED", _today_iso(),
+        "CR3813_TRIM_VS_CLOSED_FORM", _today_iso(),
         (; criterion="≤ 1e-9 relative at Fig. A-2 frequencies", date="2026-10-23",
          stack="InsulationLayer($(thick) m PF-105) + LimpMass(m=$(m_sept), η=$(η_sept))",
          m_wall, note="closed-form M_limp·M_ins written in case; independent of stack_matrix"),
@@ -410,7 +410,7 @@ function _run_trim_closed()
     )
 end
 
-# --- 41c NR_BAND_HAND ---------------------------------------------------------------
+# --- 41c CR3813_EQ17_18_NR_BAND_VS_HAND ---------------------------------------------------------------
 
 function _run_nr_band_hand()
     # Stated inputs: one structural mode, one acoustic mode, stated losses / areas / volume.
@@ -424,11 +424,11 @@ function _run_nr_band_hand()
     c_ext = c_int = 340.0
     # One structural mode (Table D-1 mode 8-like scalars stated here)
     st = StructuralMode(1, 318.7, false, 1.2, 1, [1.0], [2], Float64[], Int[])
-    structural = StructuralModes([st], L, a, 56.6, "NR_BAND_HAND single mode")
+    structural = StructuralModes([st], L, a, 56.6, "CR3813_EQ17_18_NR_BAND_VS_HAND single mode")
     # One CYL2D acoustic mode — take mode index 1 from a real solve, keep only that
     ac_full = cyl2d_modes(56.6; n_modes=5, NY=10, c0=c_int)
     ac1 = ac_full.modes[2]   # skip rigid-body-ish first if present; use second
-    acoustic = Cyl2DResult(ac_full.theta0_deg, [ac1], "NR_BAND_HAND single acoustic mode",
+    acoustic = Cyl2DResult(ac_full.theta0_deg, [ac1], "CR3813_EQ17_18_NR_BAND_VS_HAND single acoustic mode",
                            ac_full.NY, ac_full.h, ac_full.c0)
     pts = grid_points(fuse, prop, GridSpec())
     amps = ones(Float64, 16, 10, 1)
@@ -478,7 +478,7 @@ function _run_nr_band_hand()
         PlotSeries("noise_reduction_band", :computed, [fc], [got.NR_dB]; panel=1),
     ]
     return ValidationCaseResult(
-        "NR_BAND_HAND", _today_iso(),
+        "CR3813_EQ17_18_NR_BAND_VS_HAND", _today_iso(),
         (; criterion="≤ 1e-9 dB", date="2026-10-23",
          fc_Hz=fc, η_n_band=η_n_stated, η_r_band=η_r_stated, η_n_used=ηn, η_r_total=ηrt,
          q_max=0, bare=true,
@@ -489,7 +489,7 @@ function _run_nr_band_hand()
     )
 end
 
-# --- 41d HF_MASSLAW -----------------------------------------------------------------
+# --- 41d CR3813_EQ20_MASS_LAW_VS_HAND -----------------------------------------------------------------
 
 function _run_hf_masslaw()
     # hf_transmission_coeffs documents field-incidence τ_f via Eq. (20), not the
@@ -508,7 +508,7 @@ function _run_hf_masslaw()
     f_mode = fc
     st = StructuralMode(1, f_mode, true, 2.0, 1, [1.0], [2], Float64[], Int[])
     st_lo = StructuralMode(2, 0.7fc, true, 2.0, 1, [1.0], [1], Float64[], Int[])
-    structural = StructuralModes([st_lo, st], L, a, 56.6, "HF_MASSLAW one in-band and one below-band limp mode")
+    structural = StructuralModes([st_lo, st], L, a, 56.6, "CR3813_EQ20_MASS_LAW_VS_HAND one in-band and one below-band limp mode")
     acoustic = cyl2d_modes(56.6; n_modes=3, NY=10, c0=c_int)
     pts = grid_points(fuse, prop, GridSpec())
     amps = ones(Float64, 16, 10, 1)
@@ -555,7 +555,7 @@ function _run_hf_masslaw()
                    [tc.τ_f, tc.τ_R, tc.τ]; panel=1),
     ]
     return ValidationCaseResult(
-        "HF_MASSLAW", _today_iso(),
+        "CR3813_EQ20_MASS_LAW_VS_HAND", _today_iso(),
         (; criterion="≤ 1e-9 relative", date="2026-10-23",
          formula="field-incidence Eq. (20) τ_f + printed τ_R (not normal-incidence mass law)",
          m_wall=m, fc_Hz=fc, single_mode_Hz=f_mode, below_mode_Hz=0.7fc),
@@ -565,7 +565,7 @@ function _run_hf_masslaw()
     )
 end
 
-# --- 41e BEMT_HAND ------------------------------------------------------------------
+# --- 41e CODE_BEMT_VS_HAND ------------------------------------------------------------------
 
 function _run_bemt_hand()
     # Constant-chord, constant-twist blade; cl = 2π α, cd = 0; forward flight; tip loss off.
@@ -639,7 +639,7 @@ function _run_bemt_hand()
         PlotSeries("CCBlade wrapper (tip off)", :computed, [1.0, 2.0], [src.T, src.Q]; panel=1),
     ]
     return ValidationCaseResult(
-        "BEMT_HAND", _today_iso(),
+        "CODE_BEMT_VS_HAND", _today_iso(),
         (; criterion="within 1 %", date="2026-10-23",
          Vinf_mps=Vinf, rpm, B, chord_m=chord0, twist_deg, tip="off (use_tip_correction=false)",
          cl="2π α", cd=0.0, note="hand residual matches CCBlade residual_and_outputs with F=1"),
@@ -649,7 +649,7 @@ function _run_bemt_hand()
     )
 end
 
-# --- 41f F1A_INDEP ------------------------------------------------------------------
+# --- 41f CODE_F1A_VS_INDEPENDENT_F1A ------------------------------------------------------------------
 
 function _run_f1a_indep()
     # Same loads as evaluate_propeller_source for R996 Fig.12-like: β=10°, M_t=0.75, B=2;
@@ -724,7 +724,7 @@ function _run_f1a_indep()
         push!(table, ValidationTableRow("H$H amp x/D=-0.125 (dB vs AA)", Float64(H),
                                         0.0, dB, dB, ok))
     end
-    # Page-12 phase difference |Δφ| between ±0.125 at H2 (same rule as R996_PHASE)
+    # Page-12 phase difference |Δφ| between ±0.125 at H2 (same rule as NACA996_P12_PHASE_VS_MEAS)
     dφ_aa = abs(src.phase[1, 2] - src.phase[2, 2])
     dφ_aa = min(dφ_aa, 2π - dφ_aa) * 180 / π
     dφ_i = abs(ph_i[1, 2] - ph_i[2, 2])
@@ -743,7 +743,7 @@ function _run_f1a_indep()
                     20*log10(max(amp_i[1, 2], 1e-30))]; panel=1),
     ]
     return ValidationCaseResult(
-        "F1A_INDEP", _today_iso(),
+        "CODE_F1A_VS_INDEPENDENT_F1A", _today_iso(),
         (; criterion="amplitude within 0.5 dB, phase within 2°", date="2026-10-23",
          config="R996 Fig.12-like β=10° Mt=0.75 B=2; linear cl=2πα cd=0; thickness off",
          observers="x/D=±0.125, d/D=0.083, x_sign=R996_X_SIGN (+1, Phase 72)",
@@ -766,42 +766,42 @@ function _iso41_validation_cases()
             PlotSpec(; xlabel="harmonic", ylabel="interior SPL (dB)",
                      panel_titles=["T1_FROM_E12 vs E-16"],
                      error_mode=:absolute, error_tol=4.0, error_ylabel="dB vs mean"), ""),
-        ValidationCase("TRIM_CLOSED", "Two-layer trim vs closed-form transfer-matrix product (41b)", "41",
+        ValidationCase("CR3813_TRIM_VS_CLOSED_FORM", "Two-layer trim vs closed-form transfer-matrix product (41b)", "41",
             [_data_path("cr3813", "fig_a2_pf105.csv")],
             FigureRef("CR-3813", "App. A / Fig. A-2", nothing),
             "≤ 1e-9 relative on trim_tau and trim_conductance at Fig. A-2 frequencies.",
             "2026-10-23", "V-UNIT", _run_trim_closed,
             PlotSpec(; xlabel="f (Hz)", ylabel="τ or ξ", xscale=:log10,
-                     panel_titles=["TRIM_CLOSED"],
+                     panel_titles=["CR3813_TRIM_VS_CLOSED_FORM"],
                      error_mode=:relative_pct, error_tol=1e-7, error_ylabel="%"), ""),
-        ValidationCase("NR_BAND_HAND", "One-band noise_reduction_band vs hand Eqs. (17)–(18) (41c)", "41",
+        ValidationCase("CR3813_EQ17_18_NR_BAND_VS_HAND", "One-band noise_reduction_band vs hand Eqs. (17)–(18) (41c)", "41",
             String[], FigureRef("CR-3813", "Eqs. (17)–(18)", nothing),
             "≤ 1e-9 dB against hand evaluation of Eq. (18) (brace written in case).",
             "2026-10-23", "V-UNIT", _run_nr_band_hand,
             PlotSpec(; xlabel="band Hz", ylabel="NR (dB)",
-                     panel_titles=["NR_BAND_HAND"],
+                     panel_titles=["CR3813_EQ17_18_NR_BAND_VS_HAND"],
                      error_mode=:absolute, error_tol=1e-9, error_ylabel="dB"), ""),
-        ValidationCase("HF_MASSLAW", "hf_transmission_coeffs vs hand Eq. (20) field-incidence (41d)", "41",
+        ValidationCase("CR3813_EQ20_MASS_LAW_VS_HAND", "hf_transmission_coeffs vs hand Eq. (20) field-incidence (41d)", "41",
             String[], FigureRef("CR-3813", "Eq. (20)", nothing),
             "≤ 1e-9 relative against hand Eq. (20) τ_f + printed τ_R (field-incidence; not normal-incidence mass law).",
             "2026-10-23", "V-UNIT", _run_hf_masslaw,
             PlotSpec(; xlabel="term", ylabel="τ",
-                     panel_titles=["HF_MASSLAW"],
+                     panel_titles=["CR3813_EQ20_MASS_LAW_VS_HAND"],
                      error_mode=:relative_pct, error_tol=1e-7, error_ylabel="%"), ""),
-        ValidationCase("BEMT_HAND", "CCBlade wrapper vs hand BEM (cl=2πα, cd=0, tip off) (41e)", "41",
+        ValidationCase("CODE_BEMT_VS_HAND", "CCBlade wrapper vs hand BEM (cl=2πα, cd=0, tip off) (41e)", "41",
             String[], FigureRef("—", "analytic BEM", nothing),
             "thrust and torque within 1 % of hand blade-element/momentum solution (tip loss off).",
             "2026-10-23", "V-UNIT", _run_bemt_hand,
             PlotSpec(; xlabel="quantity", ylabel="T [N] or Q [N·m]",
-                     panel_titles=["BEMT_HAND"],
+                     panel_titles=["CODE_BEMT_VS_HAND"],
                      error_mode=:relative_pct, error_tol=1.0, error_ylabel="%"), ""),
-        ValidationCase("F1A_INDEP", "Independent Farassat 1A vs AcousticAnalogies (same loads) (41f)", "41",
+        ValidationCase("CODE_F1A_VS_INDEPENDENT_F1A", "Independent Farassat 1A vs AcousticAnalogies (same loads) (41f)", "41",
             [_data_path("report996", "naca_4-5-08-03", "blade_form.csv")],
             FigureRef("NACA Report 996", "Fig. 12 / page 12", nothing),
             "amplitude within 0.5 dB, phase within 2° (code-on-code).",
             "2026-10-23", "V-CODE", _run_f1a_indep,
             PlotSpec(; xlabel="harmonic", ylabel="20 log10 A (dB)",
-                     panel_titles=["F1A_INDEP x/D=-0.125"],
+                     panel_titles=["CODE_F1A_VS_INDEPENDENT_F1A x/D=-0.125"],
                      error_mode=:absolute, error_tol=0.5, error_ylabel="dB"), ""),
     ]
 end

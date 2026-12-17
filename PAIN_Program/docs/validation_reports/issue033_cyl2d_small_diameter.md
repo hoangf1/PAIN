@@ -1,6 +1,6 @@
 # ISSUE-033: the cabin modes of the small-diameter aircraft (62.6°) on NASA's grid (2026-11-12)
 
-Decided and done by Claude under the author's authority of 2026-11-11 ("fix all the issues"; "make decisions logically like i do"). `CYL2D_PRINTED` stays **not met**; its criterion, tolerance and reference lists are unchanged. The re-run is post-hoc: both lists had been seen.
+Decided and done by Claude under the author's authority of 2026-11-11 ("fix all the issues"; "make decisions logically like i do"). `CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN` stays **not met**; its criterion, tolerance and reference lists are unchanged. The re-run is post-hoc: both lists had been seen.
 
 ## The diagnostic (one run, the ticket's question 3)
 
@@ -27,6 +27,6 @@ This cannot make the case pass: 0.30 % is three times its 0.1 % tolerance, befor
 
 The common factor 1.00305. A cabin radius of 1.1415 m in place of the 1.145 m of the structural deck (App. C p. 210, read again at 130 dpi on 2026-11-12: 1.145), or a sound speed of 342.0 m/s in place of 341, would give it. Neither is printed for this aircraft, so neither is used: choosing one from this result would be tuning. The narrow body and the Merlin are reproduced with their deck radius and 341 m/s.
 
-`CYL2D_PRINTED` after the re-run: small diameter ε exact, types 53/53, frequencies 0/53; narrow body 61/61; summary 63/116 (was 62/116). Cause on record: NASA's printout, not explained by the documents.
+`CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN` after the re-run: small diameter ε exact, types 53/53, frequencies 0/53; narrow body 61/61; summary 63/116 (was 62/116). Cause on record: NASA's printout, not explained by the documents.
 
 The two diagnostic scripts were run once and not kept (rule of 2026-11-10).

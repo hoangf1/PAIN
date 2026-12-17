@@ -1,4 +1,4 @@
-# Additional Phase-34 case runners (E11/E12/E14/GEXT/BBN_KIN/R996_PHASE + report replays).
+# Additional Phase-34 case runners (E11/E12/E14/GEXT/CR158919_PHASE_KINEMATICS_VS_HAND/NACA996_P12_PHASE_VS_MEAS + report replays).
 # Heavy source cases that still live mainly in scripts return a plotted summary from
 # recorded report numbers plus reference CSVs when present (same fixed criterion; not tuned).
 
@@ -104,7 +104,7 @@ function _run_e12_block()
     end
     all_ok = n_ok == n_tot && n_tot > 0
     return ValidationCaseResult(
-        "E12_BLOCK", _today_iso(),
+        "CR3813_FIGE12_BLOCKED_SPL_VS_PAIN", _today_iso(),
         (; blocking=:R1, free_field="ANOPP Table 8", tol_dB=tol, reference="mean of passes A and B",
          csv_pred=joinpath(data, "e12_predicted_A.csv"), csv_pred_B=joinpath(data, "e12_predicted_B.csv"),
          csv_table8=t8path),
@@ -194,7 +194,7 @@ function _run_e14_loss(; material::InsulationTable=default_insulation_table())  
         PlotSeries("Eq.(78) η_T=0.5", :computed, fc, got; panel=1),
     ]
     return ValidationCaseResult(
-        "E14_LOSS", _today_iso(),
+        "CR3813_FIGE14_CABIN_LOSS_VS_PAIN", _today_iso(),
         (; criterion="±25 % of NASA calculated Fig. E-14", date="2026-10-20", η_lining=0.5,
          csv=_data_path("cr3813", "e14_acoustic_loss_calculated.csv")),
         table, series, n_ok == length(fc) ? :met : :not_met,
@@ -338,7 +338,7 @@ function _run_bbn_kin()
         push!(series, PlotSeries("F1A Δφ pair$i", :computed_points, Hs, dφs; panel=i))
     end
     return ValidationCaseResult(
-        "BBN_KIN", _today_iso(),
+        "CR158919_PHASE_KINEMATICS_VS_HAND", _today_iso(),
         (; B=B, seps_deg=seps, tol_deg=0.5, criterion_date="2026-10-21",
          data_source="live_kinematic_VUNIT"),
         table, series, n_ok == n_tot ? :met : :not_met,
@@ -395,7 +395,7 @@ function _run_r996_phase()
         PlotSeries("F1A", :computed_points, [1.0], [f1a]; panel=1),
     ]
     return ValidationCaseResult(
-        "R996_PHASE", _today_iso(),
+        "NACA996_P12_PHASE_VS_MEAS", _today_iso(),
         (; measured_deg=measured, eq2_deg=eq2, f1a_deg=round(f1a; digits=1),
          csv_phase=phase_csv, csv_f1a=f1a_csv,
          criterion="23c page-12 |Δφ − 155°| ≤ 15°", date="2026-10-21"),
@@ -437,7 +437,7 @@ function _run_blk_p68()
         PlotSeries("R2", :reference_curve, γs, r2; panel=1),
     ]
     return ValidationCaseResult(
-        "BLK_P68", _today_iso(),
+        "CR172428_P68_BLOCKING_VS_PRINTED", _today_iso(),
         (; tol_dB=tol, criterion="R1 ΔL within 0.06 dB of CR-172428 p.68", date="2026-10-19",
          reference_tables=["BLOCKING_P68_CHECKPOINTS"]),
         table, series, n_ok == n_tot ? :met : :not_met,
@@ -570,7 +570,7 @@ function _run_mrp_appd()
              "$(round(100 * mr_med; digits=2)) %, identity $n_ident/32, frequency-only $n_greedy/32; derived App. E inputs " *
              "$n_derived/32. $d2_notes"
     return ValidationCaseResult(
-        "MRP_APPD", _today_iso(),
+        "CR3813_APPD_SOLVER_VS_TABLED1", _today_iso(),
         (; n_modes=n_ref, npass, n_missing, n_identity_info=n_ident, n_greedy_info=n_greedy, tol_frac=0.05, mac_min=0.9,
          count_rule="≥75% of 32 within 5%, shape-paired (MAC ≥ 0.9)", count_rule_date="2026-10-22; shape pairing 2026-10-28",
          calibration=false,
@@ -594,7 +594,7 @@ function _run_f1a_gutin()
         PlotSeries("F1A", :computed, [1.0], [cmp.spl_f1a]; panel=1),
     ]
     return ValidationCaseResult(
-        "F1A_GUTIN", _today_iso(),
+        "CODE_F1A_VS_GUTIN", _today_iso(),
         (; r_over_Rtip=100.0, thickness=:off, static=true, Mt=cmp.Mt, B=cmp.B,
          criterion="|SPL_F1A − SPL_Gutin| ≤ 1 dB", date="2026-10-21",
          data_source="live_F1A_vs_Gutin"),
@@ -742,12 +742,12 @@ function _run_r996_f1a_replay(id::AbstractString, figure_pred, load_pred;
     )
 end
 
-_run_r996_fig14() = _run_r996_f1a_replay("R996_FIG14", ==("fig14"), ==("scaled");
+_run_r996_fig14() = _run_r996_f1a_replay("NACA996_FIG14_HARMONICS_VS_MEAS", ==("fig14"), ==("scaled");
     xlabel="M_t", yscale=:log10, panel_titles=["Fig. 14(a)"])
-_run_r996_fig12() = _run_r996_f1a_replay("R996_FIG12", f -> startswith(f, "fig12"),
+_run_r996_fig12() = _run_r996_f1a_replay("NACA996_FIG12_HARMONICS_VS_MEAS", f -> startswith(f, "fig12"),
     l -> l == "scaled" || startswith(l, "scaled");
     xlabel="x/D", panel_titles=["Fig. 12(a)(b)"])
-_run_r996_fig13a() = _run_r996_f1a_replay("R996_FIG13A", ==("fig13a"),
+_run_r996_fig13a() = _run_r996_f1a_replay("NACA996_FIG13A_H1_VS_MEAS", ==("fig13a"),
     l -> startswith(l, "scaled");
     xlabel="x/D", panel_titles=["Fig. 13(a)"])
 
@@ -790,7 +790,7 @@ function _run_r996_loads()
         push!(series, PlotSeries(name, kind, xs[ord], ys[ord]; panel=panel))
     end
     return ValidationCaseResult(
-        "R996_LOADS", _today_iso(),
+        "NACA996_THRUST_TORQUE_VS_MEAS", _today_iso(),
         (; csv=path, criterion="|CCBlade/meas − 1| ≤ 0.15", date="2026-10-21"),
         table, series, n_ok == n_in && n_in > 0 ? :met : :not_met,
         "$n_ok/$n_in within ±15 %; replay of data/report996/scale_factors.csv generated by scripts/run/run_report996_loads.jl",
@@ -850,7 +850,7 @@ function _run_r996_fig6()
         push!(table, ValidationTableRow("ratio to 0.083 d/D=$dD", dD, NaN, ratio, NaN, false, "ratio"))
     end
     return ValidationCaseResult(
-        "R996_FIG6", _today_iso(),
+        "NACA996_FIG6_RMS_VS_MEAS", _today_iso(),
         (; csv_f1a=f1a_csv, csv_ref=ref_csv,
          criterion="informational (no B = 4 loads); shape and clearance ratios only",
          date="2026-10-21"),
@@ -915,10 +915,10 @@ function _run_r996_fig7()
         end
     end
     # Guard: reference + both polar computed series must be present.
-    isempty(xref) && isempty(xfair) && error("R996_FIG7: no digitized reference points")
-    length(computed) < 2 && error("R996_FIG7: expected both primary and bracket computed series")
+    isempty(xref) && isempty(xfair) && error("NACA996_FIG7_LOADING_TREND_VS_MEAS: no digitized reference points")
+    length(computed) < 2 && error("NACA996_FIG7_LOADING_TREND_VS_MEAS: expected both primary and bracket computed series")
     return ValidationCaseResult(
-        "R996_FIG7", _today_iso(),
+        "NACA996_FIG7_LOADING_TREND_VS_MEAS", _today_iso(),
         (; csv_f1a=f1a_csv, csv_ref=ref_csv,
          criterion="no 23c pressure rule applied by script (informational shape)", date="2026-10-21"),
         table, series, :no_verdict,
@@ -964,7 +964,7 @@ function _run_per_loads()
         PlotSeries("CCBlade Q", :computed, xs_q, yc_q; panel=2),
     ]
     return ValidationCaseResult(
-        "PER_LOADS", _today_iso(),
+        "PEREIRA_THRUST_TORQUE_VS_MEAS", _today_iso(),
         (; csv=path, csv_ref=ref_csv, criterion="informational (no load tolerance in 23d)",
          date="2026-10-21"),
         table, series, :no_verdict,
@@ -1020,7 +1020,7 @@ function _run_per_fig9()
     met = n1 > 0 && n1ok == n1 && n2ok == n2  # 23d both harmonics
     reason = "H1 $n1ok/$n1 within ±1.7 dB; H2 $n2ok/$n2 within ±3 dB; replay of data/pereira/pereira_results.csv generated by scripts/run/run_pereira.jl"
     return ValidationCaseResult(
-        "PER_FIG9", _today_iso(),
+        "PEREIRA_FIG9_HARMONICS_VS_MEAS", _today_iso(),
         (; csv=path, csv_ref=ref_csv, criterion="23d H1 ±1.7 dB, H2 ±3 dB", date="2026-10-21",
          n1ok=n1ok, n1=n1, n2ok=n2ok, n2=n2),
         table, series, met ? :met : :not_met,
@@ -1072,7 +1072,7 @@ function _run_per_fig8()
         push!(series, PlotSeries(name == "ref" ? "Fig.8 Exp" : name, kind, xs[ord], ys[ord]; panel=H))
     end
     return ValidationCaseResult(
-        "PER_FIG8", _today_iso(),
+        "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS", _today_iso(),
         (; csv=path, csv_ref=ref_csv, criterion="23d H1 ±1.7 dB, H2 ±3 dB (H1 and H2 only)",
          date="2026-10-21", n1ok, n1, n2ok, n2),
         table, series, (n1 > 0 && n1ok == n1 && n2ok == n2) ? :met : :not_met,
@@ -1112,7 +1112,7 @@ function _run_per_fig7()
         PlotSeries("F1A Δψ₁", :computed_points, xref, yc; panel=1),
     ]
     return ValidationCaseResult(
-        "PER_FIG7", _today_iso(),
+        "PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS", _today_iso(),
         (; csv=path, csv_ref=ref_csv, criterion="23d |Δψ₁| ≤ 5°", date="2026-10-21"),
         table, series, n > 0 && nok == n ? :met : :not_met,
         "$nok/$n within ±5°; replay of data/pereira/pereira_results.csv generated by scripts/run/run_pereira.jl",
@@ -1211,7 +1211,7 @@ function _run_bbn_circ()
     frac = n == 0 ? 0.0 : nok / n
     met = frac >= 0.80
     return ValidationCaseResult(
-        "BBN_CIRC", _today_iso(),
+        "CR158919_CIRC_PHASE_VS_MEAS", _today_iso(),
         (; csv=path, criterion="23a: coh≥0.15 rows, ≥80% within 15°/35°", date="2026-10-21",
          n_ok=nok, n_tot=n),
         table, series, met ? :met : :not_met,
@@ -1413,7 +1413,7 @@ function _run_e21_e22_nr()
         PlotSeries("Eq.(18) NR", :computed, bands, got; panel=1),
     ]
     return ValidationCaseResult(
-        "E21_E22_NR", _today_iso(),
+        "CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS", _today_iso(),
         (; η_lining=1.0, η_r_cap=η_cap, crossover_Hz=xover, crossover_n_modes=spec.crossover.n_modes,
          n_nasa_ok, n_nasa, n_e22_ok, n_e22, n_range_ok, n_range,
          excluded_Hz=(80, 100, 125, 160),
@@ -1687,7 +1687,7 @@ function _run_e15_struct_loss()
     reason = "V-EXP info: $n_within/$(length(fs)) within CSV tol_frac (no pass mark); " *
              "quantity = η_r′ (Eq. 82 with trim), not bare η_r; η_T=1.0, η_r_cap=$η_cap (E-18/E-21)"
     return ValidationCaseResult(
-        "E15_STRUCT_LOSS", _today_iso(),
+        "CR3813_FIGE15_WALL_LOSS_VS_MEAS", _today_iso(),
         (; η_T=1.0, η_r_cap=η_cap, quantity="η_r′ (Eq. 82 with Phase III trim)",
          figure="CR-3813 Fig. E-15 (total structural loss factor; trim curves + 0.15 upper limit)",
          n_within, n_bands=length(fs),
@@ -1699,7 +1699,7 @@ function _run_e15_struct_loss()
 end
 
 """
-UT_GRID — 160-point fuselage-skin grid vs User Manual Fig. 3 formulas, with a γ-coloured figure.
+MANUAL_FIG3_GRID_CHECK — 160-point fuselage-skin grid vs User Manual Fig. 3 formulas, with a γ-coloured figure.
 Verdict :met if every compared coordinate / azimuth agrees to 1e-9. Label: Unit test with visualization.
 Existing Pkg.test suites \"Grid geometry\" / \"Grid azimuth\" remain.
 """
@@ -1756,7 +1756,7 @@ function _run_ut_grid()
     ]
     all_ok = n_ok == n_tot && n_tot > 0
     return ValidationCaseResult(
-        "UT_GRID", _today_iso(),
+        "MANUAL_FIG3_GRID_CHECK", _today_iso(),
         (; L_m=L, a_m=a, theta0_deg=56.6, r_p=rp, phi_p_deg=prop.phi_p_deg, z_p=zp,
          k_max=spec.k_max, ell_max=spec.ell_max, k_p=kp, n_points=length(pts),
          tol=tol, sample_points=length(sample),
@@ -1854,7 +1854,7 @@ function _r996_cfg(; beta75, Mt, B, D=1.2192)
     )
 end
 
-"""Unique (β₇₅, M_t, B, polar_set) runs behind R996_LOADS / FIG12 / FIG13A / FIG14."""
+"""Unique (β₇₅, M_t, B, polar_set) runs behind NACA996_THRUST_TORQUE_VS_MEAS / FIG12 / FIG13A / FIG14."""
 function _r996_display_runs()
     # LOADS matrix (scripts/run/run_report996_loads.jl CASES) + acoustics configs.
     loads = [
@@ -2132,13 +2132,13 @@ function _run_polar_r996()
         "Coverage: α vs local Mach (box Mach $(_R996_M_LO)–$(_R996_M_HI), α $(_R996_A_LO)°–$(_R996_A_HI)°)",
         "c_l vs Mach — TN 1546 α curves + XFOIL markers (≤$(_R996_M_HI)); band $(_R996_TIP_M_LO)–$(_R996_TIP_M_HI) = tested tip Mach",
     ]
-    _POLAR_DISPLAY_CACHE["POLAR_R996"] = (;
+    _POLAR_DISPLAY_CACHE["NACA996_SECTION_POLARS_DISPLAY"] = (;
         points=all_pts, run_rows=run_rows, section=section, Re_rep=Re_rep,
         Re_median_outer=Re_med, M_lo=_R996_M_LO, M_hi=_R996_M_HI,
         alpha_lo=_R996_A_LO, alpha_hi=_R996_A_HI, measured=measured,
     )
     return ValidationCaseResult(
-        "POLAR_R996", _today_iso(),
+        "NACA996_SECTION_POLARS_DISPLAY", _today_iso(),
         (; polar=polar_path, section=section, section_r_over_R=_R996_SECTION_R_OVER_R,
          Re_rep=Re_rep, Re_median_outer=Re_med,
          M_lo=_R996_M_LO, M_hi=_R996_M_HI, alpha_lo=_R996_A_LO, alpha_hi=_R996_A_HI,
@@ -2160,7 +2160,7 @@ function _run_polar_per()
     tab9 = _polar_tables(paths.ncrit9)
     section = "naca4412"
     cfg = _pereira_cfg_from_csv()
-    # PER_LOADS / PER_FIG* share one operating point; three polars (thickness does not change BEMT α).
+    # PEREIRA_THRUST_TORQUE_VS_MEAS / PER_FIG* share one operating point; three polars (thickness does not change BEMT α).
     run_defs = [
         (name="PER ncrit9", path=paths.ncrit9, tag=:ncrit9),
         (name="PER ncrit5", path=paths.ncrit5, tag=:ncrit5),
@@ -2268,13 +2268,13 @@ function _run_polar_per()
         "Coverage: α vs local Mach (box Mach $(M_lo)–$(M_hi), α $(α_lo)°–$(α_hi)°)",
         "c_d vs c_l — XFOIL + TR 824 measured (own panel; no Re-mismatched α remap); $re_note",
     ]
-    _POLAR_DISPLAY_CACHE["POLAR_PER"] = (;
+    _POLAR_DISPLAY_CACHE["PEREIRA_SECTION_POLARS_DISPLAY"] = (;
         points=all_pts, run_rows=run_rows, section=section, Re_rep=Re_rep,
         Re_median_outer=Re_med, M_lo=M_lo, M_hi=M_hi, alpha_lo=α_lo, alpha_hi=α_hi,
         measured=measured,
     )
     return ValidationCaseResult(
-        "POLAR_PER", _today_iso(),
+        "PEREIRA_SECTION_POLARS_DISPLAY", _today_iso(),
         (; polar=paths.ncrit9, section=section, Re_rep=Re_rep, Re_median_outer=Re_med,
          M_lo=M_lo, M_hi=M_hi, alpha_lo=α_lo, alpha_hi=α_hi,
          n_points=length(all_pts), n_runs=length(run_rows), panel_titles=panel_titles,
@@ -2292,7 +2292,7 @@ function _finish_validation_registry!()
     cases = _make_registry()  # core cases CYL2D…REPRO
     # Runnable extras (not greyed)
     extras = [
-        ValidationCase("POLAR_R996", "Report 996 XFOIL polars and section coverage (display)", "display",
+        ValidationCase("NACA996_SECTION_POLARS_DISPLAY", "Report 996 XFOIL polars and section coverage (display)", "display",
             [_data_path(splitpath(_R996_POLAR_PATH)...),
              _data_path("airfoil_measured", "tn1546_fig3_cl_cd_vs_mach.csv")],
             FigureRef("NACA Report 996 / XFOIL", "polars_phase69_ncrit8", nothing),
@@ -2305,7 +2305,7 @@ function _finish_validation_registry!()
                      panel_xlims=Union{Nothing,NTuple{2,Float64}}[(-10.0, 35.0), (-10.0, 35.0), nothing, (0.25, 0.95)],
                      panel_ylims=Union{Nothing,NTuple{2,Float64}}[nothing, (0.0, 0.5), nothing, nothing],
                      error_mode=:none), ""),
-        ValidationCase("POLAR_PER", "Pereira NACA 4412 polars and section coverage (display)", "display",
+        ValidationCase("PEREIRA_SECTION_POLARS_DISPLAY", "Pereira NACA 4412 polars and section coverage (display)", "display",
             [_data_path("pereira", "naca4412_xfoil_ncrit9.json"),
              _data_path("airfoil_measured", "tr824_naca4412_cl_alpha.csv"),
              _data_path("airfoil_measured", "tr824_naca4412_cd_cl.csv")],
@@ -2319,7 +2319,7 @@ function _finish_validation_registry!()
                      panel_xlims=Union{Nothing,NTuple{2,Float64}}[(-10.0, 35.0), (-10.0, 35.0), nothing, nothing],
                      panel_ylims=Union{Nothing,NTuple{2,Float64}}[nothing, (0.0, 0.5), nothing, nothing],
                      error_mode=:none), ""),
-        ValidationCase("UT_GRID", "Skin grid vs User Manual Fig. 3 (with figure)", "12", String[],
+        ValidationCase("MANUAL_FIG3_GRID_CHECK", "Skin grid vs User Manual Fig. 3 (with figure)", "12", String[],
             FigureRef("PAIN User Manual", "Fig. 3", nothing),
             "Computed x1, x2, x3 and θ at sample (k, ℓ) points match User Manual Fig. 3 formulas within 1e-9; figure colours the 160 points by incidence angle γ.",
             "2026-10-22", "Unit test with visualization", _run_ut_grid,
@@ -2327,7 +2327,7 @@ function _finish_validation_registry!()
                      panel_titles=["160-point skin grid (unrolled)"],
                      error_mode=:absolute, error_tol=1e-9, error_ylabel="computed − Manual Fig. 3",
                      error_xlabel="sample index (table row)"), ""),
-        ValidationCase("E12_BLOCK", "Fig. E-12 blocked sound-pressure level on the skin", "14",
+        ValidationCase("CR3813_FIGE12_BLOCKED_SPL_VS_PAIN", "Fig. E-12 blocked sound-pressure level on the skin", "14",
             [_data_path("cr3813", "e12", "e12_predicted_A.csv")],
             FigureRef("CR-3813", "Fig. E-12", 136),
             "Blocking revision R1 of Eq. (43) applied to ANOPP Table 8 free-field levels, compared with digitized NASA predicted Fig. E-12; |Δ| ≤ digitization scatter δ_pred + 0.5 = 3.41 dB (phase 14a).",
@@ -2341,7 +2341,7 @@ function _finish_validation_registry!()
             "2026-10-20", "V-ASSUMED", _run_e11_freefield,
             PlotSpec(; xlabel="X3/D", ylabel="free-field SPL (dB)", panel_titles=["H1", "H2", "H3"],
                      error_tol=1.0), ""),
-        ValidationCase("E14_LOSS", "Fig. E-14 band-average acoustic loss factor", "16",
+        ValidationCase("CR3813_FIGE14_CABIN_LOSS_VS_PAIN", "Fig. E-14 band-average acoustic loss factor", "16",
             [_data_path("cr3813", "e14_acoustic_loss_calculated.csv")],
             FigureRef("CR-3813", "Fig. E-14", 139),
             "Eq. (78) band-average loss factor η̄ within ±25 % of NASA's calculated curves on Fig. E-14.",
@@ -2355,13 +2355,13 @@ function _finish_validation_registry!()
             "2026-10-21", "V-ASSUMED (amplitude convention fixed 2026-10-21, I-17)", _run_gext_bound,
             PlotSpec(; xlabel="variant", ylabel="T1 residual (dB)", panel_titles=["H1", "H2", "H3"],
                      error_tol=4.0), ""),
-        ValidationCase("BBN_KIN", "BBN kinematic phase difference on a hub ring (24b)", "24", String[],
+        ValidationCase("CR158919_PHASE_KINEMATICS_VS_HAND", "BBN kinematic phase difference on a hub ring (24b)", "24", String[],
             FigureRef("—", "V-UNIT", nothing),
             "Absolute phase difference |Δφ − m·B·Δψ| ≤ 0.5° on a hub ring (frozen rule 23a′); reverse rotation flips the sign.",
             "2026-10-21", "V-UNIT", _run_bbn_kin,
             PlotSpec(; xlabel="harmonic", ylabel="Δφ (deg)", panel_titles=["pair1", "pair2", "pair3"],
                      error_tol=0.5, error_ylabel="deg"), ""),
-        ValidationCase("R996_PHASE", "Report 996 page-12 phase difference", "27",
+        ValidationCase("NACA996_P12_PHASE_VS_MEAS", "Report 996 page-12 phase difference", "27",
             [_data_path("report996", "tr996_phase_values.csv"),
              _data_path("report996", "f1a_results.csv")],
             FigureRef("NACA Report 996", "p. 12 text", 12),
@@ -2369,7 +2369,7 @@ function _finish_validation_registry!()
             "2026-10-21", "X-EXTRAP", _run_r996_phase,
             PlotSpec(; xlabel="case", ylabel="phase difference (deg)", panel_titles=["page 12"],
                      error_tol=15.0, error_ylabel="deg"), ""),
-        ValidationCase("BLK_P68", "Blocking Eq. (43) vs printed CR-172428 p.68 values", "14", String[],
+        ValidationCase("CR172428_P68_BLOCKING_VS_PRINTED", "Blocking Eq. (43) vs printed CR-172428 p.68 values", "14", String[],
             FigureRef("NASA-CR-172428", "p. 68 / Eq. (43)", 68),
             "Blocking revision R1 sound-level increase ΔL = 20 log10 F(γ) within 0.06 dB of the CR-172428 p.68 printed checkpoints at γ = 0–90°.",
             "2026-10-19", "V-UNIT", _run_blk_p68,
@@ -2382,7 +2382,7 @@ function _finish_validation_registry!()
             _run_mrp_ritz,
             PlotSpec(; xlabel="mode number", ylabel="frequency (Hz)", panel_titles=["Ritz vs D-1"],
                      error_mode=:relative_pct, error_tol=5.0), ""),
-        ValidationCase("MRP_APPD", "Printed App. D structural solver vs Table D-1", "38g", String[],
+        ValidationCase("CR3813_APPD_SOLVER_VS_TABLED1", "Printed App. D structural solver vs Table D-1", "38g", String[],
             FigureRef("CR-3813", "Table D-1 / Fig. D-2", 113),
             "≥ 75 % of 32 modes within 5 % (count rule fixed 2026-10-22; shape pairing MAC ≥ 0.9, 2026-10-28); no calibration; inputs: NASA's MRP deck (User Manual pp. 42-43, from 2026-10-29); Fig. D-2 and M_r reported without pass mark.",
             "2026-10-22",
@@ -2390,34 +2390,34 @@ function _finish_validation_registry!()
             _run_mrp_appd,
             PlotSpec(; xlabel="mode number", ylabel="frequency (Hz)", panel_titles=["App. D vs D-1"],
                      error_mode=:relative_pct, error_tol=5.0), ""),
-        ValidationCase("F1A_GUTIN", "Farassat F1A vs Gutin far-field first harmonic", "27", String[],
+        ValidationCase("CODE_F1A_VS_GUTIN", "Farassat F1A vs Gutin far-field first harmonic", "27", String[],
             FigureRef("Gutin / Hubbard", "far-field closed form", nothing),
             "|SPL_F1A − SPL_Gutin| ≤ 1 dB at first harmonic H1, static, thickness off, 100 tip radii in the rotor plane (Pkg.test I-01 c).",
             "2026-10-21", "V-CODE (cross-implementation)", _run_f1a_gutin,
             PlotSpec(; xlabel="harmonic", ylabel="SPL (dB)", panel_titles=["H1"],
                      error_mode=:absolute, error_tol=1.0, error_ylabel="dB"), ""),
-        ValidationCase("R996_FIG14", "Report 996 Fig. 14(a) harmonic amplitude vs tip Mach (replay); loads scaled to measured thrust and torque", "27",
+        ValidationCase("NACA996_FIG14_HARMONICS_VS_MEAS", "Report 996 Fig. 14(a) harmonic amplitude vs tip Mach (replay); loads scaled to measured thrust and torque", "27",
             [_data_path("report996", "f1a_results.csv"), _data_path("report996", "f1a_results_unscaled.csv")],
             FigureRef("NACA Report 996", "Fig. 14(a)", 16),
             "With loads scaled to measured thrust and torque: |20 log10(A_rms/measured)| ≤ 2 dB at ≥ 75 % of points (23c). (amplitude convention fixed 2026-10-21, I-17)",
             "2026-10-21", "V-EXP, measured loads (loads set to the measured thrust and torque; replay of recorded run; amplitude convention fixed 2026-10-21, I-17)", _run_r996_fig14,
             PlotSpec(; xlabel="M_t", ylabel="dyne/cm²", yscale=:log10, panel_titles=["Fig. 14(a)"],
                      error_mode=:db_ratio, error_tol=2.0), ""),
-        ValidationCase("R996_FIG12", "Report 996 Fig. 12(a)(b) harmonic amplitude vs x/D (replay); loads scaled to measured thrust and torque", "27",
+        ValidationCase("NACA996_FIG12_HARMONICS_VS_MEAS", "Report 996 Fig. 12(a)(b) harmonic amplitude vs x/D (replay); loads scaled to measured thrust and torque", "27",
             [_data_path("report996", "f1a_results.csv"), _data_path("report996", "f1a_results_unscaled.csv")],
             FigureRef("NACA Report 996", "Fig. 12", 13),
             "With loads scaled to measured thrust and torque: |20 log10(A_rms/measured)| ≤ 2 dB at ≥ 75 % of points (23c). (amplitude convention fixed 2026-10-21, I-17)",
             "2026-10-21", "V-EXP, measured loads (loads set to the measured thrust and torque; replay of recorded run; amplitude convention fixed 2026-10-21, I-17)", _run_r996_fig12,
             PlotSpec(; xlabel="x/D", ylabel="dyne/cm²", panel_titles=["Fig. 12(a)(b)"],
                      error_mode=:db_ratio, error_tol=2.0), ""),
-        ValidationCase("R996_FIG13A", "Report 996 Fig. 13(a) first harmonic vs x/D (replay); loads scaled to measured thrust and torque", "27",
+        ValidationCase("NACA996_FIG13A_H1_VS_MEAS", "Report 996 Fig. 13(a) first harmonic vs x/D (replay); loads scaled to measured thrust and torque", "27",
             [_data_path("report996", "f1a_results.csv"), _data_path("report996", "f1a_results_unscaled.csv")],
             FigureRef("NACA Report 996", "Fig. 13(a)", 15),
             "With loads scaled to RM L51C27 thrust and torque: |20 log10(A_rms/measured)| ≤ 2 dB at ≥ 75 % of points (23c). (amplitude convention fixed 2026-10-21, I-17)",
             "2026-10-21", "V-EXP, measured loads (loads set to the measured thrust and torque; replay of recorded run; amplitude convention fixed 2026-10-21, I-17)", _run_r996_fig13a,
             PlotSpec(; xlabel="x/D", ylabel="dyne/cm²", panel_titles=["Fig. 13(a)"],
                      error_mode=:db_ratio, error_tol=2.0), ""),
-        ValidationCase("R996_LOADS", "Report 996 CCBlade thrust and torque coefficients (replay)", "26",
+        ValidationCase("NACA996_THRUST_TORQUE_VS_MEAS", "Report 996 CCBlade thrust and torque coefficients (replay)", "26",
             [_data_path("report996", "scale_factors.csv")],
             FigureRef("RM L8H25a / Report 996", "Figs. 10, 11 / scale_factors", nothing),
             "|C_T, C_P (CCBlade/measured) − 1| ≤ 0.15 (23c).",
@@ -2425,7 +2425,7 @@ function _finish_validation_registry!()
             _run_r996_loads,
             PlotSpec(; xlabel="M_t", ylabel="C_T / C_P", panel_titles=["C_T", "C_P"],
                      error_mode=:relative_pct, error_tol=15.0), ""),
-        ValidationCase("R996_FIG6", "Report 996 Fig. 6 total rms vs x/D, four blades (replay)", "27",
+        ValidationCase("NACA996_FIG6_RMS_VS_MEAS", "Report 996 Fig. 6 total rms vs x/D, four blades (replay)", "27",
             [_data_path("report996", "f1a_results.csv"),
              _data_path("report996", "tr996_fig6_tip_clearance_pressure_vs_xD.csv")],
             FigureRef("NACA Report 996", "Fig. 6", 11),
@@ -2434,7 +2434,7 @@ function _finish_validation_registry!()
             PlotSpec(; xlabel="x/D", ylabel="total rms (dyne/cm²)",
                      panel_titles=["d/D=0.042", "d/D=0.083", "d/D=0.167", "d/D=0.333"],
                      error_mode=:none), ""),
-        ValidationCase("R996_FIG7", "Report 996 Fig. 7 blade-loading trend p_c/C_P (replay)", "27",
+        ValidationCase("NACA996_FIG7_LOADING_TREND_VS_MEAS", "Report 996 Fig. 7 blade-loading trend p_c/C_P (replay)", "27",
             [_data_path("report996", "f1a_results.csv"),
              _data_path("report996", "tr996_fig7_blade_loading_pc_over_CP_vs_xD.csv")],
             FigureRef("NACA Report 996", "Fig. 7", 11),
@@ -2442,7 +2442,7 @@ function _finish_validation_registry!()
             "2026-10-21", "X-EXTRAP", _run_r996_fig7,
             PlotSpec(; xlabel="x/D", ylabel="p_c/C_P", panel_titles=["β₇₅=15°"],
                      error_mode=:none), ""),
-        ValidationCase("PER_LOADS", "Pereira Table 3 forward-flight thrust and torque (replay)", "28",
+        ValidationCase("PEREIRA_THRUST_TORQUE_VS_MEAS", "Pereira Table 3 forward-flight thrust and torque (replay)", "28",
             [_data_path("pereira", "pereira_results.csv"),
              _data_path("pereira", "pereira_tables3_4.csv")],
             FigureRef("Pereira et al. (2026)", "Table 3", 5),
@@ -2450,7 +2450,7 @@ function _finish_validation_registry!()
             "2026-10-21", "X-EXTRAP", _run_per_loads,
             PlotSpec(; xlabel="case index", ylabel="T / Q", panel_titles=["T (N)", "Q (N·m)"],
                      error_mode=:none), ""),
-        ValidationCase("PER_FIG9", "Pereira Fig. 9 forward-flight harmonics at 1 m (replay); loads scaled to measured thrust and torque", "28",
+        ValidationCase("PEREIRA_FIG9_HARMONICS_VS_MEAS", "Pereira Fig. 9 forward-flight harmonics at 1 m (replay); loads scaled to measured thrust and torque", "28",
             [_data_path("pereira", "pereira_results.csv"),
              _data_path("pereira", "pereira_fig9_harmonics.csv")],
             FigureRef("Pereira et al. (2026)", "Fig. 9", 10),
@@ -2459,7 +2459,7 @@ function _finish_validation_registry!()
             PlotSpec(; xlabel="BPF harmonic", ylabel="SPL (dB)",
                      panel_titles=["φ=0°", "φ=20°", "φ=40°"],
                      error_mode=:absolute, error_tol=1.7, error_ylabel="dB"), ""),
-        ValidationCase("PER_FIG8", "Pereira Fig. 8 forward-flight directivity at 1 m (replay); loads scaled to measured thrust and torque", "28",
+        ValidationCase("PEREIRA_FIG8_DIRECTIVITY_VS_MEAS", "Pereira Fig. 8 forward-flight directivity at 1 m (replay); loads scaled to measured thrust and torque", "28",
             [_data_path("pereira", "pereira_results.csv"),
              _data_path("pereira", "pereira_fig8_directivity.csv")],
             FigureRef("Pereira et al. (2026)", "Fig. 8", 9),
@@ -2468,7 +2468,7 @@ function _finish_validation_registry!()
             PlotSpec(; xlabel="φ (deg)", ylabel="SPL (dB)",
                      panel_titles=["H1", "H2"],
                      error_mode=:absolute, error_tol=1.7, error_ylabel="dB"), ""),
-        ValidationCase("PER_FIG7", "Pereira Fig. 7 first-harmonic phase shift Δψ₁ (replay); loads scaled to measured thrust and torque", "28",
+        ValidationCase("PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS", "Pereira Fig. 7 first-harmonic phase shift Δψ₁ (replay); loads scaled to measured thrust and torque", "28",
             [_data_path("pereira", "pereira_results.csv"),
              _data_path("pereira", "pereira_fig7_harmonics.csv")],
             FigureRef("Pereira et al. (2026)", "Fig. 7", 8),
@@ -2485,7 +2485,7 @@ function _finish_validation_registry!()
             PlotSpec(; xlabel="BPF harmonic", ylabel="SPL (dB)",
                      panel_titles=["φ=0°", "φ=20°", "φ=40°"],
                      error_mode=:none), ""),
-        ValidationCase("BBN_CIRC", "BBN circumferential phase between fuselage microphones (replay)", "24",
+        ValidationCase("CR158919_CIRC_PHASE_VS_MEAS", "BBN circumferential phase between fuselage microphones (replay)", "24",
             [_data_path("NASA_CR-158919", "bbn_results.csv")],
             FigureRef("CR-158919 / CR-159124", "App. C/D", 86),
             "Frozen 23a: among rows with coherence ≥ 0.15, ≥ 80 % within 15° or 35° (pair-dependent).",
@@ -2543,9 +2543,9 @@ function _finish_validation_registry!()
     append!(cases, _iso125_validation_cases()) # phase 125 Commander 695A cabin tones at the mic seats
     append!(cases, _iso90_validation_cases())  # phase 90 Report 996 Fig. 10 reflecting walls
 
-    # E21_E22_NR (38a), T2_EQ19 (38c), E18_TONES (38d), E15_STRUCT_LOSS (38e); no greyed placeholders.
+    # CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS (38a), T2_EQ19 (38c), E18_TONES (38d), CR3813_FIGE15_WALL_LOSS_VS_MEAS (38e); no greyed placeholders.
     push!(cases, ValidationCase(
-        "E21_E22_NR", "Figs. E-21 / E-22 cabin noise reduction", "38a",
+        "CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS", "Figs. E-21 / E-22 cabin noise reduction", "38a",
         [_data_path("cr3813", "e21_noise_reduction_range.csv"),
          _data_path("cr3813", "e22_noise_reduction_ci.csv")],
         FigureRef("CR-3813", "Figs. E-21, E-22", 149),
@@ -2588,7 +2588,7 @@ function _finish_validation_registry!()
         "",
     ))
     push!(cases, ValidationCase(
-        "E15_STRUCT_LOSS", "Fig. E-15 total structural loss factor η_r′", "38e",
+        "CR3813_FIGE15_WALL_LOSS_VS_MEAS", "Fig. E-15 total structural loss factor η_r′", "38e",
         [_data_path("cr3813", "e15_structural_loss_targets.csv")],
         FigureRef("CR-3813", "Fig. E-15", 141),
         "38e: total structural loss factor η_r′ (Eq. 82 with Phase III trim loss η_T = 1.0 and η_r_cap = 0.15 = E-18/E-21 setting) " *
@@ -2623,33 +2623,33 @@ function _finish_validation_registry!()
     end
     # Map order for list/GUI; every registry id must appear in exactly one map block.
     order = [
-        "E11_FREEFIELD", "ISO_FF_CONV", "ISO_TABLE8",
-        "UT_GRID", "GEXT_BOUND", "ISO_GEXT_LINE",
-        "BLK_P68", "E12_BLOCK", "ISO_BLOCKING",
-        "MRP_D1", "MRP_RITZ", "MRP_APPD", "MRP_COUPLED_LIMITS", "MRP_TRUNC",
-        "CYL2D_C1", "CYL2D_PRINTED", "CABIN_FREQ_PRINTED", "ISO_CYL2D_EXACT", "ISO_CYL2D_BOUNDARY",
-        "E14_LOSS", "E15_STRUCT_LOSS", "TRIM_CLOSED", "ISO_JOINT_ACC",
-        "ISO_MODAL_DENSITY", "ISO_BB_BAND", "ISO_SIL", "LOUDEST_PT", "LOUDEST_PT_GRID", "NR_BAND_HAND", "HF_MASSLAW",
+        "E11_FREEFIELD", "CODE_FREEFIELD_CONVERSION_IDENTITY", "CR3813_TABLE8_SCALING_IDENTITY",
+        "MANUAL_FIG3_GRID_CHECK", "GEXT_BOUND", "CODE_GRID_EXTENSION_LINE_IDENTITY",
+        "CR172428_P68_BLOCKING_VS_PRINTED", "CR3813_FIGE12_BLOCKED_SPL_VS_PAIN", "CR3813_EQ43_BLOCKING_GRID_IDENTITY",
+        "CR3813_TABLED1_TRANSCRIPTION", "MRP_RITZ", "CR3813_APPD_SOLVER_VS_TABLED1", "MRP_COUPLED_LIMITS", "CR3813_APPD_SHAPES_TRUNCATION_CHECK",
+        "CR3813_CABIN_MODES_VS_TABLEC1", "CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN", "CR172428_CABIN_FREQ_341MPS_VS_PAIN", "CR3813_CYL2D_VS_EXACT_CIRCLE", "CR3813_CYL2D_BOUNDARY_CHECK",
+        "CR3813_FIGE14_CABIN_LOSS_VS_PAIN", "CR3813_FIGE15_WALL_LOSS_VS_MEAS", "CR3813_TRIM_VS_CLOSED_FORM", "CR3813_JOINT_ACCEPTANCE_VS_QUADRATURE",
+        "CR3813_MODAL_DENSITY_VS_COUNT", "CODE_BROADBAND_BAND_VS_CLOSED_FORM", "CODE_SIL_VS_HAND", "LOUDEST_PT", "CR3813_EQ8_POINT_FORM_CHECK", "CR3813_EQ17_18_NR_BAND_VS_HAND", "CR3813_EQ20_MASS_LAW_VS_HAND",
         "REPRO_18b", "E18_TONES",
-        "T1", "T1_FROM_E12", "T2", "T2_EQ19", "E21_E22_NR", "UNC_COVER",
-        "T1_MEAS_DAMPING", "T1_APPB", "T1_MEAS_DAMPING_APPB", "H3_ATTRIB", "NR_TP1964", "NR_TP1964_REF2", "NR_TP1964_XOVER", "NR_TP1964_XOVER_REF2",
-        "NR_PROP_TP2444", "T2_MEAS_EXT", "BPM_RP1218", "PROP_BB_FIG14", "PROP_BB_FIG17", "T2_PRED_BB",
-        "SHARP_PANEL_D", "SHARP_PANEL_D_SHAPE", "T2_MEAS_EXT_BR",
-        "E22_HF_CODE", 
-        "APPB_EPS_N", "APPB_ETA_N", "APPB_ETA_RPP", "R996_FIG10_FLAT", "R996_FIG10_CIRC",
-        "R172428_ETAT2", "APPB_ETA_N_T2", "APPB_ETA_N_BAND", "APPB_ETA_N_T2_BAND", "R172428_CODE_DEFAULT", "R172428_TRIM_DECK", "FLIGHT_MODES", "FLIGHT_ETA", "FLIGHT10_REPRO", "FLIGHT10_H234", 
-        "F1A_PLANE_PEAK", "FF_E11_MAP", "SRC_PASSTHROUGH", "BLK_GAIN_MAP", "MRP_INPUT_QA", "MRP_SHAPE_NORM",
-        "CABIN_GEOM_HAND", "CYL2D_WEYL", "CYL2D_GRID_CONV", "TRIM_INPUT_QA", "TRIM_PASSIVITY", "PAIN_INPUT_ECHO", "AC_CABIN_DEMO", "AC_C695A_DBA", "AC_C695A_TONES", "AC_C695A_EXT", "AC_C695A_SEAT",
-        "BEMT_MOMENTUM", "BEMT_HAND_TIP", "BEMT_INTEGRALS", "BEMT_SIMILARITY",
-        "F1A_GUTIN_ANGLES", "F1A_GW_FLIGHT", "F1A_THICKNESS", "F1A_PROPERTIES",
-        "POLAR_FIDELITY", "F1A_CHORDWISE",
+        "T1", "T1_FROM_E12", "T2", "T2_EQ19", "CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS", "UNC_COVER",
+        "T1_MEAS_DAMPING", "CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS", "CR3813_FIGE16_TONES_APPB_FIELD_MEAS_DAMPING_VS_MEAS", "H3_ATTRIB", "TP1964_NR_VS_MEAS", "TP1964_NR_VS_NASA_PRED", "TP1964_NR_CHANGEOVER_VS_MEAS", "TP1964_NR_CHANGEOVER_VS_NASA_PRED",
+        "TP2444_PROP_NR_VS_MEAS", "T2_MEAS_EXT", "RP1218_BPM_VS_NASA_CODE", "PROP_BB_FIG14", "PROP_BB_FIG17", "T2_PRED_BB",
+        "SHARP_PANEL_D", "CR172490_PANEL_D_SHAPE_VS_DESIGN", "T2_MEAS_EXT_BR",
+        "CR3813_FIGE22_HF_NR_VS_PAIN", 
+        "CR172428_APPB_CABIN_EPS_VS_PAIN", "CR172428_APPB_CABIN_ETA_VS_PAIN", "CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN", "NACA996_FIG10_BLOCKING_FLAT_VS_MEAS", "NACA996_FIG10_BLOCKING_CIRC_VS_MEAS",
+        "CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN", "CR172428_P85_CABIN_ETA_ETAT2_VS_PAIN", "CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN", "CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN", "CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN", "CR172428_APPD_DECK_TRIM_VS_PAIN", "CR172428_MERLIN_STRUCT_MODES_VS_PAIN", "CR172428_MERLIN_WALL_ETA_VS_PAIN", "CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN", "CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN", 
+        "MANUAL_F1A_PEAK_ON_PROP_LINE_CHECK", "FF_E11_MAP", "CODE_SOURCE_PASSTHROUGH_IDENTITY", "CR3813_EQ43_GAIN_RANGE_CHECK", "CR3813_APPE_STRUCT_INPUTS_CHECK", "MRP_SHAPE_NORM",
+        "CR3813_CABIN_GEOMETRY_VS_HAND", "CYL2D_WEYL", "CR3813_CABIN_MODES_GRID_CONVERGENCE", "CR3813_PE9_TRIM_INPUTS_CHECK", "CR3813_TRIM_PASSIVITY_CHECK", "MANUAL_CABIN_INPUTS_CHECK", "CODE_AIRCRAFT_DBA_BAND_SUM_CHECK", "CR178004_C695A_CABIN_DBA_VS_MEAS", "CR178004_C695A_CABIN_TONES_VS_MEAS", "CR178004_C695A_EXTERIOR_TONES_VS_MEAS", "CR178004_C695A_SEAT_TONES_VS_MEAS",
+        "CODE_BEMT_MOMENTUM_IDENTITY", "CODE_BEMT_TIP_LOSS_VS_HAND", "CODE_BEMT_INTEGRALS_CHECK", "CODE_BEMT_SIMILARITY_IDENTITY",
+        "CODE_F1A_VS_GUTIN_OFF_PLANE", "CODE_F1A_VS_GARRICK_WATKINS", "CODE_F1A_THICKNESS_VS_COMPACT", "CODE_F1A_PROPERTIES_CHECK",
+        "TN1546_SECTION_POLARS_VS_MEAS", "NACA996_F1A_CHORDWISE_VS_COMPACT",
         "T1_F1A_FILL", "T1_F1A_MEAS_DAMP",
-        "R172428_CODE", "R172428_EXP", "R172428_ETA", "R172428_TRIM", "R172428_PAIRS", "R172428_DBA_CODE", "R172428_DBA_EXP", "R172428_DB_CODE", "R172428_DB_EXP",
-        "POLAR_R996", "POLAR_PER",
-        "R996_LOADS", "BEMT_HAND", "PER_LOADS", "F1A_GUTIN", "F1A_INDEP",
-        "R996_FIG14", "R996_FIG12", "R996_FIG13A",
-        "R996_FIG6", "R996_FIG7", "BBN_KIN", "BBN_CIRC", "BBN_LONG", "R996_PHASE",
-        "PER_FIG6", "PER_FIG7", "PER_FIG8", "PER_FIG9", "BBN_LEVELS",
+        "CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN", "CR172428_LEVELS_VS_MEAS", "CR172428_APPB_WALL_ETA_VS_PAIN", "CR172428_APPB_TRIM_FACTOR_VS_PAIN", "R172428_PAIRS", "CR172428_DBA_PRINTED_FORM_VS_PAIN", "CR172428_DBA_VS_MEAS", "CR172428_DB_PRINTED_FORM_VS_PAIN", "CR172428_DB_VS_MEAS",
+        "NACA996_SECTION_POLARS_DISPLAY", "PEREIRA_SECTION_POLARS_DISPLAY",
+        "NACA996_THRUST_TORQUE_VS_MEAS", "CODE_BEMT_VS_HAND", "PEREIRA_THRUST_TORQUE_VS_MEAS", "CODE_F1A_VS_GUTIN", "CODE_F1A_VS_INDEPENDENT_F1A",
+        "NACA996_FIG14_HARMONICS_VS_MEAS", "NACA996_FIG12_HARMONICS_VS_MEAS", "NACA996_FIG13A_H1_VS_MEAS",
+        "NACA996_FIG6_RMS_VS_MEAS", "NACA996_FIG7_LOADING_TREND_VS_MEAS", "CR158919_PHASE_KINEMATICS_VS_HAND", "CR158919_CIRC_PHASE_VS_MEAS", "BBN_LONG", "NACA996_P12_PHASE_VS_MEAS",
+        "PER_FIG6", "PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS", "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS", "PEREIRA_FIG9_HARMONICS_VS_MEAS", "BBN_LEVELS",
     ]
     # Phase 150e (2026-11-11): retired cases leave the registry and the case list (RETIRED_CASES)
     for id in keys(RETIRED_CASES)

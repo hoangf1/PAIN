@@ -32,7 +32,7 @@ function _p67_xfoil_cl(tables, Res, section, α_deg, M, Re; Ms=sort!(unique(Floa
     return (1 - t) * (1 - u) * v[1, 1] + t * (1 - u) * v[2, 1] + (1 - t) * u * v[1, 2] + t * u * v[2, 2]
 end
 
-# --- 67a POLAR_FIDELITY ----------------------------------------------------------------------
+# --- 67a TN1546_SECTION_POLARS_VS_MEAS ----------------------------------------------------------------------
 """Sections whose TN 1546 points chose N_crit (Phase 69b, 2026-10-28): shown, but calibrated, so they carry no verdict."""
 const _P69_NCRIT_FIT_SECTIONS = ("n16_506", "n16_509")
 
@@ -68,7 +68,7 @@ function _run_polar_fidelity()
         end
     end
     frac = n == 0 ? 0.0 : n_ok / n
-    return _p67_result("POLAR_FIDELITY", table, series, n > 0 && frac ≥ 0.75,
+    return _p67_result("TN1546_SECTION_POLARS_VS_MEAS", table, series, n > 0 && frac ≥ 0.75,
         "held-out 16-312: $n_ok/$n matched points with |Δc_l| ≤ 0.05 ($(round(100frac; digits=1)) %; criterion ≥ 75 %); " *
         "16-506 and 16-509 chose N_crit (Phase 69b) and are shown without verdict; XFOIL at the TN 1546 Reynolds number",
         (; criterion="|Δc_l| ≤ 0.05 at ≥ 75 % of matched points (held-out 16-312; Phase 69b 2026-10-28)", n, n_ok,
@@ -77,8 +77,8 @@ function _run_polar_fidelity()
          polar=basename(_R996_POLAR_PATH)))
 end
 
-# --- 67b F1A_CHORDWISE -----------------------------------------------------------------------
-"""Independent F1A (the F1A_INDEP kinematics) with each section's steady load spread over `nc` chordwise points
+# --- 67b NACA996_F1A_CHORDWISE_VS_COMPACT -----------------------------------------------------------------------
+"""Independent F1A (the CODE_F1A_VS_INDEPENDENT_F1A kinematics) with each section's steady load spread over `nc` chordwise points
 along the chord line at pitch θ (leading edge forward and in the rotation direction), weights ∝ √((1−ξ)/ξ) at
 ξ_j = (j − ½)/nc; `nc = 1` puts the load at the quarter chord on the pitch axis (the compact source)."""
 function _p67_f1a_chordwise(r, chord, θ, Np, Tp, Δr, B, Ω, c0, observers; nc::Int=8, n_harmonics::Int=3,
@@ -161,7 +161,7 @@ function _run_f1a_chordwise()
             push!(series, PlotSeries("M_t=$Mt H$H", :computed, xs, d; panel=H))
         end
     end
-    return _p67_result("F1A_CHORDWISE", table, series, true,
+    return _p67_result("NACA996_F1A_CHORDWISE_VS_COMPACT", table, series, true,
         "diagnostic (rule fixed 2026-10-24): $n_out/$(length(table)) Report 996 Fig. 14-geometry points where spreading the load over the chord " *
         "changes the tone by more than 2 dB; largest $(round(worst; digits=2)) dB",
         (; rule="|chordwise − compact| > 2 dB ⇒ outside the compact-chord claim", n_out, worst); verdict=:no_verdict)
@@ -169,7 +169,7 @@ end
 
 function _iso67_validation_cases()
     return [
-        ValidationCase("POLAR_FIDELITY", "Section polars: XFOIL vs NACA TN 1546 measured c_l (67a)", "67",
+        ValidationCase("TN1546_SECTION_POLARS_VS_MEAS", "Section polars: XFOIL vs NACA TN 1546 measured c_l (67a)", "67",
             [_data_path(splitpath(_R996_POLAR_PATH)...), _data_path("airfoil_measured", "tn1546_fig3_cl_cd_vs_mach.csv")],
             FigureRef("NACA TN 1546", "Fig. 3(j), 3(n), 3(o)", 30),
             "|Δc_l| ≤ 0.05 at ≥ 75 % of the matched (section, M, α) points; XFOIL at the TN 1546 Reynolds number, no extrapolation.",
@@ -181,7 +181,7 @@ function _iso67_validation_cases()
                                     "Δα = Δc_l / (2π/√(1−M²)) (deg)"],
                      error_mode=:absolute, error_tol=0.05, error_ylabel="Δc_l (dimensionless)",
                      error_xlabel="10 × section + Mach (section 1: 16-312, 2: 16-506, 3: 16-509)"), ""),
-        ValidationCase("F1A_CHORDWISE", "F1A near field: compact vs chordwise loading at Report 996 geometry (67b)", "67",
+        ValidationCase("NACA996_F1A_CHORDWISE_VS_COMPACT", "F1A near field: compact vs chordwise loading at Report 996 geometry (67b)", "67",
             String[], FigureRef("NACA Report 996", "Fig. 14 geometry", nothing),
             "Diagnostic: a harmonic where |compact − chordwise| > 2 dB is outside what the compact-chord F1A can claim.",
             "2026-10-24", "diagnostic", _run_f1a_chordwise,

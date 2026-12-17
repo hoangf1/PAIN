@@ -1,6 +1,6 @@
 # Phase 122: Commander 695A cabin tones against CR-178004 App. B (2026-11-03)
 
-Case `AC_C695A_TONES` (block A_CABIN; information, no verdict under the Phase 118 input rule). Form fixed 2026-11-03,
+Case `CR178004_C695A_CABIN_TONES_VS_MEAS` (block A_CABIN; information, no verdict under the Phase 118 input rule). Form fixed 2026-11-03,
 written in `validation_case_iso121.jl` before the first run.
 
 ## Question
@@ -13,7 +13,7 @@ PAIN does not model. Author 2026-11-03: compare only what PAIN models, the prope
 - Measured: CR-178004 App. B Tables B.7, B.8 (mic 3) and B.16, B.17 (mic 6), flight 3, each engine's cabin harmonics
   1–3, for the conditions where the two propellers turn at different rpm (1–4, 9, 10, 17, 18) or one is off (11, 12):
   108 levels (`data/cr178004/appB_flight3_cabin_harmonics.csv`, copied unchanged from Cabin_Noise's V7 data).
-- PAIN: the AC_C695A_DBA runs unchanged (one per engine, pitch for the printed power, inputs in
+- PAIN: the CR178004_C695A_CABIN_DBA_VS_MEAS runs unchanged (one per engine, pitch for the printed power, inputs in
   `examples/commander695a_cr178004.json`); each run's cabin harmonic levels H1–H3 (space average) against that
   engine's measured component at each microphone.
 

@@ -149,4 +149,21 @@ end
     @test length(d.f_Hz) == 21 && first(d.f_Hz) == 50 && last(d.f_Hz) == 5000
     @test d.lambda_m[1] == 1.63 && d.W_rayl[1] == 1180 && d.lambda_m[d.f_Hz .== 1600] == [0.01]   # NASA's 0.01 m, as printed
     @test d.name == "PF-105 (App. D deck)" && d.density == 9.6
+    # ISSUE-057 (author 2026-12-16): the deck is read as PAIN reads its cards 22–33, one row per band, so the 5 kHz band's
+    # exact centre 5039.7 Hz takes the 5000 Hz row, not an error or an extrapolation
+    top = PAIN.insulation_properties(d, 1000 * 2^(7 / 3))
+    @test !top.extrapolated && top.lambda_m == d.lambda_m[end] && top.W_abs == d.W_rayl[end] &&
+          top.alpha_Np_per_m == d.alpha_dB_per_m[end] * PAIN.NP_PER_DB && top.phi_rad == deg2rad(d.phi_deg[end])
+    # a tone between centres takes its band's row (450 Hz is in the 500 Hz band), not a value between rows
+    i500 = findfirst(==(500.0), d.f_Hz)
+    @test PAIN.insulation_properties(d, 450.0).W_abs == d.W_rayl[i500] && PAIN.insulation_properties(d, 1000 * 2^(-4 / 3)).W_abs == d.W_rayl[i500 - 1]   # 396.9 Hz: the 400 Hz row
+    rg = PAIN.insulation_range(d)
+    @test rg.lo ≈ 1000 * 2^(-13 / 3) * (1 - PAIN.c_omega() / 2) && rg.hi ≈ 1000 * 2^(7 / 3) * (1 + PAIN.c_omega() / 2)
+    @test_throws ErrorException PAIN.insulation_properties(d, 6000.0)          # past the 5 kHz band: still an error
+    @test PAIN.insulation_properties(d, 6000.0; allow_extrapolation=true).extrapolated
+    @test !PAIN.stack_extrapolated(PAIN.TrimStack([PAIN.InsulationLayer(0.01, d)]), 5039.7)
+    # Fig. A-2 is a curve: still read between its points
+    a2 = PAIN.pf105_table()
+    @test !a2.per_band && PAIN.insulation_properties(a2, 450.0).W_abs != PAIN.insulation_properties(a2, 500.0).W_abs
+    @test_throws ErrorException PAIN.InsulationTable("g", 9.6, [100.0, 160.0], [1.0, 1.0], [1.0, 1.0], [1.0, 1.0], [1.0, 1.0], "", true)
 end

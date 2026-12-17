@@ -1,7 +1,7 @@
 #!/usr/bin/env julia
 # Phase 141c (2026-11-10; the second-line form of ISSUE-029, decided by Claude under the author's delegation): the Report
 # 996 sound levels of Figs. 12, 13(a) and 14 on the CCBlade loads as computed, not scaled to the measured thrust and
-# torque. Written to data/report996/f1a_results_unscaled.csv; R996_FIG12, R996_FIG13A and R996_FIG14 draw it as a second
+# torque. Written to data/report996/f1a_results_unscaled.csv; NACA996_FIG12_HARMONICS_VS_MEAS, NACA996_FIG13A_H1_VS_MEAS and NACA996_FIG14_HARMONICS_VS_MEAS draw it as a second
 # line with no verdict. f1a_results.csv (the scaled, recorded run) is not touched.
 include(joinpath(@__DIR__, "run_report996_acoustics.jl"))   # functions only; its main() runs only as a script
 

@@ -14,7 +14,7 @@ struct CircularAcousticMode
     cos_family::Bool       # cos(mθ) vs sin(mθ); m=0 → cos only
 end
 
-"""Bessel J_n via series (same recurrence as ISO_CYL2D_EXACT / phase 40)."""
+"""Bessel J_n via series (same recurrence as CR3813_CYL2D_VS_EXACT_CIRCLE / phase 40)."""
 function _cav_besselj(n::Int, x::Float64)
     n < 0 && return _cav_besselj(-n, x) * (isodd(-n) ? -1.0 : 1.0)
     x == 0 && return n == 0 ? 1.0 : 0.0

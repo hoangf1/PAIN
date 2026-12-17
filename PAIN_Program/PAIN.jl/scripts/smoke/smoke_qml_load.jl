@@ -14,19 +14,19 @@ end
 using PAIN
 using JSON3
 
-@assert haskey(VALIDATION_CASES, "CYL2D_C1")
+@assert haskey(VALIDATION_CASES, "CR3813_CABIN_MODES_VS_TABLEC1")
 @assert length(list_validation_cases()) == length(VALIDATION_CASE_ORDER)
 
 function _smoke_button_path_blk_p68()
-    png = validation_figure_path("BLK_P68")
+    png = validation_figure_path("CR172428_P68_BLOCKING_VS_PRINTED")
     t0 = time()
-    println("smoke_qml_load: button path main(; smoke_case=\"BLK_P68\")")
-    main(; smoke_case="BLK_P68")
+    println("smoke_qml_load: button path main(; smoke_case=\"CR172428_P68_BLOCKING_VS_PRINTED\")")
+    main(; smoke_case="CR172428_P68_BLOCKING_VS_PRINTED")
     obs = PAIN._GUI_OBS[]
     @assert obs !== nothing "_GUI_OBS missing after main"
     st = String(obs["val_status"][])
     println("val_status=", st)
-    @assert startswith(st, "Done BLK_P68") "expected status starting with Done BLK_P68, got: $st"
+    @assert startswith(st, "Done CR172428_P68_BLOCKING_VS_PRINTED") "expected status starting with Done CR172428_P68_BLOCKING_VS_PRINTED, got: $st"
     @assert isfile(png) "expected PNG at $png"
     @assert mtime(png) >= t0 - 1.0 "PNG mtime $(mtime(png)) not after start $t0"
     println("smoke_qml_load: button path PASS")
@@ -69,9 +69,9 @@ function _smoke_run_status_box()
     state = String(obs["val_state"][])
     log = String(obs["val_log"][])
     @assert state == "done" "expected the box to end on done, got: $state"
-    @assert occursin("Running case BLK_P68", log) "verbose log missing the start line:\n$log"
+    @assert occursin("Running case CR172428_P68_BLOCKING_VS_PRINTED", log) "verbose log missing the start line:\n$log"
     @assert occursin("criterion (", log) "verbose log missing the criterion line:\n$log"
-    @assert occursin("verdict: ", log) "verbose log missing the verdict line:\n$log"   # BLK_P68 has no verdict since Phase 144d
+    @assert occursin("verdict: ", log) "verbose log missing the verdict line:\n$log"   # CR172428_P68_BLOCKING_VS_PRINTED has no verdict since Phase 144d
     @assert occursin("finished in", log) || occursin(" — ", log) "verbose log missing the finish line:\n$log"
     @assert isfile(png) && filesize(png) > 0 "expected a run-status-box screenshot at $png"
     println("smoke_qml_load: run-status box PASS (", filesize(png), " bytes, ",
@@ -163,7 +163,7 @@ child = addenv(
     "PAIN_SMOKE_CASE_ONLY" => "1",
     "QT_QPA_PLATFORM" => "offscreen",
 )
-println("smoke_qml_load: spawning child for smoke_case=BLK_P68")
+println("smoke_qml_load: spawning child for smoke_case=CR172428_P68_BLOCKING_VS_PRINTED")
 run(child)
 
 # Child: the run-status box on the Validation tab (Phase 114). Writes its PNG to a temp folder.

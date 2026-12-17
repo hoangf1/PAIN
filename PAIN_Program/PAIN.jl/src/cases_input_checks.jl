@@ -22,7 +22,7 @@ function _run_f1a_plane_peak()
     table = [ValidationTableRow("H1 peak at k=$kmax, ℓ=$ℓmax (k_p = $kp)", Float64(kmax), Float64(kp), Float64(kmax),
                                 Float64(kmax - kp), ok)]
     series = [PlotSeries("ℓ = $ℓ", :computed, collect(1.0:size(A, 1)), A[:, ℓ]; panel=1) for ℓ in (1, 3, 5, 10)]
-    return _p62_result("F1A_PLANE_PEAK", table, series, ok,
+    return _p62_result("MANUAL_F1A_PEAK_ON_PROP_LINE_CHECK", table, series, ok,
         "H1 maximum at (k=$kmax, ℓ=$ℓmax); criterion ℓ = 1 and |k − k_p| ≤ 1", (; criterion="H1 peak on ℓ = 1 within ±1 of k_p", kmax, ℓmax))
 end
 
@@ -58,7 +58,7 @@ function _run_src_passthrough()
         push!(table, ValidationTableRow("$src: max |PainInputs − blocked source|", Float64(j), 0.0, d, d, ok))
         push!(series, PlotSeries("$src H1 ℓ=1 (PainInputs)", :computed, collect(1.0:16), r.inputs.amplitudes[:, 1, 1]; panel=1))
     end
-    return _p62_result("SRC_PASSTHROUGH", table, series, n_bad == 0, "selected source reaches the cabin unchanged for :e11, :synthetic and :aircraft (F1A)",
+    return _p62_result("CODE_SOURCE_PASSTHROUGH_IDENTITY", table, series, n_bad == 0, "selected source reaches the cabin unchanged for :e11, :synthetic and :aircraft (F1A)",
                        (; criterion="difference 0"))
 end
 
@@ -81,7 +81,7 @@ function _run_blk_gain_map()
         o = sortperm(γs)
         push!(series, PlotSeries("ΔL $v", :computed, γs[o], dLs[o]; panel=1))
     end
-    return _p62_result("BLK_GAIN_MAP", table, series, n_bad == 0,
+    return _p62_result("CR3813_EQ43_GAIN_RANGE_CHECK", table, series, n_bad == 0,
                        n_bad == 0 ? "blocked/free gain within 0…6.02 dB for R1 and R2 at every grid point" :
                                     "outside 0…6.02 dB on the grid: " * join(bad, "; "),
                        (; criterion="0 ≤ ΔL ≤ 20 log10 2"))
@@ -115,7 +115,7 @@ end
 function _run_mrp_input_qa()
     a = 0.508
     pr = run_pain_pipeline(; source=:e11, n_harmonics=1, bpf_Hz=200.0).prop
-    return _p62_compare("MRP_INPUT_QA", [
+    return _p62_compare("CR3813_APPE_STRUCT_INPUTS_CHECK", [
         ("cylinder_length", test_article_length()), ("diameter", 2a), ("skin_thickness", MRP_T_SKIN),
         ("n_stringers", 2π * a / MRP_D_STRINGER), ("stringer_spacing_deg", rad2deg(MRP_D_STRINGER / a)),
         ("stringer_thickness", MRP_A_STRINGER / (0.00953 + 0.0112)), ("frame_spacing", MRP_ELL_FRAME),
@@ -132,7 +132,7 @@ function _run_trim_input_qa()
     facing = lm[1].m
     endins = [el for el in p3.ends.elements if el isa InsulationLayer]
     P = _p62_printed()
-    return _p62_compare("TRIM_INPUT_QA", [
+    return _p62_compare("CR3813_PE9_TRIM_INPUTS_CHECK", [
         ("blanket_layer_thickness", ins[1].thickness), ("n_layers_curved", length(ins)), ("n_layers_end", length(endins)),
         ("layer_plus_facing_surface_density", facing + ins[1].thickness * P["blanket_density"][1]),
         ("septum_total_mass", p3.septum_mass_per_area * p3.A_curved), ("septum_thickness", p3.mech.h_t),
@@ -177,7 +177,7 @@ function _run_cabin_geom_hand()
     series = [PlotSeries("wall", :computed, collect(a .* sin.(θr)), collect(-a .* cos.(θr)); panel=1),
               PlotSeries("floor", :computed, [-a * sin(θ0), a * sin(θ0)], fill(-a * cos(θ0), 2); panel=1)]
     ok = all(t.within_tolerance for t in table)
-    return _p62_result("CABIN_GEOM_HAND", table, series, ok, "V, A, S and floor width within 1e-12 of the hand formulas",
+    return _p62_result("CR3813_CABIN_GEOMETRY_VS_HAND", table, series, ok, "V, A, S and floor width within 1e-12 of the hand formulas",
                        (; criterion="1e-12 relative", V=V_hand))
 end
 
@@ -231,9 +231,10 @@ end
 function _run_trim_passivity()
     r = run_pain_pipeline(; source=:e11, n_harmonics=1, bpf_Hz=200.0, blocking=R2)
     inp = r.inputs
-    # every band inside the default insulation table's range (2026-12-16: NASA's deck, 50 Hz–5 kHz; Fig. A-2's 100–6300 Hz before)
-    tab = default_insulation_table()
-    fs = third_octave_centers(); fs = fs[first(tab.f_Hz) .≤ fs .≤ last(tab.f_Hz)]
+    # every band inside the default insulation table's range (2026-12-16: NASA's deck, read per band, so its 21 bands
+    # 50 Hz–5 kHz, ISSUE-057; Fig. A-2's 100–6300 Hz before)
+    rg = insulation_range(default_insulation_table())
+    fs = third_octave_centers(); fs = fs[rg.lo .≤ fs .≤ rg.hi]
     table = ValidationTableRow[]; τs = Float64[]; ξs = Float64[]; n_bad = 0
     for f in fs
         ω = 2π * f
@@ -246,7 +247,7 @@ function _run_trim_passivity()
         push!(τs, 10log10(τ)); push!(ξs, ξ)
     end
     series = [PlotSeries("τ_t (dB)", :computed, fs, τs; panel=1), PlotSeries("ξ = Re β", :computed, fs, ξs; panel=2)]
-    return _p62_result("TRIM_PASSIVITY", table, series, n_bad == 0, "$(length(fs) - n_bad)/$(length(fs)) bands passive (ξ ≥ 0, η_n ≥ 0, τ_t > 0)",
+    return _p62_result("CR3813_TRIM_PASSIVITY_CHECK", table, series, n_bad == 0, "$(length(fs) - n_bad)/$(length(fs)) bands passive (ξ ≥ 0, η_n ≥ 0, τ_t > 0)",
                        (; criterion="passive", n_bad))
 end
 
@@ -265,7 +266,7 @@ function _run_pain_input_echo()
             ("L_c = L", inp.fuse.L, inp.L_c), ("c0", 340.0, inp.c_int), ("ρ0", 1.225, inp.ρ_int)]
     table = [ValidationTableRow(q, Float64(i), h, c, c - h, abs(c / h - 1) ≤ 1e-12) for (i, (q, h, c)) in enumerate(rows)]
     series = [PlotSeries("code / documented", :computed, collect(1.0:length(rows)), [c / h for (_, h, c) in rows]; panel=1)]
-    return _p62_result("PAIN_INPUT_ECHO", table, series, all(t.within_tolerance for t in table),
+    return _p62_result("MANUAL_CABIN_INPUTS_CHECK", table, series, all(t.within_tolerance for t in table),
                        "resolved T1 inputs equal their documented formulas within 1e-12", (; criterion="1e-12 relative", m_wall_phase3=p3.m_wall))
 end
 
@@ -285,7 +286,7 @@ function _run_ac_cabin_demo()
     iec_check = [(f=k, iec=v, code=round(a_weight_dB(k); digits=2)) for (k, v) in sort(collect(iec))]
     series = [PlotSeries("interior band SPL", :computed, bands, lv; panel=1),
               PlotSeries("A-weighted", :computed, bands, lv .+ a_weight_dB.(bands); panel=1)]
-    return _p62_result("AC_CABIN_DEMO", table, series, table[1].within_tolerance,
+    return _p62_result("CODE_AIRCRAFT_DBA_BAND_SUM_CHECK", table, series, table[1].within_tolerance,
                        "aircraft cabin example: overall $(round(dBA; digits=2)) dB(A) = energy sum of the A-weighted bands",
                        (; criterion="1e-9 dB", dBA, iec_check))
 end
@@ -296,29 +297,29 @@ function _iso62_validation_cases()
         PlotSpec(; xlabel=xlab, ylabel=ylab, panel_titles=[id], error_mode=:absolute, error_tol=0.0, error_ylabel=errlab), "")
     appE = [_data_path("cr3813", "appE_article_inputs.csv")]
     return [
-        mk("F1A_PLANE_PEAK", "F1A free field: H1 peak on the propeller line (62)", String[], FigureRef("User Manual", "Fig. 3 grid", nothing),
+        mk("MANUAL_F1A_PEAK_ON_PROP_LINE_CHECK", "F1A free field: H1 peak on the propeller line (62)", String[], FigureRef("User Manual", "Fig. 3 grid", nothing),
            "H1 maximum on ℓ = 1 within ±1 station of k_p.", _run_f1a_plane_peak; xlab="k", ylab="H1 amplitude (Pa)", errlab="k_peak − k_p (stations)"),
         mk("FF_E11_MAP", "e11 free field: decay away from the measured line (62)", String[], FigureRef("CR-3813", "Fig. E-11", nothing),
            "Every off-line amplitude ≤ the ℓ = 1 amplitude at the same k.", _run_ff_e11_map; xlab="k", ylab="amplitude (Pa)"),
-        mk("SRC_PASSTHROUGH", "Source select: the chosen field reaches the cabin unchanged (62)", String[], FigureRef("PAIN.jl", "run_pain_pipeline", nothing),
+        mk("CODE_SOURCE_PASSTHROUGH_IDENTITY", "Source select: the chosen field reaches the cabin unchanged (62)", String[], FigureRef("PAIN.jl", "run_pain_pipeline", nothing),
            "PainInputs amplitudes and phases identical to the blocked source grid.", _run_src_passthrough; xlab="k", ylab="H1 amplitude (Pa)"),
-        mk("BLK_GAIN_MAP", "Blocked pressures: gain within 0–6.02 dB (62)", String[], FigureRef("CR-172428", "Eq. (43)", 68),
+        mk("CR3813_EQ43_GAIN_RANGE_CHECK", "Blocked pressures: gain within 0–6.02 dB (62)", String[], FigureRef("CR-172428", "Eq. (43)", 68),
            "0 ≤ ΔL ≤ 20 log10 2 at every grid point for R1 and R2.", _run_blk_gain_map; xlab="γ (deg)", ylab="ΔL (dB)", errlab="max ΔL − 20 log10 2 (dB)"),
-        mk("MRP_INPUT_QA", "Structure inputs vs CR-3813 App. E (62)", appE, FigureRef("CR-3813", "App. E pp. E-1–E-8", 117),
+        mk("CR3813_APPE_STRUCT_INPUTS_CHECK", "Structure inputs vs CR-3813 App. E (62)", appE, FigureRef("CR-3813", "App. E pp. E-1–E-8", 117),
            "Every code value equal to the printed value to its printed digits.", _run_mrp_input_qa; xlab="quantity", ylab="code / printed"),
         mk("MRP_SHAPE_NORM", "Table D-1 shapes: max-normalized (62)", String[], FigureRef("CR-3813", "Table D-1", 113),
            "max |ψ| ≤ 1 + 1e-6 for every mode.", _run_mrp_shape_norm; xlab="θ (deg)", ylab="ψ"),
-        mk("CABIN_GEOM_HAND", "Cabin geometry by hand (62)", String[], FigureRef("CR-3813", "Fig. D-1", nothing),
+        mk("CR3813_CABIN_GEOMETRY_VS_HAND", "Cabin geometry by hand (62)", String[], FigureRef("CR-3813", "Fig. D-1", nothing),
            "V, coupling area, absorbing area and floor width within 1e-12 of the hand formulas.", _run_cabin_geom_hand; xlab="x (m)", ylab="y (m)", errlab="code − hand (m³ | m² | m)"),
         mk("CYL2D_WEYL", "Cabin mode count vs Weyl's law (62)", String[], FigureRef("CR-3813", "App. C", nothing),
            "Cumulative 3-D mode count (production NY = 10) within 25 % of Weyl's law with the rigid-wall surface term, 4πVf³/(3c³) + πSf²/(4c²), at 500–1500 Hz (Phase 79d, 2026-10-28, criteria set after results; first run: leading term only).", _run_cyl2d_weyl; xlab="f (Hz)", ylab="N(f) (modes)", errlab="N − W (modes)", date="2026-10-28"),
-        mk("TRIM_INPUT_QA", "Phase III trim vs CR-3813 p. E-9 (62)", appE, FigureRef("CR-3813", "p. E-9", 125),
+        mk("CR3813_PE9_TRIM_INPUTS_CHECK", "Phase III trim vs CR-3813 p. E-9 (62)", appE, FigureRef("CR-3813", "p. E-9", 125),
            "Every code value equal to the printed value to its printed digits.", _run_trim_input_qa; xlab="quantity", ylab="code / printed"),
-        mk("TRIM_PASSIVITY", "Phase III trim is passive: ξ ≥ 0, η_n ≥ 0 (62)", String[], FigureRef("CR-3813", "App. A", nothing),
-           "ξ ≥ 0 and η_n ≥ 0 at every band 100–6300 Hz, τ_t > 0.", _run_trim_passivity; xlab="f (Hz)", ylab="τ_t (dB) / ξ", errlab="ξ = Re β (dimensionless)"),
-        mk("PAIN_INPUT_ECHO", "Resolved cabin inputs vs their documented formulas (62)", String[], FigureRef("User Manual", "cards", nothing),
+        mk("CR3813_TRIM_PASSIVITY_CHECK", "Phase III trim is passive: ξ ≥ 0, η_n ≥ 0 (62)", String[], FigureRef("CR-3813", "App. A", nothing),
+           "ξ ≥ 0 and η_n ≥ 0 at every band the default insulation table covers, τ_t > 0 (NASA's deck since 2026-12-16: the 20 bands 63 Hz–5 kHz; Fig. A-2's 100–6300 Hz before; label corrected 2026-12-17, the criterion unchanged).", _run_trim_passivity; xlab="f (Hz)", ylab="τ_t (dB) / ξ", errlab="ξ = Re β (dimensionless)"),
+        mk("MANUAL_CABIN_INPUTS_CHECK", "Resolved cabin inputs vs their documented formulas (62)", String[], FigureRef("User Manual", "cards", nothing),
            "Each within 1e-12 relative.", _run_pain_input_echo; xlab="quantity", ylab="code / documented"),
-        mk("AC_CABIN_DEMO", "Aircraft cabin example: overall dB(A) (62)", String[], FigureRef("PAIN.jl", "examples", nothing),
+        mk("CODE_AIRCRAFT_DBA_BAND_SUM_CHECK", "Aircraft cabin example: overall dB(A) (62)", String[], FigureRef("PAIN.jl", "examples", nothing),
            "Overall dB(A) equals the energy sum of the A-weighted bands within 1e-9 dB.", _run_ac_cabin_demo; xlab="band (Hz)", ylab="SPL (dB)"),
     ]
 end

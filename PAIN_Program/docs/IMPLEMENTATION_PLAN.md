@@ -255,7 +255,7 @@ Already in `references/` and bearing on an open phase: `NACA_TN_1546.pdf` holds 
 ## 3. Current status and work queue
 
 **Status of the validation cases:** `VALIDATION_GUIDELINE.md` §0 (the map: cases with a verdict) and `NO_VERDICT_CASES.md`
-(the cases without one). **Open issues:** `ISSUES.md` (053, 054, 056 and 057 are open, none assigned to a phase; 057 opened 2026-12-16 with the deck default, `COMPLETED_PHASES.md` §8df). **Completed phases** (§§5–8ac and §11, with the work queue Q0–Q66 and the 2026-10-21 review I-01–I-20)
+(the cases without one). **Open issues:** `ISSUES.md` (none open: 056, 057, 053 and 054 were done on 2026-12-16, `COMPLETED_PHASES.md` §§8dg–8dj). **Completed phases** (§§5–8ac and §11, with the work queue Q0–Q66 and the 2026-10-21 review I-01–I-20)
 are in `COMPLETED_PHASES.md` under the same section numbers; a reference such as "IMPLEMENTATION_PLAN.md §8b" in the code
 or the other documents points there. When a phase is done, mark it done and move its section to the bottom of
 `COMPLETED_PHASES.md` (`CLAUDE.md`).
@@ -328,7 +328,7 @@ The scan is `validation_reports/phase152_coverage_scan.md`. Of the five not-met 
 
 ## Phase 156 (planned 2026-11-14 from the turboprop scan; done 2026-11-22, in `COMPLETED_PHASES.md` §8cu)
 
-NACA Report 1377 was found and compared once; no verdict by the input rule fixed beforehand, so no case; the limit is stated. **No phase is open.** **No issue is open.** ISSUE-051 was closed on 2026-12-01: "post-hoc" is no longer a label; results are marked calibrated, fixed using its own data, or criteria set after results (CLAUDE.md, VALIDATION_GUIDELINE §1); no verdict changed by it (COMPLETED_PHASES §8cy). ISSUE-052 was closed on 2026-12-01: MRP_APPD carries no verdict (calibrated: the diagonal floor form was selected by matching Table D-1); FLIGHT_MODES tests the form held out; 19 cases carry a verdict, 14 met, 5 not met (COMPLETED_PHASES §8cx). ISSUE-050 (SAE 830733) was closed on 2026-11-24: the author cannot get the paper, so the inputs could not be found. ISSUE-048 was searched on 2026-11-22. Its ground-test diagnostic ran on 2026-11-23: not settled by its rule, though every check puts the code about 5 dB closer at rest than in flight. ISSUE-048 and ISSUE-049 (two findings of that run) were closed the same day: inputs could not be found (COMPLETED_PHASES §8cw). ISSUE-047 was measured and closed the same day: the Report 996 cases were re-run on the published sections, and no verdict changed (COMPLETED_PHASES §8cv).
+NACA Report 1377 was found and compared once; no verdict by the input rule fixed beforehand, so no case; the limit is stated. **No phase is open.** **No issue is open.** ISSUE-051 was closed on 2026-12-01: "post-hoc" is no longer a label; results are marked calibrated, fixed using its own data, or criteria set after results (CLAUDE.md, VALIDATION_GUIDELINE §1); no verdict changed by it (COMPLETED_PHASES §8cy). ISSUE-052 was closed on 2026-12-01: CR3813_APPD_SOLVER_VS_TABLED1 carries no verdict (calibrated: the diagonal floor form was selected by matching Table D-1); CR172428_MERLIN_STRUCT_MODES_VS_PAIN tests the form held out; 19 cases carry a verdict, 14 met, 5 not met (COMPLETED_PHASES §8cx). ISSUE-050 (SAE 830733) was closed on 2026-11-24: the author cannot get the paper, so the inputs could not be found. ISSUE-048 was searched on 2026-11-22. Its ground-test diagnostic ran on 2026-11-23: not settled by its rule, though every check puts the code about 5 dB closer at rest than in flight. ISSUE-048 and ISSUE-049 (two findings of that run) were closed the same day: inputs could not be found (COMPLETED_PHASES §8cw). ISSUE-047 was measured and closed the same day: the Report 996 cases were re-run on the published sections, and no verdict changed (COMPLETED_PHASES §8cv).
 
 ---
 
@@ -499,7 +499,7 @@ has no thickness noise.
 
 ### Optional future work *(not blockers)*
 
-Items 1–6 were decided by the author on 2026-10-29: 1 (cleaner App. D matrices) not needed, MRP_APPD reproduces Table D-1
+Items 1–6 were decided by the author on 2026-10-29: 1 (cleaner App. D matrices) not needed, CR3813_APPD_SOLVER_VS_TABLED1 reproduces Table D-1
 32/32 on NASA's deck; 2 (OEM Hartzell geometry) removed, proprietary and aircraft predictions are out of scope; 3 (measured
 exterior broadband to replace `j2_scale`) removed, CR-3813 gives no broadband exterior input (tried with TP-2444's
 measured spectrum, T2_MEAS_EXT, and BPM, T2_PRED_BB); 4 (lab coupon of the App. A trim) removed, not available; 5

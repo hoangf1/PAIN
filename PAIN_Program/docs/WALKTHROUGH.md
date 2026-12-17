@@ -118,13 +118,13 @@ met) and 42 without one.
 
 ### 2.1 Run one
 
-`R172428_ETAT2` runs the code as it ships on NASA's own inputs for the test article, with the trim panel's loss factor
+`CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN` runs the code as it ships on NASA's own inputs for the test article, with the trim panel's loss factor
 at 2.0 (CR-172428 Table 6 and p. 85), and compares with what NASA's program printed for that run (Table 12) — a P
 case. No default of the code was read from this run, so it is held out.
 
 ```julia
-case   = VALIDATION_CASES["R172428_ETAT2"]
-result = run_validation_case("R172428_ETAT2")
+case   = VALIDATION_CASES["CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN"]
+result = run_validation_case("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN")
 ```
 
 **CR-172428 η_T = 2.0 run: default form vs NASA's Table 12 (94a)**
@@ -156,7 +156,7 @@ The same case's recorded figure, and every other case's, is on the **Validation*
 ### 2.3 A diagnostic
 
 A diagnostic re-runs a case with one thing changed, to test a possible cause of its miss. It carries no verdict, but
-its outcome is kept: `underlying_verdict` returns it. `R172428_CODE` runs the same test article in the program form
+its outcome is kept: `underlying_verdict` returns it. `CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN` runs the same test article in the program form
 CR-3813 prints, which is not the form that ships, so it carries no verdict (Phase 136a). Diagnostics are listed, with
 what each one refuted, in
 [`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).

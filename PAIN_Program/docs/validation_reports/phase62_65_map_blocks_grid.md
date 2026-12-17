@@ -16,7 +16,7 @@ documents give z_k = z_p − x₃ with x₃ = (πa/18)(k_p − k):
 The old grid was mirrored about the propeller plane; 0.90 m had no source (initial commit). **Fix:** `grid_points` uses
 z = z_p − x₃; the test-article z_p is 0.662 m in `run_pain_pipeline`, the GUI default, the NASA-default table and every
 test-article case. z is the cabin axis, the fuselage station (aircraft body x) from the forward end of the cylinder.
-`UT_GRID` now checks z of every point by hand (35/35).
+`MANUAL_FIG3_GRID_CHECK` now checks z of every point by hand (35/35).
 
 **Every recorded number that changed (65b; full snapshot regenerated 2026-10-24 and diffed; no verdict changed):**
 
@@ -49,18 +49,18 @@ On 2026-10-23, 12 of the 30 blocks of the `total` map had no case. Each now has 
 
 | Block | Case | Result | Note |
 |-------|------|--------|------|
-| X_F1A | F1A_PLANE_PEAK | met 1/1 | H1 peak at (k = 8, ℓ = 1) |
+| X_F1A | MANUAL_F1A_PEAK_ON_PROP_LINE_CHECK | met 1/1 | H1 peak at (k = 8, ℓ = 1) |
 | X_FF | FF_E11_MAP | met 48/48 | GEXT never exceeds the measured line |
-| X_SRC | SRC_PASSTHROUGH | met 2/2 | bit-identical |
-| X_BLK_OUT | BLK_GAIN_MAP | **not met** 1/2 | R2 within 0–6.02 dB; R1 (CR-172428 Eq. 43 as printed) reaches −49.3 dB at γ > 90°, which is why R2 is the default |
-| X_MRP_IN | MRP_INPUT_QA | met 13/13 | after Phase 65 (z_p row failed before) |
+| X_SRC | CODE_SOURCE_PASSTHROUGH_IDENTITY | met 2/2 | bit-identical |
+| X_BLK_OUT | CR3813_EQ43_GAIN_RANGE_CHECK | **not met** 1/2 | R2 within 0–6.02 dB; R1 (CR-172428 Eq. 43 as printed) reaches −49.3 dB at γ > 90°, which is why R2 is the default |
+| X_MRP_IN | CR3813_APPE_STRUCT_INPUTS_CHECK | met 13/13 | after Phase 65 (z_p row failed before) |
 | X_MRP_OUT | MRP_SHAPE_NORM | **not met** 19/32 | Table D-1 prints only the largest coefficients; 13 truncated shapes peak up to 1.245. No pair used exceeds \|f′\| ≤ 1 (checked on every call) |
-| X_CYL_IN | CABIN_GEOM_HAND | met 4/4 | floor-width row fixed by the review (it compared an expression with itself) |
+| X_CYL_IN | CR3813_CABIN_GEOMETRY_VS_HAND | met 4/4 | floor-width row fixed by the review (it compared an expression with itself) |
 | X_CYL_OUT | CYL2D_WEYL | **not met** 0/5 | N/W = 1.71, 1.59, 1.49, 1.56, 1.87 |
-| X_TRIM_IN | TRIM_INPUT_QA | met 7/7 | |
-| X_TRIM_OUT | TRIM_PASSIVITY | met 17/17 | |
-| X_PAIN_IN | PAIN_INPUT_ECHO | met 5/5 | m_wall now from the printed App. E dimensions (review) |
-| A_CABIN | AC_CABIN_DEMO | met 1/1 | 91.6 dB(A), X-EXTRAP; IEC rows moved to the echo (review); see Q45 |
+| X_TRIM_IN | CR3813_PE9_TRIM_INPUTS_CHECK | met 7/7 | |
+| X_TRIM_OUT | CR3813_TRIM_PASSIVITY_CHECK | met 17/17 | |
+| X_PAIN_IN | MANUAL_CABIN_INPUTS_CHECK | met 5/5 | m_wall now from the printed App. E dimensions (review) |
+| A_CABIN | CODE_AIRCRAFT_DBA_BAND_SUM_CHECK | met 1/1 | 91.6 dB(A), X-EXTRAP; IEC rows moved to the echo (review); see Q45 |
 
 *Note 2026-12-10:* since Q95 (2026-11-02) R1 is held at F ≥ 1 too, and a re-run puts both inside 0–6.02 dB (R1 0 to 5.996 dB, R2 0 to 4.057 dB). R2 is the default because it is the program NASA ran for CR-172428 (METHODOLOGY §3, Phase 144c), not because of this check.
 
@@ -90,7 +90,7 @@ All pass (2026-10-24).
 
 | Defect | Effect | Fix |
 |--------|--------|-----|
-| `f1a_gutin_h1_comparison` used (mBΩ/(2πc₀r))(Q/R_tip)J_mB(mB M_tip) | the F1A_GUTIN reference was low by √2·M; the old 0.31 dB agreement came from evaluating J_mB at the tip | Gutin's p_rms = (mBΩ/(2√2πc₀r))·Qc₀/(ΩR²)·J_mB(mBΩR/c₀) summed annulus by annulus (Σ dQ = Q). F1A_GUTIN re-run: Δ = 0.03 dB. Independent F1A of a single-radius source = Gutin within 0.03 % |
+| `f1a_gutin_h1_comparison` used (mBΩ/(2πc₀r))(Q/R_tip)J_mB(mB M_tip) | the CODE_F1A_VS_GUTIN reference was low by √2·M; the old 0.31 dB agreement came from evaluating J_mB at the tip | Gutin's p_rms = (mBΩ/(2√2πc₀r))·Qc₀/(ΩR²)·J_mB(mBΩR/c₀) summed annulus by annulus (Σ dQ = Q). CODE_F1A_VS_GUTIN re-run: Δ = 0.03 dB. Independent F1A of a single-radius source = Gutin within 0.03 % |
 | `PropellerPlacement` default constructor | a rotation sense of 2 was accepted | inner constructor checks ±1 |
 | `_η_key_hz` | string band keys of a JSON loss-factor card threw | `parse(Float64, …)` |
 | `apply_aircraft_cabin_json` with a Dict cabin | symbol/bool fields (trim, structural_solver, allow_extrapolation, band cards) silently ignored | all reads through `_dict_get` |

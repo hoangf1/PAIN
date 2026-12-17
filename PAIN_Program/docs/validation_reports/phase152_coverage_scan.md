@@ -1,10 +1,10 @@
-# Phase 152: the search for R996_LOADS's section data, and a scan of every case on the coverage chart (2026-11-14)
+# Phase 152: the search for NACA996_THRUST_TORQUE_VS_MEAS's section data, and a scan of every case on the coverage chart (2026-11-14)
 
 Done by Claude, under the author's authority of 2026-11-14 ("if its not the exact data then just say inputs couldnt be found and move on"). No criterion, tolerance, reference file or verdict changed.
 
 ## 1. ISSUE-030: the inputs could not be found
 
-`R996_LOADS` needs measured lift and drag of the blade's own sections (NACA 16-series, design lift 0.13–0.50, thickness 13.4 % at the root falling to 0 at the tip) at the section Mach numbers of the static runs. Searched 2026-11-14:
+`NACA996_THRUST_TORQUE_VS_MEAS` needs measured lift and drag of the blade's own sections (NACA 16-series, design lift 0.13–0.50, thickness 13.4 % at the root falling to 0 at the tip) at the section Mach numbers of the static runs. Searched 2026-11-14:
 
 | Source | What it holds | Why it is not the data |
 |---|---|---|
@@ -14,17 +14,17 @@ Done by Claude, under the author's authority of 2026-11-14 ("if its not the exac
 | NACA RM L9G06a (NTRS 19930085929) and NACA Report 1012 (NTRS 19930092067) | Thrust, power and efficiency of this same blade in forward flight | Propeller loads, not section data: a new test of the loads (ISSUE-042, Phase 153), not a fix of this one |
 | CFD polars of higher fidelity than XFOIL | — | Not available here; none is published for these sections |
 
-**Decision.** The exact data does not exist in the published record, so ISSUE-030 is closed as *inputs could not be found*. A polar set that is measured on part of the span and XFOIL on the rest would need a join chosen by this recreation, which is not the data either. `R996_LOADS` stays not met 24/32, with its cause as recorded (XFOIL's section drag about 25 % low).
+**Decision.** The exact data does not exist in the published record, so ISSUE-030 is closed as *inputs could not be found*. A polar set that is measured on part of the span and XFOIL on the rest would need a join chosen by this recreation, which is not the data either. `NACA996_THRUST_TORQUE_VS_MEAS` stays not met 24/32, with its cause as recorded (XFOIL's section drag about 25 % low).
 
 ## 2. The scan: every case with a verdict
 
 | Case | Now | What is left | Action |
 |---|---|---|---|
-| `R996_LOADS` | not met 24/32 | measured section data that is not published | none possible (above) |
-| `PER_FIG8` | not met 10/14 | nothing: Pereira's CFD misses the same gate (12/14) | text corrected (this phase) |
-| `R172428_EXP` | not met 5/9 | nothing: NASA's PAIN printout misses the same gate (5/9) and this code matches that printout | text corrected (this phase) |
-| `NR_TP1964_XOVER` | not met 9/18 | nothing: the misses are the Eq. (18) bands, a property of PAIN's equation | text corrected (this phase) |
-| `CYL2D_PRINTED` | not met 63/116 | one common factor of 1.00305 at 62.6° that no printed input gives | none: choosing a radius or sound speed from the result would be tuning (ISSUE-033) |
+| `NACA996_THRUST_TORQUE_VS_MEAS` | not met 24/32 | measured section data that is not published | none possible (above) |
+| `PEREIRA_FIG8_DIRECTIVITY_VS_MEAS` | not met 10/14 | nothing: Pereira's CFD misses the same gate (12/14) | text corrected (this phase) |
+| `CR172428_LEVELS_VS_MEAS` | not met 5/9 | nothing: NASA's PAIN printout misses the same gate (5/9) and this code matches that printout | text corrected (this phase) |
+| `TP1964_NR_CHANGEOVER_VS_MEAS` | not met 9/18 | nothing: the misses are the Eq. (18) bands, a property of PAIN's equation | text corrected (this phase) |
+| `CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN` | not met 63/116 | one common factor of 1.00305 at 62.6° that no printed input gives | none: choosing a radius or sound speed from the result would be tuning (ISSUE-033) |
 | The 14 met cases | met | — | none |
 
 The three "chart label (ISSUE-031)" entries in the why-not-met table were out of date: that ticket closed on 2026-11-12. They now say that nothing is left.
@@ -37,6 +37,6 @@ The three "chart label (ISSUE-031)" entries in the why-not-met table were out of
 
 ## 4. What the chart lacks, and what was found for it
 
-The blade loads have one test against measurement, and it is static (`R996_LOADS`). Forward-flight loads are shown only at Pereira's one condition, without a criterion (`PER_LOADS`). NACA Report 1012 prints thrust and power coefficients of the Report 996 blade against advance ratio for blade angles 20° to 60°: every input printed, compared with measurement, and no polar in this repository was built from it. That is Phase 153 (ISSUE-042).
+The blade loads have one test against measurement, and it is static (`NACA996_THRUST_TORQUE_VS_MEAS`). Forward-flight loads are shown only at Pereira's one condition, without a criterion (`PEREIRA_THRUST_TORQUE_VS_MEAS`). NACA Report 1012 prints thrust and power coefficients of the Report 996 blade against advance ratio for blade angles 20° to 60°: every input printed, compared with measurement, and no polar in this repository was built from it. That is Phase 153 (ISSUE-042).
 
 No further source was found for the other gaps (a full chain from blade to cabin with every input printed; the cabin bands and dB(A) against measurement with a printed lining).

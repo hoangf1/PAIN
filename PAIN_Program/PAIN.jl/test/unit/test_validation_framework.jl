@@ -14,13 +14,13 @@
     @test allunique(ids) && union(Set(ids), PAIN.TEST_ONLY_CASES) == Set(keys(PAIN.VALIDATION_CASES))   # listed, or test-only (ISSUE-040)
     @test isempty(intersect(Set(ids), PAIN.TEST_ONLY_CASES)) && all(id -> !haskey(PAIN.CASE_INFO, id), PAIN.TEST_ONLY_CASES)
     @test all(id -> haskey(PAIN.VALIDATION_CASES, id), PAIN.TEST_ONLY_CASES) && length(PAIN.TEST_ONLY_CASES) == 43
-    @test [c.id for c in PAIN._make_registry()] == ["CYL2D_C1", "MRP_D1", "T1", "T2", "REPRO_18b"]
-    @test !PAIN.validation_case_runnable("NO_SUCH_CASE") && PAIN.validation_case_runnable("CYL2D_C1")
+    @test [c.id for c in PAIN._make_registry()] == ["CR3813_CABIN_MODES_VS_TABLEC1", "CR3813_TABLED1_TRANSCRIPTION", "T1", "T2", "REPRO_18b"]
+    @test !PAIN.validation_case_runnable("NO_SUCH_CASE") && PAIN.validation_case_runnable("CR3813_CABIN_MODES_VS_TABLEC1")
     @test_throws ErrorException PAIN.run_validation_case("NO_SUCH_CASE")
     u = PAIN._run_unavailable("X", "deferred", "lbl", "rep.md")
     @test u.verdict == :no_verdict && u.reason == "deferred" && isempty(u.table)
     # missing reference file → no verdict (temporary registry entry, removed afterwards)
-    c0 = PAIN.VALIDATION_CASES["MRP_D1"]
+    c0 = PAIN.VALIDATION_CASES["CR3813_TABLED1_TRANSCRIPTION"]
     tmp = PAIN.ValidationCase("UNIT_MISSING", "t", "64", [joinpath(UNIT_OUT, "absent.csv")], c0.figure_ref,
                               "none", "2026-10-24", "unit", () -> error("must not run"), c0.plot_spec, "")
     PAIN.VALIDATION_CASES["UNIT_MISSING"] = tmp
@@ -30,9 +30,9 @@
     finally
         delete!(PAIN.VALIDATION_CASES, "UNIT_MISSING")
     end
-    res = PAIN.run_validation_case("MRP_D1")
+    res = PAIN.run_validation_case("CR3813_TABLED1_TRANSCRIPTION")
     txt = PAIN.format_validation_result(res)
-    @test occursin("id: MRP_D1", txt) && occursin("quantity\tx\treference", txt) && count('\n', txt) ≥ length(res.table) + 8
+    @test occursin("id: CR3813_TABLED1_TRANSCRIPTION", txt) && occursin("quantity\tx\treference", txt) && count('\n', txt) ≥ length(res.table) + 8
 end
 @testset "evaluate_T1 / evaluate_T2 / validate_mrp_table_d1 / write_validation_record" begin
     tg = PAIN._read_csv_numeric(joinpath(dirname(PAIN.default_e11_paths().A), "t1_interior_targets.csv"))
@@ -62,46 +62,46 @@ end
     @test all(id -> haskey(PAIN.VALIDATION_CASES, id), keys(PAIN.INFORMATION_ONLY_CASES))   # no stale or misspelt ids
     row = PAIN.ValidationTableRow("x", 1.0, 1.0, 2.0, 1.0, false)
     mk(id, v) = PAIN.ValidationCaseResult(id, "2026-10-29", (; n_ok=0), [row], PAIN.PlotSeries[], v, "0/1", "V-UNIT", "")
-    r = PAIN._as_information_case(mk("UT_GRID", :not_met))
+    r = PAIN._as_information_case(mk("MANUAL_FIG3_GRID_CHECK", :not_met))
     @test r.verdict === :no_verdict && r.inputs_echo.original_verdict === :not_met && r.inputs_echo.n_ok == 0
     @test occursin("not a pass: not met, 0/1", r.reason) && r.table == [row]
-    @test PAIN._as_information_case(mk("R172428_EXP", :not_met)).verdict === :not_met     # a validation case is untouched
-    @test PAIN._as_information_case(mk("UT_GRID", :no_verdict)).reason == "0/1"
+    @test PAIN._as_information_case(mk("CR172428_LEVELS_VS_MEAS", :not_met)).verdict === :not_met     # a validation case is untouched
+    @test PAIN._as_information_case(mk("MANUAL_FIG3_GRID_CHECK", :no_verdict)).reason == "0/1"
     # underlying_verdict: the recorded outcome of an information case, else the verdict
-    @test PAIN.underlying_verdict(r) === :not_met && PAIN.underlying_verdict(mk("R172428_EXP", :met)) === :met
+    @test PAIN.underlying_verdict(r) === :not_met && PAIN.underlying_verdict(mk("CR172428_LEVELS_VS_MEAS", :met)) === :met
     # Phase 85: the met cases that keep a verdict compare with measurement (E) or reproduce a PAIN printout (P)
-    keep = ["R996_FIG14", "R996_FIG12", "R996_FIG13A", "PER_FIG7", "CYL2D_C1", "FLIGHT_MODES"]   # MRP_APPD left 2026-12-01 (ISSUE-052)
+    keep = ["NACA996_FIG14_HARMONICS_VS_MEAS", "NACA996_FIG12_HARMONICS_VS_MEAS", "NACA996_FIG13A_H1_VS_MEAS", "PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS", "CR3813_CABIN_MODES_VS_TABLEC1", "CR172428_MERLIN_STRUCT_MODES_VS_PAIN"]   # CR3813_APPD_SOLVER_VS_TABLED1 left 2026-12-01 (ISSUE-052)
     @test !any(id -> haskey(PAIN.INFORMATION_ONLY_CASES, id), keep)
-    @test all(id -> haskey(PAIN.INFORMATION_ONLY_CASES, id), ["UT_GRID", "MRP_INPUT_QA", "BPM_RP1218", "F1A_GUTIN", "ISO_SIL"])
+    @test all(id -> haskey(PAIN.INFORMATION_ONLY_CASES, id), ["MANUAL_FIG3_GRID_CHECK", "CR3813_APPE_STRUCT_INPUTS_CHECK", "RP1218_BPM_VS_NASA_CODE", "CODE_F1A_VS_GUTIN", "CODE_SIL_VS_HAND"])
     # Phase 118a: the 14 cases (18 since Phases 121-125) whose compared quantity rests on an input that is not printed or measured carry no verdict,
     # named by the rule; full-input cases on both sides of the map keep theirs
-    p118 = ["BBN_CIRC",   # the T1/T2 family and the propeller broadband cases retired in Phase 150e (2026-11-11)
-            "AC_C695A_DBA", "AC_C695A_TONES", "AC_C695A_EXT", "AC_C695A_SEAT",   # Phases 121-125 (2026-11-03): assumed 695A blade and cabin section
-            "R996_PHASE", "E22_HF_CODE", "NR_TP1964_REF2", "NR_PROP_TP2444",   # Phase 135f (2026-11-10); _BR, _PF and E22_BR retired in Phase 137a
-            "NR_TP1964_XOVER_REF2",   # Phase 138b (2026-11-10): NASA's ref. 2 inputs not printed
-            "E14_LOSS"]   # ISSUE-037 (2026-11-12): facing side and end-plate backing not printed
-    @test all(PAIN.input_incomplete, p118) && !PAIN.input_incomplete("UT_GRID") && !PAIN.input_incomplete("R172428_EXP")
+    p118 = ["CR158919_CIRC_PHASE_VS_MEAS",   # the T1/T2 family and the propeller broadband cases retired in Phase 150e (2026-11-11)
+            "CR178004_C695A_CABIN_DBA_VS_MEAS", "CR178004_C695A_CABIN_TONES_VS_MEAS", "CR178004_C695A_EXTERIOR_TONES_VS_MEAS", "CR178004_C695A_SEAT_TONES_VS_MEAS",   # Phases 121-125 (2026-11-03): assumed 695A blade and cabin section
+            "NACA996_P12_PHASE_VS_MEAS", "CR3813_FIGE22_HF_NR_VS_PAIN", "TP1964_NR_VS_NASA_PRED", "TP2444_PROP_NR_VS_MEAS",   # Phase 135f (2026-11-10); _BR, _PF and E22_BR retired in Phase 137a
+            "TP1964_NR_CHANGEOVER_VS_NASA_PRED",   # Phase 138b (2026-11-10): NASA's ref. 2 inputs not printed
+            "CR3813_FIGE14_CABIN_LOSS_VS_PAIN"]   # ISSUE-037 (2026-11-12): facing side and end-plate backing not printed
+    @test all(PAIN.input_incomplete, p118) && !PAIN.input_incomplete("MANUAL_FIG3_GRID_CHECK") && !PAIN.input_incomplete("CR172428_LEVELS_VS_MEAS")
     @test count(PAIN.input_incomplete, keys(PAIN.INFORMATION_ONLY_CASES)) == length(p118)
     @test !any(id -> haskey(PAIN.INFORMATION_ONLY_CASES, id),
-               ["R172428_EXP", "NR_TP1964_XOVER", "FLIGHT_MODES", "R996_LOADS", "PER_FIG8"])   # on the chart (Phase 135f)
-    r118 = PAIN._as_information_case(mk("BBN_CIRC", :not_met))
+               ["CR172428_LEVELS_VS_MEAS", "TP1964_NR_CHANGEOVER_VS_MEAS", "CR172428_MERLIN_STRUCT_MODES_VS_PAIN", "NACA996_THRUST_TORQUE_VS_MEAS", "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS"])   # on the chart (Phase 135f)
+    r118 = PAIN._as_information_case(mk("CR158919_CIRC_PHASE_VS_MEAS", :not_met))
     @test r118.verdict === :no_verdict && occursin("the 2026-11-02 input rule (inputs incomplete", r118.reason)
-    @test occursin("the 2026-10-29 rule", PAIN._as_information_case(mk("UT_GRID", :not_met)).reason)
+    @test occursin("the 2026-10-29 rule", PAIN._as_information_case(mk("MANUAL_FIG3_GRID_CHECK", :not_met)).reason)
     # 2026-11-12: a result reached after a change located with the case's own data names the independence rule
-    @test PAIN.independence_rule("R172428_ETA") && !PAIN.independence_rule("UT_GRID") && !PAIN.input_incomplete("R172428_ETA")
-    @test occursin("the 2026-11-09 independence rule", PAIN._as_information_case(mk("R172428_ETA", :met)).reason)
-    # ISSUE-052 (2026-12-01): MRP_APPD's floor form was selected by matching Table D-1, so its 32/32 is no pass;
-    # FLIGHT_MODES, run on the same form with a criterion fixed first, keeps its verdict
-    @test PAIN.independence_rule("MRP_APPD") && !PAIN.no_verdict_by_rule("FLIGHT_MODES")
-    @test PAIN._as_information_case(mk("MRP_APPD", :met)).verdict === :no_verdict
+    @test PAIN.independence_rule("CR172428_APPB_WALL_ETA_VS_PAIN") && !PAIN.independence_rule("MANUAL_FIG3_GRID_CHECK") && !PAIN.input_incomplete("CR172428_APPB_WALL_ETA_VS_PAIN")
+    @test occursin("the 2026-11-09 independence rule", PAIN._as_information_case(mk("CR172428_APPB_WALL_ETA_VS_PAIN", :met)).reason)
+    # ISSUE-052 (2026-12-01): CR3813_APPD_SOLVER_VS_TABLED1's floor form was selected by matching Table D-1, so its 32/32 is no pass;
+    # CR172428_MERLIN_STRUCT_MODES_VS_PAIN, run on the same form with a criterion fixed first, keeps its verdict
+    @test PAIN.independence_rule("CR3813_APPD_SOLVER_VS_TABLED1") && !PAIN.no_verdict_by_rule("CR172428_MERLIN_STRUCT_MODES_VS_PAIN")
+    @test PAIN._as_information_case(mk("CR3813_APPD_SOLVER_VS_TABLED1", :met)).verdict === :no_verdict
     # Phase 86: diagnostic re-runs carry no verdict; the case each re-runs keeps its verdict
     @test all(id -> haskey(PAIN.VALIDATION_CASES, id), keys(PAIN.DIAGNOSTIC_CASES))
     @test isempty(intersect(keys(PAIN.DIAGNOSTIC_CASES), keys(PAIN.INFORMATION_ONLY_CASES)))
-    d = PAIN._as_information_case(mk("R172428_CODE_DEFAULT", :not_met))
+    d = PAIN._as_information_case(mk("CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN", :not_met))
     @test d.verdict === :no_verdict && PAIN.underlying_verdict(d) === :not_met && startswith(d.reason, "diagnostic: ")
-    @test PAIN.no_verdict_by_rule("APPB_ETA_N_BAND") && PAIN.no_verdict_by_rule("UT_GRID") && !PAIN.no_verdict_by_rule("R172428_EXP") && PAIN.no_verdict_by_rule("R172428_CODE")
-    @test PAIN._as_information_case(mk("R172428_EXP", :not_met)).verdict === :not_met
-    @test startswith(PAIN._as_information_case(mk("R172428_CODE", :not_met)).reason, "diagnostic: ")   # old program form (Phase 136a)
+    @test PAIN.no_verdict_by_rule("CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN") && PAIN.no_verdict_by_rule("MANUAL_FIG3_GRID_CHECK") && !PAIN.no_verdict_by_rule("CR172428_LEVELS_VS_MEAS") && PAIN.no_verdict_by_rule("CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN")
+    @test PAIN._as_information_case(mk("CR172428_LEVELS_VS_MEAS", :not_met)).verdict === :not_met
+    @test startswith(PAIN._as_information_case(mk("CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN", :not_met)).reason, "diagnostic: ")   # old program form (Phase 136a)
     # Phase 150e (2026-11-11): a retired case is registered nowhere, and each names a report that exists
     @test !isempty(PAIN.RETIRED_CASES) && all(id -> !haskey(PAIN.VALIDATION_CASES, id) && !(id in PAIN.VALIDATION_CASE_ORDER) &&
               !haskey(PAIN.DIAGNOSTIC_CASES, id) && !haskey(PAIN.INFORMATION_ONLY_CASES, id) && !haskey(PAIN.CASE_INFO, id), keys(PAIN.RETIRED_CASES))

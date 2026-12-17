@@ -10,60 +10,60 @@ const _COVERAGE_COLOURS = Dict(:measurement => "#1D9E75", :nasa => "#7F77DD", :v
 # one is computed from: a sum of its levels, a variant with one input changed, or the same points shown another way.
 # A derived case is drawn thinner and is not counted as an independent comparison. No verdict is merged.
 const CASE_FAMILIES = Dict{String,NamedTuple{(:family, :derived_from),Tuple{String,String}}}(
-    "R172428_EXP" => (family="CR-172428 test-article tones against the measurement", derived_from=""),
-    "R172428_DB_EXP" => (family="CR-172428 test-article tones against the measurement", derived_from="R172428_EXP"),
-    "R172428_DBA_EXP" => (family="CR-172428 test-article tones against the measurement", derived_from="R172428_EXP"),
+    "CR172428_LEVELS_VS_MEAS" => (family="CR-172428 test-article tones against the measurement", derived_from=""),
+    "CR172428_DB_VS_MEAS" => (family="CR-172428 test-article tones against the measurement", derived_from="CR172428_LEVELS_VS_MEAS"),
+    "CR172428_DBA_VS_MEAS" => (family="CR-172428 test-article tones against the measurement", derived_from="CR172428_LEVELS_VS_MEAS"),
     # 2026-11-10: parent and variant swapped so the case that keeps the verdict (the shipped path, 135f) is the parent
-    "NR_TP1964" => (family="TP-1964 bare cylinder", derived_from="NR_TP1964_XOVER"),       # same bands below 2.5 kHz
-    "NR_TP1964_XOVER" => (family="TP-1964 bare cylinder", derived_from=""),
-    "PER_FIG7" => (family="Pereira forward flight", derived_from=""),
-    "PER_FIG8" => (family="Pereira forward flight", derived_from=""),
-    "PER_FIG9" => (family="Pereira forward flight", derived_from="PER_FIG8"),   # Phase 74: equals Fig. 8 within 0.1 dB
-    "R996_FIG12" => (family="Report 996 static sound levels", derived_from=""),
-    "R996_FIG13A" => (family="Report 996 static sound levels", derived_from=""),
-    "R996_FIG14" => (family="Report 996 static sound levels", derived_from=""),
-    "T1_APPB" => (family="T1 on CR-172428 App. B's printed field", derived_from=""),
-    "T1_MEAS_DAMPING_APPB" => (family="T1 on CR-172428 App. B's printed field", derived_from="T1_APPB"),
-    "R172428_ETAT2" => (family="CR-172428 η_T = 2.0 run", derived_from=""),
-    "APPB_ETA_N_T2" => (family="CR-172428 η_T = 2.0 run", derived_from="APPB_ETA_N_T2_BAND"),   # swapped 2026-11-10, as above
-    "APPB_ETA_N_T2_BAND" => (family="CR-172428 η_T = 2.0 run", derived_from=""),
-    "APPB_EPS_N" => (family="CR-172428 App. B per-mode printout", derived_from=""),
-    "APPB_ETA_N" => (family="CR-172428 App. B per-mode printout", derived_from=""),
-    "APPB_ETA_RPP" => (family="CR-172428 App. B per-mode printout", derived_from=""),
-    "R172428_ETA" => (family="CR-172428 App. B per-mode printout", derived_from=""),
-    "CYL2D_C1" => (family="CYL2D cabin modes", derived_from=""),
-    "CYL2D_PRINTED" => (family="CYL2D cabin modes", derived_from=""),
-    "CABIN_FREQ_PRINTED" => (family="CYL2D cabin modes", derived_from=""),
+    "TP1964_NR_VS_MEAS" => (family="TP-1964 bare cylinder", derived_from="TP1964_NR_CHANGEOVER_VS_MEAS"),       # same bands below 2.5 kHz
+    "TP1964_NR_CHANGEOVER_VS_MEAS" => (family="TP-1964 bare cylinder", derived_from=""),
+    "PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS" => (family="Pereira forward flight", derived_from=""),
+    "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS" => (family="Pereira forward flight", derived_from=""),
+    "PEREIRA_FIG9_HARMONICS_VS_MEAS" => (family="Pereira forward flight", derived_from="PEREIRA_FIG8_DIRECTIVITY_VS_MEAS"),   # Phase 74: equals Fig. 8 within 0.1 dB
+    "NACA996_FIG12_HARMONICS_VS_MEAS" => (family="Report 996 static sound levels", derived_from=""),
+    "NACA996_FIG13A_H1_VS_MEAS" => (family="Report 996 static sound levels", derived_from=""),
+    "NACA996_FIG14_HARMONICS_VS_MEAS" => (family="Report 996 static sound levels", derived_from=""),
+    "CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS" => (family="T1 on CR-172428 App. B's printed field", derived_from=""),
+    "CR3813_FIGE16_TONES_APPB_FIELD_MEAS_DAMPING_VS_MEAS" => (family="T1 on CR-172428 App. B's printed field", derived_from="CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS"),
+    "CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN" => (family="CR-172428 η_T = 2.0 run", derived_from=""),
+    "CR172428_P85_CABIN_ETA_ETAT2_VS_PAIN" => (family="CR-172428 η_T = 2.0 run", derived_from="CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN"),   # swapped 2026-11-10, as above
+    "CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN" => (family="CR-172428 η_T = 2.0 run", derived_from=""),
+    "CR172428_APPB_CABIN_EPS_VS_PAIN" => (family="CR-172428 App. B per-mode printout", derived_from=""),
+    "CR172428_APPB_CABIN_ETA_VS_PAIN" => (family="CR-172428 App. B per-mode printout", derived_from=""),
+    "CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN" => (family="CR-172428 App. B per-mode printout", derived_from=""),
+    "CR172428_APPB_WALL_ETA_VS_PAIN" => (family="CR-172428 App. B per-mode printout", derived_from=""),
+    "CR3813_CABIN_MODES_VS_TABLEC1" => (family="CYL2D cabin modes", derived_from=""),
+    "CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN" => (family="CYL2D cabin modes", derived_from=""),
+    "CR172428_CABIN_FREQ_341MPS_VS_PAIN" => (family="CYL2D cabin modes", derived_from=""),
     # Phase 155 (2026-11-15): the Merlin IVC's flight run 10, one printed deck and field
-    "FLIGHT10_REPRO" => (family="CR-172428 flight run 10 (Merlin IVC)", derived_from=""),
-    "FLIGHT10_H234" => (family="CR-172428 flight run 10 (Merlin IVC)", derived_from="FLIGHT10_REPRO"),
+    "CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN" => (family="CR-172428 flight run 10 (Merlin IVC)", derived_from=""),
+    "CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN" => (family="CR-172428 flight run 10 (Merlin IVC)", derived_from="CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN"),
 )
 
 # Phase 146c (2026-11-11, decided by Claude under the author's authority of 2026-11-10 and 2026-11-11): a plain title per
 # case with a verdict, in words, each read against the case's criterion text: what is compared, with what, and where it is
 # printed. No phase tags and no letter codes. Shown title first, ID in brackets.
 const PLAIN_TITLES = Dict{String,String}(
-    "R996_LOADS" => "Propeller thrust and power coefficients against measurement (NACA RM L8H25a)",
-    "PER_FIG7" => "Propeller tone phase shift in forward flight against Pereira's measurement (Fig. 7)",
-    "PER_FIG8" => "Propeller tone levels in forward flight against Pereira's measurement (Fig. 8)",
-    "R996_FIG12" => "Static propeller tone levels along the axis against measurement (Report 996, Fig. 12)",
-    "R996_FIG13A" => "Static first propeller tone along the axis against measurement (Report 996, Fig. 13a)",
-    "R996_FIG14" => "Static propeller tone levels against tip Mach number, against measurement (Report 996, Fig. 14a)",
-    "R996_FIG10_FLAT" => "Level increase at a flat wall beside a propeller against measurement (Report 996, Fig. 10)",
-    "R172428_EXP" => "Cabin tone levels of the test article against the measured space averages (CR-172428)",
-    "R172428_ETAT2" => "Cabin tone levels with trim loss factor 2.0 against NASA's printed prediction (CR-172428, Table 12)",
-    "NR_TP1964_XOVER" => "Noise reduction of a bare cylinder against measurement (TP-1964, Fig. 8)",
-    "FLIGHT_MODES" => "Structural modes of the flight aircraft against NASA's printed mode list (CR-172428, App. C)",
-    "FLIGHT_ETA" => "Structural-mode loss factors of the flight aircraft against NASA's printout (CR-172428, App. C)",
-    "FLIGHT10_REPRO" => "Cabin tone levels of a turboprop in flight, both propellers, against NASA's printed prediction (CR-172428 run 10)",
-    "MRP_APPD" => "Fuselage structural modes against NASA's printed Table D-1 (CR-3813)",
-    "R172428_ETA" => "Structural-mode loss factors against NASA's printout (CR-172428, App. B)",
-    "APPB_EPS_N" => "Cabin-mode factor ε_n against NASA's printout (CR-172428, App. B)",
-    "CABIN_FREQ_PRINTED" => "Cabin acoustic mode frequencies against NASA's printed list (CR-172428, App. B)",
-    "CYL2D_C1" => "Cabin acoustic modes of the floored cylinder against NASA's Table C-1 (CR-3813)",
-    "CYL2D_PRINTED" => "Cabin acoustic modes of two more aircraft against NASA's printed lists (CR-172428, App. C)",
-    "APPB_ETA_N_T2_BAND" => "Cabin-mode loss factors with trim loss factor 2.0 against NASA's printout (CR-172428, p. 85)",
-    "APPB_ETA_RPP" => "Loss factors of structure–cabin mode pairs against NASA's printout (CR-172428, App. B)",
+    "NACA996_THRUST_TORQUE_VS_MEAS" => "Propeller thrust and power coefficients against measurement (NACA RM L8H25a)",
+    "PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS" => "Propeller tone phase shift in forward flight against Pereira's measurement (Fig. 7)",
+    "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS" => "Propeller tone levels in forward flight against Pereira's measurement (Fig. 8)",
+    "NACA996_FIG12_HARMONICS_VS_MEAS" => "Static propeller tone levels along the axis against measurement (Report 996, Fig. 12)",
+    "NACA996_FIG13A_H1_VS_MEAS" => "Static first propeller tone along the axis against measurement (Report 996, Fig. 13a)",
+    "NACA996_FIG14_HARMONICS_VS_MEAS" => "Static propeller tone levels against tip Mach number, against measurement (Report 996, Fig. 14a)",
+    "NACA996_FIG10_BLOCKING_FLAT_VS_MEAS" => "Level increase at a flat wall beside a propeller against measurement (Report 996, Fig. 10)",
+    "CR172428_LEVELS_VS_MEAS" => "Cabin tone levels of the test article against the measured space averages (CR-172428)",
+    "CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN" => "Cabin tone levels with trim loss factor 2.0 against NASA's printed prediction (CR-172428, Table 12)",
+    "TP1964_NR_CHANGEOVER_VS_MEAS" => "Noise reduction of a bare cylinder against measurement (TP-1964, Fig. 8)",
+    "CR172428_MERLIN_STRUCT_MODES_VS_PAIN" => "Structural modes of the flight aircraft against NASA's printed mode list (CR-172428, App. C)",
+    "CR172428_MERLIN_WALL_ETA_VS_PAIN" => "Structural-mode loss factors of the flight aircraft against NASA's printout (CR-172428, App. C)",
+    "CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN" => "Cabin tone levels of a turboprop in flight, both propellers, against NASA's printed prediction (CR-172428 run 10)",
+    "CR3813_APPD_SOLVER_VS_TABLED1" => "Fuselage structural modes against NASA's printed Table D-1 (CR-3813)",
+    "CR172428_APPB_WALL_ETA_VS_PAIN" => "Structural-mode loss factors against NASA's printout (CR-172428, App. B)",
+    "CR172428_APPB_CABIN_EPS_VS_PAIN" => "Cabin-mode factor ε_n against NASA's printout (CR-172428, App. B)",
+    "CR172428_CABIN_FREQ_341MPS_VS_PAIN" => "Cabin acoustic mode frequencies against NASA's printed list (CR-172428, App. B)",
+    "CR3813_CABIN_MODES_VS_TABLEC1" => "Cabin acoustic modes of the floored cylinder against NASA's Table C-1 (CR-3813)",
+    "CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN" => "Cabin acoustic modes of two more aircraft against NASA's printed lists (CR-172428, App. C)",
+    "CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN" => "Cabin-mode loss factors with trim loss factor 2.0 against NASA's printout (CR-172428, p. 85)",
+    "CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN" => "Loss factors of structure–cabin mode pairs against NASA's printout (CR-172428, App. B)",
 )
 
 """Plain title of a case (Phase 146c): `PLAIN_TITLES`, else the registry title with a trailing phase tag such as "(44e)"

@@ -146,7 +146,7 @@ function _run_mrp_coupled_limits()
         "V-CODE", "")
 end
 
-# --- 80d MRP_TRUNC ----------------------------------------------------------------------
+# --- 80d CR3813_APPD_SHAPES_TRUNCATION_CHECK ----------------------------------------------------------------------
 
 """Dense-grid maximum of |w| of a `StructuralMode` over the whole shell (via `shell_circumferential`, θ from the top) and
 the floor (Eqs. D.28–D.29). Independent of `_appd_shape_peak` (Phase 80d check)."""
@@ -206,7 +206,7 @@ function _run_mrp_trunc()
               PlotSeries("solver, full shape", :computed_points, xs, full; panel=1),
               PlotSeries("solver, cut to 5 + 3 terms", :computed_points, xs, cut; panel=1)]
     return ValidationCaseResult(
-        "MRP_TRUNC", _today_iso(),
+        "CR3813_APPD_SHAPES_TRUNCATION_CHECK", _today_iso(),
         (; criterion="full shapes: max |w| = 1 within 1e-6 for all 32 (NASA's deck, production form)", date="2026-10-29",
          diagnostic="cut to 5 + 3 terms: >1 in ≥ 1/3 of the modes and max in [1.05, 1.5] supports the class I reading",
          n_cut_over_1=n_over, max_cut=maximum(cut), max_printed=maximum(printed), truncation_reading_supported=supported),
@@ -227,7 +227,7 @@ function _iso80_validation_cases()
                      panel_titles=["vanishing floor, symmetric", "vanishing floor, antisymmetric",
                                    "near-rigid shell, symmetric", "near-rigid shell, antisymmetric"],
                      error_mode=:relative_pct, error_ylabel="error vs reference (%)"), ""),
-        ValidationCase("MRP_TRUNC", "App. D solver shapes: unit maximum, and the Table D-1 print truncation (80d)", "80",
+        ValidationCase("CR3813_APPD_SHAPES_TRUNCATION_CHECK", "App. D solver shapes: unit maximum, and the Table D-1 print truncation (80d)", "80",
             [_data_path("cr3813", "um_mrp_input_deck.csv")], FigureRef("CR-3813", "Table D-1 (5 shell + 3 plate terms printed)", 113),
             "The solver's full shapes (NASA's deck, 32 lowest modes) have max |w| = 1 within 1e-6 over shell and floor. Diagnostic, no verdict: the shapes cut to 5 shell + 3 floor terms; the truncation reading of MRP_SHAPE_NORM is supported if > 1 in at least a third of the modes and the largest lies in [1.05, 1.5].",
             "2026-10-29", "V-CODE", _run_mrp_trunc,

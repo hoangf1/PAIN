@@ -33,18 +33,18 @@ Points converged in both sets, all Reynolds and Mach numbers, α −6° to 20°.
 - **16-507** is 7.4 % thick in the old file, not 7 %.
 - ISSUE-047's plan called both files "matching" and proposed them as a control. That was wrong: their changes are real differences from the published shape, not run-to-run noise.
 
-**N_crit fit:** the rule still chooses **N_crit 8** (RMS 0.055 on 16-506 and 16-509; was 0.039). The held-out 16-312 is **19/26** within 0.05 (was 13/26), below the fit rule's 75 % mark (POLAR_FIDELITY is an information case: no verdict).
+**N_crit fit:** the rule still chooses **N_crit 8** (RMS 0.055 on 16-506 and 16-509; was 0.039). The held-out 16-312 is **19/26** within 0.05 (was 13/26), below the fit rule's 75 % mark (TN1546_SECTION_POLARS_VS_MEAS is an information case: no verdict).
 
 ## The cases
 
 | Case | Recorded count | On the new sections | Largest level change | What moves |
 |---|---|---|---|---|
-| R996_LOADS (all within ±15 %) | 24/32 | 27/32 | — | C_T +3.5 to +10 %; C_P 0 to +14 %, and +50 % (primary) or +73 % (bracket polars) at tip Mach 0.9 |
-| R996_FIG14 (≥ 75 % within ±2 dB) | 24/24 | 22/24 | +1.7 dB | tip Mach 0.9 only |
-| R996_FIG12 | 32/40 | 31/40 | +3.2 dB | Fig. 12(b), tip Mach 0.9, harmonics 4–8 |
-| R996_FIG13A | 14/14 | 14/14 | 0.02 dB | — |
-| R996_PHASE (155° measured) | 112.6° | 112.5° | — | — |
-| POLAR_FIDELITY (held-out 16-312) | 13/26 | 20/27 | — | c_l rises toward TN 1546 |
+| NACA996_THRUST_TORQUE_VS_MEAS (all within ±15 %) | 24/32 | 27/32 | — | C_T +3.5 to +10 %; C_P 0 to +14 %, and +50 % (primary) or +73 % (bracket polars) at tip Mach 0.9 |
+| NACA996_FIG14_HARMONICS_VS_MEAS (≥ 75 % within ±2 dB) | 24/24 | 22/24 | +1.7 dB | tip Mach 0.9 only |
+| NACA996_FIG12_HARMONICS_VS_MEAS | 32/40 | 31/40 | +3.2 dB | Fig. 12(b), tip Mach 0.9, harmonics 4–8 |
+| NACA996_FIG13A_H1_VS_MEAS | 14/14 | 14/14 | 0.02 dB | — |
+| NACA996_P12_PHASE_VS_MEAS (155° measured) | 112.6° | 112.5° | — | — |
+| TN1546_SECTION_POLARS_VS_MEAS (held-out 16-312) | 13/26 | 20/27 | — | c_l rises toward TN 1546 |
 | PROP_BB_FIG14 | 3/9 | 3/9 | 0.5 dB | — |
 | PROP_BB_FIG17 | 2/7 | 2/7 | 0.9 dB | — |
 | T2_PRED_BB | 0/3 | 0/3 | 0.7 dB | — |
@@ -54,14 +54,14 @@ New sections (polars and thickness area together). Counts on the new sections ar
 - **Split by input:** the section thickness area alone moves the compared levels by at most 0.16 dB (median 0.03 dB). The polars carry the rest.
 - **Scaled levels** (the cases' own form): 9 of 78 compared levels move by more than 1 dB, all at tip Mach 0.9. The median move is 0.05 dB.
 - **Unscaled second line** (no verdict): 15 of 59 move by more than 1 dB, up to +5.2 dB, again at tip Mach 0.9. The median move is 0.43 dB.
-- **No case would change its verdict.** R996_LOADS stays not met (its criterion needs every row). FIG14 and FIG12 stay met (92 % and 78 %). POLAR_FIDELITY, an information case, reaches 74 % (20/27).
+- **No case would change its verdict.** NACA996_THRUST_TORQUE_VS_MEAS stays not met (its criterion needs every row). FIG14 and FIG12 stay met (92 % and 78 %). TN1546_SECTION_POLARS_VS_MEAS, an information case, reaches 74 % (20/27).
 
 ## What this means for the decision (the author's)
 
 - Below tip Mach 0.9 the wrong section files hardly matter to the cases' compared levels: the scaled loads absorb most of the lift change.
 - At tip Mach 0.9 they move levels by up to 3.2 dB (scaled) and 5.2 dB (unscaled), and power by 50–73 %. There the outer sections are near drag rise, where a small change in shape moves c_d a great deal.
 - The choice:
-  - **Re-run** R996_LOADS, FIG12, FIG14, POLAR_FIDELITY and the dependent cases on the published sections, labelled post-hoc. The polars are ready.
+  - **Re-run** NACA996_THRUST_TORQUE_VS_MEAS, FIG12, FIG14, TN1546_SECTION_POLARS_VS_MEAS and the dependent cases on the published sections, labelled post-hoc. The polars are ready.
   - **Keep** the records, and state in each record that the tip Mach 0.9 rows rest on section files that differ from the published shapes, by the amounts above.
 
 ## Decision and re-run (2026-11-22)

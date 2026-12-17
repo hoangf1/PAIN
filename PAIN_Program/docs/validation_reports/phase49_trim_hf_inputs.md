@@ -45,8 +45,8 @@ T2's bands, 1250–2000 Hz, lie above the range NASA states for the trim model.
 **Eq. (20) reading corrected.**
 - **The printed text.** CR-3813 p. 24 says the Eq. (19)/(20) sum "implies a sum over all structural modes ω_r that are resonant below the frequency band of concern". CR-159363 Eq. (16) is the same.
 - **The defect.** The code summed the in-band modes. That is a reading defect, corrected because the printed text requires it; no result was used to choose the change. The correction was found 2026-10-23, after the Phase 47 result, while auditing that result.
-- **Effect.** τ_f rises by about 5 dB, but τ_R dominates τ. Interior and NR values change by at most 0.3 dB: T2_MEAS_EXT moves from 21.25 to 21.55 dB, and NR_PROP_TP2444 at 1260 Hz from 49.08 to 49.01 dB. No verdict changes.
-- **`HF_MASSLAW` (41d).** It now uses one mode in the band and one below it; it is met.
+- **Effect.** τ_f rises by about 5 dB, but τ_R dominates τ. Interior and NR values change by at most 0.3 dB: T2_MEAS_EXT moves from 21.25 to 21.55 dB, and TP2444_PROP_NR_VS_MEAS at 1260 Hz from 49.08 to 49.01 dB. No verdict changes.
+- **`CR3813_EQ20_MASS_LAW_VS_HAND` (41d).** It now uses one mode in the band and one below it; it is met.
 - **Mode set.** The production mode set has 32 Table D-1 modes, up to 811 Hz; NASA used 300. Above 811 Hz the below-band sum therefore misses every mode between 811 Hz and the band edge; nothing estimates them. This is a known truncation, kept as is.
   - Sensitivity, no criterion: the App. D Ritz set (`appd_modes`, 228 modes to 3 kHz) gives τ_f = −39.8 dB at 1260 Hz, still below τ_R.
   - For the bare TP-1964 cylinder, a complete Donnell set (7398 modes) gives a below-band τ_f 10–15 dB under the flat-panel mass law below the ring frequency. That is expected for a curved shell, which is stiffer than a flat panel there.

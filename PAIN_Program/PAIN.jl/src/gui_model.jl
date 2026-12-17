@@ -154,14 +154,14 @@ function make_gui_observables(; default_project::AbstractString=gui_default_proj
         "source_out" => Observable(""),
         # Phase 34 — Validation tab (read-only cases)
         "val_cases" => Observable(_format_val_case_list()),
-        "val_selected" => Observable("CYL2D_C1"),
+        "val_selected" => Observable("CR3813_CABIN_MODES_VS_TABLEC1"),
         "val_runnable" => Observable(true),
         "val_plot_path" => Observable(""),
         "val_source_path" => Observable(""),
         "val_result_text" => Observable("Select a case and press Run."),
         "val_status" => Observable("Ready."),
-        "val_criterion" => Observable(_criterion_for("CYL2D_C1")),
-        "val_info_json" => Observable(case_info_json("CYL2D_C1"; session_errors=_GUI_LAST_ERRORS)),
+        "val_criterion" => Observable(_criterion_for("CR3813_CABIN_MODES_VS_TABLEC1")),
+        "val_info_json" => Observable(case_info_json("CR3813_CABIN_MODES_VS_TABLEC1"; session_errors=_GUI_LAST_ERRORS)),
         "val_report_path" => Observable(""),
         "smoke_cabin_png" => Observable(""),    # Phase 151d: two offscreen shots of the playing cabin-mode animation
         "smoke_runbox_png" => Observable(""),   # Phase 114: offscreen shot of the Validation tab run-status box
@@ -175,7 +175,7 @@ function make_gui_observables(; default_project::AbstractString=gui_default_proj
         "po_text" => Observable(""),
         "po_json" => Observable("{}"),
         "po_report_path" => Observable(""),
-        # Phase 36 — Cabin modes panel (display only; fixed CYL2D_C1 inputs)
+        # Phase 36 — Cabin modes panel (display only; fixed CR3813_CABIN_MODES_VS_TABLEC1 inputs)
         "cm_status" => Observable("Ready. Select mode and press Refresh."),
         "cm_mode" => Observable(0.0),
         "cm_q" => Observable(0.0),
@@ -400,7 +400,7 @@ end
 """
     fill_cabin_modes_gui!(obs)
 
-Build display-only cabin mode frames for the Cabin modes tab (fixed CYL2D_C1
+Build display-only cabin mode frames for the Cabin modes tab (fixed CR3813_CABIN_MODES_VS_TABLEC1
 inputs). Writes PNG/GIF under `gui/cache/mode_anim` (not validation figures).
 Same cooperative `@async` path as Validation Run (37i) when called from QML.
 Optional 36d: structural ψ PNG and f′ for the selected structural mode.
@@ -510,7 +510,8 @@ function run_pain_gui!(obs::AbstractDict)
         obs["source_out"][] = String(result.source)
         obs["tonal_text"][] = _format_tonal(spec)
         obs["third_text"][] = _format_third(spec)
-        obs["notes"][] = spec.notes
+        obs["notes"][] = spec.notes * "\n" * result.grid_coverage.message
+        gui_log!(obs, "run", result.grid_coverage.message)
 
         dBA, lo, hi = overall_dBA(spec)
         obs["dBA_text"][] =

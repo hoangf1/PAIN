@@ -47,7 +47,7 @@ function _p66_raw_induction(o, r, chord, B)
     return (; a=k / (1 - k), ap=kp / (1 + kp), k)
 end
 
-# --- 66a BEMT_MOMENTUM -----------------------------------------------------------------------
+# --- 66a CODE_BEMT_MOMENTUM_IDENTITY -----------------------------------------------------------------------
 function _run_bemt_momentum()
     cases = [("Hartzell V=20 m/s, 4000 rpm", _p66_hartzell(; V=20.0, rpm=4000.0)),
              ("Hartzell V=40 m/s, 3000 rpm", _p66_hartzell(; V=40.0, rpm=3000.0)),
@@ -77,12 +77,12 @@ function _run_bemt_momentum()
         push!(series, PlotSeries("thrust: $name", :computed, rk, log10.(max.(eT, 1e-17)); panel=1))
         push!(series, PlotSeries("torque: $name", :computed, rk, log10.(max.(eQ, 1e-17)); panel=1))
     end
-    return _p66_result("BEMT_MOMENTUM", table, series, n_bad == 0,
+    return _p66_result("CODE_BEMT_MOMENTUM_IDENTITY", table, series, n_bad == 0,
         "momentum and blade-element thrust/torque per station agree to $(round(worst; sigdigits=2)) relative (criterion 1e-8), $(length(table)) stations",
         (; criterion="≤ 1e-8 relative at every station", worst))
 end
 
-# --- 66b BEMT_HAND_TIP -----------------------------------------------------------------------
+# --- 66b CODE_BEMT_TIP_LOSS_VS_HAND -----------------------------------------------------------------------
 """Nonlinear section polar for 66b (independent of any table): c_l = 2πα − 4α³ (stall bend), c_d = 0.008 + 0.6α²."""
 _p66_af(α, Re, M) = (2π * α - 4 * α^3, 0.008 + 0.6 * α^2)
 
@@ -149,7 +149,7 @@ function _run_bemt_hand_tip()
         push!(series, PlotSeries("hand N′, V=$(Int(V))", :reference_points, su.r ./ su.Rtip, [h.Np for h in hs]; panel=1))
         push!(series, PlotSeries("CCBlade N′, V=$(Int(V))", :computed, su.r ./ su.Rtip, [o.Np for o in su.outs]; panel=1))
     end
-    return _p66_result("BEMT_HAND_TIP", table, series, n_bad == 0,
+    return _p66_result("CODE_BEMT_TIP_LOSS_VS_HAND", table, series, n_bad == 0,
         "$(count(t -> t.within_tolerance, table))/$(length(table)) of T, Q within 1 % of the hand BEM with tip/hub loss, drag and a nonlinear polar. " *
         "CCBlade's φ zeroes the hand residual at every station (max |R| = " *
         join([string(round(d.max_hand_residual_at_ccblade_phi; sigdigits=2)) for d in diag], ", ") * "). " *
@@ -157,7 +157,7 @@ function _run_bemt_hand_tip()
         (; criterion="T and Q within 1 %", diagnostics=diag, first_run="0/4 (hand reference took the k = 1 pole, fixed)"))
 end
 
-# --- 66c BEMT_INTEGRALS ----------------------------------------------------------------------
+# --- 66c CODE_BEMT_INTEGRALS_CHECK ----------------------------------------------------------------------
 function _run_bemt_integrals()
     table = ValidationTableRow[]; series = PlotSeries[]; n_bad = 0; span_ratio = Dict{String,Float64}()
     obs = [Observer([0.0, 50.0, 0.0], [20.0, 0.0, 0.0], "o")]
@@ -192,14 +192,14 @@ function _run_bemt_integrals()
         span_ratio[name] = su.B * sum(o.Np * d for (o, d) in zip(su.outs, dr)) / src.T
         push!(series, PlotSeries("$name N′", :computed, su.r ./ su.Rtip, [o.Np for o in su.outs]; panel=1))
     end
-    return _p66_result("BEMT_INTEGRALS", table, series, n_bad == 0,
+    return _p66_result("CODE_BEMT_INTEGRALS_CHECK", table, series, n_bad == 0,
         "$(count(t -> t.within_tolerance, table))/$(length(table)) integral, power, Froude-bound and spacing checks hold. " *
         "Information: the thrust F1A radiates with AcousticAnalogies' midpoint spans / CCBlade's trapezoid T = " *
         join(["$(k) $(round(v; digits=4))" for (k, v) in sort(collect(span_ratio))], ", "),
         (; criterion="B∫N′=T, P=ΩQ (1e-10); η ≤ η_i; ΔT < 0.5 % on halving the spacing", span_ratio))
 end
 
-# --- 66d BEMT_SIMILARITY ---------------------------------------------------------------------
+# --- 66d CODE_BEMT_SIMILARITY_IDENTITY ---------------------------------------------------------------------
 function _run_bemt_similarity()
     obs = [Observer([0.0, 50.0, 0.0], [20.0, 0.0, 0.0], "o")]
     base = evaluate_propeller_source(_p66_hartzell(; V=20.0, rpm=4000.0), obs; n_harmonics=1, num_src_times=16)
@@ -214,7 +214,7 @@ function _run_bemt_similarity()
     end
     series = [PlotSeries("C_T/C_T,ref − 1", :computed, xs, yT; panel=1), PlotSeries("C_P/C_P,ref − 1", :computed, xs, yP; panel=1)]
     ok = all(t.within_tolerance for t in table)
-    return _p66_result("BEMT_SIMILARITY", table, series, ok,
+    return _p66_result("CODE_BEMT_SIMILARITY_IDENTITY", table, series, ok,
         "C_T and C_P at fixed J with a Re- and M-independent polar: $(count(t -> t.within_tolerance, table))/$(length(table)) within 1e-6",
         (; criterion="1e-6 relative", J=20.0 / (4000 / 60 * 0.762)))
 end
@@ -237,7 +237,7 @@ function _p66_gw_peak(su, m::Int, x::Real, y::Real; Mx::Real=0.0)
     return sqrt(2) * abs(s), sign(s)
 end
 
-# --- 66e F1A_GUTIN_ANGLES --------------------------------------------------------------------
+# --- 66e CODE_F1A_VS_GUTIN_OFF_PLANE --------------------------------------------------------------------
 function _run_f1a_gutin_angles()
     cfg = _p66_hartzell(; V=0.0, rpm=4000.0)
     su = _ccblade_setup(cfg; allow_static=true)
@@ -270,14 +270,14 @@ function _run_f1a_gutin_angles()
     φ60_far = rad2deg(_wrap_phase(far.phase[1, 1] - far.phase[2, 1]))
     series = [PlotSeries("Gutin (annuli, thrust + torque)", :reference_points, θs, [20log10(r[1] / 2e-5) for r in refs]; panel=1),
               PlotSeries("F1A", :computed, θs, [20log10(a / 2e-5) for a in src.amplitude[:, 1]]; panel=1)]
-    return _p66_result("F1A_GUTIN_ANGLES", table, series, n_bad == 0,
+    return _p66_result("CODE_F1A_VS_GUTIN_OFF_PLANE", table, series, n_bad == 0,
         "$(length(θs) - n_bad)/$(length(θs)) angles with H1 within 0.5 dB and 5° of Gutin (static, 100 R_tip). " *
         "Diagnostic after the first run: at θ = 60° the thrust and torque terms cancel to $(round(canc[60.0]; digits=3)) of their sum; the 60° phase re 90° is " *
         "$(round(φ60_far; digits=1))° at 400 R_tip",
         (; criterion="0.5 dB and 5° at five angles", θs, posthoc_cancellation=canc, posthoc_phase60_400R=φ60_far))
 end
 
-# --- 66f F1A_GW_FLIGHT -----------------------------------------------------------------------
+# --- 66f CODE_F1A_VS_GARRICK_WATKINS -----------------------------------------------------------------------
 function _run_f1a_gw_flight()
     table = ValidationTableRow[]; series = PlotSeries[]; n_bad = 0
     θs = [60.0, 90.0, 120.0]
@@ -297,12 +297,12 @@ function _run_f1a_gw_flight()
         push!(series, PlotSeries("Garrick–Watkins M_x=$Mx", :reference_points, θs, 20log10.(gw ./ 2e-5); panel=1))
         push!(series, PlotSeries("F1A M_x=$Mx", :computed, θs, 20log10.(src.amplitude[:, 1] ./ 2e-5); panel=1))
     end
-    return _p66_result("F1A_GW_FLIGHT", table, series, n_bad == 0,
+    return _p66_result("CODE_F1A_VS_GARRICK_WATKINS", table, series, n_bad == 0,
         "$(length(table) - n_bad)/$(length(table)) flight points with H1 within 1 dB of Garrick–Watkins (observers moving with the propeller, 100 R_tip)",
         (; criterion="1 dB at M_x = 0.1, 0.2 and three angles"))
 end
 
-# --- 66g F1A_THICKNESS -----------------------------------------------------------------------
+# --- 66g CODE_F1A_THICKNESS_VS_COMPACT -----------------------------------------------------------------------
 function _run_f1a_thickness()
     tc = 0.12
     cfg = _p66_hartzell(; V=0.0, rpm=4000.0, tc)
@@ -326,12 +326,12 @@ function _run_f1a_thickness()
         push!(series, PlotSeries("compact far field H$m", :reference_points, θs, [20log10(ref(m, θ) / 2e-5) for θ in θs]; panel=1))
         push!(series, PlotSeries("F1A thickness H$m", :computed, θs, 20log10.(src.amplitude[:, m] ./ 2e-5); panel=1))
     end
-    return _p66_result("F1A_THICKNESS", table, series, n_bad == 0,
+    return _p66_result("CODE_F1A_THICKNESS_VS_COMPACT", table, series, n_bad == 0,
         "$(length(table) - n_bad)/$(length(table)) thickness-noise harmonics within 1 dB of the compact far-field form (t/c = $tc, static)",
         (; criterion="1 dB, H1–H3, three angles", tc))
 end
 
-# --- 66h F1A_PROPERTIES ----------------------------------------------------------------------
+# --- 66h CODE_F1A_PROPERTIES_CHECK ----------------------------------------------------------------------
 function _run_f1a_properties()
     table = ValidationTableRow[]; series = PlotSeries[]
     push_row!(q, x, ref, got, ok) = push!(table, ValidationTableRow(q, x, ref, got, got - ref, ok))
@@ -371,7 +371,7 @@ function _run_f1a_properties()
     push_row!("H1 change, 20 → 39 blade stations (dB)", 3.0, 0.0, l39 - l20, abs(l39 - l20) < 0.1)
     series = [PlotSeries("H1 vs source times", :computed, [32.0, 64.0, 128.0], Ls; panel=1)]
     ok = all(t.within_tolerance for t in table)
-    return _p66_result("F1A_PROPERTIES", table, series, ok,
+    return _p66_result("CODE_F1A_PROPERTIES_CHECK", table, series, ok,
         "$(count(t -> t.within_tolerance, table))/$(length(table)) exact-property and convergence checks hold",
         (; criterion="B scaling and 1/r within 1 %; < 0.1 dB between successive halvings"))
 end
@@ -383,31 +383,31 @@ function _iso66_validation_cases()
         PlotSpec(; xlabel=xlab, ylabel=ylab, panel_titles=[id], error_mode=:absolute, error_tol=0.0, error_ylabel=errlab,
                  error_xlabel=errxlab), "")
     return [
-        mk("BEMT_MOMENTUM", "BEMT: momentum = blade element at every station (66a)",
+        mk("CODE_BEMT_MOMENTUM_IDENTITY", "BEMT: momentum = blade element at every station (66a)",
            "Momentum and blade-element thrust/torque per station within 1e-8 relative, three operating points.", _run_bemt_momentum;
            xlab="r/R", ylab="log10 |relative difference|", errlab="relative difference (dimensionless)",
            errxlab="operating point + r/R (1: Hartzell 20 m/s, 2: Hartzell 40 m/s, 3: Report 996)"),
-        mk("BEMT_HAND_TIP", "BEMT: hand BEM with tip loss, drag, nonlinear polar (66b)",
+        mk("CODE_BEMT_TIP_LOSS_VS_HAND", "BEMT: hand BEM with tip loss, drag, nonlinear polar (66b)",
            "T and Q within 1 % of the wrapper.", _run_bemt_hand_tip; xlab="r/R", ylab="N′ (N/m)", errlab="wrapper − hand (N | N m)",
            errxlab="operating point (1: V = 20 m/s, 2: V = 40 m/s)"),
-        mk("BEMT_INTEGRALS", "BEMT: integrals, Froude bound, station spacing (66c)",
+        mk("CODE_BEMT_INTEGRALS_CHECK", "BEMT: integrals, Froude bound, station spacing (66c)",
            "B∫N′dr = T and P = ΩQ (1e-10); η ≤ η_i; halving the spacing changes T by < 0.5 %.", _run_bemt_integrals;
            xlab="r/R", ylab="N′ (N/m)", errlab="got − ref (N | W | -)", errxlab="propeller (1: Hartzell, 2: Report 996)"),
-        mk("BEMT_SIMILARITY", "BEMT: C_T, C_P unchanged at fixed J (66d)",
+        mk("CODE_BEMT_SIMILARITY_IDENTITY", "BEMT: C_T, C_P unchanged at fixed J (66d)",
            "C_T and C_P within 1e-6 relative when rpm and V scale together (Re/M-free polar).", _run_bemt_similarity;
            xlab="scale of V and rpm", ylab="relative change", errlab="change (dimensionless)"),
-        mk("F1A_GUTIN_ANGLES", "F1A vs Gutin off the rotor plane, thrust and torque (66e)",
+        mk("CODE_F1A_VS_GUTIN_OFF_PLANE", "F1A vs Gutin off the rotor plane, thrust and torque (66e)",
            "H1 within 0.5 dB and 5° of Gutin at θ = 30°–150°, static, far field.", _run_f1a_gutin_angles;
            xlab="θ from flight direction (deg)", ylab="H1 SPL (dB)", errlab="F1A − Gutin (dB | deg)"),
-        mk("F1A_GW_FLIGHT", "F1A vs Garrick–Watkins in flight (66f)",
+        mk("CODE_F1A_VS_GARRICK_WATKINS", "F1A vs Garrick–Watkins in flight (66f)",
            "H1 within 1 dB at M_x = 0.1, 0.2 and θ = 60°, 90°, 120°.", _run_f1a_gw_flight;
            xlab="θ from flight direction (deg)", ylab="H1 SPL (dB)", errlab="F1A − Garrick–Watkins (dB)",
            errxlab="θ (deg) + 1000 × M_x"),
-        mk("F1A_THICKNESS", "F1A thickness noise vs the compact far field (66g)",
+        mk("CODE_F1A_THICKNESS_VS_COMPACT", "F1A thickness noise vs the compact far field (66g)",
            "H1–H3 within 1 dB at three angles.", _run_f1a_thickness;
            xlab="θ from flight direction (deg)", ylab="SPL (dB)", errlab="F1A − compact (dB)",
            errxlab="θ (deg) + 1000 × harmonic"),
-        mk("F1A_PROPERTIES", "F1A exact properties and convergence (66h)",
+        mk("CODE_F1A_PROPERTIES_CHECK", "F1A exact properties and convergence (66h)",
            "B scaling and 1/r within 1 %; < 0.1 dB between successive halvings of time step and station spacing.", _run_f1a_properties;
            xlab="check", ylab="H1 SPL (dB)", errlab="got − expected (ratio | dB)"),
     ]

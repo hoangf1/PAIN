@@ -1,6 +1,6 @@
 Re-recorded 2026-10-22 at L = 1.83 m (I-22, post-hoc; earlier 1.803 m values: see length_sensitivity.md)
 
-# MRP_APPD — re-recorded at L = 1.83 m
+# CR3813_APPD_SOLVER_VS_TABLED1 — re-recorded at L = 1.83 m
 
 Label: **V-CODE (vs NASA's solver outputs), first run of the printed App. D formulation 2026-10-22**
 

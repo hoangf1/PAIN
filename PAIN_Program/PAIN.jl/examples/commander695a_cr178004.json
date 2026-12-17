@@ -1,5 +1,5 @@
 {
-  "description": "Gulfstream Commander 695A, NASA CR-178004 flight 3 (bare cabin, no sidewall treatment). Base inputs for case AC_C695A_DBA (Phase 121): the runner sets rpm, pitch (for the printed shaft power), airspeed, outside and cabin air and the rotation sense per engine and condition from CR-178004 Table 4 (data/cr178004/table4_flight3_conditions.csv). Values tagged measured are printed in CR-178004; every value tagged assumed is not printed for this aircraft.",
+  "description": "Gulfstream Commander 695A, NASA CR-178004 flight 3 (bare cabin, no sidewall treatment). Base inputs for case CR178004_C695A_CABIN_DBA_VS_MEAS (Phase 121): the runner sets rpm, pitch (for the printed shaft power), airspeed, outside and cabin air and the rotation sense per engine and condition from CR-178004 Table 4 (data/cr178004/table4_flight3_conditions.csv). Values tagged measured are printed in CR-178004; every value tagged assumed is not printed for this aircraft.",
   "validity_class": "X-EXTRAP",
   "reference": "NASA CR-178004 (Wilby, McDaniel & Wilby 1985) secs. 2.1-2.4, Table 4; blade: examples/bbn_aerocommander_tipA.json scaled to the printed diameter",
   "printed_inputs": {

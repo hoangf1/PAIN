@@ -81,7 +81,7 @@ per-band cards shift with the number of bands (the manual's note on p. 29), so t
 | Flight | Outside air density | Density of the outside air at altitude, at the propeller and on the outside of the fuselage wall. | kg/m³ | 1.225 | standard sea-level air, 1.225 kg/m³; also PAIN card 2's outside density (User Manual p. 28) |
 | Flight | Outside sound speed | Speed of sound in the outside air at altitude, at the propeller and on the outside of the fuselage wall. | m/s | 340.0 | standard sea-level air, about 340 m/s; also PAIN card 2's outside sound speed (User Manual p. 28) |
 | Flight | Air viscosity | Viscosity of the outside air, for the blade sections' Reynolds number. | Pa·s | 1.78e-5 | sea-level air as the code takes it: ρν with ν = 1.4529e-5 m²/s |
-| Flight | Scale to ANOPP Table 8 peaks | Scale the outside field to NASA's measured peaks for its test propeller (right for that propeller only). | on/off | true | CR-3813 Table 8 (ANOPP's free field for the test article); the aircraft examples set it off |
+| Flight | Scale to ANOPP Table 8 peaks | Off: the outside field is the one computed for this propeller. On: the first five tones are scaled so their peaks are NASA's measured ones for its 0.762 m test propeller, so use it only to reproduce that propeller. | on/off | false | CR-3813 Table 8 (ANOPP's free field for the test article); off by default since 2026-12-16 (author, ISSUE-056): for any other propeller the scaled levels are NASA's, not a prediction |
 | Flight | Table 8 file | File of the peak levels to scale to. | text | data/cr3813/anopp_table8_spl_dB.csv | CR-3813 Table 8; NASA's value, greyed out unless a project names its own file |
 | Placement | Hub distance from axis r_p | Distance from the fuselage centreline to the propeller's spin axis. | m | 0.965 | User Manual grid (a + 0.457 m); CR-3813 test article (App. E p. E-8; User Manual §5.2) |
 | Placement | Hub azimuth φ_p | Angle around the fuselage from the bottom centreline to the hub (90° = level with the axis). | deg | 90.0 | CR-3813 test article (App. E p. E-8; User Manual §5.2): hub level with the fuselage axis |
@@ -123,7 +123,7 @@ per-band cards shift with the number of bands (the manual's note on p. 29), so t
 | Damping and trim | Cabin loss factor η_n (bare) | How fast sound dies away in the cabin with no lining (loss factor). | none | 0.05 | this recreation's choice: a value assumed for every aircraft (listed with the other assumed values in `VALIDATION_GUIDELINE.md`); no report prints one |
 | Damping and trim | Structural damping C (Eq. 80) | How fast the wall's vibration dies away; its loss factor is C over the mode frequency. | none | 3.0 | CR-3813 Eq. 80 (C between 2 and 4); 3 is the middle of that range |
 | Damping and trim | Trim | The sidewall lining: bare, NASA's Phase III treatment, or the layers listed below. | choice | bare | this recreation's choice: bare wall on the aircraft path; phase3 = CR-3813 App. E p. E-8 |
-| Damping and trim | Stack: insulation per band | The insulation's measured properties, one 1/3-octave band per line: f [Hz], wavelength [m], attenuation [dB/m], phase of W [deg], \|W\| [rayl]. | table | NASA's deck, 21 bands | CR-172428 App. D, PAIN cards 22–33 (PF-105 fibreglass, 50 Hz–5 kHz, as printed): the table of every verified run with a lining |
+| Damping and trim | Stack: insulation per band | The insulation's measured properties, one 1/3-octave band per line, none left out (PAIN's cards 22–33): band centre [Hz], wavelength [m], attenuation [dB/m], phase of W [deg], \|W\| [rayl]. A line holds for its whole band. | table | NASA's deck, 21 bands | CR-172428 App. D, PAIN cards 22–33 (PF-105 fibreglass, 50 Hz–5 kHz, as printed): the table of every verified run with a lining; read one value per band as the User Manual gives the cards (pp. 31–32; ISSUE-057, 2026-12-16) |
 | Damping and trim | Stack: sidewall elements | Lining layers from the skin inward, one per line: insulation thickness or limp-mass sheet. | text | insulation 0.0508 / limp_mass 0.095 0.05 | after CR-3813 App. E p. E-8 (four 13 mm layers, 0.095 kg/m² facing); loss factor 0.05 assumed |
 | Damping and trim | Stack: end plate elements | Lining layers on the cabin's end walls, one per line: insulation thickness or limp-mass sheet. | text | insulation 0.013 | after CR-3813 App. E p. E-8 (one 13 mm layer); filled in when a project gives none |
 | Damping and trim | Stack: mechanical path | Also carry sound from the frames into the trim panel through its mounts. | on/off | false | CR-3813 Eqs. A.23–A.26; off unless asked for |
@@ -133,7 +133,7 @@ per-band cards shift with the number of bands (the manual's note on p. 29), so t
 | Damping and trim | Mechanical: trim loss factor | How fast the trim panel's vibration dies away (loss factor). | none | 0.05 | no source recorded: the code's placeholder value |
 | Damping and trim | Mechanical: point mounts | Number of point mounts holding the trim panel. | count | 0 | assumed: CR-3813 does not give the connections (NASA's Phase III treatment uses 9) |
 | Damping and trim | Mechanical: line mounts | Number of mounting lines along the cabin. | none | 0.0 | assumed: CR-3813 does not give the connections (NASA's Phase III treatment uses 2) |
-| Bands | Extrapolate the insulation table | Continue the insulation's properties outside the bands its table covers (50 Hz to 5 kHz for NASA's deck). | on/off | false | this recreation's choice: off; NASA's deck covers 50 Hz–5 kHz |
+| Bands | Extrapolate the insulation table | Continue the insulation's properties outside the bands its table covers (the 50 Hz to 5 kHz bands for NASA's deck, 44 Hz to 5.6 kHz). | on/off | false | this recreation's choice: off; NASA's deck covers its 21 bands, 44 Hz–5.6 kHz |
 | Bands | Band centres | Centres of the 1/3-octave bands to report. | Hz | 50 Hz–5 kHz | User Manual, PAIN cards 3–6 (pp. 28–29); NASA's value: the 21 bands of NASA's insulation deck (CR-172428 App. D), greyed out unless a project gives its own |
 | Bands | Measured η_r per band | Use measured wall loss factors per band instead of the program's. | on/off | false | off: the program's η_r, CR-3813 Eqs. 79–82 |
 | Bands | η_r per band | Measured wall loss factor per band, as "band: value" pairs. | none | computed | User Manual, PAIN's structural loss-factor cards (p. 30); computed by CR-3813 Eqs. 79–82 unless measured is on |
@@ -177,7 +177,7 @@ per-band cards shift with the number of bands (the manual's note on p. 29), so t
 | Numerics: Structural modes | Floor cross terms | Keep the floor's cross terms between its symmetric and antisymmetric parts (off = NASA's program). | on/off | false | CR-3813 Table D-1, reproduced with them off |
 | Numerics: Coupling | Couple q = 0 cabin modes | Let cabin modes uniform along the cabin take part in the tone sum (off = NASA's CR-172428 program). | on/off | false | CR-172428's printed output |
 | Numerics: Coupling | η_n per cabin mode | Give each cabin mode its own lining loss. | on/off | true | inferred from CR-172428 App. B |
-| Numerics: Coupling | η_n at the band centre | Work out a cabin mode's lining loss at the centre of its 1/3-octave band. | on/off | true | read from CR-172428 App. B values (calibrated on that run; the held-out check is R172428_ETAT2) |
+| Numerics: Coupling | η_n at the band centre | Work out a cabin mode's lining loss at the centre of its 1/3-octave band. | on/off | true | read from CR-172428 App. B values (calibrated on that run; the held-out check is CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN) |
 | Numerics: Coupling | Lowest η_n band | Cabin modes below this band use this band's lining properties. | Hz | 100.0 | CR-3813 Fig. A-2 starts at 100 Hz |
 | Numerics: Coupling | η_r over the trimmed area | Spread the lining's damping of the wall over the lined area only. | on/off | true | CR-3813 Eq. 82 |
 | Numerics: Coupling | Per-band η_r is η_r′ | Read per-band wall loss factors as the structure's own part only. | on/off | false | this recreation's choice: a per-band value is the total η_r |
@@ -243,7 +243,8 @@ nothing apply only elsewhere: the static guard (speed below 1 m/s), the source s
 the extra NY grids (only when NY has no solution), the App. D start counts, cap and minimum (the cutoff search doubles
 the series until the mode count converges, so it ends at the same set) and the broadband settings (tones). On a
 full-size cabin the grid scales with a (axial extent 16·πa/18 = 3.7 m for a = 1.32 m, about one propeller diameter);
-it is not converged there, so the built-in project uses 40 × 19.
+it is not converged there, so the built-in project uses 40 × 19. After every run the program reports what the grid
+covers and warns when the skin outside it could add 0.5 dB or more to a tone (ISSUE-053, `METHODOLOGY.md` Stage 1).
 
 | Group | Settings (default) |
 |---|---|

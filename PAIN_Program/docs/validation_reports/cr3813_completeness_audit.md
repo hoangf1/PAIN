@@ -56,9 +56,9 @@ Status: IMPLEMENTED · PARTIAL · SURROGATE (different or fitted form) · MISSIN
 | E-7, E-8 | measured spectra | data only (no prediction to compare) |
 | E-9, E-10 | interior 1/3-octave | T2 (Eq. 19 surrogate) |
 | E-11 | free field | E11_FREEFIELD |
-| E-12 | blocked levels | E12_BLOCK |
+| E-12 | blocked levels | CR3813_FIGE12_BLOCKED_SPL_VS_PAIN |
 | E-13 | absorption (measured only) | diagnostic, no pass mark |
-| E-14 | acoustic loss factors | E14_LOSS |
+| E-14 | acoustic loss factors | CR3813_FIGE14_CABIN_LOSS_VS_PAIN |
 | E-15 | structural loss factors | **no case** (data `e15_structural_loss_targets.csv` exists) |
 | E-16, E-17 | interior tones | T1, REPRO_18b |
 | E-18 | tones with η_T = 1.0, η_r′ ≤ 0.15 | **no case** (data `e18_interior_pred_eta1.csv` exists; needs the η_r′ cap) |

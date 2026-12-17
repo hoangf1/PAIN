@@ -10,12 +10,12 @@ Plan `IMPLEMENTATION_PLAN.md` §8aq, committed b404020 before any run (now in `C
   pairs per tone, pp. 235–237 (PDF 245–247). PAIN's run 10 levels: H1–H5 = 99.90, 96.59, 88.06, 83.92, 71.02 dB
   (104.5, 209.1, 313.6, 418.1, 522.7 Hz).
 
-**101a — FLIGHT_MODES (P): not met, 197/221 (89.1 %; criterion ≥ 90 %).** This code's MRP solver on NASA's deck,
+**101a — CR172428_MERLIN_STRUCT_MODES_VS_PAIN (P): not met, 197/221 (89.1 %; criterion ≥ 90 %).** This code's MRP solver on NASA's deck,
 with the deck's series limits (M 1–10, ns 0–14, np 0–5), each printed mode paired with the solver mode of the same
 symmetry and M nearest in frequency (rule fixed before the comparison). Frequencies: 219/221 within 2 %, median 0.0 %
 (most within 0.01 Hz). The two frequency misses (modes 29 and 230) look like misreadings of M on the scan. About 20
 generalized masses differ by 10–80 %, mostly floor-heavy or near-degenerate modes (e.g. mode 41: 1002.69 kg printed,
-1800.91 here). MRP_APPD found NASA normalizing on its printed output grid (up to 3.9 % there); whether that explains
+1800.91 here). CR3813_APPD_SOLVER_VS_TABLED1 found NASA normalizing on its printed output grid (up to 3.9 % there); whether that explains
 these larger differences is open.
 
 The list was transcribed once by eye from 300 dpi renders (221 modes up to 1 kHz). The bottom rows of each scanned
@@ -30,4 +30,4 @@ met. The printed field is also incomplete: the scan cuts the bottom phase row(s)
 not. A reproduction would need assumed phases for the dominant harmonic, so the per-band trim question stays open.
 The fields for H2–H4 (pp. 231–233) are complete; a diagnostic on those three tones remains possible.
 
-**No default changed.** FLIGHT_MODES is added as a P case on the Structural modes block.
+**No default changed.** CR172428_MERLIN_STRUCT_MODES_VS_PAIN is added as a P case on the Structural modes block.

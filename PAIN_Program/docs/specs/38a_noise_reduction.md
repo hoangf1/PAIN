@@ -1,4 +1,4 @@
-﻿# Task 38a â€” CR-3813 Â§3.3 noise reduction (reverberant exterior field) + E21_E22_NR case
+﻿# Task 38a â€” CR-3813 Â§3.3 noise reduction (reverberant exterior field) + CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS case
 
 Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/IMPLEMENTATION_PLAN.md` Â§8 Phase 38 (row
 38a with its criteria and scope note â€” **dated before this run; do not change them**). Implement the text as printed. No tuning:
@@ -45,7 +45,7 @@ check Eq. 18 = W_in/W_diss route numerically, see tests.)
 - New `src/noise_reduction.jl`: `noise_reduction_band(inp, fc; Î·_r_cap=nothing)` â†’ NamedTuple (ratio, NR_dB, n_modes_in_band,
   above_crossover, â€¦), `noise_reduction_spectrum(inp; bands, Î·_r_cap)`, `acoustic_crossover_band(inp; bands)`, the ln/arctan/D_nr
   helpers, and Eq. (17) `w_in_reverberant(...)`. Include in `PAIN.jl`, export.
-- `E21_E22_NR` case (replace the greyed placeholder; `validation_case_extras.jl`): inputs per p. E-30; reference CSVs
+- `CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS` case (replace the greyed placeholder; `validation_case_extras.jl`): inputs per p. E-30; reference CSVs
   `data/cr3813/e21_noise_reduction_range.csv` (mean, low, high, nasa_pred_dB) and `data/cr3813/e22_noise_reduction_ci.csv` (95 % limits);
   table rows per band with group "vs NASA prediction" (|Î”| â‰¤ 3 dB) and "vs E-22 95 % limits" (inside); verdict **exactly** per the
   plan row 38a criteria and scope note: bands 80, 100, 125, 160 Hz excluded from both counts (end-plate allowance), only bands

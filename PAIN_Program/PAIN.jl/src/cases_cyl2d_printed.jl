@@ -51,7 +51,7 @@ function _run_cyl2d_printed()
         push!(series, PlotSeries("PAIN, $name", :reference_points, Float64[q.I for q in p.pts], [q.f2d for q in p.pts]; panel=k))
         push!(series, PlotSeries("CYL2D, $name", :computed_points, Float64[q.I for q in p.pts], [get(f, q.I, NaN) for q in p.pts]; panel=k))
     end
-    return ValidationCaseResult("CYL2D_PRINTED", _today_iso(),
+    return ValidationCaseResult("CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN", _today_iso(),
         (; criterion="per held-out aircraft: ε(0,0) within 0.02 %, every printed 2-D frequency within 0.1 % at 341 m/s / a, " *
                      "every mode type equal; met if both aircraft pass", date="2026-10-30", grid_rule=pain_settings().cyl2d_grid_rule,
            c=_CYL2D_C_PRINTED, rerun="2026-11-10, after the printed grid rule was adopted (Phase 140); both lists seen before"),
@@ -59,7 +59,7 @@ function _run_cyl2d_printed()
 end
 
 function _iso105_validation_cases()
-    return [ValidationCase("CYL2D_PRINTED", "CYL2D grid rule vs PAIN's printed cabin modes of three CR-172428 aircraft (105)", "105",
+    return [ValidationCase("CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN", "CYL2D grid rule vs PAIN's printed cabin modes of three CR-172428 aircraft (105)", "105",
         [_r172428_csv("appC_smalldia_acoustic_modes.csv"), _r172428_csv("appC_narrowbody_acoustic_modes.csv"),
          _r172428_csv("appC_merlin_acoustic_modes.csv")],
         FigureRef("NASA CR-172428", "App. C pp. 212, 221, 225 (acoustic modes), 210 (decks)", 221),

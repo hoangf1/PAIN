@@ -752,11 +752,13 @@ function _resolve_insulation_table(raw; default_table=nothing)
     path = nothing
     name = "user"
     density = 9.6
+    per_band = false   # a file is a curve unless the project says it is given per band (ISSUE-057)
     if raw isa AbstractString
         path = String(raw)
     else
         rws = _dict_get(raw, :rows, nothing)
-        if rws !== nothing   # the table itself, one band per row: f, λ, α, φ, |W| (the window writes it so, 2026-12-16)
+        if rws !== nothing   # the table itself, one band per row: f, λ, α, φ, |W| (the window writes it so, 2026-12-16);
+                             # PAIN's cards 22–33, so read per band (ISSUE-057)
             n = _dict_get(raw, :name, nothing)
             d = _dict_get(raw, :density, _dict_get(raw, :density_kg_m3, density))
             t = _dict_get(raw, :tag, nothing)
@@ -766,7 +768,7 @@ function _resolve_insulation_table(raw; default_table=nothing)
             length(r) ≥ 2 && issorted(first.(r); lt=<=) || error("aircraft JSON trim: insulation_table rows need at least two increasing frequencies")
             nm = n === nothing ? name : String(n)
             tbl = InsulationTable(nm, float(d), getindex.(r, 1), getindex.(r, 2), getindex.(r, 3), getindex.(r, 4),
-                                  getindex.(r, 5), "rows in the project")
+                                  getindex.(r, 5), "rows in the project", true)
             return tbl, tg, NamedTuple[_input_row("insulation_table", "$(nm): $(length(r)) bands in the project", tg)]
         end
         path = _dict_get(raw, :path, nothing)
@@ -778,6 +780,7 @@ function _resolve_insulation_table(raw; default_table=nothing)
         d !== nothing && (density = float(d))
         t = _dict_get(raw, :tag, nothing)
         t !== nothing && (tag = lowercase(String(t)))
+        per_band = _dict_get(raw, :per_band, false) === true
     end
     path === nothing && error("aircraft JSON trim: insulation_table needs path, file or rows")
     # Absolute, else relative to data/cr3813, else relative to cwd
@@ -791,7 +794,7 @@ function _resolve_insulation_table(raw; default_table=nothing)
         isfile(c) && (found = c; break)
     end
     found === nothing && error("aircraft JSON: insulation table not found: $path")
-    tbl = load_insulation_table(found; name=name, density=density)
+    tbl = load_insulation_table(found; name=name, density=density, per_band=per_band)
     push!(rows, _input_row("insulation_table", found, tag))
     return tbl, tag, rows
 end

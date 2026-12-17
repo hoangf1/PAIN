@@ -13,12 +13,12 @@ Criteria, tolerances, and reference/digitized data unchanged. Full paired tables
 | `T1` | `not_met` | `not_met` | no |
 | `T2` | `not_met` | `not_met` | no |
 | `T2_EQ19` | `not_met` | `not_met` | no |
-| `E21_E22_NR` | `not_met` | `not_met` | no |
+| `CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS` | `not_met` | `not_met` | no |
 | `E18_TONES` | `not_met` | `not_met` | no |
-| `E15_STRUCT_LOSS` | `no_verdict` | `no_verdict` | no |
-| `E14_LOSS` | `not_met` | `not_met` | no |
+| `CR3813_FIGE15_WALL_LOSS_VS_MEAS` | `no_verdict` | `no_verdict` | no |
+| `CR3813_FIGE14_CABIN_LOSS_VS_PAIN` | `not_met` | `not_met` | no |
 | `MRP_RITZ` | `no_verdict` | `no_verdict` | no |
-| `MRP_APPD` | `met` | `met` | no |
+| `CR3813_APPD_SOLVER_VS_TABLED1` | `met` | `met` | no |
 | `GEXT_BOUND` | `no_verdict` | `no_verdict` | no |
 
 ## Key quantities (case, quantity, before @ 1.803 m, after @ 1.83 m)
@@ -40,10 +40,10 @@ Criteria, tolerances, and reference/digitized data unchanged. Full paired tables
 | `E18_TONES` | H1 | 89.0239 | 88.6743 | −0.3495 |
 | `E18_TONES` | H2 | 78.1404 | 77.7801 | −0.3604 |
 | `E18_TONES` | H3 | 77.7016 | 77.5530 | −0.1487 |
-| `E21_E22_NR` | max \|Δ\| on table | — | — | 0.9491 (largest move) |
+| `CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS` | max \|Δ\| on table | — | — | 0.9491 (largest move) |
 | `MRP_RITZ` | n within 5 % / 32 | 26 | 29 | +3 |
-| `MRP_APPD` | n within 5 % / 32 | 24 | 27 | +3 |
-| `MRP_APPD` | Fig. D-2 max \|Δw\| | 1.4507 | 1.4534 | +0.0027 |
+| `CR3813_APPD_SOLVER_VS_TABLED1` | n within 5 % / 32 | 24 | 27 | +3 |
+| `CR3813_APPD_SOLVER_VS_TABLED1` | Fig. D-2 max \|Δw\| | 1.4507 | 1.4534 | +0.0027 |
 | `phase38b` | `:auto` H1 / H2 / H3 | 85.74 / 16.89 / 72.31 | 85.90 / 16.81 / 72.24 | (see report) |
 
 ## Phase 17 baselines (`data/baselines/phase17_baselines.csv`)

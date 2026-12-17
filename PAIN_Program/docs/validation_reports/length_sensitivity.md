@@ -12,9 +12,9 @@ the override is set.
 
 ## Cases
 
-**Run (result depends on L):** REPRO_18b, T1, T2, T2_EQ19, E21_E22_NR, E18_TONES, E15_STRUCT_LOSS, E14_LOSS, MRP_RITZ, MRP_APPD, GEXT_BOUND
+**Run (result depends on L):** REPRO_18b, T1, T2, T2_EQ19, CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS, E18_TONES, CR3813_FIGE15_WALL_LOSS_VS_MEAS, CR3813_FIGE14_CABIN_LOSS_VS_PAIN, MRP_RITZ, CR3813_APPD_SOLVER_VS_TABLED1, GEXT_BOUND
 
-**Searched, not run (no L dependence in the computed quantities):** CYL2D_C1, E11_FREEFIELD, E12_BLOCK, MRP_D1
+**Searched, not run (no L dependence in the computed quantities):** CR3813_CABIN_MODES_VS_TABLEC1, E11_FREEFIELD, CR3813_FIGE12_BLOCKED_SPL_VS_PAIN, CR3813_TABLED1_TRANSCRIPTION
 
 | Case | Verdict @ 1.803 m | Verdict @ 1.83 m | Verdict changes? | max \|Δ computed\| |
 |------|-------------------|------------------|------------------|---------------------|
@@ -22,12 +22,12 @@ the override is set.
 | `T1` | `not_met` | `not_met` | no | 0.353 |
 | `T2` | `not_met` | `not_met` | no | 0.08237 |
 | `T2_EQ19` | `not_met` | `not_met` | no | 0.29934 |
-| `E21_E22_NR` | `not_met` | `not_met` | no | 0.94911 |
+| `CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS` | `not_met` | `not_met` | no | 0.94911 |
 | `E18_TONES` | `not_met` | `not_met` | no | 0.36035 |
-| `E15_STRUCT_LOSS` | `no_verdict` | `no_verdict` | no | 5.2861e-5 |
-| `E14_LOSS` | `not_met` | `not_met` | no | 0.0072325 |
+| `CR3813_FIGE15_WALL_LOSS_VS_MEAS` | `no_verdict` | `no_verdict` | no | 5.2861e-5 |
+| `CR3813_FIGE14_CABIN_LOSS_VS_PAIN` | `not_met` | `not_met` | no | 0.0072325 |
 | `MRP_RITZ` | `no_verdict` | `no_verdict` | no | 49.832 |
-| `MRP_APPD` | `met` | `met` | no | 151.06 |
+| `CR3813_APPD_SOLVER_VS_TABLED1` | `met` | `met` | no | 151.06 |
 | `GEXT_BOUND` | `no_verdict` | `no_verdict` | no | 0.353 |
 
 ## Per-case detail
@@ -107,7 +107,7 @@ the override is set.
 | E-21/E-22 NR fc=4000.0 | 66.03014164965137 | 66.07826861985897 | 0.04812697020760481 |
 | E-21/E-22 NR fc=5000.0 | 67.38920616282975 | 67.43729404025461 | 0.04808787742486231 |
 
-### `E21_E22_NR`
+### `CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS`
 
 - **L = 1.803 m:** verdict=not_met; V-CODE 1/4 (|Δ|≤3 dB vs NASA); V-EXP 0/4 (inside E-22 95%); E-21 range (secondary) 2/4; crossover=400.0 Hz; excluded 80,100,125,160 Hz (end-plate V-ASSUMED); counts below crossover only; vs NASA prediction=58.5508; vs E-22 95 % limits=58.5508; vs NASA prediction=54.3108; vs E-22 95 % limits=54.3108; vs E-22 95 % limits=49.8492; vs NASA prediction=45.027 …(+29)
 
@@ -174,7 +174,7 @@ the override is set.
 | vs NASA E-18 H=3 band=630.0 | 77.70164095388469 | 77.55296958644254 | -0.14867136744214804 |
 | :auto H=3 band=630.0 | 67.43796757441112 | 67.38515753427504 | -0.05281004013608026 |
 
-### `E15_STRUCT_LOSS`
+### `CR3813_FIGE15_WALL_LOSS_VS_MEAS`
 
 - **L = 1.803 m:** verdict=no_verdict; V-EXP info: 4/8 within CSV tol_frac (no pass mark); quantity = η_r′ (Eq. 82 with trim), not bare η_r; η_T=1.0, η_r_cap=0.15 (E-18/E-21); η_r′ f=150.0=0.15; η_r′ f=300.0=0.15; η_r′ f=500.0=0.126876; η_r′ f=800.0=0.10753; η_r′ f=1200.0=0.0534806; η_r′ f=1500.0=0.0385643 …(+2)
 
@@ -193,7 +193,7 @@ the override is set.
 | η_r′ f=2500.0 | 0.014730718376027801 | 0.014730726333265923 | 7.957238121886201e-9 |
 | η_r′ f=4000.0 | 0.007845418459998723 | 0.007845419828096034 | 1.3680973107860206e-9 |
 
-### `E14_LOSS`
+### `CR3813_FIGE14_CABIN_LOSS_VS_PAIN`
 
 - **L = 1.803 m:** verdict=not_met; 7/18 bands within ±25 % (criterion often not met; not tuned); η̄ η_T=0.5 f=100.0=0.106566; η̄ η_T=0.5 f=125.0=0.0670795; η̄ η_T=0.5 f=160.0=0.0731794; η̄ η_T=0.5 f=200.0=0.248163; η̄ η_T=0.5 f=250.0=0.296202; η̄ η_T=0.5 f=315.0=0.101698 …(+12)
 
@@ -265,7 +265,7 @@ the override is set.
 | f_Hz mode 31 | 779.0582398752798 | 776.0597816513457 | -2.998458223934108 |
 | f_Hz mode 32 | 798.6068548360058 | 797.566040082597 | -1.0408147534087675 |
 
-### `MRP_APPD`
+### `CR3813_APPD_SOLVER_VS_TABLED1`
 
 - **L = 1.803 m:** verdict=met; 24/32 within 5 % (75.0 %); criterion ≥ 75 % of 32 within 5 %, no calibration (fixed 2026-10-22). Fig. D-2 mode-1: max |Δw| = 1.4507 over 49 digitized points (no pass mark); f_Hz mode 1=199.599; f_Hz mode 2=210.126; f_Hz mode 3=217.293; f_Hz mode 4=227.702; f_Hz mode 5=292.944; f_Hz mode 6=297.978 …(+27)
 

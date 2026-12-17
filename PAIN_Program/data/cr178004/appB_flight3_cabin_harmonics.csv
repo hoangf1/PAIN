@@ -2,7 +2,7 @@
 # figure: Appendix B, Tables B.7, B.8 (mic 3) and B.16, B.17 (mic 6), flight 3 rows: cabin propeller harmonic levels 1-3, each engine's component
 # condition: conditions with the propellers at different rpm (1-4, 9, 10, 17, 18) or one engine (11, 12), where each engine's tones are separate
 # digitization_uncertainty_dB: 0.1 (printed tables, transcribed 2026-11-02 for Cabin_Noise V7 from the PDF text layer; OCR B->8, I->1, &->6, %->9 corrected; illegible cells left out)
-# copied 2026-11-03 unchanged from Cabin_Noise/cabin_noise/data/validation/V7.csv (commit ac0fcb8) for PAIN case AC_C695A_TONES (Phase 122)
+# copied 2026-11-03 unchanged from Cabin_Noise/cabin_noise/data/validation/V7.csv (commit ac0fcb8) for PAIN case CR178004_C695A_CABIN_TONES_VS_MEAS (Phase 122)
 # units: cond, mic, engine (0 port / 1 starboard), harmonic, L_dB (dB re 20 uPa)
 cond,mic,engine,harmonic,L_dB
 1,3,0,1,106.6

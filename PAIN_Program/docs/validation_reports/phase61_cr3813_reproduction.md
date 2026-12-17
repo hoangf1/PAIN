@@ -7,7 +7,7 @@ Run 2026-10-23 at the author's request ("if something isnt closed out add to imp
 The T2 high-frequency gap is recorded as a limitation of the method. That rests on the code reproducing PAIN.
 
 - **Against CR-172428**, which used NASA's corrected program, it does: H3 is within 0.4 dB (App. B field), and NASA's printed mode pairs agree within 1.1 % (9/10, 44f).
-- **Against CR-3813's own printed outputs** it did not: REPRO_18b was 0/3 and E21_E22_NR V-CODE was 0/4.
+- **Against CR-3813's own printed outputs** it did not: REPRO_18b was 0/3 and CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS V-CODE was 0/4.
 
 CR-3813's runs predate NASA's correction of the sign of the Eq. (52) floor term (CR-172428 p. 178). Phase 61 runs that pre-correction form to see whether it reproduces them.
 
@@ -33,7 +33,7 @@ The pre-correction sign moves H1 and H2 about 3 dB toward NASA and H3 2.5 dB awa
 - 63 Hz: 58.4 against 16 dB.
 - 800–1000 Hz: 6–18 dB above NASA.
 
-**61d `E22_HF_CODE`: not met, 1/4.**
+**61d `CR3813_FIGE22_HF_NR_VS_PAIN`: not met, 1/4.**
 - Code − NASA at 1250, 1600, 2000 and 2500 Hz: +7.7, +2.1, −6.5, −5.6 dB.
 - NASA − measured at the same bands: +32.5, +33.5, +43.5, +37.0 dB.
 

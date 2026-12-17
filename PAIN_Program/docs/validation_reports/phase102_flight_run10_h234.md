@@ -1,7 +1,7 @@
 # Phase 102 — CR-172428 flight run 10, H2–H4 (diagnostic, 2026-10-30)
 
 Plan `IMPLEMENTATION_PLAN.md` §8ar, committed f00c03f before the run (now in `COMPLETED_PHASES.md`). No verdict:
-FLIGHT_MODES (Phase 101a) is not met. The default does not change, whatever the result.
+CR172428_MERLIN_STRUCT_MODES_VS_PAIN (Phase 101a) is not met. The default does not change, whatever the result.
 
 **Inputs.** All from CR-172428:
 - Field: App. D pp. 231–233 (PDF 241–243), H2–H4, 16 × 19 points, `data/cr172428/appD_run10_H{2,3,4}.csv`.
@@ -30,7 +30,7 @@ H4 phase L6 k3 sits on the ruled line (5 or 9); −99.3 follows the row and is f
 1–9 print the mirror of rows 19–11; the OCR of rows 1–9 agrees except H4 L8 k2, printed 90.9 against 90.8 in row 12.
 Row 12's value is used.
 
-**Result (FLIGHT10_H234).**
+**Result (CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN).**
 
 | Tone | PAIN printed (dB) | As shipped (dB) | Δ | Trim per band (dB) | Δ |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Row 12's value is used.
 **H_bandtrim is not supported** (closer at 0/3). Taking τ_t and C_w at the band centre moves run 10 by at most 0.4 dB.
 The trim per band is not what separates this code from PAIN here. The option stays, off by default, as
 `trim_band_centre`. As shipped, the code is within 1.7 dB of PAIN at H2 and H3 on a second fuselage built from PAIN's
-own deck, and 4.7 dB low at H4. This is information only: FLIGHT_MODES is not met, and the H4 shortfall is not
+own deck, and 4.7 dB low at H4. This is information only: CR172428_MERLIN_STRUCT_MODES_VS_PAIN is not met, and the H4 shortfall is not
 diagnosed.
 
 **Re-run after Phase 104 (2026-10-30, post-hoc).** Phase 103 found the field flipped top to bottom: the printed θ is

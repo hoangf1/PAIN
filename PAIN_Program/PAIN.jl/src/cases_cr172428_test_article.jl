@@ -48,7 +48,7 @@ mode (93.78 Hz = c₀/2L_c). Structural modes: Table D-1 (the first 32 of NASA's
 numbers and frequencies as App. B); acoustic modes: CYL2D, 20 two-dimensional modes.
 `app_a=true` applies the App. A η_r′ correction (`η_r_trimmed_area`). `structural=:deck` (Phase 82c) takes the 32
 structural modes from the App. D solver on NASA's MRP deck (`appd_nasa_deck()`, full series) instead of Table D-1's
-printed (truncated) shapes; everything else is unchanged (82c: R172428_ETA stays 17/32, levels move < 1 dB).
+printed (truncated) shapes; everything else is unchanged (82c: CR172428_APPB_WALL_ETA_VS_PAIN stays 17/32, levels move < 1 dB).
 `structural=:nasa300` (Phase 84b) takes NASA's 300 modes from the same solve (`nasa_deck_modes()`; CR-172428 Table 6).
 `insulation=:deck` (default since Phase 100) takes NASA's per-band PF-105 table from the App. D input deck
 (`pf105_deck_table()`, 50–5000 Hz, as printed); `:fig_a2` interpolates the six markers of CR-3813 Fig. A-2 (before 2026-10-30).
@@ -81,7 +81,7 @@ _r172428_rpms() = [rpm for rpm in (3000, 4000, 5000) if isfile(_r172428_csv("app
 
 function _r172428_levels(; structural::Symbol=:table_d1, η_n_per_mode::Bool=false, q0_coupled::Bool=true,
                          η_n_band_omega::Bool=true)
-    # defaults: the tone sum as CR-3813 prints it (R172428_CODE; Phase 93 keeps it, the default form was inferred from
+    # defaults: the tone sum as CR-3813 prints it (CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN; Phase 93 keeps it, the default form was inferred from
     # these points)
     pred = _read_csv_numeric_nan(_r172428_csv("appB_predictions.csv"))
     out = NamedTuple[]
@@ -99,7 +99,7 @@ function _r172428_levels(; structural::Symbol=:table_d1, η_n_per_mode::Bool=fal
     return out
 end
 
-# Phase 93: R172428_CODE (and its _DECK, _ETAN re-runs) keep the tone sum as CR-3813 prints it; R172428_EXP runs the
+# Phase 93: CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN (and its _DECK, _ETAN re-runs) keep the tone sum as CR-3813 prints it; CR172428_LEVELS_VS_MEAS runs the
 # default form (q = 0 off, η_n per mode), taken from NASA's printouts, not from the measurements.
 function _run_r172428_vs(which::Symbol; structural::Symbol=:table_d1, η_n_per_mode::Bool=which !== :code)
     # R172428_CODE_ETAN keeps the Phase 89 reading of η_n per mode (η_n_band_omega = false), as recorded
@@ -136,7 +136,7 @@ function _run_r172428_vs(which::Symbol; structural::Symbol=:table_d1, η_n_per_m
     reason = "$n_ok/$n within ±$(tol) dB" * (complete ? "" : "; criterion needs 9 points, $n transcribed " *
              "(rpm $(join(_r172428_rpms(), ", ")))") *
              "; H1–H3 = " * join(["$(r.rpm):H$(r.H) $(round(r.ours; digits=2))" for r in lv], ", ")
-    id = (which === :code ? "R172428_CODE" : "R172428_EXP") * (deck ? "_DECK" : "") * (which === :code && η_n_per_mode ? "_ETAN" : "")
+    id = (which === :code ? "CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN" : "CR172428_LEVELS_VS_MEAS") * (deck ? "_DECK" : "") * (which === :code && η_n_per_mode ? "_ETAN" : "")
     return ValidationCaseResult(id, _today_iso(),
         (; criterion=crit, date=deck || (which === :code && η_n_per_mode) ? "2026-10-29" : "2026-10-23", rpms=_r172428_rpms(), structural, η_n_per_mode,
            reference_name=which === :code ? "NASA's printed prediction (dB)" : "measured space average (dB)",
@@ -169,7 +169,7 @@ function _run_r172428_eta()
     n = length(table)
     series = [PlotSeries("NASA App. B", :reference_points, xs, nasa; panel=1),
               PlotSeries("this code (App. A, Table 6)", :computed_points, xs, ours; panel=1)]
-    return ValidationCaseResult("R172428_ETA", _today_iso(),
+    return ValidationCaseResult("CR172428_APPB_WALL_ETA_VS_PAIN", _today_iso(),
         (; criterion="η_r′ of each listed structural mode within ±25 % of App. B", date="2026-10-23", n_ok, n),
         table, series, n_ok == n ? :met : :not_met,
         "$n_ok/$n modes within ±25 % of App. B (residual column = relative difference)", "V-CODE", "")
@@ -202,7 +202,7 @@ function _run_r172428_trim()
               PlotSeries("this code", :computed, fs, tf_o; panel=1)]
     dmax = maximum(abs(r.residual) for r in table if startswith(r.quantity, "trim factor") && r.x ≥ 250)
     d200 = only(r.residual for r in table if startswith(r.quantity, "trim factor") && r.x == 200)
-    return ValidationCaseResult("R172428_TRIM", _today_iso(),
+    return ValidationCaseResult("CR172428_APPB_TRIM_FACTOR_VS_PAIN", _today_iso(),
         (; criterion="none (diagnostic; no criterion was fixed before the comparison)", date="2026-10-23"),
         table, series, :no_verdict,
         "no criterion; trim factor max |Δ| = $(round(dmax; digits=2)) dB for 250–5000 Hz " *
@@ -241,8 +241,8 @@ end
 # CR-172428 prints, for the 1.016 m test article at 3000/4000/5000 rpm, NASA PAIN's predicted space-average tones and
 # the measured ones (Table 10 / App. B). The tonal dB(A) is the A-weighted energy sum of H1–H3 (A-weight at the tone
 # frequency), formed the same way for this code, for NASA's printout and for the measurement. Criteria fixed 2026-11-04
-# before the first run; tolerances copied unchanged from R172428_CODE (±3 dB) and R172428_EXP (±4 dB), required at each
-# rpm. Disclosure: the H1–H3 levels the sums are formed from were seen in R172428_CODE / _EXP (2026-10-23 onward); the
+# before the first run; tolerances copied unchanged from CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN (±3 dB) and CR172428_LEVELS_VS_MEAS (±4 dB), required at each
+# rpm. Disclosure: the H1–H3 levels the sums are formed from were seen in CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN / _EXP (2026-10-23 onward); the
 # dB(A) sums were not computed before this case.
 
 """
@@ -252,10 +252,10 @@ A-weighted at its own frequency.
 tonal_dBA(L::AbstractVector{<:Real}, f::AbstractVector{<:Real}; weighted::Bool=true) =
     10log10(sum(10^((l + (weighted ? a_weight_dB(fi) : 0.0)) / 10) for (l, fi) in zip(L, f)))
 
-# Unweighted twin (R172428_DB_CODE / _EXP; author 2026-11-04: "i think you need both"): the same sums without the A-weight.
+# Unweighted twin (CR172428_DB_PRINTED_FORM_VS_PAIN / _EXP; author 2026-11-04: "i think you need both"): the same sums without the A-weight.
 # Criteria fixed 2026-11-04 before their first run, tolerances as above; the dB(A) results of this phase were seen first.
 function _run_r172428_dba(which::Symbol; weighted::Bool=true)
-    # the same runs as the parent case (R172428_CODE: CR-3813 tone sum; R172428_EXP: the default form)
+    # the same runs as the parent case (CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN: CR-3813 tone sum; CR172428_LEVELS_VS_MEAS: the default form)
     lv = _r172428_levels(; η_n_per_mode=which !== :code, q0_coupled=which === :code, η_n_band_omega=which !== :code)
     tol = which === :code ? 3.0 : 4.0
     table = ValidationTableRow[]
@@ -280,10 +280,10 @@ function _run_r172428_dba(which::Symbol; weighted::Bool=true)
               PlotSeries(which === :code ? "this code, NASA inputs, CR-3813 tone sum" : "this code (default form), NASA inputs",
                          :computed_points, xs, [r.ours for r in rows]; panel=1)]
     u = weighted ? "dB(A)" : "dB"
-    id = (weighted ? "R172428_DBA_" : "R172428_DB_") * (which === :code ? "CODE" : "EXP")
+    id = "CR172428_" * (weighted ? "DBA_" : "DB_") * (which === :code ? "PRINTED_FORM_VS_PAIN" : "VS_MEAS")
     what = which === :code ? "NASA's printed prediction" : "the measured space average"
     crit = "tonal $u (H1–H3) within ±$(Int(tol)) dB of $what at each of the 3 rpm (fixed 2026-11-04; tolerance from " *
-           (which === :code ? "R172428_CODE" : "R172428_EXP") * ")"
+           (which === :code ? "CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN" : "CR172428_LEVELS_VS_MEAS") * ")"
     reason = "$n_ok/$n rpm within ±$(Int(tol)) $u; " *
              join(["$(r.rpm) rpm: this code $(r.ours), NASA PAIN $(r.nasa), measured $(r.measured) $u" for r in rows], "; ")
     return ValidationCaseResult(id, _today_iso(), (; criterion=crit, date="2026-11-04", rows), table, series, verdict,
@@ -298,68 +298,68 @@ _run_r172428_db_exp() = _run_r172428_dba(:exp; weighted=false)
 function _iso44_validation_cases()
     files = [_r172428_csv("appB_4000rpm_H1.csv"), _r172428_csv("appB_predictions.csv")]
     return [
-        ValidationCase("R172428_CODE", "CR-172428 reproduction: NASA's inputs vs NASA's printed predictions (44d; CR-3813 printed form)", "44",
+        ValidationCase("CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN", "CR-172428 reproduction: NASA's inputs vs NASA's printed predictions (44d; CR-3813 printed form)", "44",
             files, FigureRef("NASA CR-172428", "App. B pp. 196–212 / Table 10", 206),
             "Within ±3 dB of NASA's printed prediction at ≥ 7 of 9 points (3000/4000/5000 rpm, H1–H3).",
             "2026-10-23", "V-CODE", _run_r172428_code,
             PlotSpec(; xlabel="tone frequency (Hz)", ylabel="interior SPL (dB)",
-                     panel_titles=["R172428_CODE"], error_mode=:absolute, error_tol=3.0,
+                     panel_titles=["CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN"], error_mode=:absolute, error_tol=3.0,
                      error_ylabel="this code − NASA's printed prediction (dB)"), ""),
-        ValidationCase("R172428_EXP", "CR-172428 reproduction vs measured space averages (44e)", "44",
+        ValidationCase("CR172428_LEVELS_VS_MEAS", "CR-172428 reproduction vs measured space averages (44e)", "44",
             files, FigureRef("NASA CR-172428", "Table 5 / Table 10", 89),
             "Within ±4 dB of the measured space average at each of the 9 points.",
             "2026-10-23", "V-EXP", _run_r172428_exp,
             PlotSpec(; xlabel="tone frequency (Hz)", ylabel="interior SPL (dB)",
-                     panel_titles=["R172428_EXP"], error_mode=:absolute, error_tol=4.0,
+                     panel_titles=["CR172428_LEVELS_VS_MEAS"], error_mode=:absolute, error_tol=4.0,
                      error_ylabel="this code − measured space average (dB)"), ""),
-        ValidationCase("R172428_ETA", "CR-172428 structural loss factors η_r′ vs App. B (44c/44d)", "44",
+        ValidationCase("CR172428_APPB_WALL_ETA_VS_PAIN", "CR-172428 structural loss factors η_r′ vs App. B (44c/44d)", "44",
             [_r172428_csv("appB_structural_modes.csv")], FigureRef("NASA CR-172428", "App. B p. 194", 194),
             "η_r′ of each listed structural mode within ±25 % of App. B.",
             "2026-10-23", "V-CODE", _run_r172428_eta,
             PlotSpec(; xlabel="mode frequency (Hz)", ylabel="η_r′", yscale=:log10,
-                     panel_titles=["R172428_ETA"], error_mode=:none), ""),
-        ValidationCase("R172428_TRIM", "CR-172428 trim factor / admittance vs App. B (diagnostic)", "44",
+                     panel_titles=["CR172428_APPB_WALL_ETA_VS_PAIN"], error_mode=:none), ""),
+        ValidationCase("CR172428_APPB_TRIM_FACTOR_VS_PAIN", "CR-172428 trim factor / admittance vs App. B (diagnostic)", "44",
             [_r172428_csv("appB_trim.csv")], FigureRef("NASA CR-172428", "App. B p. 197", 197),
             "No criterion (diagnostic; compared after the fact).",
             "2026-10-23", "diagnostic", _run_r172428_trim,
             PlotSpec(; xlabel="frequency (Hz)", ylabel="trim factor (dB)", xscale=:log10,
-                     panel_titles=["R172428_TRIM"], error_mode=:none), ""),
+                     panel_titles=["CR172428_APPB_TRIM_FACTOR_VS_PAIN"], error_mode=:none), ""),
         ValidationCase("R172428_PAIRS", "CR-172428 top modal contributions vs App. B (diagnostic)", "44",
             [_r172428_csv("appB_contributors_4000rpm.csv")], FigureRef("NASA CR-172428", "App. B p. 207", 207),
             "No criterion (diagnostic).",
             "2026-10-23", "diagnostic", _run_r172428_pairs,
             PlotSpec(; xlabel="harmonic", ylabel="p² (Pa²)", panel_titles=["R172428_PAIRS"], error_mode=:none), ""),
-        ValidationCase("R172428_DBA_CODE", "CR-172428 tonal dB(A): NASA's inputs vs NASA's printed predictions (124; CR-3813 printed form)", "124",
+        ValidationCase("CR172428_DBA_PRINTED_FORM_VS_PAIN", "CR-172428 tonal dB(A): NASA's inputs vs NASA's printed predictions (124; CR-3813 printed form)", "124",
             [_r172428_csv("appB_predictions.csv")], FigureRef("NASA CR-172428", "App. B p. 206 / Table 10", 206),
             "Tonal dB(A) (A-weighted energy sum of H1–H3) within ±3 dB of the same sum of NASA's printed prediction at " *
-            "each of 3000/4000/5000 rpm. Fixed 2026-11-04 before the first run; ±3 dB copied from R172428_CODE. The H1–H3 " *
-            "levels were seen in R172428_CODE; the dB(A) sums were not computed before.",
+            "each of 3000/4000/5000 rpm. Fixed 2026-11-04 before the first run; ±3 dB copied from CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN. The H1–H3 " *
+            "levels were seen in CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN; the dB(A) sums were not computed before.",
             "2026-11-04", "V-CODE", _run_r172428_dba_code,
             PlotSpec(; xlabel="rpm", ylabel="interior tonal level (dB(A))",
-                     panel_titles=["R172428_DBA_CODE"], error_mode=:absolute, error_tol=3.0, error_ylabel="this code − NASA PAIN (dB(A))"), ""),
-        ValidationCase("R172428_DBA_EXP", "CR-172428 tonal dB(A) vs measured space averages (124)", "124",
+                     panel_titles=["CR172428_DBA_PRINTED_FORM_VS_PAIN"], error_mode=:absolute, error_tol=3.0, error_ylabel="this code − NASA PAIN (dB(A))"), ""),
+        ValidationCase("CR172428_DBA_VS_MEAS", "CR-172428 tonal dB(A) vs measured space averages (124)", "124",
             [_r172428_csv("appB_predictions.csv")], FigureRef("NASA CR-172428", "Table 5 / Table 10", 89),
             "Tonal dB(A) (A-weighted energy sum of H1–H3) within ±4 dB of the same sum of the measured space average at " *
-            "each of 3000/4000/5000 rpm. Fixed 2026-11-04 before the first run; ±4 dB copied from R172428_EXP. The H1–H3 " *
-            "levels were seen in R172428_EXP; the dB(A) sums were not computed before.",
+            "each of 3000/4000/5000 rpm. Fixed 2026-11-04 before the first run; ±4 dB copied from CR172428_LEVELS_VS_MEAS. The H1–H3 " *
+            "levels were seen in CR172428_LEVELS_VS_MEAS; the dB(A) sums were not computed before.",
             "2026-11-04", "V-EXP", _run_r172428_dba_exp,
             PlotSpec(; xlabel="rpm", ylabel="interior tonal level (dB(A))",
-                     panel_titles=["R172428_DBA_EXP"], error_mode=:absolute, error_tol=4.0, error_ylabel="this code − measured (dB(A))"), ""),
-        ValidationCase("R172428_DB_CODE", "CR-172428 tonal dB (unweighted): NASA's inputs vs NASA's printed predictions (124; CR-3813 printed form)", "124",
+                     panel_titles=["CR172428_DBA_VS_MEAS"], error_mode=:absolute, error_tol=4.0, error_ylabel="this code − measured (dB(A))"), ""),
+        ValidationCase("CR172428_DB_PRINTED_FORM_VS_PAIN", "CR-172428 tonal dB (unweighted): NASA's inputs vs NASA's printed predictions (124; CR-3813 printed form)", "124",
             [_r172428_csv("appB_predictions.csv")], FigureRef("NASA CR-172428", "App. B p. 206 / Table 10", 206),
             "Tonal dB (unweighted energy sum of H1–H3) within ±3 dB of the same sum of NASA's printed prediction at each " *
-            "of 3000/4000/5000 rpm. Fixed 2026-11-04 before its first run; ±3 dB copied from R172428_CODE. The H1–H3 levels " *
-            "(R172428_CODE) and the dB(A) sums (R172428_DBA_CODE) were seen first.",
+            "of 3000/4000/5000 rpm. Fixed 2026-11-04 before its first run; ±3 dB copied from CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN. The H1–H3 levels " *
+            "(CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN) and the dB(A) sums (CR172428_DBA_PRINTED_FORM_VS_PAIN) were seen first.",
             "2026-11-04", "V-CODE", _run_r172428_db_code,
             PlotSpec(; xlabel="rpm", ylabel="interior tonal level (dB)",
-                     panel_titles=["R172428_DB_CODE"], error_mode=:absolute, error_tol=3.0, error_ylabel="this code − NASA PAIN (dB)"), ""),
-        ValidationCase("R172428_DB_EXP", "CR-172428 tonal dB (unweighted) vs measured space averages (124)", "124",
+                     panel_titles=["CR172428_DB_PRINTED_FORM_VS_PAIN"], error_mode=:absolute, error_tol=3.0, error_ylabel="this code − NASA PAIN (dB)"), ""),
+        ValidationCase("CR172428_DB_VS_MEAS", "CR-172428 tonal dB (unweighted) vs measured space averages (124)", "124",
             [_r172428_csv("appB_predictions.csv")], FigureRef("NASA CR-172428", "Table 5 / Table 10", 89),
             "Tonal dB (unweighted energy sum of H1–H3) within ±4 dB of the same sum of the measured space average at each " *
-            "of 3000/4000/5000 rpm. Fixed 2026-11-04 before its first run; ±4 dB copied from R172428_EXP. The H1–H3 levels " *
-            "(R172428_EXP) and the dB(A) sums (R172428_DBA_EXP) were seen first.",
+            "of 3000/4000/5000 rpm. Fixed 2026-11-04 before its first run; ±4 dB copied from CR172428_LEVELS_VS_MEAS. The H1–H3 levels " *
+            "(CR172428_LEVELS_VS_MEAS) and the dB(A) sums (CR172428_DBA_VS_MEAS) were seen first.",
             "2026-11-04", "V-EXP", _run_r172428_db_exp,
             PlotSpec(; xlabel="rpm", ylabel="interior tonal level (dB)",
-                     panel_titles=["R172428_DB_EXP"], error_mode=:absolute, error_tol=4.0, error_ylabel="this code − measured (dB)"), ""),
+                     panel_titles=["CR172428_DB_VS_MEAS"], error_mode=:absolute, error_tol=4.0, error_ylabel="this code − measured (dB)"), ""),
     ]
 end

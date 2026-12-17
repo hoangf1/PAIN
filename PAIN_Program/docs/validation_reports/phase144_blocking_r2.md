@@ -7,9 +7,9 @@ Done by Claude under the author's authority of 2026-11-10 and 2026-11-11. No cas
 | Step | Outcome |
 |---|---|
 | 144a R2 on flight run 10's printed field | No case: the deck's 11 cards lie at three points, and Phase 104 already compared the six H2–H4 cards at two of them. It stays a unit test. |
-| 144b Fig. 10 | The R2 rows are on `R996_FIG10_FLAT`, shown but not judged, with the note that their numbers were on record (4.03–4.06 dB). `R996_FIG10_CIRC` is information. |
+| 144b Fig. 10 | The R2 rows are on `NACA996_FIG10_BLOCKING_FLAT_VS_MEAS`, shown but not judged, with the note that their numbers were on record (4.03–4.06 dB). `NACA996_FIG10_BLOCKING_CIRC_VS_MEAS` is information. |
 | 144c Text | "Radius not stated" became "Eq. (43) has no curvature term". METHODOLOGY says why R2 is the default (CR-172428 §5.3.2; Phase 93). |
-| 144d `BLK_P68` | Off the coverage chart; a unit check of Eq. (43). |
+| 144d `CR172428_P68_BLOCKING_VS_PRINTED` | Off the coverage chart; a unit check of Eq. (43). |
 
 ## 144e Eq. (43) against the fit in CR-159668
 

@@ -48,7 +48,7 @@ function _run_r996_fig10(wall::String)
               PlotSeries("Eq. (43) R1", :computed_points, xs, r1; panel=1),
               PlotSeries("Eq. (43) R2 (information)", :computed_points, xs, r2; panel=1)]
     r2d = x -> round.(x; digits=2)
-    id = flat ? "R996_FIG10_FLAT" : "R996_FIG10_CIRC"
+    id = flat ? "NACA996_FIG10_BLOCKING_FLAT_VS_MEAS" : "NACA996_FIG10_BLOCKING_CIRC_VS_MEAS"
     verdict = !flat ? :no_verdict : (n_ok ≥ 4 ? :met : :not_met)
     reason = (flat ? "" : "information (no criterion: Eq. (43) has no curvature term, so it gives the same F as for the flat wall); ") *
              "$n_ok/$n points with Eq. (43) R1 within ±1.5 dB of the measured $name increase; measured $(r2d(meas)) dB, " *
@@ -68,10 +68,10 @@ function _iso90_validation_cases()
     spec(tol) = PlotSpec(; xlabel="x/D (distance from the plane of rotation, + ahead)", ylabel="wall increase over free space (dB)",
                          panel_titles=["Report 996 Fig. 10"], error_mode=:absolute, error_tol=tol, error_ylabel="Eq. (43) − measured (dB)")
     return [
-        ValidationCase("R996_FIG10_FLAT", "Eq. (43) blocking vs Report 996 Fig. 10 flat wall (90b)", "90", [csv], fig,
+        ValidationCase("NACA996_FIG10_BLOCKING_FLAT_VS_MEAS", "Eq. (43) blocking vs Report 996 Fig. 10 flat wall (90b)", "90", [csv], fig,
             "|Eq. (43) R1 − measured flat-wall increase| ≤ 1.5 dB at ≥ 4 of the 5 points (fixed 2026-10-29, before digitizing).",
             "2026-10-29", "V-EXP", _run_r996_fig10_flat, spec(1.5), ""),
-        ValidationCase("R996_FIG10_CIRC", "Eq. (43) blocking vs Report 996 Fig. 10 circular wall, information (90c)", "90", [csv], fig,
+        ValidationCase("NACA996_FIG10_BLOCKING_CIRC_VS_MEAS", "Eq. (43) blocking vs Report 996 Fig. 10 circular wall, information (90c)", "90", [csv], fig,
             "No criterion (Eq. (43) has no curvature term; wording of 2026-11-10, Phase 144c).", "2026-10-29", "V-EXP", _run_r996_fig10_circ, spec(nothing), ""),
     ]
 end

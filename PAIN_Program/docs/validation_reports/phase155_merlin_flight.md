@@ -8,7 +8,7 @@ Run once by Claude at the author's go-ahead of 2026-11-15 ("Yes, start 155"). Ge
 - **The rule** is App. A item 5's `DELPH = 2·B·IH·ALPHAL(L)`, with ALPHAL the angle at the propeller hub between the propeller line and the grid line. It reproduces every printed lower-quarter phase of H2–H4 to 0.1° at all 16 stations.
 - **The upsweep side.** Both propellers turn the same way, so PAIN runs the downsweep and the upsweep side and adds them (p. 164). App. A item 5 swaps the field about the propeller line. The printed amplitudes are already mirror-symmetric, so the swap must move the phase too; the code mirrors the whole field (`r172428_flight10_inputs(; sweep = -1)`).
 
-## FLIGHT10_REPRO: this code against PAIN (verdict)
+## CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN: this code against PAIN (verdict)
 
 | Tone | PAIN downsweep | Code downsweep | PAIN upsweep | Code upsweep | PAIN both | Code both | Code − PAIN, both |
 |---|---|---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Run once by Claude at the author's go-ahead of 2026-11-15 ("Yes, start 155"). Ge
 
 **The upsweep, checked on its own:** the change from downsweep to upsweep per tone, code against PAIN: H1 +0.07 / +0.0 dB; H2 -1.13 / -1.1 dB; H3 +1.53 / +1.3 dB; H4 -0.03 / -0.4 dB; H5 -1.68 / -1.8 dB. The code follows PAIN's change within 0.39 dB at every tone; a magnitude-only swap would give zero change everywhere.
 
-**What is left:** the code lies 0.9 to 2.8 dB below PAIN in every form (median 2.3 dB below). This offset is not new: FLIGHT10_H234 records it at H2–H4 since ISSUE-032 (2026-11-12), when a card loss factor became the structural loss only, with radiation added. It is within the ±3 dB tolerance. It is recorded here, not adjusted.
+**What is left:** the code lies 0.9 to 2.8 dB below PAIN in every form (median 2.3 dB below). This offset is not new: CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN records it at H2–H4 since ISSUE-032 (2026-11-12), when a card loss factor became the structural loss only, with radiation added. It is within the ±3 dB tolerance. It is recorded here, not adjusted.
 
 ## Against the measured flight levels (information, no verdict)
 
@@ -42,7 +42,7 @@ Read with the measurement's own uncertainty in mind: the code lies closer to the
 
 ## What this means for turboprops
 
-- On a turboprop in flight, with both propellers, the code reproduces NASA's PAIN within 3 dB at every tone (FLIGHT10_REPRO, met; 12 of its 15 rows held out).
+- On a turboprop in flight, with both propellers, the code reproduces NASA's PAIN within 3 dB at every tone (CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN, met; 12 of its 15 rows held out).
 - Against the measured cabin levels it is within 1.3 dB at H1, H3 and H5, 3.5 dB high at H2 and 8.4 dB high at H4, comparable to NASA's own result for PAIN; the measurement is too uncertain for a verdict.
 - The exterior field here is NASA's ANOPP prediction as PAIN printed it, so this covers the cabin half of the chain; the propeller half for turboprops stays open (ISSUE-046).
 

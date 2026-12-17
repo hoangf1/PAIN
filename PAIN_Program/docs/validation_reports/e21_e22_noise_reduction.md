@@ -1,6 +1,6 @@
 Re-recorded 2026-10-22 at L = 1.83 m (I-22, post-hoc; earlier 1.803 m values: see length_sensitivity.md)
 
-# E21_E22_NR — re-recorded at L = 1.83 m
+# CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS — re-recorded at L = 1.83 m
 
 Label: **V-CODE (vs NASA) / V-EXP held out (vs E-22); first run 2026-10-21**
 

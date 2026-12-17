@@ -161,7 +161,7 @@ function plain_heading(s::AbstractString)
     t = String(s)
     t = replace(t, r"\[([^\]]*)\]\([^)]*\)" => s"\1")
     t = replace(t, "`" => "")
-    t = replace(t, r"\*\*|\*" => "")   # not `_`: headings name identifiers such as BLK_P68
+    t = replace(t, r"\*\*|\*" => "")   # not `_`: headings name identifiers such as CR172428_P68_BLOCKING_VS_PRINTED
     return strip(t)
 end
 
@@ -791,7 +791,7 @@ const GUIDE_STEPS = Dict(   # step number => (input tabs whose picture and rows 
 const GUI_CAPTIONS = Dict(
     "window" => "The window as it opens: the Run tab, the inputs on the left, the results on the right.",
     "run" => "After Run on the built-in project.",
-    "validation" => "The Validation tab after running R172428_ETAT2.",
+    "validation" => "The Validation tab after running CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN.",
     "printed_outputs" => "The Printed outputs tab: NASA's printed tables beside this code's numbers.",
     "cabin_modes" => "The Cabin modes tab.",
     "coverage" => "The Coverage tab: the cases with a verdict.",
@@ -922,7 +922,7 @@ end
 
 # ---- Commander 695A page (2026-12-10, author: "needs something similar to the full atr 72-500 example inputs sources
 # and a coverage map should also explain if the inputs were tuned") ----------------------------------------------------
-const C695_CASES = ["AC_C695A_DBA", "AC_C695A_TONES", "AC_C695A_SEAT", "AC_C695A_EXT"]
+const C695_CASES = ["CR178004_C695A_CABIN_DBA_VS_MEAS", "CR178004_C695A_CABIN_TONES_VS_MEAS", "CR178004_C695A_SEAT_TONES_VS_MEAS", "CR178004_C695A_EXTERIOR_TONES_VS_MEAS"]
 const C695_PAGE = Page("c695", "commander-695a.html", "Commander 695A in flight",
                        "A real aircraft run end to end: inputs and their sources, what was assumed, and the results.")
 const C695_PRINTED = [   # key of the case file's printed_inputs => (what it is, unit)
@@ -1073,8 +1073,8 @@ function page_methodology(state, rec, method, flow)
 end
 
 # ---- Validation ------------------------------------------------------------------------------------------------------
-const TOL_NASA = 3.0   # the ±3 dB of R172428_CODE and R172428_ETAT2 (fixed 2026-10-23, 2026-10-29)
-const TOL_MEAS = 4.0   # the ±4 dB of R172428_EXP (fixed 2026-10-23)
+const TOL_NASA = 3.0   # the ±3 dB of CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN and CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN (fixed 2026-10-23, 2026-10-29)
+const TOL_MEAS = 4.0   # the ±4 dB of CR172428_LEVELS_VS_MEAS (fixed 2026-10-23)
 
 function three_way_html(state)
     p = joinpath(DOCS, "validation_reports", "three_way_comparison.csv")
@@ -1146,7 +1146,7 @@ function three_way_html(state)
         it is understood.</li>
     </ul>
     <p class="dim">"Close" uses the tolerances the cases already fixed: ±$(Int(TOL_NASA)) dB to NASA's printout
-    (R172428_ETAT2, 2026-10-29) and ±$(Int(TOL_MEAS)) dB to the measurement (R172428_EXP, 2026-10-23). This view
+    (CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN, 2026-10-29) and ±$(Int(TOL_MEAS)) dB to the measurement (CR172428_LEVELS_VS_MEAS, 2026-10-23). This view
     gives no verdict of its own. Both runs below compare with the same measured levels: only NASA's input, the trim
     panel's loss factor, changes. NASA's own reports print all three for these runs only; where a source prints no
     PAIN prediction, as for the propeller and aircraft data, the source of a miss cannot be separated this way.
@@ -1239,7 +1239,7 @@ function page_validation(state, rec, method)
         render_md(state, md_block(vmd, "Verdicts reached after a change")) *
         "<p>The record: $(doc_link(state, "docs/validation_reports/phase145_independence_records.md", "the independence records"))</p>"))
 
-    c695 = [c for c in ("AC_C695A_DBA", "AC_C695A_TONES") if haskey(rec, c) && haskey(PAIN.VALIDATION_CASES, c)]
+    c695 = [c for c in ("CR178004_C695A_CABIN_DBA_VS_MEAS", "CR178004_C695A_CABIN_TONES_VS_MEAS") if haskey(rec, c) && haskey(PAIN.VALIDATION_CASES, c)]
     aircraft = "<h3>ATR 72-500 in cruise</h3>" * atr_summary(state; full=false) *
         "<h3>Commander 695A in flight</h3><p>The tool run end to end against NASA's flight measurements of a Commander 695A " *
         "(CR-178004). No verdict: the blade, the cabin cross-section and the stiffener sections are not printed, so they " *

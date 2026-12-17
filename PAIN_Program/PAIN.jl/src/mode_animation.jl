@@ -34,7 +34,7 @@ const FIG_C3_PRINTED_ROWS = [
      [-0.3, -0.3, -0.1, 0.2, 0.5, 0.6, 0.6], [-0.2, -0.1, 0.1, 0.4, 0.7, 0.8, 0.8], [-0.1, -0.0, 0.2, 0.5, 0.8, 0.9]],
 ]
 
-"""Fixed CYL2D_C1 display inputs (not editable in the Cabin modes panel)."""
+"""Fixed CR3813_CABIN_MODES_VS_TABLEC1 display inputs (not editable in the Cabin modes panel)."""
 const CYL2D_C1_DISPLAY_INPUTS = (theta0_deg=56.6, NY=10, c0=TABLE_C1_C0)
 
 """
@@ -448,7 +448,7 @@ function mode_animation_cache_dir()
 end
 
 """
-CYL2D result for the Cabin modes panel: fixed CYL2D_C1 inputs (θ0, NY, c0).
+CYL2D result for the Cabin modes panel: fixed CR3813_CABIN_MODES_VS_TABLEC1 inputs (θ0, NY, c0).
 """
 function cyl2d_c1_for_display(; n_modes::Int=20)
     inp = CYL2D_C1_DISPLAY_INPUTS

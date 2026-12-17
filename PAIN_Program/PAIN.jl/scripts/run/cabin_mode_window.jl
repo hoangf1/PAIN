@@ -1,6 +1,6 @@
 #!/usr/bin/env julia
 # Phase 151 (2026-11-11): one cabin acoustic mode, animated in a window of its own (GLMakie), with Play / Pause, a frame
-# slider and a speed slider. Display only: the frames are `mode_animation_frames` unchanged (CYL2D_C1's fixed inputs);
+# slider and a speed slider. Display only: the frames are `mode_animation_frames` unchanged (CR3813_CABIN_MODES_VS_TABLEC1's fixed inputs);
 # no criterion, no verdict. Started by the GUI's "Open in new window" button, or by hand:
 #   julia --project=. scripts/run/cabin_mode_window.jl MODE [Q]
 # `PAIN_MODE_WINDOW_SMOKE=path.png` saves one frame after a few steps and closes (used by the smoke test).

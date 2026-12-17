@@ -14,8 +14,8 @@ using PAIN
 
 const OUT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "figures", "gui"))
 isdir(OUT) && foreach(f -> endswith(f, ".png") && rm(joinpath(OUT, f)), readdir(OUT))
-# Running R172428_ETAT2 in the window redraws its recorded figure; put the recorded files back afterwards.
-fig = PAIN.validation_figure_path("R172428_ETAT2")
+# Running CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN in the window redraws its recorded figure; put the recorded files back afterwards.
+fig = PAIN.validation_figure_path("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN")
 kept = Dict(f => read(f) for f in (fig, replace(fig, r"\.png$" => ".pdf")) if isfile(f))
 try
     main(; guide_dir=OUT)

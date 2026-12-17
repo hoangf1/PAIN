@@ -3,7 +3,7 @@
 # the run). P case: PAIN's own inputs (the printed MRP deck) and PAIN's own output (the printed list).
 
 const _P101_REPORT = "phase101_flight_run10.md"
-# FLIGHT_MODES_P2 (Phase 110, the re-run on the second-pass file) was retired in Phase 142 (2026-11-11): FLIGHT_MODES runs
+# FLIGHT_MODES_P2 (Phase 110, the re-run on the second-pass file) was retired in Phase 142 (2026-11-11): CR172428_MERLIN_STRUCT_MODES_VS_PAIN runs
 # on the settled file itself. Its recorded outcome (199/221) is in phase110_flight_modes_pass2.md.
 
 """NASA's MRP deck for the Merlin IVC (`data/cr172428/appC_merlin_mrp_deck.csv`, App. C pp. 204–205)."""
@@ -23,7 +23,7 @@ end
 Reference file since Phase 142 (2026-11-11): the checked transcription, settled by a blind third pass. The first run
 (2026-10-30, 197/221, not met) was on the first-pass file `appC_merlin_structural_modes.csv`, which had three misreads
 (mode 41's total, mode 174's total, mode 230's M); pass `file` to repeat it."""
-function _run_flight_modes(; file::AbstractString="appC_merlin_structural_modes_checked.csv", id::AbstractString="FLIGHT_MODES")
+function _run_flight_modes(; file::AbstractString="appC_merlin_structural_modes_checked.csv", id::AbstractString="CR172428_MERLIN_STRUCT_MODES_VS_PAIN")
     c = _appc_mode_rows(file)
     types = c.types
     ms = appd_modes(merlin_mrp_deck(); n_modes=400, n_axial=10, n_circ=14, n_floor_max=5).modes
@@ -73,11 +73,11 @@ function _mode_mass_parts(st::StructuralMode, g::AbstractAppDInput; nx::Int=2000
 end
 
 function _iso101_validation_cases()
-    return [ValidationCase("FLIGHT_MODES", "MRP solver on NASA's Merlin IVC deck vs PAIN's printed mode list (101a)", "101",
+    return [ValidationCase("CR172428_MERLIN_STRUCT_MODES_VS_PAIN", "MRP solver on NASA's Merlin IVC deck vs PAIN's printed mode list (101a)", "101",
         [_r172428_csv("appC_merlin_mrp_deck.csv"), _r172428_csv("appC_merlin_structural_modes_checked.csv")],
         FigureRef("NASA CR-172428", "App. C pp. 204–205 (deck), 213–216 (modes)", 213),
         "f_r within 2 % and generalized mass within 10 % for ≥ 90 % of the listed modes up to 1 kHz (fixed 2026-10-30, before the run).",
         "2026-10-30", "V-CODE", _run_flight_modes,
-        PlotSpec(; xlabel="frequency (Hz)", ylabel="generalized mass (kg)", panel_titles=["FLIGHT_MODES"], error_mode=:relative_pct,
+        PlotSpec(; xlabel="frequency (Hz)", ylabel="generalized mass (kg)", panel_titles=["CR172428_MERLIN_STRUCT_MODES_VS_PAIN"], error_mode=:relative_pct,
                  error_tol=10.0, xscale=:log10, yscale=:log10), "")]
 end

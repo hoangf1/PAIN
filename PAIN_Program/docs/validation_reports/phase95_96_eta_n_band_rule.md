@@ -28,10 +28,10 @@ within 2 %. The 46th mode (448 Hz) is 0.5 Hz from the 400/500 Hz edge and lands 
 
 | Case | Kind | Result |
 |---|---|---|
-| APPB_ETA_N_BAND (96a) | diagnostic, post-hoc | 42/46 within ±10 %, 0/46 within ±2 % with this code's admittance; 45/46 within ±2 % with NASA's |
-| APPB_ETA_N_T2_BAND (96b) | P, held out (criterion fixed before the run) | **met** 3/3: 0.0894, 0.0779, 0.0827 against 0.088, 0.077, 0.081 |
-| R172428_ETAT2 (96c, re-run) | P, criterion unchanged | **met** 9/9, largest \|Δ\| 2.09 dB (1.69 before) |
-| R172428_CODE_DEFAULT (96d) | diagnostic, post-hoc | 8/9 within ±3 dB; 3000 rpm H3 63.03 dB against 59.5 |
+| CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN (96a) | diagnostic, post-hoc | 42/46 within ±10 %, 0/46 within ±2 % with this code's admittance; 45/46 within ±2 % with NASA's |
+| CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN (96b) | P, held out (criterion fixed before the run) | **met** 3/3: 0.0894, 0.0779, 0.0827 against 0.088, 0.077, 0.081 |
+| CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN (96c, re-run) | P, criterion unchanged | **met** 9/9, largest \|Δ\| 2.09 dB (1.69 before) |
+| CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN (96d) | diagnostic, post-hoc | 8/9 within ±3 dB; 3000 rpm H3 63.03 dB against 59.5 |
 
 Per-pair η_r″ within 10 % of NASA's printed values: 11/19 pairs, up from 10/19 with the Phase 89 reading (information).
 
@@ -46,8 +46,8 @@ not a fit; Phase 97 below tried to trace the drawn curve.
 |---|---|---|
 | REPRO_18b | not met 1/3 (max 11.0) | not met 1/3 (max 10.0) |
 | E18_TONES | not met 2/10 (max 10.0) | not met 2/10 (max 9.8) |
-| R172428_ETAT2 | met 9/9 (max 1.7) | met 9/9 (max 2.1) |
-| R172428_EXP | not met 4/9 (max 17.0) | not met 5/9 (max 17.0) |
+| CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN | met 9/9 (max 1.7) | met 9/9 (max 2.1) |
+| CR172428_LEVELS_VS_MEAS | not met 4/9 (max 17.0) | not met 5/9 (max 17.0) |
 
 ## Phases 97–98 — what the remaining damping gaps are not (2026-10-30, diagnostics, no code change)
 
@@ -60,7 +60,7 @@ which sits between the two curves at 160–200 Hz, break the curves up. No value
 is not readable from the figure more precisely than the marker table. Fig. A-2's source, Schultz in Beranek's *Noise and
 Vibration Control* (1971), is not in hand.
 
-**98 — the structural loss factor η_r′ (R172428_ETA, 17/32).** This code's η_r′ matches App. B where the trim adds little
+**98 — the structural loss factor η_r′ (CR172428_APPB_WALL_ETA_VS_PAIN, 17/32).** This code's η_r′ matches App. B where the trim adds little
 (plate-dominated modes, ratio 0.95–1.01). It is 0.51–0.82 of NASA's for shell-dominated modes above 470 Hz, and
 0.87–0.93 at 300–350 Hz. The NASA-implied trim term |C_w|/(m̄ω²) is 1.1× this code's at 300–350 Hz and 1.4–2.1× at
 470–811 Hz, scattered from mode to mode. Ruled out:

@@ -667,7 +667,7 @@ function interior_spl(inp::PainInputs; bpf_Hz::Float64, n_harmonics::Int=10,
             b < st.bb_start_Hz && continue
             b ≤ f_last * st.bb_tone_skip && continue
             if has_trim(inp) && !inp.allow_extrapolation && stack_extrapolated(inp.sidewall, b)
-                delete!(band_p2, b)   # outside the Fig. A-2 range and no extrapolation allowed: no value
+                delete!(band_p2, b)   # outside the insulation table's range and no extrapolation allowed: no value
                 continue
             end
             p2_bl = blocked_broadband_band_p2(inp, b, bpf_Hz; α=bb_α, spbl_anchor_H=spbl_anchor_H)
@@ -684,7 +684,7 @@ function interior_spl(inp::PainInputs; bpf_Hz::Float64, n_harmonics::Int=10,
             notes *= " + HF Eq.19 modal-density with τ_t of Eq. (A.22) (surrogate α_abs, Spbl∝f^{-$(bb_α)}; phase 29b)."
         end
         has_trim(inp) && !inp.allow_extrapolation &&
-            (notes *= " Bands above the Fig. A-2 range omitted (allow_extrapolation=false).")
+            (notes *= " Bands outside the insulation table's range omitted (allow_extrapolation=false).")
     else
         notes *= " tonal-only (no HF broadband)."
     end

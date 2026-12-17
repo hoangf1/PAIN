@@ -39,7 +39,7 @@ function _run_appb_eta_n_band()
     n = length(xs)
     series = [PlotSeries("NASA App. B p. 195", :reference_points, xs, ref; panel=1),
               PlotSeries("this code, default rule (nominal band centre)", :computed_points, xs, got; panel=1)]
-    return ValidationCaseResult("APPB_ETA_N_BAND", _today_iso(),
+    return ValidationCaseResult("CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN", _today_iso(),
         (; criterion="none (diagnostic, calibrated: the rule was read from these values)", date="2026-10-30",
            n, n_2pct=n2, n_10pct=n10, n_2pct_nasa_admittance=nn),
         table, series, :no_verdict,
@@ -66,13 +66,13 @@ function _run_appb_eta_n_t2_band()
     series = [PlotSeries("NASA, η_T = 2.0 (CR-172428 p. 85)", :reference_points, xs, ref; panel=1),
               PlotSeries("this code, default rule", :computed_points, xs, got; panel=1)]
     r4 = x -> round.(x; digits=4)
-    return ValidationCaseResult("APPB_ETA_N_T2_BAND", _today_iso(),
+    return ValidationCaseResult("CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN", _today_iso(),
         (; criterion="|η_n/NASA − 1| ≤ 10 % at modes 6, 7, 8", date="2026-10-30", ours=r4(got), nasa=ref, n_ok, n=length(xs)),
         table, series, n_ok == length(xs) ? :met : :not_met,
         "$n_ok/$(length(xs)) within ±10 %: ours $(r4(got)) vs NASA $(ref)", "V-CODE", joinpath(_VAL_REPORT_DIR, _P96_REPORT))
 end
 
-"""96d (diagnostic, calibrated): R172428_CODE's nine points with the code as it ships."""
+"""96d (diagnostic, calibrated): CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN's nine points with the code as it ships."""
 function _run_r172428_code_default()
     lv = _r172428_levels(; q0_coupled=false, η_n_per_mode=true, η_n_band_omega=true)
     table = [ValidationTableRow("$(r.rpm) rpm H$(r.H)", r.f_Hz, r.nasa, r.ours, r.ours - r.nasa, abs(r.ours - r.nasa) ≤ 3.0) for r in lv]
@@ -80,7 +80,7 @@ function _run_r172428_code_default()
     series = [PlotSeries("NASA PAIN (CR-172428 App. B / Table 10)", :reference_points, xs, [r.nasa for r in lv]; panel=1),
               PlotSeries("this code as it ships (Phase 96 default)", :computed_points, xs, [r.ours for r in lv]; panel=1)]
     n3 = count(r -> r.within_tolerance, table)
-    return ValidationCaseResult("R172428_CODE_DEFAULT", _today_iso(),
+    return ValidationCaseResult("CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN", _today_iso(),
         (; criterion="none (diagnostic, calibrated: the default form was inferred from these points)", date="2026-10-30",
            ours=[r.ours for r in lv], nasa=[r.nasa for r in lv]),
         table, series, :no_verdict,
@@ -95,14 +95,14 @@ function _iso96_validation_cases()
     mk(id, title, files, fig, crit, run, xlab, ylab, mode, tol) = ValidationCase(id, title, "96", files, fig, crit, "2026-10-30",
         "V-CODE", run, PlotSpec(; xlabel=xlab, ylabel=ylab, panel_titles=[id], error_mode=mode, error_tol=tol), "")
     return [
-        mk("APPB_ETA_N_BAND", "Cabin-mode η_n by the band-centre rule vs App. B (96a)", [ac, _r172428_csv("appB_trim.csv")],
+        mk("CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN", "Cabin-mode η_n by the band-centre rule vs App. B (96a)", [ac, _r172428_csv("appB_trim.csv")],
            FigureRef("NASA CR-172428", "App. B pp. 195, 197", 195), "None (diagnostic, calibrated).", _run_appb_eta_n_band,
            "App. B cabin mode number", "η_n (loss factor)", :absolute, nothing),
-        mk("APPB_ETA_N_T2_BAND", "Cabin-mode η_n at η_T = 2.0 by the band-centre rule vs CR-172428 p. 85 (96b)", [t12, ac],
+        mk("CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN", "Cabin-mode η_n at η_T = 2.0 by the band-centre rule vs CR-172428 p. 85 (96b)", [t12, ac],
            FigureRef("NASA CR-172428", "p. 85", 85),
            "|η_n/NASA − 1| ≤ 10 % at App. B modes 6, 7 and 8 (fixed 2026-10-30, before the run).", _run_appb_eta_n_t2_band,
            "App. B cabin mode number", "η_n (loss factor)", :absolute, nothing),
-        mk("R172428_CODE_DEFAULT", "CR-172428 reproduction with the code as it ships (96d)",
+        mk("CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN", "CR-172428 reproduction with the code as it ships (96d)",
            [_r172428_csv("appB_predictions.csv"), ac], FigureRef("NASA CR-172428", "App. B pp. 196–212 / Table 10", 206),
            "None (diagnostic, calibrated).", _run_r172428_code_default, "tone frequency (Hz)", "SPL (dB)", :absolute, 3.0),
     ]

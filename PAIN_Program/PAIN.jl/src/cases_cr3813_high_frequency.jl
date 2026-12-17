@@ -22,7 +22,7 @@ function _run_e22_hf_code()
               PlotSeries("measured mean (E-22)", :measured_points, xs, meas; panel=1),
               PlotSeries("this code, Eqs. 19–23", :computed, xs, got; panel=1)]
     r2 = x -> round.(x; digits=2)
-    return ValidationCaseResult("E22_HF_CODE", _today_iso(),
+    return ValidationCaseResult("CR3813_FIGE22_HF_NR_VS_PAIN", _today_iso(),
         (; criterion="|Δ| ≤ 3 dB of NASA's prediction in ≥ 75 % of bands 1250–2500 Hz", date="2026-10-23",
            code=r2(got), nasa=ref, measured=meas, nasa_minus_measured=r2(ref .- meas), n_ok, n),
         table, series, n_ok / max(n, 1) ≥ 0.75 - 1e-12 ? :met : :not_met,
@@ -34,7 +34,7 @@ function _iso61_validation_cases()
     mk(id, title, files, fig, crit, run, ylab, tol) = ValidationCase(id, title, "61", files, fig, crit, "2026-10-23", "V-CODE", run,
         PlotSpec(; xlabel="band (Hz)", ylabel=ylab, xscale=:log10, panel_titles=[id], error_mode=:absolute, error_tol=tol), "")
     return [
-        mk("E22_HF_CODE", "High-frequency NR, this code vs NASA's E-22 prediction (61d)",
+        mk("CR3813_FIGE22_HF_NR_VS_PAIN", "High-frequency NR, this code vs NASA's E-22 prediction (61d)",
            [_data_path("cr3813", "e22_noise_reduction_ci.csv")], FigureRef("CR-3813", "Fig. E-22", 150),
            "|Δ| ≤ 3 dB of NASA's prediction in ≥ 75 % of the bands 1250–2500 Hz.", _run_e22_hf_code, "NR (dB)", 3.0),
     ]

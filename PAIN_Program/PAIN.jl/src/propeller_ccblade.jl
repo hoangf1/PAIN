@@ -90,7 +90,9 @@ end
     propeller_freefield_grid(aircraft_json_path, fuse, prop, spec; kwargs...)
 
 CCBlade BEMT → AcousticAnalogies F1A at **all 160** grid observers → FFT tones.
-Optional Table-8 peak calibration (option a: scale from ℓ = 1 peak, applied to all points).
+Scaling to NASA's Table 8 peaks (`apply_table8_calibration`) only when the project sets `anopp_table8_calibrate`
+to true: off by default (author 2026-12-16, ISSUE-056), because it makes the field's peaks NASA's measured ones for its
+0.762 m test propeller, whatever propeller is run.
 No GEXT on this path (e11 path only).
 """
 function propeller_freefield_grid(aircraft_json_path::AbstractString,
@@ -115,7 +117,7 @@ function propeller_freefield_grid(aircraft_json_path::AbstractString,
         end
     end
     grid = FreeFieldHarmonicGrid(pts, collect(1:n_harmonics), amps, phases, :ccblade_f1a, "", src.bpf_Hz)
-    cal = _get(cfg, :anopp_table8_calibrate, true)
+    cal = _get(cfg, :anopp_table8_calibrate, false)
     cal_note = ""
     if cal === true || cal === "true"
         tab = _get(cfg, :anopp_table8_csv, nothing)
@@ -633,7 +635,7 @@ end
 """
     f1a_gutin_h1_comparison(; aircraft_json, r_over_Rtip=100) -> NamedTuple
 
-I-01 (c) / F1A_GUTIN: static, thickness-off F1A H1 SPL vs Gutin's closed form on the same BEMT
+I-01 (c) / CODE_F1A_VS_GUTIN: static, thickness-off F1A H1 SPL vs Gutin's closed form on the same BEMT
 loads at an in-plane observer `r_over_Rtip * Rtip` from the hub.
 
 Gutin (Goldstein, *Aeroacoustics*; Hubbard, NASA RP-1258 vol. 1 ch. 1), harmonic m, far field:
@@ -642,7 +644,7 @@ In the rotor plane (θ = π/2) only the torque radiates. The blade is summed ann
 (each at its own radius; the sections of an unswept blade radiate in phase), with the trapezoid
 weights and hub/tip zero padding that `CCBlade.thrusttorque` uses, so Σ dQ = Q.
 Code-on-code fix 2026-10-24: the earlier form (mBΩ/(2π c₀ r))(Q/R_tip) J_mB(mB M_tip) was low by
-√2·M (a single-radius source shows it: the independent F1A of case F1A_INDEP equals the form above
+√2·M (a single-radius source shows it: the independent F1A of case CODE_F1A_VS_INDEPENDENT_F1A equals the form above
 within 0.03 %, test/unit/test_case_helpers_iso.jl); its near-agreement with F1A came from
 evaluating J_mB at the tip.
 """

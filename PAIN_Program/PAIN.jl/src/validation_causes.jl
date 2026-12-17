@@ -25,29 +25,29 @@ struct CaseCause
     source::String
 end
 
-# Phase 135d (2026-11-10): the causes of R996_LOADS, PER_FIG8, R172428_EXP, NR_TP1964_XOVER, FLIGHT_MODES, R172428_ETA
-# and E14_LOSS checked and approved by the author ("yes"); PER_FIG8 moved from "not explained" to the method (author:
-# Pereira's CFD misses the same way). CYL2D_PRINTED approved the same day as both: the miss comes from this recreation's
+# Phase 135d (2026-11-10): the causes of NACA996_THRUST_TORQUE_VS_MEAS, PEREIRA_FIG8_DIRECTIVITY_VS_MEAS, CR172428_LEVELS_VS_MEAS, TP1964_NR_CHANGEOVER_VS_MEAS, CR172428_MERLIN_STRUCT_MODES_VS_PAIN, CR172428_APPB_WALL_ETA_VS_PAIN
+# and CR3813_FIGE14_CABIN_LOSS_VS_PAIN checked and approved by the author ("yes"); PEREIRA_FIG8_DIRECTIVITY_VS_MEAS moved from "not explained" to the method (author:
+# Pereira's CFD misses the same way). CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN approved the same day as both: the miss comes from this recreation's
 # eigenvalue check, and why NASA's program solves that grid is not explained (ISSUE-033).
 const CASE_CAUSES = Dict{String,CaseCause}(
-    "R996_LOADS" => CaseCause("approximation in this recreation",
+    "NACA996_THRUST_TORQUE_VS_MEAS" => CaseCause("approximation in this recreation",
         "XFOIL's section drag is about 25 % below TN 1546's measured drag and accounts for about half the torque gap (VALIDATION_GUIDELINE §2.14); section lift is not the cause (thrust moves at most 7.9 %).",
         "Phases 67, 69, 73, 141d, 152", "measured data for the thin tip sections and below Mach 0.3: not published (searched 2026-11-14, ISSUE-030)", "phase73_polar_sensitivity.md"),
-    "PER_FIG8" => CaseCause("PAIN's method misses the measurement",
+    "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS" => CaseCause("PAIN's method misses the measurement",
         "Pereira's own CFD misses at the same angles by similar amounts (VALIDATION_GUIDELINE §2.14), and the loads are within 1 % of the measured thrust.",
         "Phases 69, 72, 74, 76", "nothing: Pereira's CFD misses the same gate", "pereira_forward_flight.md"),
-    "R172428_EXP" => CaseCause("PAIN's method misses the measurement",
+    "CR172428_LEVELS_VS_MEAS" => CaseCause("PAIN's method misses the measurement",
         "The code matches NASA's printout (9/9 within 1.19 dB; calibrated: the shipped η_n rule was read from App. B), and NASA's printout misses the measurement the same way (5/9).",
         "Phases 54, 84, 88, 137c", "nothing: NASA's PAIN misses the same gate", "phase106_cabin_freq_printed.md"),
-    "NR_TP1964_XOVER" => CaseCause("PAIN's method misses the measurement",
+    "TP1964_NR_CHANGEOVER_VS_MEAS" => CaseCause("PAIN's method misses the measurement",
         "The misses are the Eq. (18) bands, where a negative noise reduction is a property of the equation (CR-159363 p. 138); the Eq. (19) bands agree within 2.5 dB.",
         "Phases 53, 138", "nothing: the misses are a property of PAIN's Eq. (18)", "phase50_58_closeout.md"),
-    "CYL2D_PRINTED" => CaseCause("NASA's printout or the measurement, not explained by the documents",
+    "CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN" => CaseCause("NASA's printout or the measurement, not explained by the documents",
         "The narrow body (61/61) and the Merlin (51/51) are reproduced. At 62.6°, on NASA's own grid (solved on the real parts since 2026-11-12, ISSUE-033), ε(0,0) and all 53 mode types equal NASA's and every frequency is 0.30–0.31 % low: one common factor, which a cabin radius or sound speed that is not printed for this aircraft would give.",
         "Phases 103, 105, 140; ISSUE-033", "the common factor 1.00305 (no printed input gives it; none is chosen from the result)", "issue033_cyl2d_small_diameter.md"),
     # Phase 139d (2026-11-10): the band-centre hypothesis was not supported (15/32), so both are unexplained
-    # R172428_ETA: no verdict since 2026-11-12 (ISSUE-032: 32/32 after the fix, fixed using its own data), so no cause record
-    # E14_LOSS: no verdict since 2026-11-12 (ISSUE-037, inputs incomplete), so no cause record
+    # CR172428_APPB_WALL_ETA_VS_PAIN: no verdict since 2026-11-12 (ISSUE-032: 32/32 after the fix, fixed using its own data), so no cause record
+    # CR3813_FIGE14_CABIN_LOSS_VS_PAIN: no verdict since 2026-11-12 (ISSUE-037, inputs incomplete), so no cause record
 )
 
 """Cause record of `id`, or `nothing`."""
@@ -56,7 +56,7 @@ case_cause(id::AbstractString) = get(CASE_CAUSES, String(id), nothing)
 # Phase 136f (2026-11-10): NASA's own printed prediction put on the gate of each measurement case for which NASA printed
 # one, from the files the case reads. Information about NASA's program: not a case, not a verdict. Phase 137c: a case
 # whose gate NASA's printout also misses carries a "method limit" mark on the chart and in §0; its verdict stays.
-const NASA_GATE_CASES = ("R172428_EXP", "R172428_DB_EXP", "R172428_DBA_EXP", "NR_TP1964", "NR_TP1964_XOVER")
+const NASA_GATE_CASES = ("CR172428_LEVELS_VS_MEAS", "CR172428_DB_VS_MEAS", "CR172428_DBA_VS_MEAS", "TP1964_NR_VS_MEAS", "TP1964_NR_CHANGEOVER_VS_MEAS")
 
 """
     nasa_printout_on_gate(id) -> (; n_ok, n, met, rule) or `nothing`
@@ -68,13 +68,13 @@ least 75 % of the bands 100–5000 Hz.
 """
 function nasa_printout_on_gate(id::AbstractString)
     id in NASA_GATE_CASES || return nothing
-    if startswith(id, "R172428_")
+    if startswith(id, "CR172428_")
         c = _read_csv_numeric_nan(_r172428_csv("appB_predictions.csv"))
         keep = [i for i in eachindex(c[:rpm]) if c[:H][i] ≤ 3 && isfinite(c[:measured_dB][i]) && isfinite(c[:nasa_pred_dB][i])]
-        if id == "R172428_EXP"
+        if id == "CR172428_LEVELS_VS_MEAS"
             d = [c[:nasa_pred_dB][i] - c[:measured_dB][i] for i in keep]
         else
-            w = id == "R172428_DBA_EXP"
+            w = id == "CR172428_DBA_VS_MEAS"
             d = Float64[]
             for rpm in sort(unique(c[:rpm][keep]))
                 t = sort([i for i in keep if c[:rpm][i] == rpm]; by=i -> c[:H][i])
@@ -99,20 +99,20 @@ end
 # NASA model that is not PAIN (TP-1964's ref. 2 curve, CR-159363; this code does not reproduce it) is shown in the table
 # but gives no mark. The verdict stays not met.
 """Cases whose published prediction is not PAIN's printout or a higher-fidelity method: shown, no mark (ISSUE-031)."""
-const NO_MARK_PREDICTIONS = Dict("NR_TP1964" => "NASA's earlier model (CR-159363), not PAIN",
-                                 "NR_TP1964_XOVER" => "NASA's earlier model (CR-159363), not PAIN")
+const NO_MARK_PREDICTIONS = Dict("TP1964_NR_VS_MEAS" => "NASA's earlier model (CR-159363), not PAIN",
+                                 "TP1964_NR_CHANGEOVER_VS_MEAS" => "NASA's earlier model (CR-159363), not PAIN")
 
 """
     published_prediction_on_gate(id) -> (; n_ok, n, met, rule, source) or `nothing`
 
 A published prediction of case `id`'s quantity on the case's own points, tolerance and rule (ISSUE-031): NASA's printout
-(`nasa_printout_on_gate`), or for `PER_FIG8` Pereira's CFD ("Numerical" in Fig. 8, `pereira_fig8_directivity.csv`)
+(`nasa_printout_on_gate`), or for `PEREIRA_FIG8_DIRECTIVITY_VS_MEAS` Pereira's CFD ("Numerical" in Fig. 8, `pereira_fig8_directivity.csv`)
 against the measured points, H1 within ±1.7 dB and H2 within ±3 dB at every microphone.
 """
 function published_prediction_on_gate(id::AbstractString)
     g = nasa_printout_on_gate(id)
     g !== nothing && return (; g..., source=get(NO_MARK_PREDICTIONS, String(id), "NASA's PAIN printout"))
-    id == "PER_FIG8" || return nothing
+    id == "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS" || return nothing
     hdr, rows = _read_csv_rows(_data_path("pereira", "pereira_fig8_directivity.csv"))
     col = Dict(h => i for (i, h) in enumerate(hdr))
     n = n_ok = 0
@@ -160,7 +160,7 @@ function why_not_met_markdown(; rec::AbstractDict=recorded_case_errors())
                     c.tested_in, " | ", c.left, " |")
         end
     end
-    println(io, "\nA published prediction on the same gate: NASA's printed prediction, or Pereira's CFD for `PER_FIG8`, put on ",
+    println(io, "\nA published prediction on the same gate: NASA's printed prediction, or Pereira's CFD for `PEREIRA_FIG8_DIRECTIVITY_VS_MEAS`, put on ",
             "the case's own measured points, tolerance and rule (Phase 136f; ISSUE-031, 2026-11-12); information, not a ",
             "verdict. \"Method limit\": PAIN's own printout or a method of higher fidelity misses the same gate, so the miss ",
             "is not this code's alone; the case's verdict stays not met. An earlier NASA model that is not PAIN gives no mark.")

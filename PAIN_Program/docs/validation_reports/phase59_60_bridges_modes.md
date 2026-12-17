@@ -61,7 +61,7 @@ E-22's reverberant noise reduction also includes end-plate transmission (CR-3813
 
 ### 60a: not met, so Phase 60 stops
 
-App. D modes per 1/3-octave band (n_axial = 7, n_circ = 8, as `MRP_APPD`), against the production asymptotic density:
+App. D modes per 1/3-octave band (n_axial = 7, n_circ = 8, as `CR3813_APPD_SOLVER_VS_TABLED1`), against the production asymptotic density:
 
 | Band (Hz) | App. D / asymptotic |
 |-----------|---------------------|

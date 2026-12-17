@@ -1031,14 +1031,14 @@ _run_if("Shared source function (21, V-CODE)") do
     @test src.amplitude[i54, :] == src_hand.amplitude[1, :]
     @test src.phase[i54, :] == src_hand.phase[1, :]
     # --- All 160: finite > 0; differs from GEXT of ell=1 line ---
-    ff_cal = propeller_freefield_grid(json, fuse, prop, spec; n_harmonics=nH, num_src_times=nsrc)
-    @test all(isfinite, ff_cal.amplitudes)
-    @test all(>(0), ff_cal.amplitudes)
-    line_a = ff_cal.amplitudes[:, 1, :]
-    line_p = ff_cal.phases[:, 1, :]
-    ωH = [2π * H * ff_cal.bpf_Hz for H in 1:nH]
+    ff_all = propeller_freefield_grid(json, fuse, prop, spec; n_harmonics=nH, num_src_times=nsrc)
+    @test all(isfinite, ff_all.amplitudes)
+    @test all(>(0), ff_all.amplitudes)
+    line_a = ff_all.amplitudes[:, 1, :]
+    line_p = ff_all.phases[:, 1, :]
+    ωH = [2π * H * ff_all.bpf_Hz for H in 1:nH]
     gext_a, _ = extend_line_to_grid(line_a, line_p, pts; omega_H=ωH)
-    rel = abs.(ff_cal.amplitudes .- gext_a) ./ max.(ff_cal.amplitudes, 1e-30)
+    rel = abs.(ff_all.amplitudes .- gext_a) ./ max.(ff_all.amplitudes, 1e-30)
     @test maximum(rel[:, 2:end, :]) > 1e-6
     # --- Static guard ---
     tmp = joinpath(tempdir(), "pain_static_guard.json")
@@ -1093,7 +1093,7 @@ _run_if("F1A source span and phase origin (I-01/I-02)") do
     src_b = evaluate_propeller_source(cfg, obs_nf; n_harmonics=2, num_src_times=64, allow_static=true)
     @test src_a.phase ≈ src_b.phase atol=1e-12
 
-    # I-01 (c): far-field Gutin closed form on same T, Q (shared with F1A_GUTIN case).
+    # I-01 (c): far-field Gutin closed form on same T, Q (shared with CODE_F1A_VS_GUTIN case).
     cmp = f1a_gutin_h1_comparison(; aircraft_json=json)
     @test abs(cmp.delta_dB) ≤ 1.0
     @test cmp.ok
@@ -1143,7 +1143,7 @@ _run_if("BBN pair convention (I-19)") do
     # Printed App. C convention: φ_b − φ_a; mic b lagging a by 30° → −30°.
     @test bbn_printed_pair_phase(0.0, -30.0) ≈ -30.0 atol=1e-12
     @test bbn_printed_pair_phase(10.0, -20.0) ≈ -30.0 atol=1e-12
-    # Rigid rotating field, blades upward at fuselage (same tipA / sense as BBN_KIN):
+    # Rigid rotating field, blades upward at fuselage (same tipA / sense as CR158919_PHASE_KINEMATICS_VS_HAND):
     # pair 4-3 printed-convention phase at H1 is negative (upper mic lags), matching
     # Table 8 positive (upward) U_c ⇒ negative printed phase.
     json = joinpath(@__DIR__, "..", "examples", "bbn_aerocommander_tipA.json")
@@ -1213,7 +1213,7 @@ _run_if("Polar display cases") do
         end
     end
 
-    for id in ("POLAR_R996", "POLAR_PER")
+    for id in ("NACA996_SECTION_POLARS_DISPLAY", "PEREIRA_SECTION_POLARS_DISPLAY")
         @test haskey(VALIDATION_CASES, id)
         @test CASE_INFO[id].category === :display
         @test CASE_INFO[id].kind === :runnable
@@ -1224,12 +1224,12 @@ _run_if("Polar display cases") do
         @test count(s -> s.panel == 1, r.series) >= 1
         @test count(s -> s.panel == 2, r.series) >= 1
         @test count(s -> s.panel == 3, r.series) >= 1
-        if id == "POLAR_R996"
+        if id == "NACA996_SECTION_POLARS_DISPLAY"
             @test any(s -> s.panel == 4, r.series)
             @test r.inputs_echo.section == "n16_506"
             @test any(row -> startswith(row.quantity, "c_l XFOIL−TN1546"), r.table)
         end
-        if id == "POLAR_PER"
+        if id == "PEREIRA_SECTION_POLARS_DISPLAY"
             @test any(s -> s.panel == 4, r.series)
         end
         cache = PAIN._POLAR_DISPLAY_CACHE[id]
@@ -1390,9 +1390,9 @@ _run_if("Noise reduction Eqs. (17)–(18) (38a)") do
         @test ratio_from_17 ≈ ratio_18 rtol = 1e-9
         @test isfinite(ηn) && ηn > 0
     end
-    @testset "E21_E22_NR case runs; verdict follows the counts" begin
-        @test validation_case_runnable("E21_E22_NR")
-        r = run_validation_case("E21_E22_NR")
+    @testset "CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS case runs; verdict follows the counts" begin
+        @test validation_case_runnable("CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS")
+        r = run_validation_case("CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS")
         @test !isempty(r.table)
         @test !isempty(r.series)
         @test r.verdict === :no_verdict && PAIN.underlying_verdict(r) in (:met, :not_met)   # diagnostic since Phase 135f
@@ -1651,16 +1651,16 @@ end
 # Plan phase 38e: Fig. E-15 total structural loss factor η_r′ (V-EXP info, no pass mark).
 # ---------------------------------------------------------------------------------------------
 _run_if("E-15 structural loss η_r′ (38e)") do
-    @testset "E15_STRUCT_LOSS case runs; table non-empty" begin
-        @test validation_case_runnable("E15_STRUCT_LOSS")
-        res = run_validation_case("E15_STRUCT_LOSS")
+    @testset "CR3813_FIGE15_WALL_LOSS_VS_MEAS case runs; table non-empty" begin
+        @test validation_case_runnable("CR3813_FIGE15_WALL_LOSS_VS_MEAS")
+        res = run_validation_case("CR3813_FIGE15_WALL_LOSS_VS_MEAS")
         @test !isempty(res.table)
         @test !isempty(res.series)
         @test res.verdict === :no_verdict
         @test res.inputs_echo.η_T == 1.0
         @test res.inputs_echo.η_r_cap == 0.15
         @test occursin("η_r′", res.inputs_echo.quantity) || occursin("η_r'", res.inputs_echo.quantity)
-        println("38e E15_STRUCT_LOSS: ", res.reason)
+        println("38e CR3813_FIGE15_WALL_LOSS_VS_MEAS: ", res.reason)
     end
 end
 
@@ -2187,8 +2187,8 @@ _run_if("App. D structural solver 38g (V-UNIT)") do
     @test [m.f_Hz for m in d1.modes] == [r[2] for r in TABLE_D1_FULL]
     built = build_structural_modes(fuse; structural_solver=:table_d1)
     @test [m.f_Hz for m in built.modes] == [m.f_Hz for m in d1.modes]
-    @test haskey(VALIDATION_CASES, "MRP_APPD")
-    @test validation_case_runnable("MRP_APPD")
+    @test haskey(VALIDATION_CASES, "CR3813_APPD_SOLVER_VS_TABLED1")
+    @test validation_case_runnable("CR3813_APPD_SOLVER_VS_TABLED1")
 end
 
 _run_if("Uncertainty budget (phase 31, V-UNIT)") do
@@ -2435,12 +2435,12 @@ _run_if("Validation map errors (V-UNIT)") do
         path = joinpath(tmp, "case_error_summary.csv")
         write_case_error_summary(path; run_date="2026-10-22")
         rec = recorded_case_errors(path)
-        @test haskey(rec, "R996_FIG14")
-        @test rec["R996_FIG14"].n_within == 22      # ISSUE-047 (2026-11-22, post-hoc): published 16-series sections (Phase 76: 24, Phase 72: 14, before: 20)
-        @test rec["R996_FIG14"].n_rows == 24
-        @test !isempty(rec["R996_FIG14"].text)
-        @test hasproperty(rec["R996_FIG14"], :source_date)
-        @test rec["R996_FIG14"].run_date == "2026-10-22"
+        @test haskey(rec, "NACA996_FIG14_HARMONICS_VS_MEAS")
+        @test rec["NACA996_FIG14_HARMONICS_VS_MEAS"].n_within == 22      # ISSUE-047 (2026-11-22, post-hoc): published 16-series sections (Phase 76: 24, Phase 72: 14, before: 20)
+        @test rec["NACA996_FIG14_HARMONICS_VS_MEAS"].n_rows == 24
+        @test !isempty(rec["NACA996_FIG14_HARMONICS_VS_MEAS"].text)
+        @test hasproperty(rec["NACA996_FIG14_HARMONICS_VS_MEAS"], :source_date)
+        @test rec["NACA996_FIG14_HARMONICS_VS_MEAS"].run_date == "2026-10-22"
         bad = joinpath(tmp, "bad.csv")
         write(bad, "not,a,valid\n{{{")
         @test isempty(recorded_case_errors(bad))
@@ -2483,12 +2483,12 @@ _run_if("Validation map errors (V-UNIT)") do
         return d
     end
     before = _report_mtimes(rep_dir)
-    run_validation_case("CYL2D_C1")
+    run_validation_case("CR3813_CABIN_MODES_VS_TABLEC1")
     after = _report_mtimes(rep_dir)
     @test before == after
 
-    fig14 = run_validation_case("R996_FIG14")
-    s14 = case_error_summary(fig14, VALIDATION_CASES["R996_FIG14"].plot_spec)
+    fig14 = run_validation_case("NACA996_FIG14_HARMONICS_VS_MEAS")
+    s14 = case_error_summary(fig14, VALIDATION_CASES["NACA996_FIG14_HARMONICS_VS_MEAS"].plot_spec)
     @test s14.n_within == 22                     # ISSUE-047 (2026-11-22, post-hoc) recorded rerun (Phase 76: 24, Phase 72: 14, before: 20)
     @test s14.n_rows == 24
     @test count(r -> r.within_tolerance, fig14.table) == 22
@@ -2497,7 +2497,7 @@ _run_if("Validation map errors (V-UNIT)") do
     @test fig14.inputs_echo.unscaled_n == 12 && count(s -> occursin("not scaled", s.name), fig14.series) == 3
 
     # Live no_verdict cases: no k/n in tol in the display text.
-    for id in ("E15_STRUCT_LOSS", "BBN_CIRC")   # GEXT_BOUND, MRP_RITZ, BBN_LEVELS retired in Phase 150e
+    for id in ("CR3813_FIGE15_WALL_LOSS_VS_MEAS", "CR158919_CIRC_PHASE_VS_MEAS")   # GEXT_BOUND, MRP_RITZ, BBN_LEVELS retired in Phase 150e
         r = run_validation_case(id)
         @test r.verdict === :no_verdict
         s = case_error_summary(r, VALIDATION_CASES[id].plot_spec)
@@ -2506,9 +2506,9 @@ _run_if("Validation map errors (V-UNIT)") do
         @test !occursin("in tol", s.text)
     end
 
-    sess = Dict{String,NamedTuple}("R996_FIG14" => s14)
+    sess = Dict{String,NamedTuple}("NACA996_FIG14_HARMONICS_VS_MEAS" => s14)
     # session text wins over the snapshot (the map chips that also showed it were retired in Phase 147)
-    info = JSON3.read(case_info_json("R996_FIG14"; session_errors=sess,
+    info = JSON3.read(case_info_json("NACA996_FIG14_HARMONICS_VS_MEAS"; session_errors=sess,
                                       recorded_errors=Dict{String,NamedTuple}()))
     @test String(info.error) == s14.text
     @test String(info.error_source) == "run"
@@ -2525,7 +2525,7 @@ _run_if("Validation case registry (34d)") do
         @test !isempty(c.criterion_date)
     end
     # Task C: every registry id has CASE_INFO and appears in exactly one map block, except the cases kept off the map
-    # ("Map / block: none / …", Phase 78f 2026-10-28: MRP_D1, MRP_RITZ), which appear in none
+    # ("Map / block: none / …", Phase 78f 2026-10-28: CR3813_TABLED1_TRANSCRIPTION, MRP_RITZ), which appear in none
     block_hits = Dict{String,Int}()
     for m in VALIDATION_MAPS
         for b in m.blocks
@@ -2538,13 +2538,13 @@ _run_if("Validation case registry (34d)") do
         @test haskey(CASE_INFO, id)
         @test get(block_hits, id, 0) == (CASE_INFO[id].map_id == "none" ? 0 : 1)
     end
-    @test sort([id for id in VALIDATION_CASE_ORDER if CASE_INFO[id].map_id == "none"]) == String[]   # MRP_D1, the one off-block case, is test-only since ISSUE-040
+    @test sort([id for id in VALIDATION_CASE_ORDER if CASE_INFO[id].map_id == "none"]) == String[]   # CR3813_TABLED1_TRANSCRIPTION, the one off-block case, is test-only since ISSUE-040
     # Task F2 — §2.13 is the single source for CASE_INFO
     ut_ids = String[]
     for m in VALIDATION_MAPS
         for b in m.blocks
             for id in b.cases
-                startswith(id, "UT_") && push!(ut_ids, id)
+                id == "MANUAL_FIG3_GRID_CHECK" && push!(ut_ids, id)   # the unit-test case on a block (was UT_GRID, ISSUE-054)
             end
         end
     end
@@ -2579,16 +2579,16 @@ _run_if("Validation case registry (34d)") do
         @test md2 != md
         write(dst, md2)
         maps2, cases2 = parse_validation_guideline_section(read(dst, String))
-        @test occursin("TEMP_DOC_PROBE_R2", cases2["BLK_P68"].explanation)
-        @test occursin("R2", cases2["BLK_P68"].explanation)
+        @test occursin("TEMP_DOC_PROBE_R2", cases2["CR172428_P68_BLOCKING_VS_PRINTED"].explanation)
+        @test occursin("R2", cases2["CR172428_P68_BLOCKING_VS_PRINTED"].explanation)
         # Restore live CASE_INFO unchanged (parser on temp only)
-        @test !occursin("TEMP_DOC_PROBE_R2", CASE_INFO["BLK_P68"].explanation)
+        @test !occursin("TEMP_DOC_PROBE_R2", CASE_INFO["CR172428_P68_BLOCKING_VS_PRINTED"].explanation)
         @test length(maps2) == length(VALIDATION_MAPS)
     end
-    blk = JSON3.read(case_info_json("BLK_P68"))
+    blk = JSON3.read(case_info_json("CR172428_P68_BLOCKING_VS_PRINTED"))
     @test occursin("R2", String(blk.explanation))
-    r1 = run_validation_case("CYL2D_C1")
-    r2 = run_validation_case("CYL2D_C1")
+    r1 = run_validation_case("CR3813_CABIN_MODES_VS_TABLEC1")
+    r2 = run_validation_case("CR3813_CABIN_MODES_VS_TABLEC1")
     @test r1.verdict === :met
     @test length(r1.table) == length(r2.table)
     for (a, b) in zip(r1.table, r2.table)
@@ -2600,8 +2600,8 @@ _run_if("Validation case registry (34d)") do
     @test ref_f.y == collect(Float64, TABLE_C1_FREQ_HZ)
     ref_g = only(s for s in r1.series if s.name == "Table C-1 Φ_G")
     @test ref_g.y == collect(Float64, TABLE_C1_GENMASS)
-    m1 = run_validation_case("MRP_D1")
-    m2 = run_validation_case("MRP_D1")
+    m1 = run_validation_case("CR3813_TABLED1_TRANSCRIPTION")
+    m2 = run_validation_case("CR3813_TABLED1_TRANSCRIPTION")
     @test m1.verdict === :no_verdict
     for (a, b) in zip(m1.table, m2.table)
         @test a.computed ≈ b.computed rtol=1e-9 atol=0
@@ -2619,24 +2619,25 @@ _run_if("Validation case registry (34d)") do
     # band-centre η_n rule (2026-10-30, read from App. B, not from E-16): 88.55, 79.36, 78.36; and after Phase 106 (2-D cabin-mode
     # part at CYL2D's 341 m/s, from CR-172428's printed cabin lists, not from E-16; 2026-10-30, post-hoc): 88.55, 79.56, 78.81;
     # and after Q95 (R1 held at F = 1 past γ = 90°, read from CR-3813 p. 31 / CR-172428 p. 68, not from E-16; 2026-11-02,
-    # Phase 118d; the case carries no verdict since 118a): 88.63, 79.91, 78.83
-    @test rr.table[1].computed ≈ 88.63 atol=0.01
-    @test rr.table[2].computed ≈ 79.91 atol=0.01
-    @test rr.table[3].computed ≈ 78.83 atol=0.01
-    png = plot_case(r1, VALIDATION_CASES["CYL2D_C1"].plot_spec;
-                    path=joinpath(TEST_OUT, "CYL2D_C1.png"))
+    # Phase 118d; the case carries no verdict since 118a): 88.63, 79.91, 78.83; and after ISSUE-057 (NASA's deck read one
+    # row per band, as PAIN reads cards 22–33, User Manual pp. 31–32; author 2026-12-16; re-recorded 2026-12-17): 88.65, 79.76, 78.90
+    @test rr.table[1].computed ≈ 88.65 atol=0.01
+    @test rr.table[2].computed ≈ 79.76 atol=0.01
+    @test rr.table[3].computed ≈ 78.90 atol=0.01
+    png = plot_case(r1, VALIDATION_CASES["CR3813_CABIN_MODES_VS_TABLEC1"].plot_spec;
+                    path=joinpath(TEST_OUT, "CR3813_CABIN_MODES_VS_TABLEC1.png"))
     @test isfile(png)
     @test filesize(png) > 0
     # R996_FIG8 removed 2026-10-21 (I-20: M_t=1.0 out of scope)
     @test !haskey(VALIDATION_CASES, "R996_FIG8")
     # Task C new cases — Fig.14 counts after A_rms = A/√2 (I-17 / F4 2026-10-21, post-hoc);
     # Phase 72 (2026-10-28): Fig. 14 microphone placed behind the plane as Report 996 defines it (was 20/24, met)
-    fig14 = run_validation_case("R996_FIG14")
+    fig14 = run_validation_case("NACA996_FIG14_HARMONICS_VS_MEAS")
     @test count(r -> r.within_tolerance, fig14.table) == 22   # ISSUE-047 (2026-11-22, post-hoc): published sections (Phase 76: 24)
     @test length(fig14.table) == 24
     @test fig14.verdict === :met            # Phase 76 (2026-10-28): thickness on; still met after ISSUE-047
-    @test PAIN.underlying_verdict(run_validation_case("BLK_P68")) === :met   # a unit check since Phase 144d
-    f1a_gutin = run_validation_case("F1A_GUTIN")   # information since Phase 85 (2026-10-29); the check itself still holds
+    @test PAIN.underlying_verdict(run_validation_case("CR172428_P68_BLOCKING_VS_PRINTED")) === :met   # a unit check since Phase 144d
+    f1a_gutin = run_validation_case("CODE_F1A_VS_GUTIN")   # information since Phase 85 (2026-10-29); the check itself still holds
     @test f1a_gutin.verdict === :no_verdict && PAIN.underlying_verdict(f1a_gutin) === :met
 
     # Task C4 — converted report-pointer cases → CSV replays
@@ -2646,46 +2647,46 @@ _run_if("Validation case registry (34d)") do
         "TABLE_D1_FULL", "BLOCKING_P68_CHECKPOINTS",
     )
     # Live in-process cross-checks with no digitized reference file:
-    allowed_live_no_csv = ("F1A_GUTIN", "BBN_KIN", "UT_GRID",
-        "ISO_BLOCKING", "ISO_FF_CONV", "ISO_GEXT_LINE", "ISO_TABLE8",
-        "ISO_CYL2D_EXACT", "ISO_CYL2D_BOUNDARY", "ISO_JOINT_ACC", "CYL2D_GRID_CONV", "LOUDEST_PT_GRID",
-        "ISO_MODAL_DENSITY", "ISO_BB_BAND", "ISO_SIL",
-        "TRIM_CLOSED", "NR_BAND_HAND", "HF_MASSLAW", "BEMT_HAND", "F1A_INDEP",
-        # Phase 62 live checks (hand formulas, bounds, pipeline echo; MRP/TRIM_INPUT_QA read appE_article_inputs.csv)
-        "F1A_PLANE_PEAK", "SRC_PASSTHROUGH", "BLK_GAIN_MAP",
-        "CABIN_GEOM_HAND", "TRIM_PASSIVITY", "PAIN_INPUT_ECHO", "AC_CABIN_DEMO",
+    allowed_live_no_csv = ("CODE_F1A_VS_GUTIN", "CR158919_PHASE_KINEMATICS_VS_HAND", "MANUAL_FIG3_GRID_CHECK",
+        "CR3813_EQ43_BLOCKING_GRID_IDENTITY", "CODE_FREEFIELD_CONVERSION_IDENTITY", "CODE_GRID_EXTENSION_LINE_IDENTITY", "CR3813_TABLE8_SCALING_IDENTITY",
+        "CR3813_CYL2D_VS_EXACT_CIRCLE", "CR3813_CYL2D_BOUNDARY_CHECK", "CR3813_JOINT_ACCEPTANCE_VS_QUADRATURE", "CR3813_CABIN_MODES_GRID_CONVERGENCE", "CR3813_EQ8_POINT_FORM_CHECK",
+        "CR3813_MODAL_DENSITY_VS_COUNT", "CODE_BROADBAND_BAND_VS_CLOSED_FORM", "CODE_SIL_VS_HAND",
+        "CR3813_TRIM_VS_CLOSED_FORM", "CR3813_EQ17_18_NR_BAND_VS_HAND", "CR3813_EQ20_MASS_LAW_VS_HAND", "CODE_BEMT_VS_HAND", "CODE_F1A_VS_INDEPENDENT_F1A",
+        # Phase 62 live checks (hand formulas, bounds, pipeline echo; MRP/CR3813_PE9_TRIM_INPUTS_CHECK read appE_article_inputs.csv)
+        "MANUAL_F1A_PEAK_ON_PROP_LINE_CHECK", "CODE_SOURCE_PASSTHROUGH_IDENTITY", "CR3813_EQ43_GAIN_RANGE_CHECK",
+        "CR3813_CABIN_GEOMETRY_VS_HAND", "CR3813_TRIM_PASSIVITY_CHECK", "MANUAL_CABIN_INPUTS_CHECK", "CODE_AIRCRAFT_DBA_BAND_SUM_CHECK",
         # Phase 66 closed-form BEMT / F1A checks
-        "BEMT_MOMENTUM", "BEMT_HAND_TIP", "BEMT_INTEGRALS", "BEMT_SIMILARITY",
-        "F1A_GUTIN_ANGLES", "F1A_GW_FLIGHT", "F1A_THICKNESS", "F1A_PROPERTIES",
-        "F1A_CHORDWISE")   # Phase 67 diagnostic (POLAR_FIDELITY reads its CSV/JSON references)
-    converted = ("PER_LOADS", "PER_FIG7", "PER_FIG8", "PER_FIG9",
-                 "R996_FIG6", "R996_FIG7", "BBN_CIRC")   # PER_FIG6, BBN_LONG, BBN_LEVELS retired in Phase 150e
+        "CODE_BEMT_MOMENTUM_IDENTITY", "CODE_BEMT_TIP_LOSS_VS_HAND", "CODE_BEMT_INTEGRALS_CHECK", "CODE_BEMT_SIMILARITY_IDENTITY",
+        "CODE_F1A_VS_GUTIN_OFF_PLANE", "CODE_F1A_VS_GARRICK_WATKINS", "CODE_F1A_THICKNESS_VS_COMPACT", "CODE_F1A_PROPERTIES_CHECK",
+        "NACA996_F1A_CHORDWISE_VS_COMPACT")   # Phase 67 diagnostic (TN1546_SECTION_POLARS_VS_MEAS reads its CSV/JSON references)
+    converted = ("PEREIRA_THRUST_TORQUE_VS_MEAS", "PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS", "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS", "PEREIRA_FIG9_HARMONICS_VS_MEAS",
+                 "NACA996_FIG6_RMS_VS_MEAS", "NACA996_FIG7_LOADING_TREND_VS_MEAS", "CR158919_CIRC_PHASE_VS_MEAS")   # PER_FIG6, BBN_LONG, BBN_LEVELS retired in Phase 150e
     results_by_id = Dict{String,Any}()
     for id in VALIDATION_CASE_ORDER
         results_by_id[id] = run_validation_case(id)
     end
-    ut = run_validation_case("UT_GRID")   # test-only since ISSUE-040 (off the case list), still registered
+    ut = run_validation_case("MANUAL_FIG3_GRID_CHECK")   # test-only since ISSUE-040 (off the case list), still registered
     @test ut.verdict === :no_verdict && PAIN.underlying_verdict(ut) === :met   # information since Phase 85
     for id in converted
         r = results_by_id[id]
         @test !isempty(r.series)
         @test !isempty(r.table)
     end
-    bbn = results_by_id["BBN_CIRC"]
+    bbn = results_by_id["CR158919_CIRC_PHASE_VS_MEAS"]
     # Post-hoc pair convention (I-19, 2026-10-22); pre-registered FAIL was 26/168
     @test bbn.inputs_echo.n_ok == 134
     @test bbn.inputs_echo.n_tot == 168
-    @test occursin("CR-158919 §3.4/Table 8, adopted 2026-10-22 after", VALIDATION_CASES["BBN_CIRC"].label)   # ISSUE-051: no post-hoc label
+    @test occursin("CR-158919 §3.4/Table 8, adopted 2026-10-22 after", VALIDATION_CASES["CR158919_CIRC_PHASE_VS_MEAS"].label)   # ISSUE-051: no post-hoc label
     # Pereira H1/H2 counts after peak_Pa_to_spl_dB (I-17 / F4 2026-10-21, post-hoc)
-    per9 = results_by_id["PER_FIG9"]
+    per9 = results_by_id["PEREIRA_FIG9_HARMONICS_VS_MEAS"]
     @test per9.inputs_echo.n1ok == 9 && per9.inputs_echo.n1 == 9   # Phase 74a (2026-10-28): Fig. 9 re-read from the PDF vectors (Phase 72: 0, before: 3)
     @test per9.inputs_echo.n2ok == 6 && per9.inputs_echo.n2 == 9
-    @test results_by_id["R996_FIG6"].verdict === :no_verdict
+    @test results_by_id["NACA996_FIG6_RMS_VS_MEAS"].verdict === :no_verdict
     for id in VALIDATION_CASE_ORDER
         @test !isempty(results_by_id[id].series)
     end
     # Task F1 — every case with a table renders a PNG; error-panel legend ≤ 10 entries;
-    # BBN_CIRC residuals wrapped to ±180°; GEXT_BOUND :no_verdict.
+    # CR158919_CIRC_PHASE_VS_MEAS residuals wrapped to ±180°; GEXT_BOUND :no_verdict.
     for id in VALIDATION_CASE_ORDER
         r = results_by_id[id]
         isempty(r.table) && continue
@@ -2701,7 +2702,7 @@ _run_if("Validation case registry (34d)") do
         n_legend = min(length(groups), 8) + (isempty(groups) ? 0 : 2)
         @test n_legend <= 10
     end
-    for row in results_by_id["BBN_CIRC"].table
+    for row in results_by_id["CR158919_CIRC_PHASE_VS_MEAS"].table
         @test -180 <= row.residual <= 180
     end
     # Data-source guard: non-empty table → existing .csv or allowed src constant; never .png
@@ -2807,16 +2808,16 @@ _run_if("Isolated block checks (phase 40, V-UNIT)") do
     # the first recorded run of this testset; table sizes are asserted with the verdict.
     # ISO_RITZ_DONNELL (40f) is not registered: Ritz cannot drop stringer/frame I via options.
     expected = (
-        ("ISO_BLOCKING", :met, 960),          # 160 pts × 3 H × 2 (A,φ)
-        ("ISO_FF_CONV", :met, 111),           # 5 SPL×3 + ℓ=1 A/φ rows
-        ("ISO_GEXT_LINE", :met, 480),         # 5 option sets × 16 k × 3 H × 2
-        ("ISO_TABLE8", :met, 483),            # 160×3 + 3 scales
-        ("ISO_CYL2D_EXACT", :met, 21),        # 10 modes ×2 (NY20+NY10 info) + improve row
-        ("ISO_JOINT_ACC", :met, 6),           # 3 modes × 2 forms
-        ("ISO_MODAL_DENSITY", :met, 12),      # 6 bands × (density + JA)
-        ("ISO_BB_BAND", :met, 8),             # α∈{2,1.5} × 4 centres
-        ("ISO_CYL2D_BOUNDARY", :met, 173),
-        ("ISO_SIL", :met, 2),
+        ("CR3813_EQ43_BLOCKING_GRID_IDENTITY", :met, 960),          # 160 pts × 3 H × 2 (A,φ)
+        ("CODE_FREEFIELD_CONVERSION_IDENTITY", :met, 111),           # 5 SPL×3 + ℓ=1 A/φ rows
+        ("CODE_GRID_EXTENSION_LINE_IDENTITY", :met, 480),         # 5 option sets × 16 k × 3 H × 2
+        ("CR3813_TABLE8_SCALING_IDENTITY", :met, 483),            # 160×3 + 3 scales
+        ("CR3813_CYL2D_VS_EXACT_CIRCLE", :met, 21),        # 10 modes ×2 (NY20+NY10 info) + improve row
+        ("CR3813_JOINT_ACCEPTANCE_VS_QUADRATURE", :met, 6),           # 3 modes × 2 forms
+        ("CR3813_MODAL_DENSITY_VS_COUNT", :met, 12),      # 6 bands × (density + JA)
+        ("CODE_BROADBAND_BAND_VS_CLOSED_FORM", :met, 8),             # α∈{2,1.5} × 4 centres
+        ("CR3813_CYL2D_BOUNDARY_CHECK", :met, 173),
+        ("CODE_SIL_VS_HAND", :met, 2),
     )
     for (id, verd, ntab) in expected
         @test haskey(VALIDATION_CASES, id)
@@ -2835,11 +2836,11 @@ _run_if("Isolation of failing cases (phase 41)") do
     # Criteria fixed 2026-10-23 in IMPLEMENTATION_PLAN.md §8b. Assert recorded verdicts.
     # T1_FROM_E12 (first run 2/3) retired in Phase 150e (2026-11-11).
     expected = (
-        ("TRIM_CLOSED", :met),
-        ("NR_BAND_HAND", :met),
-        ("HF_MASSLAW", :met),
-        ("BEMT_HAND", :met),
-        ("F1A_INDEP", :met),
+        ("CR3813_TRIM_VS_CLOSED_FORM", :met),
+        ("CR3813_EQ17_18_NR_BAND_VS_HAND", :met),
+        ("CR3813_EQ20_MASS_LAW_VS_HAND", :met),
+        ("CODE_BEMT_VS_HAND", :met),
+        ("CODE_F1A_VS_INDEPENDENT_F1A", :met),
     )
     for (id, verd) in expected
         @test haskey(VALIDATION_CASES, id)
@@ -2861,14 +2862,14 @@ _run_if("T1/T2 root causes (phase 43)") do
     @test rep.band_Hz == containing_third_octave(rep.f_Hz, third_octave_centers())
     @test rep.t1_auto_new ≈ rep.t1_eq8 rtol = 1e-10
     @test rep.repro_auto_new[2] > 50  # volume rule: H2 stays on Eq. (8), not ~16 dB
-    @test "NR_TP1964" in only(b for b in VALIDATION_MAPS[1].blocks if b.id == "P_MEAS").cases
+    @test "TP1964_NR_VS_MEAS" in only(b for b in VALIDATION_MAPS[1].blocks if b.id == "P_MEAS").cases
     # Analytic sub-checks for 43d (code-on-code)
     @test abs(besselj_prime_zeros(0, 1)[1] - 3.83170597) < 1e-5
     @test abs(besselj_prime_zeros(1, 1)[1] - 1.84118378) < 1e-5
     @test circular_acoustic_eps(0, 0.0, 1) ≈ 2.0 atol = 1e-12
     expected = (
-        ("NR_TP1964", :not_met),
-        ("NR_TP1964_REF2", :not_met),
+        ("TP1964_NR_VS_MEAS", :not_met),
+        ("TP1964_NR_VS_NASA_PRED", :not_met),
     )
     for (id, verd) in expected
         @test haskey(VALIDATION_CASES, id)
@@ -3019,11 +3020,11 @@ _run_if("CR-3813 reproduction with NASA's pre-correction form (phase 61)") do
     @test_throws ErrorException PAIN.PainInputs(inp.fuse, inp.prop, inp.structural, inp.acoustic, inp.amplitudes, inp.phases,
                                                 inp.pts, inp.ΔA; floor_sign=0.5)
     # Phase 150e (2026-11-11): REPRO_18b_PRE and E21_PRE retired; report phase61_cr3813_reproduction.md kept
-    r3 = run_validation_case("E22_HF_CODE")
+    r3 = run_validation_case("CR3813_FIGE22_HF_NR_VS_PAIN")
     @test r3.verdict === :no_verdict && PAIN.underlying_verdict(r3) === :not_met && r3.inputs_echo.n_ok == 1   # inputs incomplete since Phase 135f
     @test all(r3.inputs_echo.nasa_minus_measured .> 30)              # NASA's own HF prediction misses by > 30 dB
     @test all(abs.(r3.inputs_echo.code .- r3.inputs_echo.nasa) .< 10) # within 10 dB of NASA (8 before the Phase 93 defaults)
-    for id in ("E22_HF_CODE",)
+    for id in ("CR3813_FIGE22_HF_NR_VS_PAIN",)
         png = plot_case(run_validation_case(id), VALIDATION_CASES[id].plot_spec; path=joinpath(TEST_OUT, "$(id).png"))
         @test isfile(png) && filesize(png) > 0
     end
@@ -3049,21 +3050,21 @@ _run_if("NASA's App. B per-mode values, the q = 0 hypothesis, η_n per mode (pha
     d = r172428_inputs(4000)
     @test d.η_n_per_mode && !d.q0_coupled && d.η_r_trimmed_area                                     # Phase 93 defaults
     # 87a–c (P cases)
-    e = run_validation_case("APPB_EPS_N")
+    e = run_validation_case("CR172428_APPB_CABIN_EPS_VS_PAIN")
     @test e.verdict === :met && e.inputs_echo.n == 48 && all(r -> abs(r.computed / r.reference - 1) < 1e-4, e.table)
-    h = run_validation_case("APPB_ETA_N")
-    @test h.verdict === :no_verdict && PAIN.underlying_verdict(h) === :not_met && h.inputs_echo.n_ok == 12 && h.inputs_echo.n == 46 && h.inputs_echo.skipped == [1, 2]   # 11 with Fig. A-2, 16 with the deck table; 12 after Phase 106 (post-hoc)
+    h = run_validation_case("CR172428_APPB_CABIN_ETA_VS_PAIN")
+    @test h.verdict === :no_verdict && PAIN.underlying_verdict(h) === :not_met && h.inputs_echo.n_ok == 13 && h.inputs_echo.n == 46 && h.inputs_echo.skipped == [1, 2]   # 11 with Fig. A-2, 16 with the deck table; 12 after Phase 106 (post-hoc); 13 after ISSUE-057 (deck per band, 2026-12-17)
     @test isnan(PAIN._eta_n_at_mode(inp, inp.acoustic.modes[1], 1))                                 # 93.8 Hz: below Fig. A-2
     hi = [r for r in h.table if r.x ≥ 25]                                                           # modes ≥ 465 Hz
     @test all(r -> abs(r.computed / r.reference - 1) ≤ 0.10, hi)
-    p = run_validation_case("APPB_ETA_RPP")
+    p = run_validation_case("CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN")
     @test p.verdict === :met && p.inputs_echo.n_ok == 16 && p.inputs_echo.n == 19   # 8 with Fig. A-2, 12 with the deck table (not met); 16 after Phase 106 (post-hoc)
     # NASA prints one η_r″ for cabin mode 19 × structural mode 6 at 400 and 250 Hz; the tone-frequency N does not
     i4 = findfirst(r -> occursin("4000 rpm H2: cabin mode 19 × structural mode 6", r.quantity), p.table)
     i5 = findfirst(r -> occursin("5000 rpm H1: cabin mode 19 × structural mode 6", r.quantity), p.table)
     @test p.table[i4].reference == p.table[i5].reference && p.table[i5].computed > 5 * p.table[i4].computed
     # Phase 150e (2026-11-11): Q0_REPRO_18b, Q0_E18, Q0_E21, R172428_CODE_ETAN retired (refuted, Phases 88-89)
-    for id in ("APPB_EPS_N", "APPB_ETA_N", "APPB_ETA_RPP")
+    for id in ("CR172428_APPB_CABIN_EPS_VS_PAIN", "CR172428_APPB_CABIN_ETA_VS_PAIN", "CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN")
         png = plot_case(run_validation_case(id), VALIDATION_CASES[id].plot_spec; path=joinpath(TEST_OUT, "$(id).png"))
         @test isfile(png) && filesize(png) > 0
     end
@@ -3071,7 +3072,7 @@ end
 
 _run_if("Eq. (43) blocking against Report 996 Fig. 10 (phase 90)") do
     # Criterion fixed 2026-10-29 (plan §8ag) before digitizing. Recorded first-run results.
-    r = run_validation_case("R996_FIG10_FLAT")
+    r = run_validation_case("NACA996_FIG10_BLOCKING_FLAT_VS_MEAS")
     @test r.verdict === :met && r.inputs_echo.n_ok == 5 && r.inputs_echo.n == 5
     @test all(4.0 .< r.inputs_echo.measured_dB .< 7.5)                       # about the doubling (6.02 dB)
     @test maximum(abs.(r.inputs_echo.R1_dB .- r.inputs_echo.measured_dB)) < 1.5
@@ -3080,11 +3081,11 @@ _run_if("Eq. (43) blocking against Report 996 Fig. 10 (phase 90)") do
     r2rows = filter(t -> !t.in_verdict, r.table)
     @test length(r2rows) == 5 && count(t -> t.in_verdict, r.table) == 5
     @test isapprox([t.computed for t in r2rows], r.inputs_echo.R2_dB; atol=0.006)
-    @test PAIN.case_error_summary(r, VALIDATION_CASES["R996_FIG10_FLAT"].plot_spec).n_rows == 5
-    c = run_validation_case("R996_FIG10_CIRC")
+    @test PAIN.case_error_summary(r, VALIDATION_CASES["NACA996_FIG10_BLOCKING_FLAT_VS_MEAS"].plot_spec).n_rows == 5
+    c = run_validation_case("NACA996_FIG10_BLOCKING_CIRC_VS_MEAS")
     @test c.verdict === :no_verdict && c.inputs_echo.R1_dB == r.inputs_echo.R1_dB   # Eq. (43): same γ, same F
     @test all(c.inputs_echo.measured_dB .< r.inputs_echo.measured_dB)              # the curved wall raises less
-    for id in ("R996_FIG10_FLAT", "R996_FIG10_CIRC")
+    for id in ("NACA996_FIG10_BLOCKING_FLAT_VS_MEAS", "NACA996_FIG10_BLOCKING_CIRC_VS_MEAS")
         png = plot_case(run_validation_case(id), VALIDATION_CASES[id].plot_spec; path=joinpath(TEST_OUT, "$(id).png"))
         @test isfile(png) && filesize(png) > 0
     end
@@ -3116,19 +3117,19 @@ _run_if("CR-172428 program form as default; held-out Table 12 (phases 93, 94)") 
     @test PAIN.tone_acoustic_N(inp, ac, 1, 200.0, ωn; ξ=0.0, ξ_e=0.0, V) == PAIN.acoustic_N_per_mode(inp, ac, 1, ωn; V)
     @test PAIN.tone_acoustic_N(old, ac, 1, 200.0, ωn; ξ=0.1, ξ_e=0.0, V) == PAIN.acoustic_N(old, ac, 1, 200.0, ωn; ξ=0.1, ξ_e=0.0, V)
     @test tone_mean_square_pressure(inp, 1, ωH) != tone_mean_square_pressure(old, 1, ωH)
-    # R172428_CODE keeps CR-3813's tone sum (its recorded 4/9); the default form against it is post-hoc
-    c = run_validation_case("R172428_CODE")
+    # CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN keeps CR-3813's tone sum (its recorded 4/9); the default form against it is post-hoc
+    c = run_validation_case("CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN")
     @test c.verdict === :no_verdict && PAIN.underlying_verdict(c) === :not_met && count(r -> r.within_tolerance, c.table) == 5   # diagnostic since Phase 136a   # 4 before Phase 106 (post-hoc)
     # 94a, 94b (P, held out): met
-    t = run_validation_case("R172428_ETAT2")
+    t = run_validation_case("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN")
     @test t.verdict === :met && t.inputs_echo.n_ok == 9 && maximum(abs(r.residual) for r in t.table) < 2.15   # 1.69 before Phase 96, 2.09 after
-    e = run_validation_case("APPB_ETA_N_T2")
+    e = run_validation_case("CR172428_P85_CABIN_ETA_ETAT2_VS_PAIN")
     @test e.verdict === :no_verdict && PAIN.underlying_verdict(e) === :met && e.inputs_echo.n_ok == 3   # diagnostic since Phase 135f
-    @test e.inputs_echo.ours ≈ [0.0884, 0.0787, 0.0833] atol = 1e-4   # Phase 106; deck table 0.0876, 0.0779, 0.0827; Fig. A-2: 0.0877, 0.0782, 0.0829
+    @test e.inputs_echo.ours ≈ [0.0889, 0.0786, 0.0835] atol = 1e-4   # ISSUE-057 (deck per band, 2026-12-17); Phase 106: 0.0884, 0.0787, 0.0833; deck table 0.0876, 0.0779, 0.0827; Fig. A-2: 0.0877, 0.0782, 0.0829
     # η_T is an input: the η_T = 2.0 run differs from the Table 6 one
     @test interior_spl(r172428_inputs(4000; η_T=2.0); bpf_Hz=200.0, n_harmonics=1).harmonic_SPL_dB[1] !=
           interior_spl(inp; bpf_Hz=200.0, n_harmonics=1).harmonic_SPL_dB[1]
-    for id in ("R172428_ETAT2", "APPB_ETA_N_T2")
+    for id in ("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN", "CR172428_P85_CABIN_ETA_ETAT2_VS_PAIN")
         png = plot_case(run_validation_case(id), VALIDATION_CASES[id].plot_spec; path=joinpath(TEST_OUT, "$(id).png"))
         @test isfile(png) && filesize(png) > 0
     end
@@ -3148,14 +3149,14 @@ _run_if("NASA's band-centre η_n rule (phases 95, 96)") do
     hand = PAIN.acoustic_loss_modal(ac, 0, ωc, ωn; a=inp.fuse.a, L=inp.L_c, V, c0=inp.c_int, ξ, ξ_e=ξe).N
     @test PAIN.acoustic_N_per_mode(inp, ac, 0, ωn; V) ≈ hand rtol = 1e-12
     @test PAIN.acoustic_N_per_mode(PAIN._with_fields(inp; η_n_band_omega=false), ac, 0, ωn; V) != hand
-    a = run_validation_case("APPB_ETA_N_BAND")                                       # 96a, post-hoc
+    a = run_validation_case("CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN")                                       # 96a, post-hoc
     @test a.verdict === :no_verdict && a.inputs_echo.n == 46 && a.inputs_echo.n_10pct == 46 && a.inputs_echo.n_2pct_nasa_admittance == 46   # 42 with Fig. A-2, 45 with the deck table; 46 after Phase 106 (post-hoc)
-    b = run_validation_case("APPB_ETA_N_T2_BAND")                                    # 96b, P, held out
+    b = run_validation_case("CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN")                                    # 96b, P, held out
     @test b.verdict === :met && b.inputs_echo.n_ok == 3
     @test b.inputs_echo.ours ≈ [0.0898, 0.0783, 0.0827] atol = 1e-4                 # Phase 106; deck table 0.0887, 0.0776, 0.0822
-    d = run_validation_case("R172428_CODE_DEFAULT")                                  # 96d, post-hoc
+    d = run_validation_case("CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN")                                  # 96d, post-hoc
     @test d.verdict === :no_verdict && count(r -> r.within_tolerance, d.table) == 9   # 8 before Phase 106
-    for id in ("APPB_ETA_N_BAND", "APPB_ETA_N_T2_BAND", "R172428_CODE_DEFAULT")
+    for id in ("CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN", "CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN", "CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN")
         png = plot_case(run_validation_case(id), VALIDATION_CASES[id].plot_spec; path=joinpath(TEST_OUT, "$(id).png"))
         @test isfile(png) && filesize(png) > 0
     end
@@ -3169,16 +3170,16 @@ _run_if("NASA's per-band PF-105 table (phase 100)") do
     @test r172428_inputs(4000).sidewall.elements[1].material.name == "PF-105 (App. D deck)"          # Phase 100 default
     @test r172428_inputs(4000; insulation=:fig_a2).sidewall.elements[1].material.name == "PF-105"
     @test_throws ErrorException r172428_inputs(4000; insulation=:foo)
-    t = run_validation_case("R172428_TRIM_DECK")                                     # 100a, diagnostic
+    t = run_validation_case("CR172428_APPD_DECK_TRIM_VS_PAIN")                                     # 100a, diagnostic
     @test t.verdict === :no_verdict
     @test abs(t.inputs_echo.p200) ≤ 10 && abs(t.inputs_echo.p1600) ≤ 15               # both predictions hold
     @test t.inputs_echo.n_deck == 84 && t.inputs_echo.of_deck == 84 && t.inputs_echo.n_fig == 49
     # the deck table reproduces NASA's printed trim factor (App. B p. 197) where Fig. A-2 did not, 200 Hz included
-    tr = run_validation_case("R172428_TRIM")
+    tr = run_validation_case("CR172428_APPB_TRIM_FACTOR_VS_PAIN")
     @test maximum(abs(r.residual) for r in tr.table if startswith(r.quantity, "trim factor")) < 0.01
     inp_f = r172428_inputs(4000; insulation=:fig_a2)
     @test abs(-10 * log10(PAIN.trim_tau(inp_f.sidewall, 2π * 200.0)) + 17.316) > 0.5
-    png = plot_case(t, VALIDATION_CASES["R172428_TRIM_DECK"].plot_spec; path=joinpath(TEST_OUT, "R172428_TRIM_DECK.png"))
+    png = plot_case(t, VALIDATION_CASES["CR172428_APPD_DECK_TRIM_VS_PAIN"].plot_spec; path=joinpath(TEST_OUT, "CR172428_APPD_DECK_TRIM_VS_PAIN.png"))
     @test isfile(png) && filesize(png) > 0
 end
 
@@ -3187,17 +3188,17 @@ _run_if("Merlin IVC modes vs CR-172428 App. C (phase 101)") do
     # Phase 142 (2026-11-11): one re-run on the settled transcription, criterion unchanged; it carries the verdict (author 2026-11-09).
     d = PAIN.merlin_mrp_deck()
     @test d.a == 0.84 && d.L == 9.27 && d.theta0_deg == 50.0 && d.n_circ == 14 && d.m_floor == 13.66
-    r = run_validation_case("FLIGHT_MODES")
+    r = run_validation_case("CR172428_MERLIN_STRUCT_MODES_VS_PAIN")
     @test r.verdict === :met && r.inputs_echo.n == 221 && r.inputs_echo.n_ok == 200 && r.inputs_echo.n_freq == 220
     r1 = PAIN._run_flight_modes(; file="appC_merlin_structural_modes.csv")              # the first-pass file, as first run
     @test r1.verdict === :not_met && r1.inputs_echo.n_ok == 197 && r1.inputs_echo.n_freq == 219
     m1 = only(t for t in r.table if startswith(t.quantity, "mode 1 "))                  # 39.60 Hz, 137.89 kg printed
     @test abs(m1.computed / m1.reference - 1) < 0.01
-    png = plot_case(r, VALIDATION_CASES["FLIGHT_MODES"].plot_spec; path=joinpath(TEST_OUT, "FLIGHT_MODES.png"))
+    png = plot_case(r, VALIDATION_CASES["CR172428_MERLIN_STRUCT_MODES_VS_PAIN"].plot_spec; path=joinpath(TEST_OUT, "CR172428_MERLIN_STRUCT_MODES_VS_PAIN.png"))
     @test isfile(png) && filesize(png) > 0
 end
 
-_run_if("FLIGHT_MODES settled transcription and mass parts (phases 110, 142)") do
+_run_if("CR172428_MERLIN_STRUCT_MODES_VS_PAIN settled transcription and mass parts (phases 110, 142)") do
     # Phase 110 read the list a second time; Phase 142 a third time, blind, and settled the one cell that differed (mode 41).
     # FLIGHT_MODES_P2 (the Phase 110 re-run, 199/221 with mode 41 misread) was retired in Phase 142.
     @test !haskey(VALIDATION_CASES, "FLIGHT_MODES_P2")
@@ -3225,12 +3226,12 @@ _run_if("Cabin-mode frequency: CYL2D's 2-D part at 341 m/s (phase 106)") do
     @test PAIN.cabin_frequency_3d(m, 0.508, 1.829, 0; c0=343.0) ≈ 195.87 atol = 0.01            # App. B p. 185, (0, 1)
     @test PAIN.cabin_frequency_3d(m, 0.508, 1.829, 0; c0=343.0, c2d=343.0) ≈ 195.87 * 343 / 341 rtol = 1e-4
     @test PAIN.cabin_frequency_3d(ac.modes[1], 0.508, 1.829, 1; c0=343.0) ≈ 343 / (2 * 1.829)       # axial part at card 2's c
-    r = run_validation_case("CABIN_FREQ_PRINTED")
+    r = run_validation_case("CR172428_CABIN_FREQ_341MPS_VS_PAIN")
     @test r.verdict === :met && r.inputs_echo.n_ok == r.inputs_echo.n == 47 && r.inputs_echo.n_old == 6
     @test r.inputs_echo.m_ok == 80 && r.inputs_echo.m_n == 81
     # Phase 145a (2026-11-11): the seen lists are shown, not judged, so the summary counts the 47 held-out rows only
     @test count(t -> t.in_verdict, r.table) == 47 && count(t -> !t.in_verdict, r.table) == 81
-    s = PAIN.case_error_summary(r, VALIDATION_CASES["CABIN_FREQ_PRINTED"].plot_spec)
+    s = PAIN.case_error_summary(r, VALIDATION_CASES["CR172428_CABIN_FREQ_341MPS_VS_PAIN"].plot_spec)
     @test s.n_within == 47 && s.n_rows == 47 && occursin("(+ 81 shown, not judged)", s.text)
 end
 
@@ -3258,7 +3259,7 @@ _run_if("CYL2D grid rule vs PAIN's printed cabin modes (phase 105)") do
     sd = PAIN._printed_2d_list("appC_smalldia_acoustic_modes.csv"); nb = PAIN._printed_2d_list("appC_narrowbody_acoustic_modes.csv")
     @test sd.eps00_printed && sd.eps00 == 0.96858 && !nb.eps00_printed && nb.eps00 ≈ 1.9508 / 2
     @test isapprox(sd.Δ, 14.913; atol=0.001) && isapprox(nb.Δ, 8.1667; atol=0.001)                # the prints' own axial spacing
-    r = run_validation_case("CYL2D_PRINTED")
+    r = run_validation_case("CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN")
     # Re-run 2026-11-10 on the shipped (printed) rule, both lists seen before: not met. The narrow body is reproduced on
     # NASA's NK = 8. Re-run 2026-11-12 (ISSUE-033, post-hoc): at 62.6° NASA's NK = 10 grid is solved on the real parts (was
     # NY = 12, 0/53 frequencies, 37/53 types); ε(0,0) and every mode type now equal NASA's, and every frequency is 0.30–0.31 %
@@ -3303,16 +3304,17 @@ _run_if("Flight run 10, H2–H4, and the trim per band (phase 102)") do
     f = PAIN.r172428_flight10_field()
     @test f.amps[7, 10, 1] ≈ PAIN.spl_dB_to_peak_Pa(140.3) && f.amps[7, 10, 3] ≈ PAIN.spl_dB_to_peak_Pa(133.3)   # H1, H3 peaks as printed
     @test only(p.theta_deg for p in f.pts if p.k == 1 && p.ell == 10) == 75.0                    # propeller line (Phase 104)
-    r = run_validation_case("FLIGHT10_H234")
-    @test r.verdict === :no_verdict && r.inputs_echo.closer == 3   # 0/3 until Phase 108 (pre-correction sign); post-hoc
+    r = run_validation_case("CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN")
+    @test r.verdict === :no_verdict && r.inputs_echo.closer == 2   # 0/3 until Phase 108 (pre-correction sign); post-hoc; 3/3 until ISSUE-057 (deck per band, 2026-12-17: H2 94.21 → 94.52 dB)
     # Re-recorded after Phase 104 (θ as printed) and Phase 105 (NASA's printed Merlin grid, NY = 11, 0.45h); post-hoc, seen
     # in Phase 103. Phase 102 recorded 98.30 / 89.76 / 79.19 and 98.68 / 89.77 / 79.17; Phase 104 96.80 / 88.85 / 80.67.
     # After Phases 106 (2-D part at 341 m/s) and 107 (5 shell / 3 floor terms): post-hoc; Phase 105 gave 97.13 / 89.37 / 81.34.
     # After Phase 108 (run 10's pre-correction floor-term sign, post-hoc): Phases 106–107 gave 97.33 / 89.00 / 82.86.
     # After ISSUE-032 (2026-11-12, post-hoc: a card η_r is η_r^struc only, radiation added): Phase 108 gave 94.60 / 87.44 / 83.89
-    @test r.inputs_echo.as_shipped ≈ [94.21, 86.29, 82.64] atol = 0.01
+    # After ISSUE-057 (NASA's deck read one row per band, author 2026-12-16; re-recorded 2026-12-17): ISSUE-032 gave 94.21 / 86.29 / 82.64
+    @test r.inputs_echo.as_shipped ≈ [94.52, 86.35, 82.61] atol = 0.01
     @test r.inputs_echo.band ≈ [94.60, 86.31, 82.74] atol = 0.01
-    png = plot_case(r, VALIDATION_CASES["FLIGHT10_H234"].plot_spec; path=joinpath(TEST_OUT, "FLIGHT10_H234.png"))
+    png = plot_case(r, VALIDATION_CASES["CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN"].plot_spec; path=joinpath(TEST_OUT, "CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN.png"))
     @test isfile(png) && filesize(png) > 0
 end
 
@@ -3322,16 +3324,18 @@ _run_if("Merlin flight run 10, H1–H5, both propellers, against PAIN (phase 155
     @test u.amps[:, 1, :] == d.amps[:, 19, :] && u.phases[:, 1, :] == d.phases[:, 19, :] && u.phases[:, 10, :] == d.phases[:, 10, :]
     @test_throws Exception PAIN.r172428_flight10_field(; sweep=0)
     @test d.amps[:, 1:9, :] == d.amps[:, 19:-1:11, :]                       # the printed field is mirror-symmetric in amplitude
-    r = run_validation_case("FLIGHT10_REPRO")
+    r = run_validation_case("CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN")
     @test r.verdict === :met && r.inputs_echo.counts == Dict("downsweep" => 5, "upsweep" => 5, "both sides" => 5)
-    @test r.inputs_echo.down ≈ [97.14, 94.21, 86.29, 82.64, 68.64] atol = 0.01   # first run 2026-11-15
-    @test r.inputs_echo.up ≈ [97.21, 93.08, 87.82, 82.61, 66.96] atol = 0.01
+    # first run 2026-11-15: down 97.14, 94.21, 86.29, 82.64, 68.64; up 97.21, 93.08, 87.82, 82.61, 66.96. Re-recorded
+    # 2026-12-17 after ISSUE-057 (NASA's deck read one row per band, author 2026-12-16); still 15/15
+    @test r.inputs_echo.down ≈ [97.16, 94.52, 86.35, 82.61, 68.68] atol = 0.01
+    @test r.inputs_echo.up ≈ [97.24, 93.29, 87.88, 82.57, 67.01] atol = 0.01
     @test r.inputs_echo.both ≈ PAIN._dB_sum.(r.inputs_echo.down, r.inputs_echo.up) atol = 0.01
     t23 = sort([x for x in PAIN.r172428_table23() if x.run == 10]; by=x -> x.H)
     # the upsweep follows PAIN's printed change from downsweep (Table 23); a magnitude-only swap would give zero change
     @test all(abs((r.inputs_echo.up[H] - r.inputs_echo.down[H]) - (t23[H].up - t23[H].down)) < 0.5 for H in 1:5)
     @test all(abs(PAIN._dB_sum(x.down, x.up) - x.both) ≤ 0.051 for x in PAIN.r172428_table23())   # Table 23 as transcribed
-    png = plot_case(r, VALIDATION_CASES["FLIGHT10_REPRO"].plot_spec; path=joinpath(TEST_OUT, "FLIGHT10_REPRO.png"))
+    png = plot_case(r, VALIDATION_CASES["CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN"].plot_spec; path=joinpath(TEST_OUT, "CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN.png"))
     @test isfile(png) && filesize(png) > 0
 end
 
@@ -3444,7 +3448,7 @@ end
 
 _run_if("Exterior broadband from RP-1218 (phase 48)") do
     # Criteria fixed 2026-10-23 (plan §8d Phase 48); 48b–48d decisions fixed before any comparison.
-    r = run_validation_case("BPM_RP1218")
+    r = run_validation_case("RP1218_BPM_VS_NASA_CODE")
     @test r.verdict === :no_verdict && PAIN.underlying_verdict(r) === :met && r.inputs_echo.n_ok == r.inputs_echo.n == 270   # information since Phase 85
     # scaling laws of the port: span L → +3 dB per doubling, distance r → −6 dB, M⁵ in U at fixed Strouhal
     a = PAIN.bpm_tbl_te(1000.0, 0.3, 0.4, 1.2, 90.0, 90.0, 3.0, 50.0)
@@ -3504,7 +3508,7 @@ end
 
 _run_if("T2 with the measured TP-2444 exterior (phase 47)") do
     # Criteria fixed 2026-10-23 (plan §8d Phase 47); 47b–47d implementation decisions fixed the same day
-    # before any band level was computed. Recorded: NR_PROP_TP2444 not met 1/7, T2_MEAS_EXT not met.
+    # before any band level was computed. Recorded: TP2444_PROP_NR_VS_MEAS not met 1/7, T2_MEAS_EXT not met.
     # 47b conversion on synthetic spectra (exact results)
     f = collect(0.0:1.0:2500.0); L = fill(60.0, length(f))
     b = PAIN.narrowband_third_octave(f, L, 1000.0)
@@ -3527,11 +3531,11 @@ _run_if("T2 with the measured TP-2444 exterior (phase 47)") do
     pk = PAIN._p47_tone_peaks(c[:f_Hz], c[:L_top_dB], 200.0, 7)
     @test all(abs.(pk .- 200.0 .* (1:7)) .≤ 7.5)
     # recorded results
-    r = run_validation_case("NR_PROP_TP2444")
+    r = run_validation_case("TP2444_PROP_NR_VS_MEAS")
     @test r.verdict === :no_verdict && PAIN.underlying_verdict(r) === :not_met && r.inputs_echo.n_ok == 1 && r.inputs_echo.n == 7   # Phase 137a
     @test r.inputs_echo.changeover_band_Hz ≈ 1000 * 2^(1 / 3)
     @test all(25 .< r.inputs_echo.NR_meas .< 40)
-    for (id, rr) in (("NR_PROP_TP2444", r),)   # T2_MEAS_EXT retired in Phase 150e
+    for (id, rr) in (("TP2444_PROP_NR_VS_MEAS", r),)   # T2_MEAS_EXT retired in Phase 150e
         png = plot_case(rr, VALIDATION_CASES[id].plot_spec; path=joinpath(TEST_OUT, "$(id).png"))
         @test isfile(png) && filesize(png) > 0
     end
@@ -3539,10 +3543,10 @@ end
 
 _run_if("T2 HF path on TP-1964 (phase 45)") do
     # Criteria pre-registered 2026-10-23 (plan §8c); recorded not met 9/18 and 8/18.
-    for (id, n_ok) in (("NR_TP1964_XOVER", 9), ("NR_TP1964_XOVER_REF2", 8))
+    for (id, n_ok) in (("TP1964_NR_CHANGEOVER_VS_MEAS", 9), ("TP1964_NR_CHANGEOVER_VS_NASA_PRED", 8))
         r = run_validation_case(id)
-        # NR_TP1964_XOVER_REF2 carries no verdict since Phase 138b (NASA's ref. 2 inputs not printed); outcome kept
-        @test PAIN.underlying_verdict(r) === :not_met && (r.verdict === :no_verdict) == (id == "NR_TP1964_XOVER_REF2")
+        # TP1964_NR_CHANGEOVER_VS_NASA_PRED carries no verdict since Phase 138b (NASA's ref. 2 inputs not printed); outcome kept
+        @test PAIN.underlying_verdict(r) === :not_met && (r.verdict === :no_verdict) == (id == "TP1964_NR_CHANGEOVER_VS_NASA_PRED")
         @test r.inputs_echo.n_ok == n_ok
         @test r.inputs_echo.changeover_band_Hz == 2500.0            # band containing f = 4.1 c₀/∛V
         @test count(t -> occursin("Eq. 19", t.quantity), r.table) == 4
@@ -3633,10 +3637,11 @@ _run_if("CR-172428 reproduction (phase 44)") do
     f = r172428_appb_field(4000)
     @test length(f.pts) == 16 * 19 && f.n_missing == 16    # p. 204 row L = 1 below the page edge
     @test extrema(p.theta_deg for p in f.pts) == (0.0, 180.0)
-    # R172428_ETA: 17/32 not met until ISSUE-032 (2026-11-12); 32/32 since, post-hoc, and without a verdict (the miss was
-    # located by comparing with App. B, the case's own data: the author's independence rule of 2026-11-09)
-    expected = (("R172428_CODE", :not_met), ("R172428_EXP", :not_met), ("R172428_ETA", :met),
-                ("R172428_TRIM", :no_verdict))   # R172428_PAIRS retired in Phase 150e
+    # CR172428_APPB_WALL_ETA_VS_PAIN: 17/32 not met until ISSUE-032 (2026-11-12); 32/32 since, post-hoc, and without a verdict (the miss was
+    # located by comparing with App. B, the case's own data: the author's independence rule of 2026-11-09); 31/32 after
+    # ISSUE-057 (2026-12-17: mode 1 at 188.5 Hz takes the 200 Hz row of NASA's deck, η_r′ +32 % against 25 %), still no verdict
+    expected = (("CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN", :not_met), ("CR172428_LEVELS_VS_MEAS", :not_met), ("CR172428_APPB_WALL_ETA_VS_PAIN", :not_met),
+                ("CR172428_APPB_TRIM_FACTOR_VS_PAIN", :no_verdict))   # R172428_PAIRS retired in Phase 150e
     for (id, verd) in expected
         r = run_validation_case(id)
         @test PAIN.underlying_verdict(r) === verd   # the check itself; verification cases carry no verdict since Phase 85
@@ -3705,11 +3710,11 @@ end
 
 _run_if("Merlin IVC loss factors, held-out test of ISSUE-032 (ISSUE-041)") do
     # Criterion fixed and committed 2026-11-12 (d0f6a07) before the column was read. Recorded first run: met, 218/221.
-    r = run_validation_case("FLIGHT_ETA")
+    r = run_validation_case("CR172428_MERLIN_WALL_ETA_VS_PAIN")
     @test r.verdict === :met && r.inputs_echo.n == 221 && r.inputs_echo.n_ok == 218
     rows = [split(l, ",") for l in eachline(PAIN._r172428_csv("appC_merlin_loss_factors.csv")) if !startswith(l, "#")][2:end]
     lf = Dict(parse(Int, r[1]) => parse(Float64, r[4]) for r in rows)
     @test length(rows) == 221 && lf[13] == 0.54897 && lf[188] == 0.03076          # the two cells the passes disagreed on
-    png = plot_case(r, VALIDATION_CASES["FLIGHT_ETA"].plot_spec; path=joinpath(TEST_OUT, "FLIGHT_ETA.png"))
+    png = plot_case(r, VALIDATION_CASES["CR172428_MERLIN_WALL_ETA_VS_PAIN"].plot_spec; path=joinpath(TEST_OUT, "CR172428_MERLIN_WALL_ETA_VS_PAIN.png"))
     @test isfile(png) && filesize(png) > 0
 end

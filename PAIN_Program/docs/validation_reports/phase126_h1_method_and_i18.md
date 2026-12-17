@@ -16,9 +16,9 @@ average (Table 10, App. B). This code as it ships (default form, Phases 93/96):
 
 The default form's two tone-sum choices were taken from this run's printouts (Phases 92–93), so this table alone is not
 independent. The independent check is NASA's second run of the same article (Table 12, trim loss factor η_T = 2.0),
-which no choice used (Phase 94, criteria fixed 2026-10-29 before the run): R172428_ETAT2 **met** 9/9, H1 within
+which no choice used (Phase 94, criteria fixed 2026-10-29 before the run): CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN **met** 9/9, H1 within
 +0.24 / +0.34 / +0.27 dB at 3000 / 4000 / 5000 rpm. The structural modes come from Table D-1, which this code's App. D
-solver reproduces 32/32 within 0.012 % (MRP_APPD).
+solver reproduces 32/32 within 0.012 % (CR3813_APPD_SOLVER_VS_TABLED1).
 
 **Conclusion (test article): proved within the evidence.** This code reproduces NASA's PAIN at H1 within 0.3 dB on a
 held-out NASA run, and NASA's PAIN is 14–18 dB under the measured H1 at 3000 and 5000 rpm. The shortfall is PAIN's
@@ -32,7 +32,7 @@ prove the same thing directly. What the evidence supports:
 
 - The cabin chain (blocking, CYL2D, coupling, loss factors, Eq. 8) is the one verified above. The 695A run differs only
   in its source (CCBlade/F1A, not NASA's) and its structural modes (App. D from assumed stiffeners, not Table D-1).
-- The source is not why H1 is low: PAIN's exterior H1 is 6.5 dB **above** the App. A flush microphone (AC_C695A_EXT).
+- The source is not why H1 is low: PAIN's exterior H1 is 6.5 dB **above** the App. A flush microphone (CR178004_C695A_EXTERIOR_TONES_VS_MEAS).
 - The App. D modes carrying H1 (73.7 and 77.3 Hz) are already converged at NASA's own series limits (card 8: M ≤ 10,
   n ≤ 12) and in the first 32 modes, so the Phase 123 cutoff rule does not touch H1 (32 modes: 93.2 dB; cutoff rule:
   93.4–93.7 dB, condition 1 port).

@@ -17,8 +17,8 @@ threshold), and a 16/22 px pair failed the QA at the flat-wall peak (17.4); the 
 | 0.125 | 650.7 | 1339.8 | 1081.1 | 6.27 | 4.41 | 12.1 | 5.99 | 4.05 |
 | 0.25 | 430.6 | 997.8 | 759.0 | 7.30 | 4.92 | 23.2 | 5.97 | 4.03 |
 
-**90b** R996_FIG10_FLAT: criterion ±1.5 dB at ≥ 4 of 5 → **met**, 5/5 (largest |Δ| 1.41 dB at x/D = −0.25).
-**90c** R996_FIG10_CIRC: information (radius not stated).
+**90b** NACA996_FIG10_BLOCKING_FLAT_VS_MEAS: criterion ±1.5 dB at ≥ 4 of 5 → **met**, 5/5 (largest |Δ| 1.41 dB at x/D = −0.25).
+**90c** NACA996_FIG10_BLOCKING_CIRC_VS_MEAS: information (radius not stated).
 
 **Limits.** γ ≤ 23°, so only the near-normal end of Eq. (43) is tested; total pressure, not per harmonic; Eq. (43) is
 Magliozzi's fit (J. Aircraft 1980), whose data are not in hand.

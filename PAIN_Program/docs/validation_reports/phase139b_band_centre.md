@@ -15,7 +15,7 @@ So the document does not settle it, and by the 139b′ rule the diagnostic below
 
 ## The diagnostic (139b)
 
-The hypothesis was fixed on 2026-11-09, before any run. Eq. (82) is evaluated with ω and the trim at the nominal 1/3-octave centre holding each mode, the rule NASA's η_n follows (Phases 95–96). It is supported if at least 24 of R172428_ETA's 32 modes are then within ±25 % of App. B. R172428_ETA's own criterion and its recorded 17/32 do not change. A supported result would be inferred from NASA's printed numbers, not documented, so it could only become a default under the rule of Phase 96, and only by a decision recorded in the plan.
+The hypothesis was fixed on 2026-11-09, before any run. Eq. (82) is evaluated with ω and the trim at the nominal 1/3-octave centre holding each mode, the rule NASA's η_n follows (Phases 95–96). It is supported if at least 24 of CR172428_APPB_WALL_ETA_VS_PAIN's 32 modes are then within ±25 % of App. B. CR172428_APPB_WALL_ETA_VS_PAIN's own criterion and its recorded 17/32 do not change. A supported result would be inferred from NASA's printed numbers, not documented, so it could only become a default under the rule of Phase 96, and only by a decision recorded in the plan.
 
 ## Result of the run (2026-11-10)
 
@@ -101,7 +101,7 @@ Hypothesis fixed 2026-11-09 (at least 24 of 32 modes within ±25 %): **not suppo
 | 31 | 779.8 | 0.62 | 0.82 |
 | 32 | 811.0 | 0.67 | 0.79 |
 
-| E14_LOSS band (Hz) | this code / NASA |
+| CR3813_FIGE14_CABIN_LOSS_VS_PAIN band (Hz) | this code / NASA |
 |---|---|
 | 100 | 1.69 |
 | 125 | 0.92 |
@@ -124,8 +124,8 @@ Hypothesis fixed 2026-11-09 (at least 24 of 32 modes within ±25 %): **not suppo
 
 ## What the curves show, and 139d
 
-- **R172428_ETA.** The modes whose energy is mostly in the floor have a shell-bending share under 0.2, and they agree within 5 % (modes 1–3, 5, 7, 8, 10, 11, 18, 23, 24, 26). The modes with a shell share of 0.4 or more are 0.5–0.8 times NASA's value. The miss is in the trim term, which acts on the shell. Evaluating that term at the band centre (139b) does not remove it.
-- **E14_LOSS.** The pattern differs. This code is 1.1–1.7 times NASA's loss factor at 630–1250 Hz and 0.5–0.7 times above 1600 Hz. That is not the per-mode shortfall of R172428_ETA, so E14_LOSS tells something R172428_ETA does not, and it is kept (ISSUE-029: "keep for now").
-- **139d outcome.** The hypothesis is not supported, so no default changes and 139c (the held-out η_r′ of the Merlin list) is not needed. Both cases keep the cause "unexplained (no documented cause survived its test)", now with this run among their tests. R172428_ETA's case record keeps its kind; its "tested in" gains Phase 139.
+- **CR172428_APPB_WALL_ETA_VS_PAIN.** The modes whose energy is mostly in the floor have a shell-bending share under 0.2, and they agree within 5 % (modes 1–3, 5, 7, 8, 10, 11, 18, 23, 24, 26). The modes with a shell share of 0.4 or more are 0.5–0.8 times NASA's value. The miss is in the trim term, which acts on the shell. Evaluating that term at the band centre (139b) does not remove it.
+- **CR3813_FIGE14_CABIN_LOSS_VS_PAIN.** The pattern differs. This code is 1.1–1.7 times NASA's loss factor at 630–1250 Hz and 0.5–0.7 times above 1600 Hz. That is not the per-mode shortfall of CR172428_APPB_WALL_ETA_VS_PAIN, so CR3813_FIGE14_CABIN_LOSS_VS_PAIN tells something CR172428_APPB_WALL_ETA_VS_PAIN does not, and it is kept (ISSUE-029: "keep for now").
+- **139d outcome.** The hypothesis is not supported, so no default changes and 139c (the held-out η_r′ of the Merlin list) is not needed. Both cases keep the cause "unexplained (no documented cause survived its test)", now with this run among their tests. CR172428_APPB_WALL_ETA_VS_PAIN's case record keeps its kind; its "tested in" gains Phase 139.
 
 The runners (`p139a.jl`, `p139b.jl`) were run once from the session scratchpad and are not kept, as the diagnostic rule of 2026-11-10 asks.

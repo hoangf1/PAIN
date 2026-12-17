@@ -15,7 +15,7 @@ Decided by Claude under the author's delegation of 2026-11-10 ([CONFIRM] step 14
 | 62.6° | 10 | 74 | 74 | none |
 | 73.7° | 8 | 55 | 55 | none |
 
-So at the test article's angle the printed rule is the earlier grid exactly, and CYL2D_C1, APPB_EPS_N and CABIN_FREQ_PRINTED cannot move. The earlier draft of this table in `phase136_144_preparation.md` (three nodes differing) read the rule as an intersection of row and column limits; the page says each test adds a point, so the cabin is the union. That draft is superseded.
+So at the test article's angle the printed rule is the earlier grid exactly, and CR3813_CABIN_MODES_VS_TABLEC1, CR172428_APPB_CABIN_EPS_VS_PAIN and CR172428_CABIN_FREQ_341MPS_VS_PAIN cannot move. The earlier draft of this table in `phase136_144_preparation.md` (three nodes differing) read the rule as an intersection of row and column limits; the page says each test adds a point, so the cabin is the union. That draft is superseded.
 
 **User Manual §5.1, re-read 2026-11-11.** CYL2D's only input card is the floor angle; the modes are computed for a = 1 m and q = 0; "Appendix C of Ref. [2] may be consulted" for the calculation. No grid size or node rule is printed, so nothing contradicts CR-165869: a grid fixed by the floor angle alone is what its rule gives. The manual lists the IMSL routines CYL2D calls (EIGRF, LINV2F, VMULFF, VSRTR, VSRTU): EIGRF returns the eigenvalues of a real general matrix, complex pairs included, and the manual does not say what is done with them (ISSUE-033, question 1).
 
@@ -26,12 +26,12 @@ Re-runs after the change, criteria unchanged:
 
 | Case | Before | After |
 |---|---|---|
-| CYL2D_C1 | met 59/59 | met 59/59 |
-| APPB_EPS_N | met 48/48 | met 48/48 |
-| CABIN_FREQ_PRINTED | met 47/47 | met 47/47 |
-| CYL2D_PRINTED | not met (rule "0.45h, NY = 10 else the next grid"), 57/168 | **not met** on the shipped rule |
+| CR3813_CABIN_MODES_VS_TABLEC1 | met 59/59 | met 59/59 |
+| CR172428_APPB_CABIN_EPS_VS_PAIN | met 48/48 | met 48/48 |
+| CR172428_CABIN_FREQ_341MPS_VS_PAIN | met 47/47 | met 47/47 |
+| CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN | not met (rule "0.45h, NY = 10 else the next grid"), 57/168 | **not met** on the shipped rule |
 
-CYL2D_PRINTED on the shipped rule (run 2026-11-10; both printed lists were seen before, so the run is labelled as made after a documented rule was adopted; the result stands):
+CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN on the shipped rule (run 2026-11-10; both printed lists were seen before, so the run is labelled as made after a documented rule was adopted; the result stands):
 - narrow body (73.7°, NK = 8): ε(0,0) 0.97539 against 0.9754; 61/61 2-D frequencies within 0.1 %; types 61/61;
 - small diameter (62.6°, NK = 10): this code's App. C eigenproblem fails its own real-eigenvalue check on NASA's grid (largest |Im|/|Re| 0.0012 against the 0.001 of Q60), so the next solvable grid, NY = 12, is used: 0/53 within 0.1 %, types 37/53;
 - Merlin IVC (50°, NK = 11, seen): 51/51.

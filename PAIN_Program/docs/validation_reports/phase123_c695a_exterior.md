@@ -1,15 +1,15 @@
 # Phase 123: Commander 695A exterior tones, and the App. D mode-truncation fix (2026-11-03/04)
 
-Case `AC_C695A_EXT` (block A_CABIN; information, no verdict under the Phase 118 input rule). Form fixed 2026-11-03,
+Case `CR178004_C695A_EXTERIOR_TONES_VS_MEAS` (block A_CABIN; information, no verdict under the Phase 118 input rule). Form fixed 2026-11-03,
 written in `validation_case_iso121.jl` before the first run. Author 2026-11-03: "why is it so far off", then "yes find
 the cause and fix it".
 
 ## Question
 
-AC_C695A_DBA (Phase 121) put PAIN 13–18 dB(A) under the measured 695A cabin, and AC_C695A_TONES (Phase 122) put the
+CR178004_C695A_CABIN_DBA_VS_MEAS (Phase 121) put PAIN 13–18 dB(A) under the measured 695A cabin, and CR178004_C695A_CABIN_TONES_VS_MEAS (Phase 122) put the
 tones 6.7 dB low on average. Is the source low, or the transmission into the cabin?
 
-## The source alone (AC_C695A_EXT)
+## The source alone (CR178004_C695A_EXTERIOR_TONES_VS_MEAS)
 
 CR-178004 App. A prints each near propeller's H1–H3 at a flush microphone on the fuselage, 7.5 cm forward of the
 propeller plane at the tip clearance (Table 8): a blocked surface pressure, the quantity PAIN feeds its cabin. PAIN's
@@ -48,9 +48,9 @@ n_harmonics 3 / 5 / 10: 93.4 / 102.1 / 92.7, 93.7 / 102.0 / 93.0, 93.6 / 102.0 /
 
 | Case | First run (32 modes) | Rerun 2026-11-04 |
 |---|---|---|
-| AC_C695A_DBA (36 points, ±3.5 dB) | 0/36, mean −15.4 dB(A) | 35/36, PAIN − measured −1.6 to +3.8, mean +0.7 dB(A) |
-| AC_C695A_TONES (108 points, ±4 dB) | 27/108, mean −6.7 dB | 32/108, mean +2.0 dB (H1 −5.5, H2 +8.2, H3 +3.4) |
-| AC_C695A_EXT (101 points, ±4 dB) | 53/101, mean +4.0 dB | unchanged (the fix does not touch the source) |
+| CR178004_C695A_CABIN_DBA_VS_MEAS (36 points, ±3.5 dB) | 0/36, mean −15.4 dB(A) | 35/36, PAIN − measured −1.6 to +3.8, mean +0.7 dB(A) |
+| CR178004_C695A_CABIN_TONES_VS_MEAS (108 points, ±4 dB) | 27/108, mean −6.7 dB | 32/108, mean +2.0 dB (H1 −5.5, H2 +8.2, H3 +3.4) |
+| CR178004_C695A_EXTERIOR_TONES_VS_MEAS (101 points, ±4 dB) | 53/101, mean +4.0 dB | unchanged (the fix does not touch the source) |
 
 The dB(A) agreement is partly compensation: H2 is about 8 dB high while H1 is 5.5 dB low and PAIN leaves out the
 250 Hz–2 kHz broadband the measurement carries. No verdict either way (Phase 118).
@@ -64,7 +64,7 @@ The dB(A) agreement is partly compensation: H2 is about 8 dB high while H1 is 5.
 | PAIN at the propeller-plane seat (point form) | 100.4 | 103.1 |
 
 - The mics are in the propeller plane (CR-178004 Table 7); PAIN's H1 there is 3.4–6.9 dB above its own space average
-  (H2 +1.8, H3 +3.5 on the port run). Case AC_C695A_SEAT (Phase 125) compares the seat level.
+  (H2 +1.8, H3 +3.5 on the port run). Case CR178004_C695A_SEAT_TONES_VS_MEAS (Phase 125) compares the seat level.
 - Cabin length ±10 %: H1 ±1.6 dB. q = 0 cabin modes coupled (CR-3813 tone sum): H1 +1.5 dB. Port rotation sign
   flipped: H1 +4.2 dB but H2 +10.6 dB (worse overall). 20 → 40 CYL2D 2-D modes: H1–H8 within 0.5 dB, dB(A) −0.08.
 - The measured port H1 is nearly the same on the far mic (106.6) as on the near one (108.3); for the starboard
@@ -85,7 +85,7 @@ the airborne-only path, not to a code defect found here.
 
 ## Other runs the fix touches
 
-`run_pain_pipeline` with `:appd` (parametric aircraft path): AC_CABIN_DEMO (an identity check; its dB(A) value
+`run_pain_pipeline` with `:appd` (parametric aircraft path): CODE_AIRCRAFT_DBA_BAND_SUM_CHECK (an identity check; its dB(A) value
 changes, the check does not), the aircraft uncertainty cache and the GUI's aircraft runs. The test-article path uses
 Table D-1 and is unchanged; `build_testarticle_cache` keeps its own 32 App. D modes.
 

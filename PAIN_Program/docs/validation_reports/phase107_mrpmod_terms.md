@@ -8,7 +8,7 @@ full shape (unchanged).
 **Unit test (verification; seen in Phase 103).** The kept shell and floor index sets equal Table D-1's at 32/32 modes;
 with the old budget M_r is identical.
 
-**Effect.** Solver-path cases only (the Table D-1 path already had 5 / 3). FLIGHT10_H234 (diagnostic, post-hoc): 97.34 /
+**Effect.** Solver-path cases only (the Table D-1 path already had 5 / 3). CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN (diagnostic, post-hoc): 97.34 /
 89.22 / 82.28 → 97.33 / 89.00 / 82.86 dB against PAIN's 96.59 / 88.06 / 83.92 (H4 −1.06 dB; −4.73 as of Phase 102).
 R172428_CODE_DECK and R172428_EXP_DECK run on NASA's 300-mode file and are not affected by this change; their changes in
 the same tree come from Phase 106 (see `phase106_cabin_freq_printed.md`).

@@ -274,8 +274,8 @@ ApplicationWindow {
         repeat: false
         onTriggered: {
             tabs.currentIndex = 1
-            Julia.select_validation_case_from_qml("BLK_P68")
-            Julia.run_validation_from_qml("BLK_P68")
+            Julia.select_validation_case_from_qml("CR172428_P68_BLOCKING_VS_PRINTED")
+            Julia.run_validation_from_qml("CR172428_P68_BLOCKING_VS_PRINTED")
         }
     }
     Timer {
@@ -457,8 +457,8 @@ ApplicationWindow {
                 if (settled(pain.run_state) || waitMs >= 900000) shot(mainColumn, "run", 6)
             } else if (step === 6) {
                 tabs.currentIndex = 1
-                Julia.select_validation_case_from_qml("R172428_ETAT2")
-                Julia.run_validation_from_qml("R172428_ETAT2")
+                Julia.select_validation_case_from_qml("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN")
+                Julia.run_validation_from_qml("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN")
                 step = 7
             } else if (step === 7) {
                 if (settled(pain.val_state) || waitMs >= 300000) shot(mainColumn, "validation", 8)
@@ -1280,7 +1280,7 @@ ApplicationWindow {
                             color: root.ink
                         }
                         Text {
-                            text: "CYL2D App. C animation — no criterion, no verdict. Fixed CYL2D_C1 inputs (not editable). Interpolation for drawing only; node values unchanged."
+                            text: "CYL2D App. C animation — no criterion, no verdict. Fixed CR3813_CABIN_MODES_VS_TABLEC1 inputs (not editable). Interpolation for drawing only; node values unchanged."
                             color: root.muted
                             font.pixelSize: 11
                             wrapMode: Text.WordWrap

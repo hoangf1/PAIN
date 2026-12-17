@@ -1,7 +1,7 @@
 # Phase 119 — the T1 family on CR-172428 App. B's printed field (COMPLETED_PHASES.md §8bi; form and criterion fixed
 # 2026-11-02 before any run). App. B prints the blocked field PAIN used for the same article, propeller and rpm (4000 rpm,
 # H1–H3, 16 × 19 points); here it replaces E-11's line + GEXT, the input Phase 118a found unprinted. CR-3813's cabin as
-# T1 and T1_MEAS_DAMPING ship; T1's gate unchanged. Not held out in full: R172428_EXP already set App. B's field against
+# T1 and T1_MEAS_DAMPING ship; T1's gate unchanged. Not held out in full: CR172428_LEVELS_VS_MEAS already set App. B's field against
 # the same measurement (CR-172428's 4000 rpm levels are E-16's means) with CR-172428's cabin.
 
 const _P119_RPM = 4000
@@ -29,17 +29,17 @@ function _p119_result(id, base::PainInputs, label)
         label, joinpath(_VAL_REPORT_DIR, "phase119_t1_appb.md"))
 end
 
-_run_t1_appb() = _p119_result("T1_APPB",
+_run_t1_appb() = _p119_result("CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS",
     run_pain_pipeline(; source=:e11, n_harmonics=3, bpf_Hz=200.0, blocking=R2).inputs,
-    "V-EXP (App. B field; field and measurement seen together in R172428_EXP)")
+    "V-EXP (App. B field; field and measurement seen together in CR172428_LEVELS_VS_MEAS)")
 
 function _run_t1_meas_damping_appb()
     fuse = FuselageGeometry(test_article_length(), 0.508, 56.6)
     ηpack = _iso43_eta_n_from_e13(fuse; c0=340.0)
     r = run_pain_pipeline(; source=:e11, n_harmonics=3, bpf_Hz=200.0, blocking=R2,
                           η_n_band=ηpack.η_n_band, η_r_band=_iso43_eta_r_from_e15_meas(), η_r_band_is_prime=true)
-    return _p119_result("T1_MEAS_DAMPING_APPB", r.inputs,
-        "V-EXP (App. B field, measured damping; field and measurement seen together in R172428_EXP)")
+    return _p119_result("CR3813_FIGE16_TONES_APPB_FIELD_MEAS_DAMPING_VS_MEAS", r.inputs,
+        "V-EXP (App. B field, measured damping; field and measurement seen together in CR172428_LEVELS_VS_MEAS)")
 end
 
 function _iso119_validation_cases()
@@ -51,11 +51,11 @@ function _iso119_validation_cases()
                         error_mode=:absolute, error_tol=4.0)
     fig = FigureRef("CR-3813 / CR-172428", "Fig. E-16; App. B pp. 193–195 (field)", 142)
     return [
-        ValidationCase("T1_APPB", "T1 on CR-172428 App. B's printed field (119)", "119", [t1; appb], fig, crit,
-                       "2026-11-02", "V-EXP", _run_t1_appb, spec("T1_APPB"), ""),
-        ValidationCase("T1_MEAS_DAMPING_APPB", "T1 with measured damping on App. B's printed field (119)", "119",
+        ValidationCase("CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS", "T1 on CR-172428 App. B's printed field (119)", "119", [t1; appb], fig, crit,
+                       "2026-11-02", "V-EXP", _run_t1_appb, spec("CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS"), ""),
+        ValidationCase("CR3813_FIGE16_TONES_APPB_FIELD_MEAS_DAMPING_VS_MEAS", "T1 with measured damping on App. B's printed field (119)", "119",
                        [t1; appb; _data_path("cr3813", "e13_absorption_targets.csv");
                         _data_path("cr3813", "e15_structural_loss_measured_all.csv")], fig, crit,
-                       "2026-11-02", "V-EXP", _run_t1_meas_damping_appb, spec("T1_MEAS_DAMPING_APPB"), ""),
+                       "2026-11-02", "V-EXP", _run_t1_meas_damping_appb, spec("CR3813_FIGE16_TONES_APPB_FIELD_MEAS_DAMPING_VS_MEAS"), ""),
     ]
 end

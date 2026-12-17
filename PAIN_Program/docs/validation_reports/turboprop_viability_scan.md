@@ -12,16 +12,16 @@ A turboprop puts a large propeller (about 2.5–4 m, 4–6 blades, helical tip M
 
 | Stage | Cases with a verdict | Against | Turboprop-like? | Standing |
 |---|---|---|---|---|
-| Blade loads | R996_LOADS not met 24/32 | measurement | no: 1.2 m, 2 blades, static | the gap: no forward-flight loads case with a verdict; Report 1012 (forward flight) carries no verdict by the input rule, and its displacement is mostly blade inputs (ISSUE-043) |
-| Free field | R996_FIG12, FIG13A, FIG14 met; PER_FIG7 met; PER_FIG8 not met | measurement | partly: Report 996 reaches tip Mach 0.9 but static and on scaled loads; Pereira is a 0.3 m propeller at low speed | the gap: no near field in forward flight at turboprop tip Mach |
-| Field on the fuselage | R996_FIG10_FLAT met | measurement | no: a flat wall, static | the gap: the curved fuselage and its boundary layer are assumed; no in-flight fuselage pressure with complete inputs (Commander 695A and OV-10A lack the blade) |
-| Wall modes | MRP_APPD met; **FLIGHT_MODES met 200/221** | NASA's printed PAIN | **yes: the Merlin IVC, a twin turboprop** | covered |
-| Damping and trim | **FLIGHT_ETA met 218/221**; APPB_ETA_RPP met; APPB_ETA_N_T2_BAND met | NASA's printed PAIN | **yes (Merlin IVC)** | covered |
-| Cabin modes | CYL2D_C1, APPB_EPS_N, CABIN_FREQ_PRINTED met; CYL2D_PRINTED not met 63/116 | NASA's printed PAIN | **yes: the Merlin and a narrow body are reproduced**; the small-diameter aircraft is 0.3 % low | covered, one unexplained factor |
-| Cabin tones | R172428_ETAT2 met; R172428_EXP not met 5/9 | NASA's printed PAIN; measurement | no: the 1 m test article; FLIGHT10_H234 (Merlin, flight) is a diagnostic against PAIN's printout | **the main gap and the main opportunity** (below) |
-| Bands and dB(A) | NR_TP1964_XOVER not met 9/18 | measurement | no: a bare cylinder | the Commander 695A cases carry no verdict (blade and cabin section not printed) |
+| Blade loads | NACA996_THRUST_TORQUE_VS_MEAS not met 24/32 | measurement | no: 1.2 m, 2 blades, static | the gap: no forward-flight loads case with a verdict; Report 1012 (forward flight) carries no verdict by the input rule, and its displacement is mostly blade inputs (ISSUE-043) |
+| Free field | NACA996_FIG12_HARMONICS_VS_MEAS, FIG13A, FIG14 met; PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS met; PEREIRA_FIG8_DIRECTIVITY_VS_MEAS not met | measurement | partly: Report 996 reaches tip Mach 0.9 but static and on scaled loads; Pereira is a 0.3 m propeller at low speed | the gap: no near field in forward flight at turboprop tip Mach |
+| Field on the fuselage | NACA996_FIG10_BLOCKING_FLAT_VS_MEAS met | measurement | no: a flat wall, static | the gap: the curved fuselage and its boundary layer are assumed; no in-flight fuselage pressure with complete inputs (Commander 695A and OV-10A lack the blade) |
+| Wall modes | CR3813_APPD_SOLVER_VS_TABLED1 met; **CR172428_MERLIN_STRUCT_MODES_VS_PAIN met 200/221** | NASA's printed PAIN | **yes: the Merlin IVC, a twin turboprop** | covered |
+| Damping and trim | **CR172428_MERLIN_WALL_ETA_VS_PAIN met 218/221**; CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN met; CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN met | NASA's printed PAIN | **yes (Merlin IVC)** | covered |
+| Cabin modes | CR3813_CABIN_MODES_VS_TABLEC1, CR172428_APPB_CABIN_EPS_VS_PAIN, CR172428_CABIN_FREQ_341MPS_VS_PAIN met; CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN not met 63/116 | NASA's printed PAIN | **yes: the Merlin and a narrow body are reproduced**; the small-diameter aircraft is 0.3 % low | covered, one unexplained factor |
+| Cabin tones | CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN met; CR172428_LEVELS_VS_MEAS not met 5/9 | NASA's printed PAIN; measurement | no: the 1 m test article; CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN (Merlin, flight) is a diagnostic against PAIN's printout | **the main gap and the main opportunity** (below) |
+| Bands and dB(A) | TP1964_NR_CHANGEOVER_VS_MEAS not met 9/18 | measurement | no: a bare cylinder | the Commander 695A cases carry no verdict (blade and cabin section not printed) |
 
-**What can be claimed today.** On a real turboprop fuselage (Merlin IVC), the cabin half of the chain reproduces what NASA's PAIN printed: structural modes, loss factors, cabin modes, and the cabin tones of flight run 10 from PAIN's field. FLIGHT10_H234 shows the code as shipped 1.3 to 2.4 dB below PAIN's printed H2–H4, but as a diagnostic (corrected 2026-11-15: the scan first said "within about 1 dB", a figure from before ISSUE-032). NASA itself compared PAIN with the Merlin's measured cabin levels in flight (CR-172428 §5.4, Tables 23–24): predictions high by 4.3 dB on average with a standard deviation of 4.1 dB over 15 tones, 2.6 dB and 2.4 dB without the 4th harmonic. This code has not yet been compared with that measurement directly.
+**What can be claimed today.** On a real turboprop fuselage (Merlin IVC), the cabin half of the chain reproduces what NASA's PAIN printed: structural modes, loss factors, cabin modes, and the cabin tones of flight run 10 from PAIN's field. CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN shows the code as shipped 1.3 to 2.4 dB below PAIN's printed H2–H4, but as a diagnostic (corrected 2026-11-15: the scan first said "within about 1 dB", a figure from before ISSUE-032). NASA itself compared PAIN with the Merlin's measured cabin levels in flight (CR-172428 §5.4, Tables 23–24): predictions high by 4.3 dB on average with a standard deviation of 4.1 dB over 15 tones, 2.6 dB and 2.4 dB without the 4th harmonic. This code has not yet been compared with that measurement directly.
 
 **What cannot be claimed.** The propeller half: loads and near field in forward flight at turboprop size and tip Mach, and the field on a curved fuselage in flight. For a turboprop prediction the exterior field must at present come from measurement or a separately validated propeller code; the tool's own propeller path is not validated there.
 
@@ -44,9 +44,9 @@ What it needs:
 1. **The upsweep side.** The two propellers turn the same way, so the cabin level is the power sum of a downsweep and an upsweep run (CR-172428 p. 164). App. D prints only the downsweep run, but App. A (p. 189) prints the program change by which PAIN builds the upsweep field from the downsweep input. This code has no blade-sweep switch. Implementing that change, and checking it against Table 23's printed upsweep and both levels (PAIN's own output), is a code-on-code step with held-out data.
 2. **H1 and H5 of run 10.** The scan cuts phase rows of their field pages. PAIN's input is the upper quarter (L = 10–19); the printed rows L = 1–9 are the mirror PAIN generates. If only those rows are cut, the input is complete and H1 and H5 can be run. That is also new held-out data for the run 10 reproduction.
 3. **Runs 11 and 12** are not printed ("in the interest of brevity", p. 165), so only run 10 can be run: five tones at most.
-4. **A criterion fixed before the run**, in R172428_EXP's form (±4 dB of the measured space average per tone). It is checked against the measurement's own scatter: the report gives 95 % and 99 % confidence limits (Figs. 55–57), which must be clearly inside the tolerance (rule of 2026-11-10).
+4. **A criterion fixed before the run**, in CR172428_LEVELS_VS_MEAS's form (±4 dB of the measured space average per tone). It is checked against the measurement's own scatter: the report gives 95 % and 99 % confidence limits (Figs. 55–57), which must be clearly inside the tolerance (rule of 2026-11-10).
 
-Also: FLIGHT10_H234's record still says "no verdict (FLIGHT_MODES not met)", but FLIGHT_MODES has been met since Phase 142. Whether its reproduction of PAIN's run 10 carries a verdict is decided in Phase 155, with any H1 and H5 as held-out data.
+Also: CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN's record still says "no verdict (CR172428_MERLIN_STRUCT_MODES_VS_PAIN not met)", but CR172428_MERLIN_STRUCT_MODES_VS_PAIN has been met since Phase 142. Whether its reproduction of PAIN's run 10 carries a verdict is decided in Phase 155, with any H1 and H5 as held-out data.
 
 ## What would close the propeller half (Phase 156, ISSUE-046)
 
@@ -62,6 +62,6 @@ Sources found by web search for this scan: [NASA TM-102285 record](https://ntrs.
 
 ## Update 2026-11-15: Phase 155 done
 
-- **FLIGHT10_REPRO met, 15/15** (`phase155_merlin_flight.md`): run 10 H1–H5, both propellers, within 3 dB of PAIN's printed levels in every form. Twelve of the rows are held out. The code is 0.9–2.8 dB below PAIN.
+- **CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN met, 15/15** (`phase155_merlin_flight.md`): run 10 H1–H5, both propellers, within 3 dB of PAIN's printed levels in every form. Twelve of the rows are held out. The code is 0.9–2.8 dB below PAIN.
 - **Against the measured flight levels, information only** (the measurement's own 95 % limit at H2 is at least 5.9 dB above its mean): the code is within 1.3 dB at H1, H3 and H5, 3.5 dB high at H2 and 8.4 dB high at H4. PAIN was +1.7, +5.9, +1.9, +9.5 and +1.0 dB.
 - The cabin half of the chain on a turboprop in flight is now reproduced with a verdict; the propeller half stays open (Phase 156).

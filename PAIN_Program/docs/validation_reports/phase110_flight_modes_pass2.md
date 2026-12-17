@@ -1,6 +1,6 @@
-# Phase 110 — FLIGHT_MODES second transcription pass (2026-10-30)
+# Phase 110 — CR172428_MERLIN_STRUCT_MODES_VS_PAIN second transcription pass (2026-10-30)
 
-Plan `IMPLEMENTATION_PLAN.md` §8az (now in `COMPLETED_PHASES.md`). Data quality and a diagnostic; FLIGHT_MODES' verdict
+Plan `IMPLEMENTATION_PLAN.md` §8az (now in `COMPLETED_PHASES.md`). Data quality and a diagnostic; CR172428_MERLIN_STRUCT_MODES_VS_PAIN' verdict
 (first pass, not met, 197/221) stays on record.
 
 **Second pass.** CR-172428 App. C pp. 213–216 read again by eye from 300 dpi renders, without looking at this code's values,

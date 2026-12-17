@@ -15,7 +15,7 @@ function _run_flight_eta()
         mode = parse(Int, r[1]); f = parse(Float64, r[2]); sym = r[3] == "S"; η = parse(Float64, r[4])
         i = findfirst(==(mode), M.mode)
         cand = [x for x in ms if x.symmetric == sym && x.M_axial == M.M[i]]
-        x = cand[argmin([abs(y.f_Hz - f) for y in cand])]               # FLIGHT_MODES' pairing rule
+        x = cand[argmin([abs(y.f_Hz - f) for y in cand])]               # CR172428_MERLIN_STRUCT_MODES_VS_PAIN' pairing rule
         ours = structural_η_r_prime(inp, x, 2π * x.f_Hz)
         rel = ours / η - 1; ok = abs(rel) ≤ 0.25
         n_ok += ok
@@ -26,7 +26,7 @@ function _run_flight_eta()
     n = length(table)
     series = [PlotSeries("PAIN, App. C (printed loss factor)", :reference_points, xs, ref; panel=1),
               PlotSeries("this code, run 10's deck", :computed_points, xs, got; panel=1)]
-    return ValidationCaseResult("FLIGHT_ETA", _today_iso(),
+    return ValidationCaseResult("CR172428_MERLIN_WALL_ETA_VS_PAIN", _today_iso(),
         (; criterion="η_r′ within ±25 % of PAIN's printed loss factor for ≥ 75 % of the listed modes", date="2026-11-12", n_ok, n),
         table, series, n_ok ≥ 0.75n ? :met : :not_met,
         "$n_ok/$n listed modes within ±25 % of PAIN's printed loss factor (criterion ≥ 75 %)", "V-CODE",
@@ -34,11 +34,11 @@ function _run_flight_eta()
 end
 
 function _merlin_loss_validation_cases()
-    return [ValidationCase("FLIGHT_ETA", "Structural-mode loss factors of the flight aircraft against PAIN's printout (CR-172428, App. C)",
+    return [ValidationCase("CR172428_MERLIN_WALL_ETA_VS_PAIN", "Structural-mode loss factors of the flight aircraft against PAIN's printout (CR-172428, App. C)",
         "ISSUE-041", [_r172428_csv("appC_merlin_loss_factors.csv"), _r172428_csv("appC_merlin_structural_modes_checked.csv")],
         FigureRef("NASA CR-172428", "App. C pp. 213–216", 223),
         "η_r′ within ±25 % of PAIN's printed loss factor for ≥ 75 % of the listed modes (fixed 2026-11-12, commit d0f6a07, before the column was read).",
         "2026-11-12", "V-CODE", _run_flight_eta,
-        PlotSpec(; xlabel="mode frequency (Hz)", ylabel="η_r′ (loss factor)", xscale=:log10, yscale=:log10, panel_titles=["FLIGHT_ETA"],
+        PlotSpec(; xlabel="mode frequency (Hz)", ylabel="η_r′ (loss factor)", xscale=:log10, yscale=:log10, panel_titles=["CR172428_MERLIN_WALL_ETA_VS_PAIN"],
                  error_mode=:relative_pct, error_tol=25.0), "")]
 end

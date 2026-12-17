@@ -6,7 +6,7 @@
 # whatever the case computes. Each updated row carries its own run_date; the file's "# generated" header keeps the
 # date of the last full snapshot (`write_case_error_summary.jl`). Never opens a GUI window.
 #
-#   julia --project=. scripts/run/regenerate_case_figures.jl MRP_APPD UNC_COVER   # given cases
+#   julia --project=. scripts/run/regenerate_case_figures.jl CR3813_APPD_SOLVER_VS_TABLED1 UNC_COVER   # given cases
 #   julia --project=. scripts/run/regenerate_case_figures.jl --all                # every registered case (slow)
 ENV["QT_QPA_PLATFORM"] = get(ENV, "QT_QPA_PLATFORM", "offscreen")
 

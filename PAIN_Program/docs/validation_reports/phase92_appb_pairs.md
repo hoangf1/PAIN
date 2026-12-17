@@ -22,7 +22,7 @@ the program reads `FQM(IQ,M)` in TONE and NRED but not how FQM is filled; the do
 
 **92b — q = 0 off, 3000 rpm held out (criterion fixed before the run: ±3 dB at all three).**
 
-| Point | NASA (Table 10) | q = 0 off | Δ | q = 0 on (R172428_CODE) |
+| Point | NASA (Table 10) | q = 0 off | Δ | q = 0 on (CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN) |
 |---|---|---|---|---|
 | 3000 H1 | 63.3 | 63.40 | +0.10 | 71.07 |
 | 3000 H2 | 66.2 | 66.89 | +0.69 | 69.02 |

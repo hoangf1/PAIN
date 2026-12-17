@@ -18,7 +18,7 @@ unit tests pass, and nothing is changed afterwards**; a miss is recorded as a mi
   (same fields the downstream code reads from a `StructuralMode`/mode set, so a mode set from the new solver can be passed as `inp.structural` without other changes), and a selector wherever
   the structural mode set is built for the test article (default stays the current Table-D-1-seeded surrogate; new value e.g. `structural_solver=:appd`). Any geometry (radius, length, thickness,
   stiffener layout) is an input; the test article is the example.
-- New case `MRP_APPD` in the validation registry (follow `MRP_RITZ` / `E15_STRUCT_LOSS`): lists, per Table D-1 mode, the computed frequency, NASA frequency, percent difference and whether
+- New case `CR3813_APPD_SOLVER_VS_TABLED1` in the validation registry (follow `MRP_RITZ` / `CR3813_FIGE15_WALL_LOSS_VS_MEAS`): lists, per Table D-1 mode, the computed frequency, NASA frequency, percent difference and whether
   within 5 %; verdict `:met` if **at least 75 % of the 32 modes** are within 5 % **and** no calibration input was used (the count rule is fixed here, 2026-10-22, before any run; the 5 % is the plan row's);
   Fig. D-2 mode-1 shape compared at the digitized points, reported **without** a pass mark. Label "V-CODE (vs NASA's solver outputs), first run of the printed App. D formulation 2026-10-22".
 

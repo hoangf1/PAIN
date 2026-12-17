@@ -119,7 +119,7 @@ function _run_nr_prop_tp2444()
               PlotSeries("model, CR-172428 App. B trim", :computed, fcs, got; panel=1),
               PlotSeries("model, Phase III trim (no criterion)", :computed, fcs, got3; panel=1)]
     r2 = x -> round.(x; digits=2)
-    return ValidationCaseResult("NR_PROP_TP2444", _today_iso(),
+    return ValidationCaseResult("TP2444_PROP_NR_VS_MEAS", _today_iso(),
         (; criterion="within ±5 dB in ≥ 75 % of broadband 1/3-octave bands 315–1250 Hz", date="2026-10-23",
            bands_Hz=r2(fcs), L_ext_bb=r2([b.L_bb for b in ext]), L_int_bb=r2([b.L_bb for b in intr]),
            NR_meas=r2(meas), NR_meas_passB=r2(measB), NR_model=r2(got), NR_model_phase3=r2(got3),
@@ -207,12 +207,12 @@ end
 function _iso47_validation_cases()
     f17 = [_data_path("tp2444", "tp2444_fig17_exterior_passA.csv"), _data_path("tp2444", "tp2444_fig17_interior_passA.csv")]
     return [
-        ValidationCase("NR_PROP_TP2444", "TP-2444 model 2: measured propeller-noise NR vs model (47c)", "47",
+        ValidationCase("TP2444_PROP_NR_VS_MEAS", "TP-2444 model 2: measured propeller-noise NR vs model (47c)", "47",
             vcat(f17, [_r172428_csv("appB_trim.csv")]), FigureRef("NASA TP-2444", "Fig. 17", 32),
             "Within ±5 dB in ≥ 75 % of the broadband 1/3-octave bands 315–1250 Hz (tones removed, B = 5 Hz assumed).",
             "2026-10-23", "V-EXP", _run_nr_prop_tp2444,
             PlotSpec(; xlabel="band (Hz)", ylabel="NR (dB)", xscale=:log10,
-                     panel_titles=["NR_PROP_TP2444"], error_mode=:absolute, error_tol=5.0), ""),
+                     panel_titles=["TP2444_PROP_NR_VS_MEAS"], error_mode=:absolute, error_tol=5.0), ""),
         ValidationCase("T2_MEAS_EXT", "T2 with the measured TP-2444 exterior spectrum (47d)", "47",
             vcat(f17, [_data_path("cr172428", "cr172428_fig14_mic1_5000rpm_passA.csv"),
                        _data_path("cr3813", "t2_third_octave_targets.csv")]),

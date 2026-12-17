@@ -2,7 +2,7 @@
 
 Rule: one N_crit from 1..12; smallest RMS(XFOIL c_l - TN 1546 c_l) over the converged matched points of 16-506 and 16-509;
 a tie goes to the higher N_crit; if the best value is 1 or 12 it is recorded as "N_crit cannot close the gap".
-Held out: 16-312, scored with |dc_l| <= 0.05 at >= 75 % of its matched (XFOIL-converged) points, the POLAR_FIDELITY criterion.
+Held out: 16-312, scored with |dc_l| <= 0.05 at >= 75 % of its matched (XFOIL-converged) points, the TN1546_SECTION_POLARS_VS_MEAS criterion.
 
     python data/polars/phase69_fit_ncrit.py data/polars/phase69_tn1546_ncrit.json > data/polars/phase69_ncrit_fit.md
 """
@@ -51,5 +51,5 @@ edge = best in (min(Ns), max(Ns))
 print(f"\n**Chosen N_crit = {best}** (RMS {rms:.4f})." + (" **At the edge of the range: N_crit cannot close the gap.**" if edge else ""))
 frac = ok / nh if nh else 0.0
 print(f"\n**Held-out 16-312:** {ok}/{nh} within |dc_l| <= 0.05 ({100 * frac:.1f} %; criterion >= 75 %): "
-      + ("**met**" if frac >= 0.75 else "**not met**") + ". Matched points are those where XFOIL converged, as in POLAR_FIDELITY.")
-print("\nPOLAR_FIDELITY on 16-506 and 16-509 is calibrated by this fit and carries no verdict.")
+      + ("**met**" if frac >= 0.75 else "**not met**") + ". Matched points are those where XFOIL converged, as in TN1546_SECTION_POLARS_VS_MEAS.")
+print("\nTN1546_SECTION_POLARS_VS_MEAS on 16-506 and 16-509 is calibrated by this fit and carries no verdict.")

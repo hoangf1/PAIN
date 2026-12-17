@@ -183,6 +183,74 @@ function grid_points(fuse::FuselageGeometry, prop::PropellerPlacement, spec::Gri
 end
 
 """
+The rise in dB the skin outside the grid may add, by the estimate of `grid_coverage`, before a run warns: 0.5 dB, the
+step of Phase 131's convergence rule for the grid (2026-11-05). This recreation's rule for ISSUE-053 (option 2), fixed
+2026-12-16 before any run of the check.
+"""
+const GRID_EDGE_RISE_DB = 0.5
+
+"""
+    grid_coverage(fuse, prop, spec, amplitudes; rise_dB=GRID_EDGE_RISE_DB) -> NamedTuple
+
+What the skin grid covers, and an estimate of what the skin outside it could add (ISSUE-053, option 2). PAIN sums the
+force on each mode (Eq. 42) over the grid only, so skin outside it carries no pressure.
+
+Reported:
+- `z_lo`, `z_hi`, `covered_m`, `L`: the axial extent of the grid's cells (stations ± half a step), inside 0…L;
+- `arc_deg`: from the propeller's line (ℓ = 1) round to the last line, at most 180° (90° for 10 lines);
+- `edges`: each open edge, one with skin beyond it: forward (k = 1) and aft (k = k_max) unless the grid reaches that
+  end of the cabin, and the last line (ℓ = ℓ_max) unless it is at 180°. For each: `level_dB[H]`, the edge's largest
+  amplitude against the grid's largest, and `area_m2`, the skin beyond it (the uncovered length times the grid's width
+  for the ends; the uncovered arc times the grid's length for the last line);
+- `rise_dB[H]`: per tone, 10 log10(1 + Σ_edges ⟨A²⟩_edge · area / Σ_grid A² ΔA): the rise in mean-square pressure if
+  the field stayed at each edge's mean level over the skin beyond it. A field that keeps falling adds less, so this is
+  an upper estimate;
+- `warn`: some tone's `rise_dB` is at least `rise_dB` (the keyword); `message` says what was covered and the result.
+`amplitudes` is the field the modes are driven by, [k, ℓ, H].
+"""
+function grid_coverage(fuse::FuselageGeometry, prop::PropellerPlacement, spec::GridSpec, amplitudes::AbstractArray{<:Real,3};
+                       rise_dB::Real=GRID_EDGE_RISE_DB)
+    nk, nl, nH = size(amplitudes)
+    spec = GridSpec(nk, nl, spec.k_p, spec.step_deg)   # the field's own size (the e11 field is always 10 lines)
+    dz = π * fuse.a / grid_divisor(spec)           # axial step; the step round the skin, a·step, is the same length
+    z(k) = prop.z_p - dz * (spec.k_p - k)
+    z_lo, z_hi = max(0.0, z(1) - dz / 2), min(fuse.L, z(spec.k_max) + dz / 2)
+    arc = min(180.0, (spec.ell_max - 1) * spec.step_deg)
+    width = spec.ell_max * dz                      # the grid's cells round the skin
+    ΔA = dz^2
+    peak = [maximum(@view amplitudes[:, :, H]) for H in 1:nH]
+    total = [sum(abs2, @view amplitudes[:, :, H]) * ΔA for H in 1:nH]
+    edges = NamedTuple{(:name, :level_dB, :area_m2, :ms),Tuple{String,Vector{Float64},Float64,Vector{Float64}}}[]
+    function edge!(name, sel, area)
+        area > 1e-9 || return
+        lv = [peak[H] > 0 ? 20log10(max(maximum(sel(H)), floatmin()) / peak[H]) : -Inf for H in 1:nH]
+        push!(edges, (; name, level_dB=lv, area_m2=area, ms=[sum(abs2, sel(H)) / length(sel(H)) for H in 1:nH]))
+    end
+    edge!("forward (k = 1)", H -> @view(amplitudes[1, :, H]), (z(1) - dz / 2) * width)
+    edge!("aft (k = $(spec.k_max))", H -> @view(amplitudes[end, :, H]), (fuse.L - z(spec.k_max) - dz / 2) * width)
+    edge!("last line (ℓ = $(spec.ell_max), $(round(Int, arc))°)", H -> @view(amplitudes[:, end, H]),
+          deg2rad(180.0 - (spec.ell_max - 1) * spec.step_deg - spec.step_deg / 2) * fuse.a * (z_hi - z_lo))
+    rise = [total[H] > 0 ? 10log10(1 + sum((e.ms[H] * e.area_m2 for e in edges); init=0.0) / total[H]) : 0.0 for H in 1:nH]
+    warn = any(≥(rise_dB), rise)
+    head = "Skin grid $(spec.k_max) × $(spec.ell_max): $(round(z_hi - z_lo; digits=2)) m of the $(round(fuse.L; digits=2)) m " *
+           "cabin (z $(round(z_lo; digits=2))–$(round(z_hi; digits=2)) m) and $(round(Int, arc))° round from the propeller's line"
+    msg = if isempty(edges)
+        head * "; no open edge."
+    else
+        H = argmax(rise)
+        e = argmax(e -> e.ms[H] * e.area_m2, edges)
+        what = "the skin outside it could add up to $(round(rise[H]; digits=2)) dB to tone H$H if the pressure stayed at " *
+               "the edges' level (most from the $(e.name) edge, $(round(e.level_dB[H]; digits=1)) dB from the peak)"
+        warn ? head * "; " * what * ", at least $(rise_dB) dB: pressure outside the grid may matter. Extend it at the same " *
+                      "spacing (settings grid_k_max, grid_k_p, grid_ell_max) until the result stops changing (ISSUE-053)." :
+               head * "; " * what * ", less than $(rise_dB) dB."
+    end
+    return (; z_lo, z_hi, covered_m=z_hi - z_lo, L=fuse.L, arc_deg=arc,
+              edges=[(; name=e.name, level_dB=e.level_dB, area_m2=e.area_m2) for e in edges],
+              rise_dB=rise, limit_dB=Float64(rise_dB), warn, message=msg)
+end
+
+"""
     incidence_angle_deg(fuse, prop, theta_deg, z) -> γ [deg]
 
 Incidence angle γ between the surface→hub direction (the direction the wave arrives

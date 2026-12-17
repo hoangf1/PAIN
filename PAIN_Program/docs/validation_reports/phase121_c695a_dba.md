@@ -1,6 +1,6 @@
 # Phase 121: Commander 695A cabin dB(A) against CR-178004 flight 3 (2026-11-03)
 
-Case `AC_C695A_DBA` (block A_CABIN; information, no verdict under the Phase 118 input rule). Form fixed 2026-11-03,
+Case `CR178004_C695A_CABIN_DBA_VS_MEAS` (block A_CABIN; information, no verdict under the Phase 118 input rule). Form fixed 2026-11-03,
 written in `validation_case_iso121.jl` before the first run.
 
 ## Question

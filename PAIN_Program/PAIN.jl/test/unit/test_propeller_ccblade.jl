@@ -97,7 +97,7 @@ end
     @test PAIN._station_area_over_chord2((; thickness_over_chord=0.1), 0.1, 3) == [0.1, 0.1, 0.1]
     @test PAIN._station_area_over_chord2((; area_over_chord2=[0.07, 0.05]), 0.1, 2) == [0.07, 0.05]
     @test_throws ErrorException PAIN._station_area_over_chord2((; area_over_chord2=[0.07]), 0.1, 2)
-    # Gutin far-field rotor-plane tone on the same loads (F1A_GUTIN)
+    # Gutin far-field rotor-plane tone on the same loads (CODE_F1A_VS_GUTIN)
     g = PAIN.f1a_gutin_h1_comparison(; aircraft_json=_HARTZELL)
     @test g.ok && abs(g.delta_dB) ≤ 1.0
 end
@@ -105,8 +105,18 @@ end
     fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
     prop = PAIN.PropellerPlacement(0.965, 90.0, 0.662)
     ff = PAIN.propeller_freefield_grid(_HARTZELL, fuse, prop; n_harmonics=2, num_src_times=32)
-    @test size(ff.amplitudes) == (16, 10, 2) && ff.source == :ccblade_f1a && occursin("Table8", ff.notes)
+    @test size(ff.amplitudes) == (16, 10, 2) && ff.source == :ccblade_f1a
     @test all(ff.amplitudes .≥ 0)
+    # ISSUE-056 (author 2026-12-16): a project that does not mention the Table 8 scaling is not scaled; one that turns it
+    # on is, by apply_table8_calibration's factors, at every point
+    @test !occursin("Table8", ff.notes)
+    on = joinpath(UNIT_OUT, "hartzell_table8_on.json")
+    write(on, replace(read(_HARTZELL, String), r"\}\s*$" => ",\n  \"anopp_table8_calibrate\": true\n}\n"))
+    ffon = PAIN.propeller_freefield_grid(on, fuse, prop; n_harmonics=2, num_src_times=32)
+    _, sc = PAIN.apply_table8_calibration(ff, joinpath(@__DIR__, "..", "..", "..", "data", "cr3813", "anopp_table8_spl_dB.csv"))
+    @test occursin("Table8 peak-cal", ffon.notes) && length(sc) == 2 && all(s -> abs(s - 1) > 1e-3, sc)
+    @test all(ffon.amplitudes[:, :, H] ≈ sc[H] .* ff.amplitudes[:, :, H] for H in 1:2)
+    rm(on)
     bf = PAIN.blade_form_geometry(joinpath(@__DIR__, "..", "..", "..", "data", "report996", "naca_4-5-08-03", "blade_form.csv");
                                   beta75_target_deg=15.0)
     @test maximum(bf.radii_m) ≤ 0.995 * bf.R + 1e-12

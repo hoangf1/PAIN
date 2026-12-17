@@ -10,7 +10,7 @@ Code:
 - `src/prop_broadband.jl`: blade-segment sum, as in RP-1218 App. C.
 - `src/validation_case_iso48.jl`.
 
-## 48a `BPM_RP1218`: met, 270/270
+## 48a `RP1218_BPM_VS_NASA_CODE`: met, 270/270
 
 The port reproduces NASA's printed code output, App. D Tables D2 and D3 (`data/rp1218/`):
 - **Table D2:** one untripped NACA 0012 segment (Fig. 45a case).

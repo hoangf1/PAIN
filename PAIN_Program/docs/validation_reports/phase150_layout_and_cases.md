@@ -32,9 +32,9 @@ A test fails if a retired case is still registered, or if it names a report that
 Decisions on the cases the list kept "until" a phase:
 - **MRP_COUPLED_LIMITS: retired.** Twelve of its 78 rows miss by design, so rewriting it would mean writing a new case.
 - **R172428_PAIRS: retired.** Phase 136 is done.
-- **E15_STRUCT_LOSS and R172428_TRIM: kept on the shown list.** They are the evidence for ISSUE-032, which is still open.
-- **R996_FIG10_CIRC: kept as information.** That was Phase 144's decision.
-- **BPM_RP1218 and SHARP_PANEL_D_SHAPE: kept.** The broadband and sound-bridge code they test still ships.
+- **CR3813_FIGE15_WALL_LOSS_VS_MEAS and CR172428_APPB_TRIM_FACTOR_VS_PAIN: kept on the shown list.** They are the evidence for ISSUE-032, which is still open.
+- **NACA996_FIG10_BLOCKING_CIRC_VS_MEAS: kept as information.** That was Phase 144's decision.
+- **RP1218_BPM_VS_NASA_CODE and CR172490_PANEL_D_SHAPE_VS_DESIGN: kept.** The broadband and sound-bridge code they test still ships.
 
 `scripts/run/length_sensitivity.jl` ran the retired T1/T2 cases by name. It was removed; its report `length_sensitivity.md` stays.
 
@@ -49,21 +49,21 @@ Registry: 147 cases before, 99 now; `CASE_RECORDS.md` holds 102 records (the thr
 
 | File | Lines | Cases | Stage file(s) |
 |---|---:|---|---|
-| `loudest_point.jl` | 300 | LOUDEST_PT_GRID | interior_tones |
+| `loudest_point.jl` | 300 | CR3813_EQ8_POINT_FORM_CHECK | interior_tones |
 | `validation_case_extras.jl` | 2,662 | 27 cases and the registry | every stage, and registry.jl |
-| `validation_case_iso100.jl` | 58 | R172428_TRIM_DECK | damping_trim |
-| `validation_case_iso101.jl` | 83 | FLIGHT_MODES | wall_modes |
-| `validation_case_iso102.jl` | 96 | FLIGHT10_H234 | interior_tones |
-| `validation_case_iso105.jl`, `_iso106.jl` | 72, 61 | CYL2D_PRINTED, CABIN_FREQ_PRINTED | cabin_modes |
-| `validation_case_iso119.jl` | 61 | T1_APPB, T1_MEAS_DAMPING_APPB | interior_tones |
+| `validation_case_iso100.jl` | 58 | CR172428_APPD_DECK_TRIM_VS_PAIN | damping_trim |
+| `validation_case_iso101.jl` | 83 | CR172428_MERLIN_STRUCT_MODES_VS_PAIN | wall_modes |
+| `validation_case_iso102.jl` | 96 | CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN | interior_tones |
+| `validation_case_iso105.jl`, `_iso106.jl` | 72, 61 | CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN, CR172428_CABIN_FREQ_341MPS_VS_PAIN | cabin_modes |
+| `validation_case_iso119.jl` | 61 | CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS, CR3813_FIGE16_TONES_APPB_FIELD_MEAS_DAMPING_VS_MEAS | interior_tones |
 | `validation_case_iso121.jl` | 481 | the four AC_C695A cases | skin_field, interior_tones, bands_dba |
 | `validation_case_iso40.jl` | 990 | eleven isolation checks | free_field to bands_dba |
-| `validation_case_iso41.jl` | 807 | TRIM_CLOSED, NR_BAND_HAND, HF_MASSLAW, BEMT_HAND, F1A_INDEP | blade_loads, free_field, damping_trim, bands_dba |
-| `validation_case_iso43.jl`, `_iso45.jl`, `_iso47.jl`, `_iso59.jl`, `_iso61.jl` | 506, 97, 226, 122, 41 | the TP-1964 and TP-2444 cases, SHARP_PANEL_D_SHAPE, E22_HF_CODE | bands_dba |
+| `validation_case_iso41.jl` | 807 | CR3813_TRIM_VS_CLOSED_FORM, CR3813_EQ17_18_NR_BAND_VS_HAND, CR3813_EQ20_MASS_LAW_VS_HAND, CODE_BEMT_VS_HAND, CODE_F1A_VS_INDEPENDENT_F1A | blade_loads, free_field, damping_trim, bands_dba |
+| `validation_case_iso43.jl`, `_iso45.jl`, `_iso47.jl`, `_iso59.jl`, `_iso61.jl` | 506, 97, 226, 122, 41 | the TP-1964 and TP-2444 cases, CR172490_PANEL_D_SHAPE_VS_DESIGN, CR3813_FIGE22_HF_NR_VS_PAIN | bands_dba |
 | `validation_case_iso44.jl` | 365 | the eight R172428 cases | damping_trim, interior_tones, bands_dba |
-| `validation_case_iso48.jl` | 135 | BPM_RP1218 | free_field |
+| `validation_case_iso48.jl` | 135 | RP1218_BPM_VS_NASA_CODE | free_field |
 | `validation_case_iso62.jl` | 322 | nine input and plumbing checks | free_field to interior_tones |
-| `validation_case_iso66.jl`, `_iso67.jl` | 414, 191 | the BEMT and F1A checks, POLAR_FIDELITY, F1A_CHORDWISE | blade_polars, blade_loads, free_field |
-| `validation_case_iso80.jl` | 238 | MRP_TRUNC | wall_modes |
-| `validation_case_iso87.jl`, `_iso94.jl`, `_iso96.jl` | 121, 76, 109 | the App. B per-mode cases, R172428_ETAT2, the η_n cases | cabin_modes, damping_trim, interior_tones |
-| `validation_case_iso90.jl` | 77 | R996_FIG10_FLAT, R996_FIG10_CIRC | skin_field |
+| `validation_case_iso66.jl`, `_iso67.jl` | 414, 191 | the BEMT and F1A checks, TN1546_SECTION_POLARS_VS_MEAS, NACA996_F1A_CHORDWISE_VS_COMPACT | blade_polars, blade_loads, free_field |
+| `validation_case_iso80.jl` | 238 | CR3813_APPD_SHAPES_TRUNCATION_CHECK | wall_modes |
+| `validation_case_iso87.jl`, `_iso94.jl`, `_iso96.jl` | 121, 76, 109 | the App. B per-mode cases, CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN, the η_n cases | cabin_modes, damping_trim, interior_tones |
+| `validation_case_iso90.jl` | 77 | NACA996_FIG10_BLOCKING_FLAT_VS_MEAS, NACA996_FIG10_BLOCKING_CIRC_VS_MEAS | skin_field |

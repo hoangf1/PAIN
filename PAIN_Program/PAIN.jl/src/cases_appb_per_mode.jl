@@ -39,7 +39,7 @@ function _run_appb_acmode(which::Symbol)
     end
     n = length(xs)
     name = which === :eps ? "ε_n" : "η_n"
-    id = which === :eps ? "APPB_EPS_N" : "APPB_ETA_N"
+    id = which === :eps ? "CR172428_APPB_CABIN_EPS_VS_PAIN" : "CR172428_APPB_CABIN_ETA_VS_PAIN"
     series = [PlotSeries("NASA, App. B p. 195", :reference_points, xs, ref; panel=1),
               PlotSeries("this code", :computed_points, xs, got; panel=1)]
     return ValidationCaseResult(id, _today_iso(),
@@ -88,7 +88,7 @@ function _run_appb_eta_rpp()
     end
     series = [PlotSeries("NASA ETA R#, App. B pp. 197/202", :reference_points, xs, ref; panel=1),
               PlotSeries("this code", :computed_points, xs, got; panel=1)]
-    return ValidationCaseResult("APPB_ETA_RPP", _today_iso(),
+    return ValidationCaseResult("CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN", _today_iso(),
         (; criterion="|ours/NASA − 1| ≤ 10 % at ≥ 80 % of the printed pairs with η_r″ ≥ 1e-4", date="2026-10-29", n_ok, n=k),
         table, series, k > 0 && n_ok / k ≥ 0.8 - 1e-12 ? :met : :not_met,
         "$n_ok/$k printed pairs with η_r″ within 10 % of NASA's",
@@ -105,15 +105,15 @@ function _iso87_validation_cases()
     rel(tol) = (; error_mode=:relative_pct, error_tol=tol, error_ylabel="ours/NASA − 1 (%)")
     abs3(tol) = (; error_mode=:absolute, error_tol=tol, xscale=:log10)
     return [
-        mk("APPB_EPS_N", "Cabin-mode ε_n vs NASA's App. B printout (87a)", "87", [ac],
+        mk("CR172428_APPB_CABIN_EPS_VS_PAIN", "Cabin-mode ε_n vs NASA's App. B printout (87a)", "87", [ac],
            FigureRef("NASA CR-172428", "App. B p. 195", 195),
            "|ε_n/NASA − 1| ≤ 1 % at every printed cabin mode (fixed 2026-10-29, before the run).", _run_appb_eps_n,
            "App. B cabin mode number", "ε_n", rel(1.0)),
-        mk("APPB_ETA_N", "Cabin-mode η_n vs NASA's App. B printout (87b; CR-3813 printed damping form)", "87", [ac],
+        mk("CR172428_APPB_CABIN_ETA_VS_PAIN", "Cabin-mode η_n vs NASA's App. B printout (87b; CR-3813 printed damping form)", "87", [ac],
            FigureRef("NASA CR-172428", "App. B p. 195", 195),
            "|η_n/NASA − 1| ≤ 2 % at every printed cabin mode at or above 100 Hz (fixed 2026-10-29, before the run).",
            _run_appb_eta_n, "App. B cabin mode number", "η_n", rel(2.0)),
-        mk("APPB_ETA_RPP", "Per-pair η_r″ vs NASA's App. B printout (87c)", "87", [ac; pairs],
+        mk("CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN", "Per-pair η_r″ vs NASA's App. B printout (87c)", "87", [ac; pairs],
            FigureRef("NASA CR-172428", "App. B pp. 197, 202", 207),
            "|η_r″/NASA − 1| ≤ 10 % at ≥ 80 % of the printed pairs with η_r″ ≥ 1e-4 (fixed 2026-10-29, before the run).",
            _run_appb_eta_rpp, "printed pair (4000 rpm, then 5000 rpm)", "η_r″", rel(10.0)),

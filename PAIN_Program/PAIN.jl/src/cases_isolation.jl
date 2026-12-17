@@ -164,7 +164,7 @@ function _iso_joint_acceptance_quad(mode::StructuralMode, ω::Real; a::Real, L::
     return jM * jN
 end
 
-# --- 40a ISO_BLOCKING ----------------------------------------------------------------
+# --- 40a CR3813_EQ43_BLOCKING_GRID_IDENTITY ----------------------------------------------------------------
 
 function _run_iso_blocking()
     fuse = FuselageGeometry(test_article_length(), 0.508, 56.6)
@@ -180,7 +180,7 @@ function _run_iso_blocking()
         end
     end
     ff = FreeFieldHarmonicGrid(pts, collect(1:nH), copy(amps0), copy(phases0),
-                               :synthetic, "ISO_BLOCKING", 200.0)
+                               :synthetic, "CR3813_EQ43_BLOCKING_GRID_IDENTITY", 200.0)
     got = apply_blocking(ff, fuse, prop; variant=R1)
     table = ValidationTableRow[]
     xs = Float64[]; yref = Float64[]; ygot = Float64[]
@@ -216,7 +216,7 @@ function _run_iso_blocking()
         PlotSeries("apply_blocking", :computed, xs, ygot; panel=1),
     ]
     return ValidationCaseResult(
-        "ISO_BLOCKING", _today_iso(),
+        "CR3813_EQ43_BLOCKING_GRID_IDENTITY", _today_iso(),
         (; criterion="max relative difference ≤ 1e-12", date="2026-10-23",
          n_points=length(pts), nH, max_rel=max_rel, variant=:R1),
         table, series, n_ok == n_tot ? :met : :not_met,
@@ -225,7 +225,7 @@ function _run_iso_blocking()
     )
 end
 
-# --- 40b ISO_FF_CONV -----------------------------------------------------------------
+# --- 40b CODE_FREEFIELD_CONVERSION_IDENTITY -----------------------------------------------------------------
 
 function _run_iso_ff_conv()
     table = ValidationTableRow[]
@@ -308,7 +308,7 @@ function _run_iso_ff_conv()
         PlotSeries("conversions / loader", :computed, xs, ygot; panel=1),
     ]
     return ValidationCaseResult(
-        "ISO_FF_CONV", _today_iso(),
+        "CODE_FREEFIELD_CONVERSION_IDENTITY", _today_iso(),
         (; criterion="≤ 1e-12 relative", date="2026-10-23", max_rel=max_rel,
          csv_amp=paths.A, csv_phase=paths.phases),
         table, series, n_ok == n_tot ? :met : :not_met,
@@ -317,7 +317,7 @@ function _run_iso_ff_conv()
     )
 end
 
-# --- 40c ISO_GEXT_LINE ---------------------------------------------------------------
+# --- 40c CODE_GRID_EXTENSION_LINE_IDENTITY ---------------------------------------------------------------
 
 function _run_iso_gext_line()
     fuse = FuselageGeometry(test_article_length(), 0.508, 56.6)
@@ -372,7 +372,7 @@ function _run_iso_gext_line()
         PlotSeries("extend_line_to_grid ℓ=1", :computed, xs, ygot; panel=1),
     ]
     return ValidationCaseResult(
-        "ISO_GEXT_LINE", _today_iso(),
+        "CODE_GRID_EXTENSION_LINE_IDENTITY", _today_iso(),
         (; criterion="≤ 1e-12 on ℓ=1; off-line V-ASSUMED", date="2026-10-23",
          max_rel=max_rel, n_option_sets=length(option_sets)),
         table, series, n_ok == n_tot ? :met : :not_met,
@@ -381,7 +381,7 @@ function _run_iso_gext_line()
     )
 end
 
-# --- 40d ISO_TABLE8 ------------------------------------------------------------------
+# --- 40d CR3813_TABLE8_SCALING_IDENTITY ------------------------------------------------------------------
 
 function _run_iso_table8()
     fuse = FuselageGeometry(test_article_length(), 0.508, 56.6)
@@ -399,7 +399,7 @@ function _run_iso_table8()
         amps[:, :, H] .= peak
     end
     grid = FreeFieldHarmonicGrid(pts, collect(1:nH), copy(amps), copy(phases),
-                                 :synthetic, "ISO_TABLE8 identity", 200.0)
+                                 :synthetic, "CR3813_TABLE8_SCALING_IDENTITY identity", 200.0)
     calibrated, scales = apply_table8_calibration(grid, t8path)
     table = ValidationTableRow[]
     xs = Float64[]; yref = Float64[]; ygot = Float64[]
@@ -434,7 +434,7 @@ function _run_iso_table8()
         PlotSeries("after Table-8 cal", :computed, xs, ygot; panel=1),
     ]
     return ValidationCaseResult(
-        "ISO_TABLE8", _today_iso(),
+        "CR3813_TABLE8_SCALING_IDENTITY", _today_iso(),
         (; criterion="≤ 1e-12 (identity when peaks equal)", date="2026-10-23",
          max_rel=max_rel, scales=scales, csv=t8path),
         table, series, n_ok == n_tot ? :met : :not_met,
@@ -443,7 +443,7 @@ function _run_iso_table8()
     )
 end
 
-# --- 40e ISO_CYL2D_EXACT -------------------------------------------------------------
+# --- 40e CR3813_CYL2D_VS_EXACT_CIRCLE -------------------------------------------------------------
 
 function _run_iso_cyl2d_exact()
     c0 = 340.0
@@ -487,7 +487,7 @@ function _run_iso_cyl2d_exact()
     ]
     met = (n_ok == n_tot)
     return ValidationCaseResult(
-        "ISO_CYL2D_EXACT", _today_iso(),
+        "CR3813_CYL2D_VS_EXACT_CIRCLE", _today_iso(),
         (; criterion="first 10 modes within 2 % at NY=20; error NY20 < NY10", date="2026-10-23",
          theta0_deg=θ0, floor="θ0=0° → floor width 0 (floor at y=−1, wall-tangent); expected: approach exact circle",
          max_rel_NY10=max_rel_10, max_rel_NY20=max_rel_20, c0=c0),
@@ -497,7 +497,7 @@ function _run_iso_cyl2d_exact()
     )
 end
 
-# --- 79c CYL2D_GRID_CONV -------------------------------------------------------------
+# --- 79c CR3813_CABIN_MODES_GRID_CONVERGENCE -------------------------------------------------------------
 """Phase 79c: the production App. C grid (NY = 10, Fig. C-3) against a converged grid (NY = 60, possible since 79b) on
 the real floored section θ0 = 56.6°, modes paired by parity and order. No criterion: the error is the documented
 discretization error of the paper's grid (NY 40 against NY 60 shows the reference has converged)."""
@@ -525,7 +525,7 @@ function _run_cyl2d_grid_conv()
     e10 = [abs(t.residual / t.reference) for t in table if !occursin("(info", t.quantity)]
     e40 = [abs(t.residual / t.reference) for t in table if occursin("(info", t.quantity)]
     return ValidationCaseResult(
-        "CYL2D_GRID_CONV", _today_iso(),
+        "CR3813_CABIN_MODES_GRID_CONVERGENCE", _today_iso(),
         (; criterion="none (information: discretization error of the production grid)", date="2026-10-28",
          theta0_deg=θ0, c0, max_rel_NY10=maximum(e10), max_rel_NY40=maximum(e40)),
         table, series, :no_verdict,
@@ -534,7 +534,7 @@ function _run_cyl2d_grid_conv()
         "diagnostic", "")
 end
 
-# --- 40g ISO_JOINT_ACC ---------------------------------------------------------------
+# --- 40g CR3813_JOINT_ACCEPTANCE_VS_QUADRATURE ---------------------------------------------------------------
 
 function _run_iso_joint_acc()
     sm = structural_modes_from_table_d1(; n_keep=32)
@@ -579,7 +579,7 @@ function _run_iso_joint_acc()
         PlotSeries("structural_joint_acceptance", :computed, xs, ygot; panel=1),
     ]
     return ValidationCaseResult(
-        "ISO_JOINT_ACC", _today_iso(),
+        "CR3813_JOINT_ACCEPTANCE_VS_QUADRATURE", _today_iso(),
         (; criterion="≤ 1e-4 relative", date="2026-10-23", max_rel=max_rel,
          modes=[m.index for m in picks]),
         table, series, n_ok == n_tot ? :met : :not_met,
@@ -588,7 +588,7 @@ function _run_iso_joint_acc()
     )
 end
 
-# --- 40h ISO_MODAL_DENSITY -----------------------------------------------------------
+# --- 40h CR3813_MODAL_DENSITY_VS_COUNT -----------------------------------------------------------
 
 function _run_iso_modal_density()
     sm = structural_modes_from_table_d1(; n_keep=32)
@@ -680,7 +680,7 @@ function _run_iso_modal_density()
         PlotSeries("structural_modal_density", :computed, xs, ygot; panel=1),
     ]
     return ValidationCaseResult(
-        "ISO_MODAL_DENSITY", _today_iso(),
+        "CR3813_MODAL_DENSITY_VS_COUNT", _today_iso(),
         (; criterion="count exact; band JA ≤ 1e-6 relative", date="2026-10-23",
          max_rel=max_rel, bands=bands),
         table, series, n_ok == n_tot && n_tot > 0 ? :met : :not_met,
@@ -689,7 +689,7 @@ function _run_iso_modal_density()
     )
 end
 
-# --- 40i ISO_BB_BAND -----------------------------------------------------------------
+# --- 40i CODE_BROADBAND_BAND_VS_CLOSED_FORM -----------------------------------------------------------------
 
 """Closed-form ∫_{f1}^{f2} Spbl_a·(f_anchor/f)^α · 2π df over exact 1/3-oct edges.
 f1 = fc·2^(-1/6), f2 = fc·2^(1/6). α = 1 uses the log form.
@@ -751,7 +751,7 @@ function _run_iso_bb_band()
         PlotSeries("blocked_broadband_band_p2", :computed, xs, ygot; panel=1),
     ]
     return ValidationCaseResult(
-        "ISO_BB_BAND", _today_iso(),
+        "CODE_BROADBAND_BAND_VS_CLOSED_FORM", _today_iso(),
         (; criterion="≤ 1e-9 relative", date="2026-10-23", max_rel=max_rel,
          αs=collect(alphas), bpf_Hz=bpf),
         table, series, n_ok == n_tot ? :met : :not_met,
@@ -760,7 +760,7 @@ function _run_iso_bb_band()
     )
 end
 
-# --- 40j ISO_CYL2D_BOUNDARY ----------------------------------------------------------
+# --- 40j CR3813_CYL2D_BOUNDARY_CHECK ----------------------------------------------------------
 
 function _run_iso_cyl2d_boundary()
     cy = cyl2d_modes(56.6; n_modes=10, NY=10, c0=340.0)
@@ -833,7 +833,7 @@ function _run_iso_cyl2d_boundary()
         PlotSeries("acoustic_boundary_value", :computed, xs, ygot; panel=1),
     ]
     return ValidationCaseResult(
-        "ISO_CYL2D_BOUNDARY", _today_iso(),
+        "CR3813_CYL2D_BOUNDARY_CHECK", _today_iso(),
         (; criterion="≤ 1e-9; (q,i) list exact", date="2026-10-23", max_rel=max_rel,
          q_max=q_max, n_list=length(list)),
         table, series, n_ok == n_tot ? :met : :not_met,
@@ -842,7 +842,7 @@ function _run_iso_cyl2d_boundary()
     )
 end
 
-# --- 40k ISO_SIL ---------------------------------------------------------------------
+# --- 40k CODE_SIL_VS_HAND ---------------------------------------------------------------------
 
 function _run_iso_sil()
     # Hand spectrum: octave bands with known SIL = mean of 500/1k/2k/4k
@@ -887,7 +887,7 @@ function _run_iso_sil()
     ]
     max_res = max(abs(sil_got - sil_ref), abs(sil3_got - sil3_ref))
     return ValidationCaseResult(
-        "ISO_SIL", _today_iso(),
+        "CODE_SIL_VS_HAND", _today_iso(),
         (; criterion="≤ 1e-9 dB", date="2026-10-23", max_residual_dB=max_res),
         table, series, (ok1 && ok2) ? :met : :not_met,
         "$(ok1+ok2)/2 within ≤1e-9 dB (max residual=$(max_res) dB)",
@@ -898,7 +898,7 @@ end
 """Phase-40 isolated cases (no ISO_RITZ_DONNELL: Ritz cannot drop stringer/frame I via options)."""
 function _iso40_validation_cases()
     return [
-        ValidationCase("ISO_BLOCKING", "apply_blocking vs F(γ)·A on full 160-point grid (40a)", "40",
+        ValidationCase("CR3813_EQ43_BLOCKING_GRID_IDENTITY", "apply_blocking vs F(γ)·A on full 160-point grid (40a)", "40",
             String[], FigureRef("—", "analytic (Eq. 43)", nothing),
             "max relative difference ≤ 1e-12 (amplitudes vs F(γ)·A; phases unchanged).",
             "2026-10-23", "V-UNIT", _run_iso_blocking,
@@ -906,7 +906,7 @@ function _iso40_validation_cases()
                      panel_titles=["apply_blocking"],
                      error_mode=:relative_pct, error_tol=1e-10,
                      error_ylabel="relative residual"), ""),
-        ValidationCase("ISO_FF_CONV", "Free-field SPL↔Pa and e11 ℓ=1 loader (40b)", "40",
+        ValidationCase("CODE_FREEFIELD_CONVERSION_IDENTITY", "Free-field SPL↔Pa and e11 ℓ=1 loader (40b)", "40",
             String[], FigureRef("—", "analytic (I-17 convention)", nothing),
             "≤ 1e-12 relative (SPL↔peak Pa round-trip; ℓ=1 line vs hand CSV conversion).",
             "2026-10-23", "V-UNIT", _run_iso_ff_conv,
@@ -914,7 +914,7 @@ function _iso40_validation_cases()
                      panel_titles=["conversions / ℓ=1"],
                      error_mode=:relative_pct, error_tol=1e-10,
                      error_ylabel="relative residual"), ""),
-        ValidationCase("ISO_GEXT_LINE", "extend_line_to_grid identity on ℓ=1 (40c)", "40",
+        ValidationCase("CODE_GRID_EXTENSION_LINE_IDENTITY", "extend_line_to_grid identity on ℓ=1 (40c)", "40",
             String[], FigureRef("—", "analytic (on-line identity)", nothing),
             "≤ 1e-12 on ℓ=1 for every harmonic and option; off-line stays V-ASSUMED.",
             "2026-10-23", "V-UNIT", _run_iso_gext_line,
@@ -922,7 +922,7 @@ function _iso40_validation_cases()
                      panel_titles=["ℓ=1 identity"],
                      error_mode=:relative_pct, error_tol=1e-10,
                      error_ylabel="relative residual"), ""),
-        ValidationCase("ISO_TABLE8", "apply_table8_calibration identity (40d)", "40",
+        ValidationCase("CR3813_TABLE8_SCALING_IDENTITY", "apply_table8_calibration identity (40d)", "40",
             String[], FigureRef("—", "analytic (identity)", nothing),
             "≤ 1e-12 when Table-8 peaks equal the current ℓ=1 peaks.",
             "2026-10-23", "V-UNIT", _run_iso_table8,
@@ -930,7 +930,7 @@ function _iso40_validation_cases()
                      panel_titles=["Table-8 cal identity"],
                      error_mode=:relative_pct, error_tol=1e-10,
                      error_ylabel="relative residual"), ""),
-        ValidationCase("ISO_CYL2D_EXACT", "cyl2d_modes vs exact circle J′ zeros (40e)", "40",
+        ValidationCase("CR3813_CYL2D_VS_EXACT_CIRCLE", "cyl2d_modes vs exact circle J′ zeros (40e)", "40",
             String[], FigureRef("—", "analytic (Neumann circle)", nothing),
             "first 10 modes within 2 % at NY=20; error at NY=20 smaller than at NY=10 (θ0=0° floorless).",
             "2026-10-23", "V-UNIT", _run_iso_cyl2d_exact,
@@ -938,7 +938,7 @@ function _iso40_validation_cases()
                      panel_titles=["circle modes"],
                      error_mode=:relative_pct, error_tol=2.0,
                      error_ylabel="% vs J′ zero"), ""),
-        ValidationCase("CYL2D_GRID_CONV", "CYL2D production grid (NY 10) vs converged grid (79c)", "79",
+        ValidationCase("CR3813_CABIN_MODES_GRID_CONVERGENCE", "CYL2D production grid (NY 10) vs converged grid (79c)", "79",
             String[], FigureRef("CR-3813", "App. C Fig. C-3 grid", nothing),
             "No criterion (information): per-mode error of the App. C NY = 10 grid against NY = 60 on the floored section.",
             "2026-10-28", "diagnostic", _run_cyl2d_grid_conv,
@@ -946,7 +946,7 @@ function _iso40_validation_cases()
                      panel_titles=["symmetric modes", "antisymmetric modes"],
                      error_mode=:relative_pct, error_ylabel="error vs NY 60 (%)",
                      error_xlabel="100 × parity + mode order (1: symmetric, 2: antisymmetric)"), ""),
-        ValidationCase("ISO_JOINT_ACC", "structural_joint_acceptance vs quadrature (40g)", "40",
+        ValidationCase("CR3813_JOINT_ACCEPTANCE_VS_QUADRATURE", "structural_joint_acceptance vs quadrature (40g)", "40",
             String[], FigureRef("—", "analytic (quadrature)", nothing),
             "≤ 1e-4 relative against direct numerical quadrature for three modes.",
             "2026-10-23", "V-UNIT", _run_iso_joint_acc,
@@ -954,7 +954,7 @@ function _iso40_validation_cases()
                      panel_titles=["joint acceptance"],
                      error_mode=:relative_pct, error_tol=0.01,
                      error_ylabel="% vs quadrature"), ""),
-        ValidationCase("ISO_MODAL_DENSITY", "modal density and band joint acceptance (40h)", "40",
+        ValidationCase("CR3813_MODAL_DENSITY_VS_COUNT", "modal density and band joint acceptance (40h)", "40",
             String[], FigureRef("—", "analytic (count / discrete average)", nothing),
             "modal density count exact; band joint acceptance ≤ 1e-6 relative.",
             "2026-10-23", "V-UNIT", _run_iso_modal_density,
@@ -962,7 +962,7 @@ function _iso40_validation_cases()
                      panel_titles=["modal density"],
                      error_mode=:relative_pct, error_tol=1e-4,
                      error_ylabel="%"), ""),
-        ValidationCase("ISO_BB_BAND", "blocked_broadband_band_p2 vs closed-form band integral (40i)", "40",
+        ValidationCase("CODE_BROADBAND_BAND_VS_CLOSED_FORM", "blocked_broadband_band_p2 vs closed-form band integral (40i)", "40",
             String[], FigureRef("—", "analytic (∫ S∝f^(−α) over 1/3-oct)", nothing),
             "≤ 1e-9 relative against ∫_{f1}^{f2} Spbl_a (f_a/f)^α 2π df (exact 1/3-oct edges).",
             "2026-10-23", "V-UNIT", _run_iso_bb_band,
@@ -970,7 +970,7 @@ function _iso40_validation_cases()
                      panel_titles=["broadband band"],
                      error_mode=:relative_pct, error_tol=1e-7,
                      error_ylabel="%"), ""),
-        ValidationCase("ISO_CYL2D_BOUNDARY", "boundary values and cabin_modes_3d list (40j)", "40",
+        ValidationCase("CR3813_CYL2D_BOUNDARY_CHECK", "boundary values and cabin_modes_3d list (40j)", "40",
             String[], FigureRef("—", "analytic (node reconstruct / sort)", nothing),
             "≤ 1e-9 on boundary reconstruction; (q,i) list complete and sorted (exact).",
             "2026-10-23", "V-UNIT", _run_iso_cyl2d_boundary,
@@ -978,7 +978,7 @@ function _iso40_validation_cases()
                      panel_titles=["boundary φ"],
                      error_mode=:absolute, error_tol=1e-9,
                      error_ylabel="φ residual"), ""),
-        ValidationCase("ISO_SIL", "sil_dB / sil_from_third_octave hand spectrum (40k)", "40",
+        ValidationCase("CODE_SIL_VS_HAND", "sil_dB / sil_from_third_octave hand spectrum (40k)", "40",
             String[], FigureRef("—", "analytic (hand SIL)", nothing),
             "≤ 1e-9 dB against hand-computed SIL from a known band spectrum.",
             "2026-10-23", "V-UNIT", _run_iso_sil,

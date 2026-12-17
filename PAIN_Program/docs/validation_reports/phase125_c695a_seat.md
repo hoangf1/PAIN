@@ -1,27 +1,27 @@
 # Phase 125: Commander 695A cabin tones at the mic seats (2026-11-04)
 
-Case `AC_C695A_SEAT` (block A_CABIN; information, no verdict under the Phase 118 input rule). Author 2026-11-04:
+Case `CR178004_C695A_SEAT_TONES_VS_MEAS` (block A_CABIN; information, no verdict under the Phase 118 input rule). Author 2026-11-04:
 "Yes, add it" (a case comparing PAIN's level at the microphone seats, criterion fixed first).
 
 ## Why
 
 CR-178004 Table 7: mics 3 (starboard) and 6 (port) are in the propeller plane, station 117 in, at the ear height of a
-seated passenger. AC_C695A_TONES compares PAIN's cabin space average (Eq. 8) with them; the Phase 123 diagnostic found
+seated passenger. CR178004_C695A_CABIN_TONES_VS_MEAS compares PAIN's cabin space average (Eq. 8) with them; the Phase 123 diagnostic found
 PAIN's own H1 at the seat 3–7 dB above its space average. The like-for-like quantity is PAIN's level at the seat.
 
 ## Form (fixed 2026-11-04, in `validation_case_iso121.jl`, before the first run)
 
 PAIN's Eq. (8) point form (`point_tone_p2`, Phase 42: coherent over cabin modes, mean square over structural modes;
 its volume average is Eq. (8)) at the interior node nearest the seat: z = 1.435 m (117 − 60.5 in), |X| = 0.45 m,
-1.0 m above PAIN's floor. Each engine's H1–H3 from the AC_C695A_DBA runs against App. B's 108 levels, as
-AC_C695A_TONES; recorded against ±4 dB at ≥ 68 %. Disclosure: the seat values were those of the condition-1
+1.0 m above PAIN's floor. Each engine's H1–H3 from the CR178004_C695A_CABIN_DBA_VS_MEAS runs against App. B's 108 levels, as
+CR178004_C695A_CABIN_TONES_VS_MEAS; recorded against ±4 dB at ≥ 68 %. Disclosure: the seat values were those of the condition-1
 diagnostics, chosen before any seat level was seen; condition 1's seat levels were then seen. PAIN's point field is
 left–right symmetric, so mics 3 and 6 get the same PAIN level; PAIN's circular cabin is 1.19 m high (the real one
 1.45 m), so the ear height is taken from PAIN's floor.
 
 ## Result (first run 2026-11-04)
 
-43/108 within ±4 dB (the space average, AC_C695A_TONES after the Phase 123 fix: 32/108). PAIN − measured −10.3 to
+43/108 within ±4 dB (the space average, CR178004_C695A_CABIN_TONES_VS_MEAS after the Phase 123 fix: 32/108). PAIN − measured −10.3 to
 +26.4 dB, mean +5.4 dB. Seat − space average: H1 +5.3, H2 +1.1, H3 +3.8 dB.
 
 | PAIN − measured, mean (dB) | H1 | H2 | H3 |
@@ -59,7 +59,7 @@ defaults).
 ## Noise reduction: source and transmission apart (post-hoc diagnostic, 2026-11-04)
 
 NR = exterior flush-mic level (App. A) − cabin level (App. B), per engine, harmonic and mic, means over the 9 conditions
-each; PAIN's NR is its AC_C695A_EXT level − its seat level. The source error is AC_C695A_EXT's (PAIN − measured).
+each; PAIN's NR is its CR178004_C695A_EXTERIOR_TONES_VS_MEAS level − its seat level. The source error is CR178004_C695A_EXTERIOR_TONES_VS_MEAS's (PAIN − measured).
 
 | Engine, H | NR measured mic 3 / mic 6 (dB) | NR PAIN at the seat | PAIN − measured NR, mic 3 / mic 6 | Source error |
 |---|---|---|---|---|

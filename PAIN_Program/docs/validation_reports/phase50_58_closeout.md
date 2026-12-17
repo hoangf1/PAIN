@@ -64,7 +64,7 @@ The first run used array index 1 for line ℓ = 1 and gave −Inf. That was a co
 
 ## Phase 53: negative and runaway noise reduction
 
-- **53a.** TP-1964 Eq. (18) gives NR < 0 at 1–2 kHz. This is a property of the equation: CR-159363 p. 138 reports NASA's own prediction with the same model going negative at 1000 Hz (−5.3 dB) and 1250 Hz (−10.2 dB) for a 1.22 m cylinder. The code matches the hand Eq. (18) within 1e-9 (`NR_BAND_HAND`, 41c).
+- **53a.** TP-1964 Eq. (18) gives NR < 0 at 1–2 kHz. This is a property of the equation: CR-159363 p. 138 reports NASA's own prediction with the same model going negative at 1000 Hz (−5.3 dB) and 1250 Hz (−10.2 dB) for a 1.22 m cylinder. The code matches the hand Eq. (18) within 1e-9 (`CR3813_EQ17_18_NR_BAND_VS_HAND`, 41c).
 - **53b.** The 400 Hz band with the E-21 inputs (Eqs. 19–23) dropped from 100.4 dB to 41.3 dB after the Phase 49 Eq. (20) reading correction; the runaway came from τ_f summing only two poorly radiating in-band modes. A guard (`sparse_guard`, off by default) is added. It moves a sparse band whose in-band ⟨j²⟩ is below the all-mode mean to the asymptotic branch, giving 32.9 dB at 400 Hz. Well-populated bands are unchanged (tested at 1000 Hz).
 
 ## Phase 54: Q22 (q = 0 coupling in NASA's program)
@@ -116,4 +116,4 @@ Each test is checked against a hand value or an independent route:
   - **No 47 verdict changes.**
   - **PROP_BB_FIG14** would lose its 315 Hz band (2/9 instead of 3/9).
 - **58c.** The Phase III alternative in 47c with the mechanical-path wall mass set to the article's shell (3.113 instead of 3.228 kg/m²) changes NR by ≤ 0.2 dB.
-- **58d.** The 37e/37g items were already done in Phase 37 and verified 2026-10-23 by rendering R996_FIG14: blank legend entries are not drawn (`_legend_kw`), log axes use round ticks (`_apply_log_ticks!`), and the BBN_CIRC and R996_PHASE explanations are in §2.13. Their stale "Pending" status is corrected.
+- **58d.** The 37e/37g items were already done in Phase 37 and verified 2026-10-23 by rendering NACA996_FIG14_HARMONICS_VS_MEAS: blank legend entries are not drawn (`_legend_kw`), log axes use round ticks (`_apply_log_ticks!`), and the CR158919_CIRC_PHASE_VS_MEAS and NACA996_P12_PHASE_VS_MEAS explanations are in §2.13. Their stale "Pending" status is corrected.

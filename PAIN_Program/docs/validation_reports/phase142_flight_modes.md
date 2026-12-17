@@ -1,6 +1,6 @@
-# Phase 142: FLIGHT_MODES on a settled reference file (2026-11-11)
+# Phase 142: CR172428_MERLIN_STRUCT_MODES_VS_PAIN on a settled reference file (2026-11-11)
 
-Done by Claude under the author's authority of 2026-11-10 and 2026-11-11 ("finish all open phases"). The criterion of FLIGHT_MODES (fixed 2026-10-30) is unchanged: frequency within 2 % and generalized mass within 10 % for at least 90 % of the listed modes.
+Done by Claude under the author's authority of 2026-11-10 and 2026-11-11 ("finish all open phases"). The criterion of CR172428_MERLIN_STRUCT_MODES_VS_PAIN (fixed 2026-10-30) is unchanged: frequency within 2 % and generalized mass within 10 % for at least 90 % of the listed modes.
 
 ## 142a The rule (author, 2026-11-09)
 
@@ -40,7 +40,7 @@ The verdict does not hinge on mode 41: without it the count is 199 of 221, which
 
 The outcome could be told in advance from Phase 110's count. The verdict rests on the reference file being settled against the page, as the rule of 142a asks, not on the count being new.
 
-`FLIGHT_MODES` now reads the settled file. `FLIGHT_MODES_P2` would repeat it and is retired as a case; its outcome is the middle row above and `phase110_flight_modes_pass2.md`. The first-pass file is kept unchanged as the record of the first run, and a test repeats that run on it (197 of 221).
+`CR172428_MERLIN_STRUCT_MODES_VS_PAIN` now reads the settled file. `FLIGHT_MODES_P2` would repeat it and is retired as a case; its outcome is the middle row above and `phase110_flight_modes_pass2.md`. The first-pass file is kept unchanged as the record of the first run, and a test repeats that run on it (197 of 221).
 
 Mode 41 was the example Phase 110 gave for "the in-plane part differs" (1002.69 against 1800.91 kg). It was a misread: the code's 1800.91 kg is within 0.1 % of the printed 1802.69.
 
@@ -83,4 +83,4 @@ The runner of this table was a one-off script, run once and not kept (rule of 20
 
 ## Follow-up 2026-11-12 (ISSUE-039)
 
-The generalized-mass terms are the ones `MRP_APPD` checks against Table D-1 (median 0.11 %), so the twenty are not a missing term. They sit closer to a same-type printed neighbour than the passing modes do (median 4.0 % against 8.7 %). For 9 of them the pair's summed mass matches NASA's within 8 %: the two programs split a near pair's mass differently. The other 11 are not explained by the documents. Nothing in the code changed.
+The generalized-mass terms are the ones `CR3813_APPD_SOLVER_VS_TABLED1` checks against Table D-1 (median 0.11 %), so the twenty are not a missing term. They sit closer to a same-type printed neighbour than the passing modes do (median 4.0 % against 8.7 %). For 9 of them the pair's summed mass matches NASA's within 8 %: the two programs split a near pair's mass differently. The other 11 are not explained by the documents. Nothing in the code changed.

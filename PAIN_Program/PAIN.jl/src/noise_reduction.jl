@@ -382,8 +382,8 @@ function noise_reduction_test_article_inputs(; η_lining::Real=1.0,
     phases = zeros(Float64, 16, 10, 1)
     ΔA = (π * 0.508 / 18)^2
     p3 = phase3_trim(; a=0.508, L=L, theta0_deg=56.6, η_lining)
-    # allow_extrapolation: E-21 bands include 63 Hz (below Fig. A-2's 100 Hz); NASA's PAIN
-    # produced values there — flag X-EXTRAP for the insulation table outside 100–6300 Hz.
+    # allow_extrapolation: kept from Fig. A-2 (100–6300 Hz), below whose range E-21's 63 Hz band lies; NASA's PAIN
+    # produced values there. The default table since 2026-12-16, NASA's deck read per band, covers 44–5600 Hz.
     inp = PainInputs(fuse, prop, structural, acoustic, amps, phases, pts, ΔA;
                      sidewall=p3.sidewall, endplates=p3.ends, mech=p3.mech, m_wall=p3.m_wall,
                      allow_extrapolation=true)

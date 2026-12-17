@@ -1,6 +1,6 @@
 # ISSUE-041: the Merlin IVC loss factors, a held-out test of the ISSUE-032 fix (2026-11-12)
 
-Done by Claude under the author's authority of 2026-11-11. New case `FLIGHT_ETA`. Its criterion was written into ISSUE-041 and committed (d0f6a07) before any value of the column was read:
+Done by Claude under the author's authority of 2026-11-11. New case `CR172428_MERLIN_WALL_ETA_VS_PAIN`. Its criterion was written into ISSUE-041 and committed (d0f6a07) before any value of the column was read:
 
 > η_r′ of this code within ±25 % of the printed loss factor for at least 75 % of the listed modes.
 
@@ -15,7 +15,7 @@ CR-172428 App. C pp. 213–216 print a LOSS FACTOR beside each of the Merlin IVC
 
 ## The run (one run, 2026-11-12)
 
-Inputs are flight run 10's printed deck: η_r = 2/f per band; PF-105 0.055 m trim with 1.95 kg/m² and η = 2.0; wall mass 4.54 kg/m²; exterior and interior air as printed. The modes come from NASA's MRP deck (App. C pp. 204–205). Each printed mode is paired with the solver mode of the same symmetry and axial order nearest in frequency, as in FLIGHT_MODES.
+Inputs are flight run 10's printed deck: η_r = 2/f per band; PF-105 0.055 m trim with 1.95 kg/m² and η = 2.0; wall mass 4.54 kg/m²; exterior and interior air as printed. The modes come from NASA's MRP deck (App. C pp. 204–205). Each printed mode is paired with the solver mode of the same symmetry and axial order nearest in frequency, as in CR172428_MERLIN_STRUCT_MODES_VS_PAIN.
 
 | | Within ±25 % | Median \|difference\| | Largest |
 |---|---|---|---|

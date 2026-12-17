@@ -32,7 +32,7 @@ _res(id, rows; verdict=:met, series=PAIN.PlotSeries[]) =
     @test PAIN._count_rule("|η_r″/NASA − 1| ≤ 10 % at ≥ 80 % of the printed pairs") == "needs ≥ 80 %"
     @test PAIN._count_rule("≥ 75 % of 32 modes within 5 %") == "needs ≥ 75 %"
     @test PAIN._count_rule("Within ±4 dB of the measured space average at each of the 9 points.") == ""
-    @test PAIN._case_count_rule("APPB_ETA_RPP") == "needs ≥ 80 %" && PAIN._case_count_rule("NO_SUCH_CASE") == ""
+    @test PAIN._case_count_rule("CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN") == "needs ≥ 80 %" && PAIN._case_count_rule("NO_SUCH_CASE") == ""
 end
 @testset "error roll-up (case_error_summary)" begin
     rows = [PAIN.ValidationTableRow("a", 1, 100, 101, 1, true), PAIN.ValidationTableRow("b", 2, 100, 97, -3, false)]
@@ -63,7 +63,7 @@ end
           PAIN.ValidationTableRow("fit point", 2, 100, 150, 50, false; in_verdict=false)]
     sj = PAIN.case_error_summary(_res("X", nj; verdict=:met), PAIN.PlotSpec(; ylabel="f (Hz)"))
     @test sj.n_within == 1 && sj.n_rows == 1 && sj.max_abs == 1 && occursin("(+ 1 shown, not judged)", sj.text)
-    sr = PAIN.case_error_summary(_res("APPB_ETA_RPP", rows; verdict=:met), PAIN.PlotSpec(; ylabel="f (Hz)"))   # a registered fractional rule
+    sr = PAIN.case_error_summary(_res("CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN", rows; verdict=:met), PAIN.PlotSpec(; ylabel="f (Hz)"))   # a registered fractional rule
     @test sr.text == "1/2 in tol (needs ≥ 80 %) · max |err| 3.0 Hz · med 2.0 Hz"
     @test nj[1].in_verdict && !nj[2].in_verdict && PAIN._is_info_row(nj[2])
     @test PAIN.ValidationTableRow("q", 1, 2, 3, 4, false, "g"; in_verdict=false).group == "g"
@@ -100,26 +100,26 @@ end
     @test g.error_source == "recorded 2026-10-23" && g.error_snapshot == "snapshot 2026-10-24"
     @test PAIN._case_error_json_fields("Z").error == ""
     @test endswith(replace(PAIN.case_error_summary_path(), '\\' => '/'), "docs/validation_reports/case_error_summary.csv")
-    @test endswith(replace(PAIN.validation_figure_path("R172428_EXP"), '\\' => '/'), "figures/vs_measurement/R172428_EXP.png")
-    @test endswith(replace(PAIN.validation_figure_path("R996_FIG14"), '\\' => '/'), "figures/F1A_amplitude/R996_FIG14.png")
+    @test endswith(replace(PAIN.validation_figure_path("CR172428_LEVELS_VS_MEAS"), '\\' => '/'), "figures/vs_measurement/CR172428_LEVELS_VS_MEAS.png")
+    @test endswith(replace(PAIN.validation_figure_path("NACA996_FIG14_HARMONICS_VS_MEAS"), '\\' => '/'), "figures/F1A_amplitude/NACA996_FIG14_HARMONICS_VS_MEAS.png")
     @test endswith(replace(PAIN.validation_figure_path("NO_SUCH_CASE"), '\\' => '/'), "figures/NO_SUCH_CASE.png")
     froot = PAIN._validation_figures_root()
     @test isabspath(froot) && isdir(froot) && endswith(replace(froot, '\\' => '/'), "docs/validation_reports/figures")
     @test PAIN.validation_figure_dir("NO_SUCH_CASE") == froot                     # unregistered id: the root
-    @test PAIN.validation_figure_dir("R172428_EXP") == joinpath(froot, "vs_measurement")    # registered id: its block's folder
-    @test isdir(PAIN.validation_figure_dir("R996_FIG14"))
+    @test PAIN.validation_figure_dir("CR172428_LEVELS_VS_MEAS") == joinpath(froot, "vs_measurement")    # registered id: its block's folder
+    @test isdir(PAIN.validation_figure_dir("NACA996_FIG14_HARMONICS_VS_MEAS"))
     # every map block has a figure folder, and no two blocks share one
     block_ids = [b.id for m in PAIN.VALIDATION_MAPS for b in m.blocks]
     @test all(b -> haskey(PAIN.VALIDATION_FIGURE_DIRS, b), block_ids)
     @test length(unique(values(PAIN.VALIDATION_FIGURE_DIRS))) == length(PAIN.VALIDATION_FIGURE_DIRS)
-    @test isfile(PAIN.validation_source_figure_path("R996_FIG14"))                  # QA overlay fallback
+    @test isfile(PAIN.validation_source_figure_path("NACA996_FIG14_HARMONICS_VS_MEAS"))                  # QA overlay fallback
     # writer on a one-case registry order (the real order is restored afterwards)
     saved = copy(PAIN.VALIDATION_CASE_ORDER)
     try
-        empty!(PAIN.VALIDATION_CASE_ORDER); push!(PAIN.VALIDATION_CASE_ORDER, "MRP_D1")
+        empty!(PAIN.VALIDATION_CASE_ORDER); push!(PAIN.VALIDATION_CASE_ORDER, "CR3813_TABLED1_TRANSCRIPTION")
         q = PAIN.write_case_error_summary(joinpath(UNIT_OUT, "unit_summary.csv"); run_date="2026-10-24")
         L = readlines(q); rm(q)
-        @test startswith(L[1], "# generated 2026-10-24") && startswith(L[3], "MRP_D1,2026-10-24,")
+        @test startswith(L[1], "# generated 2026-10-24") && startswith(L[3], "CR3813_TABLED1_TRANSCRIPTION,2026-10-24,")
     finally
         empty!(PAIN.VALIDATION_CASE_ORDER); append!(PAIN.VALIDATION_CASE_ORDER, saved)
     end
@@ -178,7 +178,7 @@ end
     @test PAIN._md_cell("a|b") == "a\\|b"
     @test PAIN._mermaid_text("say \"x\" | y") == "say 'x' / y"
     @test PAIN._scoreboard_points(nothing) == "—" && PAIN._scoreboard_points((; n_within=3, n_rows=7)) == "3/7"
-    @test PAIN._scoreboard_verdict((; verdict="not_met"), "R172428_EXP") == "not met"
+    @test PAIN._scoreboard_verdict((; verdict="not_met"), "CR172428_LEVELS_VS_MEAS") == "not met"
     @test PAIN._scoreboard_unrun("NO_SUCH_CASE") == "not in snapshot"
     @test PAIN._scoreboard_verdict(nothing, "NO_SUCH_CASE") == "not in snapshot"
     # a synthetic snapshot: every case of block P_MEAS met except one, which must be listed in the not-met table with its
@@ -197,20 +197,20 @@ end
     # Phase 86: only cases with a verdict are on the map; a met information case and an unrun case are listed elsewhere
     info = first(id for id in b.cases if PAIN.no_verdict_by_rule(id))
     @test !occursin("(`$info`) |", md) && !occursin("| `$info` ", md) && !PAIN.on_validation_map(info; rec) && PAIN.on_validation_map(bad; rec)
-    @test !occursin("(`MRP_APPD`) |", md) && !PAIN.on_validation_map("MRP_APPD"; rec)                # not in this snapshot
+    @test !occursin("(`CR3813_APPD_SOLVER_VS_TABLED1`) |", md) && !PAIN.on_validation_map("CR3813_APPD_SOLVER_VS_TABLED1"; rec)                # not in this snapshot
     nv = PAIN.no_verdict_cases_markdown(; rec)
-    @test occursin("| `$info` ", nv) && occursin("| `MRP_APPD` ", nv) && !occursin("| `$bad` ", nv)
+    @test occursin("| `$info` ", nv) && occursin("| `CR3813_APPD_SOLVER_VS_TABLED1` ", nv) && !occursin("| `$bad` ", nv)
     @test occursin("## Information and verification under the meaningfulness rule", nv)
     @test occursin("Pkg.test only", nv) || !any(i -> PAIN.CASE_INFO[i].kind === :pkgtest, keys(PAIN.CASE_INFO))
-    rec2 = merge(rec, Dict("R172428_CODE_DEFAULT" => row("not_met", 4, 9, "4/9"), "R172428_EXP" => row("not_met", 4, 9, "4/9")))
+    rec2 = merge(rec, Dict("CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN" => row("not_met", 4, 9, "4/9"), "CR172428_LEVELS_VS_MEAS" => row("not_met", 4, 9, "4/9")))
     nv2 = PAIN.no_verdict_cases_markdown(; rec=rec2)
-    @test occursin("## Diagnostic re-runs", nv2) && occursin("| `R172428_CODE_DEFAULT` ", nv2) && !occursin("| `R172428_EXP` ", nv2)
+    @test occursin("## Diagnostic re-runs", nv2) && occursin("| `CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN` ", nv2) && !occursin("| `CR172428_LEVELS_VS_MEAS` ", nv2)
     @test sort(PAIN._no_verdict_case_ids(; rec=rec2)) == sort([id for id in keys(PAIN.CASE_INFO) if !PAIN.on_validation_map(id; rec=rec2)])
-    @test PAIN._no_verdict_kind("APPB_ETA_N_BAND", nothing)[1] == "Diagnostic re-runs" && PAIN._no_verdict_kind("NO_SUCH", nothing)[1] == "Not in the snapshot"
-    @test PAIN._no_verdict_kind("R172428_EXP", row("no_verdict", 0, 0, ""))[1] == "No criterion (displays and records)"
-    @test startswith(PAIN._no_verdict_kind("BBN_CIRC", nothing)[1], "Inputs not printed or measured")    # Phase 118a
-    @test PAIN._no_verdict_kind("UT_GRID", nothing)[1] == "Information and verification under the meaningfulness rule"
-    @test startswith(PAIN._no_verdict_kind("R172428_ETA", nothing)[1], "Fixed using their own data, or calibrated (independence rule, 2026-11-09")
+    @test PAIN._no_verdict_kind("CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN", nothing)[1] == "Diagnostic re-runs" && PAIN._no_verdict_kind("NO_SUCH", nothing)[1] == "Not in the snapshot"
+    @test PAIN._no_verdict_kind("CR172428_LEVELS_VS_MEAS", row("no_verdict", 0, 0, ""))[1] == "No criterion (displays and records)"
+    @test startswith(PAIN._no_verdict_kind("CR158919_CIRC_PHASE_VS_MEAS", nothing)[1], "Inputs not printed or measured")    # Phase 118a
+    @test PAIN._no_verdict_kind("MANUAL_FIG3_GRID_CHECK", nothing)[1] == "Information and verification under the meaningfulness rule"
+    @test startswith(PAIN._no_verdict_kind("CR172428_APPB_WALL_ETA_VS_PAIN", nothing)[1], "Fixed using their own data, or calibrated (independence rule, 2026-11-09")
     @test endswith(PAIN.no_verdict_cases_path(), joinpath("docs", "NO_VERDICT_CASES.md"))
     pn = joinpath(UNIT_OUT, "no_verdict.md")
     PAIN.write_no_verdict_cases(pn; rec); sn = read(pn, String); rm(pn)

@@ -247,13 +247,13 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 </div><section class="stage" id="where-it-stands">
  <header class="stage-head"><h2 class="stage-title">Where it stands</h2></header>
  <div class="prose wide"><ul>
-<li><p><strong>Against NASA's PAIN:</strong> 9 of the 10 cases that compare with what NASA's program printed are met. The one not met is the cabin modes of two more aircraft (<code>CYL2D_PRINTED</code>): every frequency is 0.30–0.31 % low, one common factor that an input NASA did not print would give.</p>
+<li><p><strong>Against NASA's PAIN:</strong> 9 of the 10 cases that compare with what NASA's program printed are met. The one not met is the cabin modes of two more aircraft (<code>CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN</code>): every frequency is 0.30–0.31 % low, one common factor that an input NASA did not print would give.</p>
 </li>
 <li><p><strong>Against measurement:</strong> 5 of the 9 cases that compare with measured data are met. Of the 4 not met, two are misses that PAIN's own printed prediction (or a higher-fidelity method) makes too, one is a property of PAIN's noise-reduction equation, and one (propeller loads) comes partly from the blade-section drag this recreation computes (about half the torque gap).</p>
 </li>
 <li><p><strong>Real aircraft:</strong> the Commander 695A and the ATR 72-500 run end to end, with no verdict, because inputs such as the blade shape and the fuselage structure are not published.</p>
 </li>
-<li><p>Open: the skin grid for a long cabin (below); renaming the validation cases with plain names; and whether the outside field should still be scaled to NASA's Table 8 peaks by default, which needs the author's decision.</p>
+<li><p>Done: the outside field is no longer scaled to NASA's Table 8 peaks unless a project asks for it; NASA's insulation deck is read one value per band, as PAIN reads it; every run reports what the skin grid covers and warns when the skin outside it may matter; every case ID names its report and what it is compared with.</p>
 </li>
 </ul>
 </div>
@@ -261,7 +261,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 
 <section class="stage" id="next-and-why">
  <header class="stage-head"><h2 class="stage-title">Next, and why</h2></header>
- <div class="prose wide"><table><tr><th align="right">Item</th><th align="right">Why</th><th align="right">State</th></tr><tr><td align="right">Check that the skin grid covers enough of a long cabin</td><td align="right">PAIN samples the outside pressure on a fixed patch around the propeller, as NASA did; a long cabin needs that patch extended at the same spacing until the result stops changing, which is now done by hand</td><td align="right">Open</td></tr><tr><td align="right">A three-way view of every comparison that NASA printed a prediction for</td><td align="right">Being close to NASA's PAIN does not show the tool is right; putting the tool, NASA's PAIN and the measurement side by side shows whether a miss is the recreation's or PAIN's</td><td align="right">On the Validation page for CR-172428's test article; other sources are added when they print all three</td></tr></table>
+ <div class="prose wide"><table><tr><th align="right">Item</th><th align="right">Why</th><th align="right">State</th></tr><tr><td align="right">Extend the skin grid automatically on a long cabin</td><td align="right">PAIN samples the outside pressure on a fixed patch around the propeller, as NASA did; every run now reports what the patch covers and warns when the skin outside it may matter, but the patch is still extended by hand at the same spacing</td><td align="right">Open ('s option 1, not chosen yet)</td></tr><tr><td align="right">A three-way view of every comparison that NASA printed a prediction for</td><td align="right">Being close to NASA's PAIN does not show the tool is right; putting the tool, NASA's PAIN and the measurement side by side shows whether a miss is the recreation's or PAIN's</td><td align="right">On the Validation page for CR-172428's test article; other sources are added when they print all three</td></tr></table>
 </div>
 </section>
 

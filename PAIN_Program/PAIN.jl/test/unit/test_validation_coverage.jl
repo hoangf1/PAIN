@@ -14,13 +14,13 @@
     @test isempty(bad)
     @test Set(r.id for r in vrows) == Set(id for id in keys(PAIN.CASE_INFO) if PAIN.has_verdict(id; rec))
     @test all(r -> r.verdict == "no verdict", filter(r -> !PAIN.has_verdict(r.id; rec), all_rows))
-    # Spot checks against the §2.13 text: the 695A dB(A) case runs the whole chain, R172428_EXP starts at the skin.
+    # Spot checks against the §2.13 text: the 695A dB(A) case runs the whole chain, CR172428_LEVELS_VS_MEAS starts at the skin.
     byid = Dict(r.id => r for r in all_rows)
-    @test (byid["AC_C695A_DBA"].from, byid["AC_C695A_DBA"].to, byid["AC_C695A_DBA"].reference) ==
+    @test (byid["CR178004_C695A_CABIN_DBA_VS_MEAS"].from, byid["CR178004_C695A_CABIN_DBA_VS_MEAS"].to, byid["CR178004_C695A_CABIN_DBA_VS_MEAS"].reference) ==
           (1, length(PAIN.CHAIN_STAGES), :measurement)
-    @test (PAIN.CHAIN_STAGES[byid["R172428_EXP"].from], PAIN.CHAIN_STAGES[byid["R172428_EXP"].to]) ==
-          ("Skin field", "Interior tones") && byid["R172428_EXP"].reference === :measurement
-    @test byid["BLK_P68"].reference === :nasa
+    @test (PAIN.CHAIN_STAGES[byid["CR172428_LEVELS_VS_MEAS"].from], PAIN.CHAIN_STAGES[byid["CR172428_LEVELS_VS_MEAS"].to]) ==
+          ("Skin field", "Interior tones") && byid["CR172428_LEVELS_VS_MEAS"].reference === :measurement
+    @test byid["CR172428_P68_BLOCKING_VS_PRINTED"].reference === :nasa
     # Sorted by first stage, then last stage.
     @test issorted([(r.from, r.to) for r in all_rows])
 end
@@ -47,44 +47,44 @@ end
     isempty(nofig) || @info "verdict cases without a source figure or title" nofig
     @test isempty(nofig)
     @test PAIN._coverage_figure("NOPE") == ""
-    @test PAIN._coverage_figure("R172428_EXP") == "NASA CR-172428, Table 5 / Table 10, PDF p. 89"
+    @test PAIN._coverage_figure("CR172428_LEVELS_VS_MEAS") == "NASA CR-172428, Table 5 / Table 10, PDF p. 89"
     @test occursin("\"figure\":\"NASA CR-172428, Table 5 / Table 10, PDF p. 89\"", PAIN.coverage_json(; rec))
     # Phase 146c (2026-11-11): every verdict case has its own plain title, with no phase tag such as "(44e)"
     noplain = [r.id for r in vrows if !haskey(PAIN.PLAIN_TITLES, r.id)]
     isempty(noplain) || @info "verdict cases without a plain title" noplain
     @test isempty(noplain)
     @test !any(r -> occursin(r"\(\d+[a-z]?\)", r.title), vrows)
-    @test PAIN.case_plain_title("R172428_EXP") == PAIN.PLAIN_TITLES["R172428_EXP"] != PAIN.CASE_INFO["R172428_EXP"].title
-    @test PAIN.case_plain_title("R172428_CODE_DEFAULT") == "CR-172428 reproduction with the code as it ships"
+    @test PAIN.case_plain_title("CR172428_LEVELS_VS_MEAS") == PAIN.PLAIN_TITLES["CR172428_LEVELS_VS_MEAS"] != PAIN.CASE_INFO["CR172428_LEVELS_VS_MEAS"].title
+    @test PAIN.case_plain_title("CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN") == "CR-172428 reproduction with the code as it ships"
     @test PAIN.case_plain_title("NO_SUCH_CASE") == "NO_SUCH_CASE"
 end
 @testset "NASA's own printout on the same gate (Phases 136f, 137c)" begin
     # hand count from the data files (2026-11-10): NASA App. B / Table 10 within ±4 dB of measured at 5 of 9 tones;
     # TP-1964 Fig. 8 ref. 2 within ±5 dB of measured in 12 of 18 bands 100–5000 Hz (under 75 %)
-    g = PAIN.nasa_printout_on_gate("R172428_EXP")
+    g = PAIN.nasa_printout_on_gate("CR172428_LEVELS_VS_MEAS")
     @test (g.n_ok, g.n, g.met) == (5, 9, false)
-    t = PAIN.nasa_printout_on_gate("NR_TP1964")
-    @test (t.n_ok, t.n, t.met) == (12, 18, false) && PAIN.nasa_printout_on_gate("NR_TP1964_XOVER") == t
+    t = PAIN.nasa_printout_on_gate("TP1964_NR_VS_MEAS")
+    @test (t.n_ok, t.n, t.met) == (12, 18, false) && PAIN.nasa_printout_on_gate("TP1964_NR_CHANGEOVER_VS_MEAS") == t
     # H1–H3 sums per rpm, NASA − measured (hand sums 2026-11-10): dB −12.7, +1.2, −8.3; dB(A) −7.2, +0.8, −4.8
-    for id in ("R172428_DBA_EXP", "R172428_DB_EXP")
+    for id in ("CR172428_DBA_VS_MEAS", "CR172428_DB_VS_MEAS")
         s = PAIN.nasa_printout_on_gate(id)
         @test (s.n_ok, s.n, s.met) == (1, 3, false)
     end
-    @test PAIN.nasa_printout_on_gate("MRP_APPD") === nothing && !PAIN.method_limit("MRP_APPD") && PAIN.method_limit("R172428_EXP")
+    @test PAIN.nasa_printout_on_gate("CR3813_APPD_SOLVER_VS_TABLED1") === nothing && !PAIN.method_limit("CR3813_APPD_SOLVER_VS_TABLED1") && PAIN.method_limit("CR172428_LEVELS_VS_MEAS")
     rec = PAIN.recorded_case_errors()
     @test occursin("misses too: method limit", PAIN.why_not_met_markdown(; rec))
     rows = PAIN.coverage_rows(; rec)
-    @test only(r for r in rows if r.id == "R172428_EXP").method_limit
+    @test only(r for r in rows if r.id == "CR172428_LEVELS_VS_MEAS").method_limit
     @test !any(r -> r.method_limit, filter(r -> r.verdict == "no verdict", rows))     # the mark is for verdict cases only
-    # ISSUE-031 (2026-11-12): the mark needs PAIN's own printout or a higher-fidelity method. NR_TP1964_XOVER's NASA curve
-    # is an earlier model (CR-159363): shown, no mark. PER_FIG8: Pereira's CFD against the measured points, hand count
+    # ISSUE-031 (2026-11-12): the mark needs PAIN's own printout or a higher-fidelity method. TP1964_NR_CHANGEOVER_VS_MEAS's NASA curve
+    # is an earlier model (CR-159363): shown, no mark. PEREIRA_FIG8_DIRECTIVITY_VS_MEAS: Pereira's CFD against the measured points, hand count
     # from pereira_fig8_directivity.csv: H1 7/7 within ±1.7 dB, H2 5/7 within ±3 dB (−3.9 dB at −20°, −3.1 dB at −10°)
-    @test sort([r.id for r in rows if r.method_limit]) == ["PER_FIG8", "R172428_EXP"]
-    p = PAIN.published_prediction_on_gate("PER_FIG8")
+    @test sort([r.id for r in rows if r.method_limit]) == ["CR172428_LEVELS_VS_MEAS", "PEREIRA_FIG8_DIRECTIVITY_VS_MEAS"]   # sorted (new names sort differently, ISSUE-054)
+    p = PAIN.published_prediction_on_gate("PEREIRA_FIG8_DIRECTIVITY_VS_MEAS")
     @test (p.n_ok, p.n, p.met) == (12, 14, false) && occursin("CFD", p.source)
-    x = PAIN.published_prediction_on_gate("NR_TP1964_XOVER")
-    @test (x.n_ok, x.n) == (12, 18) && !PAIN.method_limit("NR_TP1964_XOVER") && occursin("not PAIN", x.source)
-    @test PAIN.published_prediction_on_gate("MRP_APPD") === nothing
+    x = PAIN.published_prediction_on_gate("TP1964_NR_CHANGEOVER_VS_MEAS")
+    @test (x.n_ok, x.n) == (12, 18) && !PAIN.method_limit("TP1964_NR_CHANGEOVER_VS_MEAS") && occursin("not PAIN", x.source)
+    @test PAIN.published_prediction_on_gate("CR3813_APPD_SOLVER_VS_TABLED1") === nothing
     md = PAIN.why_not_met_markdown(; rec)
     @test occursin("12/14, Pereira's CFD (Fig. 8, Numerical) (misses too: method limit)", md) && occursin("(misses; no mark)", md)
 end
@@ -99,8 +99,8 @@ end
     rec = PAIN.recorded_case_errors()
     rows = PAIN.coverage_rows(; rec, verdict_only=true)
     all_rows = PAIN.coverage_rows(; rec)
-    dba = only(r for r in all_rows if r.id == "R172428_DBA_EXP")
-    @test dba.derived_from == "R172428_EXP" && dba.verdict == "no verdict"        # a sum: no verdict of its own (135f)
+    dba = only(r for r in all_rows if r.id == "CR172428_DBA_VS_MEAS")
+    @test dba.derived_from == "CR172428_LEVELS_VS_MEAS" && dba.verdict == "no verdict"        # a sum: no verdict of its own (135f)
     @test all(r -> isempty(r.derived_from), rows)                 # fails if a derived case regains a verdict
     @test occursin("$(length(rows)) cases with a verdict, $(length(rows)) independent comparisons",
                    PAIN.coverage_markdown(; rec))

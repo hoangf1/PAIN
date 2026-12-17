@@ -197,7 +197,7 @@ function _run_ac_c695a_dba()
                          ylow=pain .- _P121_SIGMA_DB, yhigh=pain .+ _P121_SIGMA_DB, panel=1),
               PlotSeries("PAIN, Commander 695A inputs", :computed, xs, pain; panel=1)]
     met = n_ok ≥ ceil(Int, 0.68n)
-    return ValidationCaseResult("AC_C695A_DBA", _today_iso(),
+    return ValidationCaseResult("CR178004_C695A_CABIN_DBA_VS_MEAS", _today_iso(),
         (; criterion="measured dB(A) within PAIN's ±3.5 dB (1σ) at ≥ 68 % of the 36 points (form fixed 2026-11-03)",
            bands="63–5000 Hz (PAIN centres 1000·2^(k/3), k = −12…7)", n_ok, n,
            mean_residual_dB=round(sum(res) / n; digits=2), min_residual_dB=round(minimum(res); digits=2),
@@ -213,9 +213,9 @@ function _iso121_validation_cases()
            "dB(A) over 63–5000 Hz for each of CR-178004 Table 4's 18 flight-3 conditions against the measured dB(A) at " *
            "mics 3 and 6 (App. E, same bands, same A-weighting); recorded as within PAIN's stated ±3.5 dB (1σ) at ≥ 68 % of the 36 points."
     spec = PlotSpec(; xlabel="flight 3 condition (CR-178004 Table 4)", ylabel="cabin overall level (dB(A))",
-                    panel_titles=["AC_C695A_DBA"], error_mode=:absolute, error_tol=_P121_SIGMA_DB,
+                    panel_titles=["CR178004_C695A_CABIN_DBA_VS_MEAS"], error_mode=:absolute, error_tol=_P121_SIGMA_DB,
                     error_ylabel="PAIN − measured dB(A) (dB)")
-    return [ValidationCase("AC_C695A_DBA", "Commander 695A cabin dB(A) vs CR-178004 flight 3 (121)", "121",
+    return [ValidationCase("CR178004_C695A_CABIN_DBA_VS_MEAS", "Commander 695A cabin dB(A) vs CR-178004 flight 3 (121)", "121",
                            [_p121_conditions_csv(), _p121_measured_csv()],
                            FigureRef("CR-178004", "App. E Tables E.3, E.6; Table 4", nothing), crit,
                            "2026-11-03", "V-EXP", _run_ac_c695a_dba, spec, "")]
@@ -224,7 +224,7 @@ end
 # ---------------------------------------------------------------------------------------------------------------------
 # Phase 122 — the tones alone (form fixed 2026-11-03 before the first run). CR-178004 App. B prints each engine's cabin
 # harmonics 1–3 at mics 3 and 6 for the flight-3 conditions where the two propellers turn at different rpm or one is off,
-# so each engine's tones are separate. PAIN's per-engine run (as AC_C695A_DBA) gives its cabin harmonic levels H1–H3;
+# so each engine's tones are separate. PAIN's per-engine run (as CR178004_C695A_CABIN_DBA_VS_MEAS) gives its cabin harmonic levels H1–H3;
 # they are compared engine by engine, without the broadband PAIN does not model. Information (Phase 118 input rule).
 
 _p122_measured_csv() = _data_path("cr178004", "appB_flight3_cabin_harmonics.csv")
@@ -257,7 +257,7 @@ function _run_ac_c695a_tones()
         r = c695a_condition_spectrum(rows[c])
         push!(per_cond, (; cond=c, engines=[(; e.side, e.rpm, e.pitch_deg, H1_H3=round.(e.harmonics_dB; digits=2)) for e in r.engines]))
         for e in r.engines, H in 1:3
-            length(e.harmonics_dB) ≥ 3 || error("AC_C695A_TONES: the runs need n_harmonics ≥ 3")
+            length(e.harmonics_dB) ≥ 3 || error("CR178004_C695A_CABIN_TONES_VS_MEAS: the runs need n_harmonics ≥ 3")
             pain[(c, e.side, H)] = e.harmonics_dB[H]
         end
     end
@@ -280,7 +280,7 @@ function _run_ac_c695a_tones()
     sel = [r for r in table if occursin("mic 3 ", r.quantity)]
     push!(series, PlotSeries("PAIN, Commander 695A inputs (per engine)", :computed_points, [r.x for r in sel], [r.computed for r in sel]; panel=1))
     met = n_ok ≥ ceil(Int, 0.68n)
-    return ValidationCaseResult("AC_C695A_TONES", _today_iso(),
+    return ValidationCaseResult("CR178004_C695A_CABIN_TONES_VS_MEAS", _today_iso(),
         (; criterion="each engine's cabin H1–H3 within ±4 dB of App. B at ≥ 68 % of the points (form fixed 2026-11-03)",
            n_ok, n, mean_residual_dB=round(sum(res) / n; digits=2), min_residual_dB=round(minimum(res); digits=2),
            max_residual_dB=round(maximum(res); digits=2), mean_by_harmonic=byH, conditions=per_cond),
@@ -292,13 +292,13 @@ end
 
 function _iso122_validation_cases()
     crit = "Information (input-completeness rule, Phase 118). Form fixed 2026-11-03 before the first run: PAIN's cabin " *
-           "harmonic levels H1–H3 for each engine (the AC_C695A_DBA runs, one per engine) against CR-178004 App. B's " *
+           "harmonic levels H1–H3 for each engine (the CR178004_C695A_CABIN_DBA_VS_MEAS runs, one per engine) against CR-178004 App. B's " *
            "flight-3 levels of that engine's component at mics 3 and 6 (conditions 1–4, 9–12, 17, 18); recorded as within " *
            "±4 dB (T1's gate width) at ≥ 68 % of the points."
     spec = PlotSpec(; xlabel="harmonic of the blade-passage frequency", ylabel="cabin tone level (dB)",
-                    panel_titles=["AC_C695A_TONES"], error_mode=:absolute, error_tol=_P122_TOL_DB,
+                    panel_titles=["CR178004_C695A_CABIN_TONES_VS_MEAS"], error_mode=:absolute, error_tol=_P122_TOL_DB,
                     error_ylabel="PAIN − measured (dB)")
-    return [ValidationCase("AC_C695A_TONES", "Commander 695A cabin tones vs CR-178004 App. B (122)", "122",
+    return [ValidationCase("CR178004_C695A_CABIN_TONES_VS_MEAS", "Commander 695A cabin tones vs CR-178004 App. B (122)", "122",
                            [_p121_conditions_csv(), _p122_measured_csv()],
                            FigureRef("CR-178004", "App. B Tables B.7, B.8, B.16, B.17; Table 4", nothing), crit,
                            "2026-11-03", "V-EXP", _run_ac_c695a_tones, spec, "")]
@@ -353,7 +353,7 @@ function _run_ac_c695a_ext()
         r = c695a_condition_spectrum(rows[c])
         push!(per_cond, (; cond=c, engines=[(; e.side, e.rpm, e.pitch_deg, ext_H1_H3=round.(e.exterior_dB; digits=2)) for e in r.engines]))
         for e in r.engines
-            length(e.exterior_dB) ≥ 3 || error("AC_C695A_EXT: the runs need n_harmonics ≥ 3")
+            length(e.exterior_dB) ≥ 3 || error("CR178004_C695A_EXTERIOR_TONES_VS_MEAS: the runs need n_harmonics ≥ 3")
             for H in 1:3
                 pain[(c, e.side, H)] = e.exterior_dB[H]
             end
@@ -373,7 +373,7 @@ function _run_ac_c695a_ext()
     series = [PlotSeries("measured, flush microphone (App. A)", :reference_points, [r.x - 0.06 for r in table], [r.reference for r in table]; panel=1),
               PlotSeries("PAIN blocked field at the microphone", :computed_points, [r.x + 0.06 for r in table], [r.computed for r in table]; panel=1)]
     met = n_ok ≥ ceil(Int, 0.68n)
-    return ValidationCaseResult("AC_C695A_EXT", _today_iso(),
+    return ValidationCaseResult("CR178004_C695A_EXTERIOR_TONES_VS_MEAS", _today_iso(),
         (; criterion="each near propeller's H1–H3 at the flush microphone within ±4 dB of App. A at ≥ 68 % of the points (form fixed 2026-11-03)",
            n_ok, n, mean_residual_dB=round(sum(res) / n; digits=2), min_residual_dB=round(minimum(res); digits=2),
            max_residual_dB=round(maximum(res); digits=2), mean_by_harmonic=byH, conditions=per_cond),
@@ -386,12 +386,12 @@ end
 function _iso123_validation_cases()
     crit = "Information (input-completeness rule, Phase 118). Form fixed 2026-11-03 before the first run: PAIN's blocked " *
            "field on grid line ℓ = 1, interpolated in dB to 7.5 cm forward of the propeller plane, H1–H3 for each near " *
-           "propeller (the AC_C695A_DBA runs) against CR-178004 App. A's flush-microphone levels, flight 3; recorded as " *
+           "propeller (the CR178004_C695A_CABIN_DBA_VS_MEAS runs) against CR-178004 App. A's flush-microphone levels, flight 3; recorded as " *
            "within ±4 dB (T1's gate width) at ≥ 68 % of the points."
     spec = PlotSpec(; xlabel="harmonic of the blade-passage frequency", ylabel="exterior surface tone level (dB)",
-                    panel_titles=["AC_C695A_EXT"], error_mode=:absolute, error_tol=_P122_TOL_DB,
+                    panel_titles=["CR178004_C695A_EXTERIOR_TONES_VS_MEAS"], error_mode=:absolute, error_tol=_P122_TOL_DB,
                     error_ylabel="PAIN − measured (dB)")
-    return [ValidationCase("AC_C695A_EXT", "Commander 695A exterior tones vs CR-178004 App. A (123)", "123",
+    return [ValidationCase("CR178004_C695A_EXTERIOR_TONES_VS_MEAS", "Commander 695A exterior tones vs CR-178004 App. A (123)", "123",
                            [_p121_conditions_csv(), _p123_measured_csv()],
                            FigureRef("CR-178004", "App. A Tables A.1, A.2; Table 4", nothing), crit,
                            "2026-11-03", "V-EXP", _run_ac_c695a_ext, spec, "")]
@@ -404,7 +404,7 @@ end
 # interior node nearest that seat. Seat fixed 2026-11-04 before this case's first run: z = 1.435 m, |X| = 0.45 m,
 # 1.0 m above PAIN's floor (the values of the cond-1 diagnostics of 2026-11-03/04, chosen before any seat level was
 # seen). PAIN's point field is left–right symmetric (each structural mode drives cabin modes of one symmetry), so mics
-# 3 and 6 get the same PAIN level. Information (Phase 118); recorded against AC_C695A_TONES' form (±4 dB at ≥ 68 %).
+# 3 and 6 get the same PAIN level. Information (Phase 118); recorded against CR178004_C695A_CABIN_TONES_VS_MEAS' form (±4 dB at ≥ 68 %).
 
 const _P125_SEAT = (; z=1.435, x=0.45, h_ear=1.0)
 
@@ -455,7 +455,7 @@ function _run_ac_c695a_seat()
     sel = [r for r in table if occursin("mic 3 ", r.quantity)]
     push!(series, PlotSeries("PAIN point form at the mic seat (per engine)", :computed_points, [r.x for r in sel], [r.computed for r in sel]; panel=1))
     met = n_ok ≥ ceil(Int, 0.68n)
-    return ValidationCaseResult("AC_C695A_SEAT", _today_iso(),
+    return ValidationCaseResult("CR178004_C695A_SEAT_TONES_VS_MEAS", _today_iso(),
         (; criterion="each engine's H1–H3 at the mic seat within ±4 dB of App. B at ≥ 68 % of the points (form fixed 2026-11-04)",
            seat=_P125_SEAT, n_ok, n, mean_residual_dB=round(sum(res) / n; digits=2), min_residual_dB=round(minimum(res); digits=2),
            max_residual_dB=round(maximum(res); digits=2), mean_by_harmonic=byH, seat_minus_space_average=seat_minus_avg),
@@ -468,13 +468,13 @@ end
 function _iso125_validation_cases()
     crit = "Information (input-completeness rule, Phase 118). Form fixed 2026-11-04 before the first run: PAIN's Eq. (8) " *
            "point form at the interior node nearest the mic seat (CR-178004 Table 7: propeller plane, z = 1.435 m; " *
-           "|X| = 0.45 m, 1.0 m above PAIN's floor) gives each engine's H1–H3 (the AC_C695A_DBA runs), against App. B's " *
-           "flight-3 levels at mics 3 and 6 as in AC_C695A_TONES; recorded as within ±4 dB at ≥ 68 % of the points. " *
+           "|X| = 0.45 m, 1.0 m above PAIN's floor) gives each engine's H1–H3 (the CR178004_C695A_CABIN_DBA_VS_MEAS runs), against App. B's " *
+           "flight-3 levels at mics 3 and 6 as in CR178004_C695A_CABIN_TONES_VS_MEAS; recorded as within ±4 dB at ≥ 68 % of the points. " *
            "Disclosure: condition 1's seat levels were seen in the 2026-11-03/04 diagnostics."
     spec = PlotSpec(; xlabel="harmonic of the blade-passage frequency", ylabel="cabin tone level at the mic seat (dB)",
-                    panel_titles=["AC_C695A_SEAT"], error_mode=:absolute, error_tol=_P122_TOL_DB,
+                    panel_titles=["CR178004_C695A_SEAT_TONES_VS_MEAS"], error_mode=:absolute, error_tol=_P122_TOL_DB,
                     error_ylabel="PAIN − measured (dB)")
-    return [ValidationCase("AC_C695A_SEAT", "Commander 695A cabin tones at the mic seats vs CR-178004 App. B (125)", "125",
+    return [ValidationCase("CR178004_C695A_SEAT_TONES_VS_MEAS", "Commander 695A cabin tones at the mic seats vs CR-178004 App. B (125)", "125",
                            [_p121_conditions_csv(), _p122_measured_csv()],
                            FigureRef("CR-178004", "App. B Tables B.7, B.8, B.16, B.17; Table 7; Table 4", nothing), crit,
                            "2026-11-04", "V-EXP", _run_ac_c695a_seat, spec, "")]

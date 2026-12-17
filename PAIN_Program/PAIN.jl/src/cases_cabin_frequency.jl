@@ -41,7 +41,7 @@ function _run_cabin_freq_printed()
     end
     series = [PlotSeries("PAIN, App. B p. 185", :reference_points, xs, ref; panel=1),
               PlotSeries("this code (2-D part at 341 m/s)", :computed_points, xs, got; panel=1)]
-    return ValidationCaseResult("CABIN_FREQ_PRINTED", _today_iso(),
+    return ValidationCaseResult("CR172428_CABIN_FREQ_341MPS_VS_PAIN", _today_iso(),
         (; criterion="|ours − printed| ≤ 0.02 Hz or 0.02 % (the larger) at every printed App. B cabin mode with f > 0",
            date="2026-10-30", n_ok, n, n_old, m_ok, m_n),
         table, series, n > 0 && n_ok == n ? :met : :not_met,
@@ -51,11 +51,11 @@ function _run_cabin_freq_printed()
 end
 
 function _iso106_validation_cases()
-    return [ValidationCase("CABIN_FREQ_PRINTED", "Cabin-mode frequencies with CYL2D's 2-D part at 341 m/s vs PAIN's printed lists (106)", "106",
+    return [ValidationCase("CR172428_CABIN_FREQ_341MPS_VS_PAIN", "Cabin-mode frequencies with CYL2D's 2-D part at 341 m/s vs PAIN's printed lists (106)", "106",
         [_r172428_csv("appB_acoustic_modes.csv"), _r172428_csv("appC_merlin_acoustic_modes.csv"), _r172428_csv("appD_run10_pairs.csv")],
         FigureRef("NASA CR-172428", "App. B p. 185 (held out); App. C p. 212, App. D pp. 235–236 (seen)", 185),
         "|ours − printed| ≤ 0.02 Hz or 0.02 % (the larger) at every printed App. B cabin mode with f > 0 (fixed 2026-10-30).",
         "2026-10-30", "V-CODE", _run_cabin_freq_printed,
-        PlotSpec(; xlabel="App. B mode number", ylabel="cabin-mode frequency (Hz)", panel_titles=["CABIN_FREQ_PRINTED"],
+        PlotSpec(; xlabel="App. B mode number", ylabel="cabin-mode frequency (Hz)", panel_titles=["CR172428_CABIN_FREQ_341MPS_VS_PAIN"],
                  error_mode=:relative_pct, error_tol=0.02), "")]
 end

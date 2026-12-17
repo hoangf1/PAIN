@@ -287,7 +287,7 @@ made, then follow the steps.</p><h3 id="install-step-0---check-that-julia-is-ins
 <pre><code class="language-julia">using PAIN
 r &#61; run_pain_pipeline&#40;; source&#61;:e11, n_harmonics&#61;3, bpf_Hz&#61;200.0, blocking&#61;R2&#41;   # NASA&#39;s test article
 r.spectrum.harmonic_SPL_dB                        # the cabin&#39;s tone levels H1-H3, in dB
-res &#61; run_validation_case&#40;&quot;R172428_ETAT2&quot;&#41;        # a case with a verdict
+res &#61; run_validation_case&#40;&quot;CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN&quot;&#41;        # a case with a verdict
 res.verdict, res.reason                           # met, and the points within its criterion</code></pre>
 <h3 id="first-run-optional-checks">Optional checks</h3><p>To confirm the installation works before using it, or after changing the code.</p><h4>Step 4 - Run the tests (optional check)</h4>
 <pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;&#41;&quot;</code></pre>

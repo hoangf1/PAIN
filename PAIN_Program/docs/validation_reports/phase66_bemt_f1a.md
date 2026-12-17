@@ -7,14 +7,14 @@ written for the checks. Neither package was changed.
 
 | Step | Case | Block | Result | Numbers |
 |------|------|-------|--------|---------|
-| 66a | BEMT_MOMENTUM | A_LOADS | **met** 72/72 | worst relative difference 1.1e-11 (criterion 1e-8) |
-| 66b | BEMT_HAND_TIP | A_LOADS | **met** 4/4 (re-run after a fix of the hand reference) | wrapper = hand to 5 digits; CCBlade's φ zeroes the hand residual (≤ 6e-13) |
-| 66c | BEMT_INTEGRALS | A_LOADS | **met** 7/7 | η 0.593 ≤ η_i 0.919 (Hartzell), 0.626 ≤ 0.774 (Report 996); ΔT −0.07 % on halving the spacing |
-| 66d | BEMT_SIMILARITY | A_LOADS | **met** 6/6 | C_T, C_P equal to 1e-16 at fixed J |
-| 66e | F1A_GUTIN_ANGLES | A_AMP | **not met** 4/5 | levels within 0.26 dB at θ = 30°–150°; phase at 60° off by 14.6° |
-| 66f | F1A_GW_FLIGHT | A_AMP | **met** 6/6 | within 0.07 dB of Garrick–Watkins at M_x = 0.1, 0.2 |
-| 66g | F1A_THICKNESS | A_AMP | **met** 9/9 | within 0.002 dB of the compact far-field thickness form, H1–H3 |
-| 66h | F1A_PROPERTIES | A_AMP | **met** 5/5 | B scaling 2.000; 1/r 2.0002; 64→128 source times −4e-6 dB; 20→39 stations 0.025 dB |
+| 66a | CODE_BEMT_MOMENTUM_IDENTITY | A_LOADS | **met** 72/72 | worst relative difference 1.1e-11 (criterion 1e-8) |
+| 66b | CODE_BEMT_TIP_LOSS_VS_HAND | A_LOADS | **met** 4/4 (re-run after a fix of the hand reference) | wrapper = hand to 5 digits; CCBlade's φ zeroes the hand residual (≤ 6e-13) |
+| 66c | CODE_BEMT_INTEGRALS_CHECK | A_LOADS | **met** 7/7 | η 0.593 ≤ η_i 0.919 (Hartzell), 0.626 ≤ 0.774 (Report 996); ΔT −0.07 % on halving the spacing |
+| 66d | CODE_BEMT_SIMILARITY_IDENTITY | A_LOADS | **met** 6/6 | C_T, C_P equal to 1e-16 at fixed J |
+| 66e | CODE_F1A_VS_GUTIN_OFF_PLANE | A_AMP | **not met** 4/5 | levels within 0.26 dB at θ = 30°–150°; phase at 60° off by 14.6° |
+| 66f | CODE_F1A_VS_GARRICK_WATKINS | A_AMP | **met** 6/6 | within 0.07 dB of Garrick–Watkins at M_x = 0.1, 0.2 |
+| 66g | CODE_F1A_THICKNESS_VS_COMPACT | A_AMP | **met** 9/9 | within 0.002 dB of the compact far-field thickness form, H1–H3 |
+| 66h | CODE_F1A_PROPERTIES_CHECK | A_AMP | **met** 5/5 | B scaling 2.000; 1/r 2.0002; 64→128 source times −4e-6 dB; 20→39 stations 0.025 dB |
 
 ## Readings found in the code before the runs
 
@@ -46,7 +46,7 @@ near-field term that the far-field Gutin form omits. Levels agree within 0.26 dB
 
 - `propeller_ccblade.jl`: the CCBlade set-up shared by `evaluate_propeller_source`, `ccblade_section_operating_points`
   and the Phase 66 checks is `_ccblade_setup`; the F1A → reception → FFT step is `_f1a_harmonics`. Behaviour unchanged
-  (F1A_GUTIN Δ = 0.0288 dB and the propeller unit tests before and after).
+  (CODE_F1A_VS_GUTIN Δ = 0.0288 dB and the propeller unit tests before and after).
 - `validation_case_iso66.jl`: the eight cases; unit tests `test/unit/test_case_helpers_iso66.jl`.
 
 ## What this does and does not show

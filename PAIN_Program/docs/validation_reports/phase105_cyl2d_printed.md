@@ -1,7 +1,7 @@
 # Phase 105 — CYL2D's grid rule against PAIN's printed cabin modes (2026-10-30)
 
 Plan `IMPLEMENTATION_PLAN.md` §8au (now in `COMPLETED_PHASES.md`); criterion fixed 2026-10-30 (commit 25f7acb) before the
-two held-out lists were transcribed. Case CYL2D_PRINTED (P, CYL2D block), `validation_case_iso105.jl`.
+two held-out lists were transcribed. Case CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN (P, CYL2D block), `validation_case_iso105.jl`.
 
 **Data (CR-172428 App. C).** Decks p. 210 (PDF 220), read at 300 dpi: small diameter θ₀ = 62.6°, a = 1.145 m; narrow
 body θ₀ = 73.7°, a = 1.875 m. Acoustic-mode lists p. 221 (PDF 231, modes 1–48 and 383–400) and p. 225 (PDF 235, modes
@@ -31,5 +31,5 @@ used NY = 10, 11 and 8 at 56.6°, 50° and 73.7°, a node rule of 0.43h–0.47h 
 
 **Decision (the plan's rule).** Not adopted: the default node rule stays 0.4h and the uncertainty band is unchanged.
 Run 10, a diagnostic, uses NASA's printed Merlin grid (NY = 11, 0.45h) as an input chosen from that print (post-hoc):
-FLIGHT10_H234 97.13 / 89.37 / 81.34 dB (trim per band 97.47 / 89.40 / 81.31; 0/3) against PAIN's 96.59 / 88.06 / 83.92.
+CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN 97.13 / 89.37 / 81.34 dB (trim per band 97.47 / 89.40 / 81.31; 0/3) against PAIN's 96.59 / 88.06 / 83.92.
 NASA's grid rule is planned as Phase 111.

@@ -25,9 +25,9 @@ end
     @test all(s -> occursin("not scaled", s.name), all_.series)
 end
 @testset "NASA's printout on the gate: table cell" begin
-    @test PAIN._nasa_gate_cell("MRP_APPD") == "not printed"
-    g = PAIN.nasa_printout_on_gate("R172428_EXP")
-    @test PAIN._nasa_gate_cell("R172428_EXP") == "$(g.n_ok)/$(g.n), NASA's PAIN printout (misses too: method limit)" && !g.met
+    @test PAIN._nasa_gate_cell("CR3813_APPD_SOLVER_VS_TABLED1") == "not printed"
+    g = PAIN.nasa_printout_on_gate("CR172428_LEVELS_VS_MEAS")
+    @test PAIN._nasa_gate_cell("CR172428_LEVELS_VS_MEAS") == "$(g.n_ok)/$(g.n), NASA's PAIN printout (misses too: method limit)" && !g.met
 end
 @testset "chain span and reference parsing" begin
     @test PAIN._parse_chain_span("Skin field → Interior tones") == (4, 8)
@@ -48,7 +48,7 @@ end
     m = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_meas.png"); verdict_only=true, compared_with="measurement")
     @test 0 < filesize(m) < filesize(p)
     @test_throws ErrorException PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_none.png"); compared_with="no such reference")
-    one = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_one.png"); ids=["R172428_ETAT2"])
+    one = PAIN.plot_coverage_chart(joinpath(UNIT_OUT, "unit_cov_one.png"); ids=["CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN"])
     @test 0 < filesize(one) < filesize(m)                            # one case: fewer rows than every measurement case
 end
 PAIN.load_plotting!()   # the next testset uses CairoMakie through PAIN (top level: next statement sees it)

@@ -1,6 +1,6 @@
-# Phase 143: E12_BLOCK, one implementation, and the two third-harmonic aft points read from pixels (2026-11-11)
+# Phase 143: CR3813_FIGE12_BLOCKED_SPL_VS_PAIN, one implementation, and the two third-harmonic aft points read from pixels (2026-11-11)
 
-Done by Claude under the author's authority of 2026-11-10 and 2026-11-11. E12_BLOCK carries no verdict since Phase 135f: it runs the R1 blocking, not the shipped R2. Its tolerance (3.41 dB), its 31 points and its reference files are unchanged.
+Done by Claude under the author's authority of 2026-11-10 and 2026-11-11. CR3813_FIGE12_BLOCKED_SPL_VS_PAIN carries no verdict since Phase 135f: it runs the R1 blocking, not the shipped R2. Its tolerance (3.41 dB), its 31 points and its reference files are unchanged.
 
 ## 143a, 143b One implementation, one set of numbers
 

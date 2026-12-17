@@ -25,7 +25,7 @@ fc=1000.0 Hz  no level"
     lines = split(PAIN._format_val_case_list(), '\n')
     @test length(lines) == length(PAIN.validation_map_case_order())
     @test all(length(split(l, '\t')) == 5 for l in lines)
-    @test startswith(PAIN._criterion_for("R172428_EXP"), "criterion ($(PAIN.VALIDATION_CASES["R172428_EXP"].criterion_date)): ") && PAIN._criterion_for("NOPE") == ""
+    @test startswith(PAIN._criterion_for("CR172428_LEVELS_VS_MEAS"), "criterion ($(PAIN.VALIDATION_CASES["CR172428_LEVELS_VS_MEAS"].criterion_date)): ") && PAIN._criterion_for("NOPE") == ""
 end
 # Phase 114: the run-status boxes. `*_state` is the pill a Run button shows and `*_log` the verbose record of the
 # run behind it. These assert the states a user distinguishes: a recorded result read from disk, a run in progress,
@@ -63,8 +63,8 @@ end
     @test obs["po_state"][] == "error"
 
     # a case shown but not run in this session is RECORDED, and says so with its recorded date
-    PAIN.gui_mark_snapshot!(obs, "val", "BLK_P68")
-    rec = PAIN.recorded_case_errors()["BLK_P68"]
+    PAIN.gui_mark_snapshot!(obs, "val", "CR172428_P68_BLOCKING_VS_PRINTED")
+    rec = PAIN.recorded_case_errors()["CR172428_P68_BLOCKING_VS_PRINTED"]
     @test obs["val_state"][] == "snapshot"
     @test occursin("not a run from this session", obs["val_log"][])
     @test occursin(String(rec.run_date), obs["val_log"][]) && occursin(String(rec.text), obs["val_log"][])
@@ -74,14 +74,14 @@ end
 
     # a real run leaves the pill on done and the steps of *this* run in the log
     PAIN.gui_log!(obs, "val", "stale line from before the run")
-    r = PAIN.run_validation_gui!(obs, "BLK_P68"; figure_dir=UNIT_OUT)
+    r = PAIN.run_validation_gui!(obs, "CR172428_P68_BLOCKING_VS_PRINTED"; figure_dir=UNIT_OUT)
     @test r !== nothing && obs["val_state"][] == "done"
     log = obs["val_log"][]
     @test !occursin("stale line from before the run", log)                 # begin cleared it
-    @test occursin("Running case BLK_P68", log)
-    @test occursin("criterion ($(PAIN.VALIDATION_CASES["BLK_P68"].criterion_date))", log)
+    @test occursin("Running case CR172428_P68_BLOCKING_VS_PRINTED", log)
+    @test occursin("criterion ($(PAIN.VALIDATION_CASES["CR172428_P68_BLOCKING_VS_PRINTED"].criterion_date))", log)
     @test occursin("verdict: $(r.verdict)", log)
-    @test occursin("BLK_P68 $(r.verdict)", log)                            # the finish line
+    @test occursin("CR172428_P68_BLOCKING_VS_PRINTED $(r.verdict)", log)                            # the finish line
 
     # a failed run says error, not done, and gives the reason
     @test PAIN.run_validation_gui!(obs, "NO_SUCH"; figure_dir=UNIT_OUT) === nothing
@@ -90,7 +90,7 @@ end
     # Run all keeps one cumulative log instead of clearing it per case (track = false)
     obs2 = PAIN.make_gui_observables(; default_project=_HZ)
     t1 = PAIN.gui_run_begin!(obs2, "val", "Run all: 2 cases")
-    PAIN.run_validation_gui!(obs2, "BLK_P68"; figure_dir=UNIT_OUT, track=false)
+    PAIN.run_validation_gui!(obs2, "CR172428_P68_BLOCKING_VS_PRINTED"; figure_dir=UNIT_OUT, track=false)
     @test obs2["val_state"][] == "running"                                  # the nested run did not end it
     @test occursin("Run all: 2 cases", obs2["val_log"][])                   # nor clear it
     @test occursin("verdict: ", obs2["val_log"][])
@@ -99,22 +99,22 @@ end
 end
 @testset "validation tab and coverage refresh" begin
     obs = PAIN.make_gui_observables(; default_project=_HZ)
-    r = PAIN.run_validation_gui!(obs, "BLK_P68"; figure_dir=UNIT_OUT)
-    @test r !== nothing && obs["val_selected"][] == "BLK_P68" && obs["val_plot_path"][] == joinpath(UNIT_OUT, "BLK_P68.png")
-    @test isfile(obs["val_plot_path"][]) && startswith(obs["val_status"][], "Done BLK_P68") && !obs["busy"][]
-    @test PAIN._GUI_LAST_VERDICTS["BLK_P68"] == r.verdict
+    r = PAIN.run_validation_gui!(obs, "CR172428_P68_BLOCKING_VS_PRINTED"; figure_dir=UNIT_OUT)
+    @test r !== nothing && obs["val_selected"][] == "CR172428_P68_BLOCKING_VS_PRINTED" && obs["val_plot_path"][] == joinpath(UNIT_OUT, "CR172428_P68_BLOCKING_VS_PRINTED.png")
+    @test isfile(obs["val_plot_path"][]) && startswith(obs["val_status"][], "Done CR172428_P68_BLOCKING_VS_PRINTED") && !obs["busy"][]
+    @test PAIN._GUI_LAST_VERDICTS["CR172428_P68_BLOCKING_VS_PRINTED"] == r.verdict
     @test !haskey(obs, "map_total_json")                                                     # the map was retired (Phase 147)
     @test PAIN.JSON3.read(obs["val_info_json"][]).error_source == "run"                       # the case text shows this run
     @test PAIN.run_validation_gui!(obs, "NO_SUCH"; figure_dir=UNIT_OUT) === nothing && startswith(obs["val_status"][], "Error (NO_SUCH)")
     obs["coverage_json"][] = "{}"
     PAIN.reload_validation_docs_gui!(obs)
-    @test PAIN.JSON3.read(obs["val_info_json"][]).id == "BLK_P68" && obs["val_criterion"][] == PAIN._criterion_for("BLK_P68")
+    @test PAIN.JSON3.read(obs["val_info_json"][]).id == "CR172428_P68_BLOCKING_VS_PRINTED" && obs["val_criterion"][] == PAIN._criterion_for("CR172428_P68_BLOCKING_VS_PRINTED")
     @test !isempty(PAIN.JSON3.read(obs["coverage_json"][]).rows)                              # the Coverage tab re-read §2.13
     saved = copy(PAIN.VALIDATION_CASE_ORDER)
     try                                                                                     # run-all over a two-case order
-        empty!(PAIN.VALIDATION_CASE_ORDER); append!(PAIN.VALIDATION_CASE_ORDER, ["MRP_D1", "CABIN_GEOM_HAND"])
+        empty!(PAIN.VALIDATION_CASE_ORDER); append!(PAIN.VALIDATION_CASE_ORDER, ["CR3813_TABLED1_TRANSCRIPTION", "CR3813_CABIN_GEOMETRY_VS_HAND"])
         @test PAIN.run_all_validation_gui!(obs; figure_dir=UNIT_OUT)
-        @test obs["val_status"][] == "Run all finished (2 runnable cases)." && isfile(joinpath(UNIT_OUT, "CABIN_GEOM_HAND.png"))
+        @test obs["val_status"][] == "Run all finished (2 runnable cases)." && isfile(joinpath(UNIT_OUT, "CR3813_CABIN_GEOMETRY_VS_HAND.png"))
     finally
         empty!(PAIN.VALIDATION_CASE_ORDER); append!(PAIN.VALIDATION_CASE_ORDER, saved)
     end

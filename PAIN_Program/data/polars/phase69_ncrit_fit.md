@@ -19,6 +19,6 @@ Source: `data/polars/phase69_tn1546_ncrit.json` (2026-10-28). Rule fixed 2026-10
 
 **Chosen N_crit = 8** (RMS 0.0390).
 
-**Held-out 16-312:** 13/26 within |dc_l| <= 0.05 (50.0 %; criterion >= 75 %): **not met**. Matched points are those where XFOIL converged, as in POLAR_FIDELITY.
+**Held-out 16-312:** 13/26 within |dc_l| <= 0.05 (50.0 %; criterion >= 75 %): **not met**. Matched points are those where XFOIL converged, as in TN1546_SECTION_POLARS_VS_MEAS.
 
-POLAR_FIDELITY on 16-506 and 16-509 is calibrated by this fit and carries no verdict.
+TN1546_SECTION_POLARS_VS_MEAS on 16-506 and 16-509 is calibrated by this fit and carries no verdict.

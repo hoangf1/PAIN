@@ -3,7 +3,7 @@
 Run 2026-10-23. Criteria fixed 2026-10-23 in `IMPLEMENTATION_PLAN.md` Phase 47, before any digitizing or run (commit 5f55041). The 47b–47d implementation decisions were fixed the same day, after the 47a digitizing and before any band level, noise reduction or interior level was computed (plan, "Implementation decisions for 47b–47d").
 
 Cases:
-- `NR_PROP_TP2444` (47c, V-EXP)
+- `TP2444_PROP_NR_VS_MEAS` (47c, V-EXP)
 - `T2_MEAS_EXT` (47d, V-EXP; 47e reported in its `inputs_echo`)
 
 Code: `src/validation_case_iso47.jl`. Digitizers: `data/digitizers/p47/run_p47a.py`.
@@ -52,7 +52,7 @@ Code: `src/validation_case_iso47.jl`. Digitizers: `data/digitizers/p47/run_p47a.
 
 **Sensitivity to B at the 1250 Hz exterior band.** B = 2.5 Hz gives +4.3 dB and B = 10 Hz gives −3.9 dB. This carries dB for dB into the 47d interior; the 47c noise reduction does not depend on B.
 
-## 47c `NR_PROP_TP2444` (criterion: within ±5 dB in ≥ 75 % of the broadband bands 315–1250 Hz) — not met, 1/7
+## 47c `TP2444_PROP_NR_VS_MEAS` (criterion: within ±5 dB in ≥ 75 % of the broadband bands 315–1250 Hz) — not met, 1/7
 
 The measured NR is L_ext − L_int, both broadband with tones removed (Fig. 17, pass A). The model is `noise_reduction_band` on `r172428_inputs(4000)` (CR-172428 App. B trim). It uses Eq. (18) below the card-10 band (f = 4.1 c₀/∛V = 1311 Hz, in the 1260 Hz band) and Eqs. (19)–(23) at and above it.
 
@@ -92,7 +92,7 @@ E-9 interior plus model NR (47c inputs) exceeds the measured or extrapolated ext
 
 ## Knock-on of Phase 49 (2026-10-23)
 
-Eq. (20) now sums the modes below the band, as printed. Changes: T2_MEAS_EXT 1250 Hz interior 21.25 → 21.55 dB (1600/2000 Hz: 19.80, 19.92 dB); NR_PROP_TP2444 at 1260 Hz 49.08 → 49.01 dB. No verdict changes.
+Eq. (20) now sums the modes below the band, as printed. Changes: T2_MEAS_EXT 1250 Hz interior 21.25 → 21.55 dB (1600/2000 Hz: 19.80, 19.92 dB); TP2444_PROP_NR_VS_MEAS at 1260 Hz 49.08 → 49.01 dB. No verdict changes.
 
 ## Reading
 

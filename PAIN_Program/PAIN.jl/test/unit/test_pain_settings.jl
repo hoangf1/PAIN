@@ -86,7 +86,7 @@ end
     @test p1["cabin"]["L_c_m"] == 1.83 && p1["cabin"]["theta0_deg"] == 56.6 && p1["cabin"]["trim"] == "bare"
     @test gui_field_values(p1) == vals && PAIN._same(gui_build_project(p1, gui_field_values(p1)), p1)
     @test vals["radii_m"] == "0.085, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.35, 0.37, 0.378"
-    @test vals["settings.block_r2_scale"] == "0.8" && vals["anopp_table8_calibrate"] == "true"
+    @test vals["settings.block_r2_scale"] == "0.8" && vals["anopp_table8_calibrate"] == "false"   # ISSUE-056: off unless a project turns it on
     # a changed field is written; a value equal to the code default is not added; blank optional removes
     v = copy(vals); v["rpm"] = "3000"; v["C_struc"] = "2.5"; v["settings.grid_k_max"] = "16"
     p = gui_build_project(base, v)
@@ -261,7 +261,10 @@ end
     @test isapprox(parse(Float64, PAIN.gui_input_state(base, v2)["fields"]["m_wall_kg_m2"]["text"]), m2; rtol=1e-4) && m2 > PAIN.nasa_default_m_wall()
     # NASA's values and the fields the other choices do not use
     @test F["bands_Hz"]["mode"] == "nasa" && F["bands_Hz"]["text"] == "50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000"
-    @test F["anopp_table8_csv"]["mode"] == "nasa" && isfile(joinpath(pkgdir(PAIN), "..", F["anopp_table8_csv"]["text"]))
+    @test F["anopp_table8_csv"]["mode"] == "unused"                           # ISSUE-056: no scaling, so no Table 8 file
+    tv = copy(vals); tv["anopp_table8_calibrate"] = "true"                     # scaling on: NASA's file is shown
+    Ft = PAIN.gui_input_state(base, tv)["fields"]["anopp_table8_csv"]
+    @test Ft["mode"] == "nasa" && isfile(joinpath(pkgdir(PAIN), "..", Ft["text"]))
     @test F["trim_sidewall"]["mode"] == "unused" && F["t_shell_card_m"]["mode"] == "unused" && F["eta_r_band"]["mode"] == "computed"
     sv = copy(vals); sv["trim"] = "stack"
     @test PAIN.gui_input_state(base, sv)["fields"]["trim_sidewall"]["mode"] == "input"
@@ -287,6 +290,7 @@ end
     @test mat.W_rayl[1] == 999.0 && mat.W_rayl[2:end] == deck.W_rayl[2:end] && ts["insulation_table"]["name"] == "user table"
     @test_throws ErrorException PAIN._parse_insulation_rows("100 1 1 1 1\n50 1 1 1 1", "t")    # frequencies must increase
     @test_throws ErrorException PAIN._parse_insulation_rows("100 1 1 1", "t")                  # five numbers a line
+    @test_throws ErrorException PAIN._parse_insulation_rows("100 1 1 1 1\n160 1 1 1 1", "t")    # ISSUE-057: one line per band, none left out
     # every field has its source from INPUTS_AND_SETTINGS.md and a link to its row on the website
     src = PAIN.gui_input_sources()
     @test isempty([s.key for s in gui_input_specs() if isempty(src[s.key])])
@@ -306,6 +310,26 @@ end
     mv = gui_field_values(mp)
     @test mv["trim"] == "stack" && startswith(mv["trim_insulation_table"], "# ")
     @test occursin("not found", PAIN.gui_input_state(mp, mv)["fields"]["trim_insulation_table"]["error"])
+    # a trim stack naming a curve file (Fig. A-2, whose points skip bands) stays that file: no error, written back as
+    # loaded, and the run reads it as a curve, not per band (review of 2026-12-17)
+    a2 = Dict{String,Any}("path" => "fig_a2_pf105.csv", "name" => "Fig. A-2")
+    fp = deepcopy(base); fp["cabin"] = Dict{String,Any}("trim_stack" => Dict{String,Any}("insulation_table" => a2,
+                                                       "sidewall" => Dict{String,Any}("elements" => [Dict("type" => "insulation", "thickness_m" => 0.05)])))
+    fv = gui_field_values(fp)
+    @test fv["trim_insulation_table"] == "file fig_a2_pf105.csv"
+    @test !haskey(PAIN.gui_input_state(fp, fv)["fields"]["trim_insulation_table"], "error") ||
+          isempty(PAIN.gui_input_state(fp, fv)["fields"]["trim_insulation_table"]["error"])
+    fs = gui_build_project(fp, fv)["cabin"]["trim_stack"]
+    @test fs["insulation_table"] == a2
+    fmat = PAIN.parse_aircraft_trim_json(fs; cabin_a=0.508, cabin_L=1.83, cabin_theta0_deg=56.6).material
+    @test !fmat.per_band && fmat.f_Hz == PAIN.pf105_table().f_Hz
+    # the same file marked per band is refused, since its points are not one per band; NASA's deck file per band is taken
+    @test_throws ErrorException PAIN._parse_insulation_rows("file fig_a2_pf105.csv per_band", "t")
+    dk = PAIN._parse_insulation_rows("file " * PAIN._data_path("cr172428", "appD_pf105_deck.csv") * " per_band", "t")
+    @test dk["per_band"] === true
+    fv2 = copy(fv); fv2["trim_insulation_table"] = "file " * PAIN._data_path("cr172428", "appD_pf105_deck.csv") * " per_band"
+    dmat = PAIN.parse_aircraft_trim_json(gui_build_project(fp, fv2)["cabin"]["trim_stack"]; cabin_a=0.508, cabin_L=1.83, cabin_theta0_deg=56.6).material
+    @test dmat.per_band && dmat.f_Hz == default_insulation_table().f_Hz
 end
 
 # 2026-12-16: the values the window fills in and writes are the ones the code took when they were left out, so on the

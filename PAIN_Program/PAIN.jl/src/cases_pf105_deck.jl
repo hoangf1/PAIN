@@ -1,6 +1,6 @@
 # Phase 100 — NASA's per-band PF-105 input table (CR-172428 App. D deck, cards 22–33) against the trim admittances App. B
 # p. 197 prints (COMPLETED_PHASES.md §8ap; predictions fixed 2026-10-30 before the run). Diagnostic: it decides which
-# insulation table `r172428_inputs` takes; the held-out verdicts are R172428_ETAT2 and APPB_ETA_N_T2_BAND.
+# insulation table `r172428_inputs` takes; the held-out verdicts are CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN and CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN.
 
 const _P100_REPORT = "phase100_pf105_deck.md"
 
@@ -38,7 +38,7 @@ function _run_r172428_trim_deck()
               PlotSeries("deck table (App. D)", :computed, [r.f for r in side(deck)], [r.ours for r in side(deck)]; panel=1),
               PlotSeries("Fig. A-2 markers, interpolated", :computed, [r.f for r in side(fig)], [r.ours for r in side(fig)]; panel=1)]
     pc(x) = round(100x; digits=1)
-    return ValidationCaseResult("R172428_TRIM_DECK", _today_iso(),
+    return ValidationCaseResult("CR172428_APPD_DECK_TRIM_VS_PAIN", _today_iso(),
         (; criterion="predictions: sidewall Re β at 200 Hz within 10 %, end-cap Im β at 1600 Hz within 15 % (fixed 2026-10-30)",
            date="2026-10-30", p200=pc(p1.rel), p1600=pc(p2.rel), n_deck=nd, of_deck=length(deck), n_fig=nf, of_fig=length(fig)),
         table, series, :no_verdict,
@@ -49,10 +49,10 @@ function _run_r172428_trim_deck()
 end
 
 function _iso100_validation_cases()
-    return [ValidationCase("R172428_TRIM_DECK", "NASA's per-band PF-105 table (App. D deck) vs App. B trim admittances (100a)", "100",
+    return [ValidationCase("CR172428_APPD_DECK_TRIM_VS_PAIN", "NASA's per-band PF-105 table (App. D deck) vs App. B trim admittances (100a)", "100",
         [_r172428_csv("appD_pf105_deck.csv"), _r172428_csv("appB_trim.csv")], FigureRef("NASA CR-172428", "App. D p. 229 deck; App. B p. 197", 197),
         "Predictions (fixed 2026-10-30, before the run): sidewall Re β at 200 Hz within 10 % and end-cap Im β at 1600 Hz within 15 % of App. B. Diagnostic, no verdict.",
         "2026-10-30", "V-CODE", _run_r172428_trim_deck,
-        PlotSpec(; xlabel="frequency (Hz)", ylabel="sidewall Re β", panel_titles=["R172428_TRIM_DECK"], error_mode=:relative,
+        PlotSpec(; xlabel="frequency (Hz)", ylabel="sidewall Re β", panel_titles=["CR172428_APPD_DECK_TRIM_VS_PAIN"], error_mode=:relative,
                  error_tol=0.10, xscale=:log10), "")]
 end

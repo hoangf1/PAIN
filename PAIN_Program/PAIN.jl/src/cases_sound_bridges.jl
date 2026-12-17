@@ -91,7 +91,7 @@ function _run_sharp_panel_d_shape()
     n_ok = count(r -> r.within_tolerance, table)
     series = [PlotSeries("CR-172490 Fig. 15, digitized curve", :reference_points, xs, sf; panel=1),
               PlotSeries("Sharp construction (Eqs. 5, 22; Fig. 5)", :computed_points, xs, sc; panel=1)]
-    return ValidationCaseResult("SHARP_PANEL_D_SHAPE", _today_iso(),
+    return ValidationCaseResult("CR172490_PANEL_D_SHAPE_VS_DESIGN", _today_iso(),
         (; criterion="each segment slope within ±1.5 dB/octave of the figure's", date="2026-10-29",
            slopes_figure=round.(sf; digits=2), slopes_construction=round.(sc; digits=2)),
         table, series, n_ok == 3 ? :met : :not_met,
@@ -107,7 +107,7 @@ function _iso59_validation_cases()
            [_data_path("cr172490", "cr172490_fig15_panelD.csv")], FigureRef("NASA CR-172490", "Fig. 15", 45),
            "Within 1 dB of the digitized predicted curve at ≥ 90 % of the points 50–2000 Hz, ΔTL_M = 12 dB as stated.",
            "V-UNIT", _run_sharp_panel_d, "TL (dB)", 1.0),
-        ValidationCase("SHARP_PANEL_D_SHAPE", "Sharp construction segment slopes vs CR-172490 Fig. 15, Panel D (81c)", "81",
+        ValidationCase("CR172490_PANEL_D_SHAPE_VS_DESIGN", "Sharp construction segment slopes vs CR-172490 Fig. 15, Panel D (81c)", "81",
             [_data_path("cr172490", "cr172490_fig15_panelD.csv")], FigureRef("NASA CR-172490", "Fig. 15", 45),
             "Each segment slope of the construction (below f₀ 63–125 Hz, rise 160–250 Hz, above f_b 500–1000 Hz; least-squares dB/octave) within ±1.5 dB/octave of the digitized figure.",
             "2026-10-29", "V-UNIT", _run_sharp_panel_d_shape,

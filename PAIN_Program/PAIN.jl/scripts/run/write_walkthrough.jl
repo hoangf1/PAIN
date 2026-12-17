@@ -85,7 +85,7 @@ end
 f_tones = savefig(fig5, "interior_tones.png")
 
 # ---- the validation case the walk-through reads --------------------------------------------------------------
-const CASE_ID = "R172428_ETAT2"   # a case with a verdict, held out (was R172428_CODE until 2026-12-10)
+const CASE_ID = "CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN"   # a case with a verdict, held out (was CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN until 2026-12-10)
 case = PAIN.VALIDATION_CASES[CASE_ID]
 result = run_validation_case(CASE_ID)
 rec = recorded_case_errors()
@@ -241,7 +241,7 @@ The same case's recorded figure, and every other case's, is on the **Validation*
 ### 2.3 A diagnostic
 
 A diagnostic re-runs a case with one thing changed, to test a possible cause of its miss. It carries no verdict, but
-its outcome is kept: `underlying_verdict` returns it. `R172428_CODE` runs the same test article in the program form
+its outcome is kept: `underlying_verdict` returns it. `CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN` runs the same test article in the program form
 CR-3813 prints, which is not the form that ships, so it carries no verdict (Phase 136a). Diagnostics are listed, with
 what each one refuted, in
 [`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).

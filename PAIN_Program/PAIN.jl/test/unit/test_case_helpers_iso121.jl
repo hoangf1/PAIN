@@ -123,7 +123,7 @@ end
     @test PAIN.tonal_dBA([80.0, 80.0], [1000.0, 1000.0]) ≈ 80.0 + 10log10(2) atol = 0.05
     @test PAIN.tonal_dBA([80.0, 70.0], [500.0, 2000.0]) ≈ 10log10(10^(76.8 / 10) + 10^(71.2 / 10)) atol = 0.1
     r = PAIN._run_r172428_dba(:exp)
-    @test r.id == "R172428_DBA_EXP" && length(r.table) == 3 && [row.x for row in r.table] == [3000.0, 4000.0, 5000.0]
+    @test r.id == "CR172428_DBA_VS_MEAS" && length(r.table) == 3 && [row.x for row in r.table] == [3000.0, 4000.0, 5000.0]
     # the reference column is the measured sum, read back from the printed table (4000 rpm: 90.3, 80.3, 65.2 dB at 200/400/600 Hz)
     c = PAIN._read_csv_numeric_nan(PAIN._r172428_csv("appB_predictions.csv"))
     i4 = [findfirst(j -> c[:rpm][j] == 4000 && c[:H][j] == H, eachindex(c[:rpm])) for H in 1:3]
@@ -131,7 +131,7 @@ end
     @test r.table[2].reference ≈ PAIN.tonal_dBA(c[:measured_dB][i4], [200.0, 400.0, 600.0])
     @test all(row -> row.residual ≈ row.computed - row.reference, r.table)
     @test r.verdict === (all(row -> abs(row.residual) ≤ 4.0, r.table) ? :met : :not_met)
-    # the code form follows its parent: R172428_DBA_CODE's 4000 rpm sum is that of R172428_CODE's H1–H3
+    # the code form follows its parent: CR172428_DBA_PRINTED_FORM_VS_PAIN's 4000 rpm sum is that of CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN's H1–H3
     rc = PAIN._run_r172428_dba(:code)
     lv = [l for l in PAIN._r172428_levels(; η_n_per_mode=false, q0_coupled=true, η_n_band_omega=false) if l.rpm == 4000]
     @test rc.table[2].computed ≈ PAIN.tonal_dBA([l.ours for l in lv], [l.f_Hz for l in lv])

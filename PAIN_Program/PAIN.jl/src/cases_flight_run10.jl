@@ -1,6 +1,6 @@
-# Phase 155 (2026-11-15): FLIGHT10_REPRO, run 10 H1–H5 for both propellers against PAIN's printed levels (App. D, Table 23).
+# Phase 155 (2026-11-15): CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN, run 10 H1–H5 for both propellers against PAIN's printed levels (App. D, Table 23).
 # Phase 102 — CR-172428 flight-test run 10 (Merlin IVC), harmonics 2–4, from PAIN's printed deck and field
-# (COMPLETED_PHASES.md §8ar; what is compared fixed 2026-10-30 before the run). Diagnostic: FLIGHT_MODES (Phase 101a)
+# (COMPLETED_PHASES.md §8ar; what is compared fixed 2026-10-30 before the run). Diagnostic: CR172428_MERLIN_STRUCT_MODES_VS_PAIN (Phase 101a)
 # is not met, so this run carries no verdict. It sets the code as it ships and the trim per band against PAIN's
 # printed levels.
 
@@ -22,7 +22,7 @@ horizontal instead of 15° below).
 
 `sweep = −1` gives the blade-upsweep field PAIN builds from the downsweep input (CR-172428 App. A item 5: `PMH(K, L+9)` and
 `PMH(K, 11−L)` swapped when the sweep card is −1). The printed amplitudes are already mirror-symmetric, so the swap moves the
-phase too: every value at L goes to 20 − L (Phase 155b; checked against Table 23's printed upsweep levels, FLIGHT10_REPRO).
+phase too: every value at L goes to 20 − L (Phase 155b; checked against Table 23's printed upsweep levels, CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN).
 """
 function r172428_flight10_field(; sweep::Integer=1)
     abs(sweep) == 1 || error("sweep must be +1 (downsweep) or −1 (upsweep)")
@@ -88,8 +88,8 @@ function _run_flight10_h234()
               PlotSeries("this code as it ships", :computed_points, collect(fz), a; panel=1),
               PlotSeries("trim per band (option)", :computed_points, collect(fz), b; panel=1)]
     r2 = x -> round.(x; digits=2)
-    return ValidationCaseResult("FLIGHT10_H234", _today_iso(),
-        (; criterion="none (diagnostic of the trim per band; FLIGHT_MODES met since Phase 142, the reproduction is FLIGHT10_REPRO)",
+    return ValidationCaseResult("CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN", _today_iso(),
+        (; criterion="none (diagnostic of the trim per band; CR172428_MERLIN_STRUCT_MODES_VS_PAIN met since Phase 142, the reproduction is CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN)",
          date="2026-10-30", as_shipped=r2(a), band=r2(b), nasa, closer),
         table, series, :no_verdict,
         "diagnostic (no verdict): H2–H4 as shipped $(r2(a)) dB, trim per band $(r2(b)) dB, PAIN $(nasa) dB; the trim per band " *
@@ -135,7 +135,7 @@ function _run_flight10_repro()
               PlotSeries("PAIN, upsweep (Table 23)", :reference_points, collect(fz), ref.up; panel=3),
               PlotSeries("this code, upsweep", :computed_points, collect(fz), up; panel=3)]
     r2 = x -> round.(x; digits=2)
-    return ValidationCaseResult("FLIGHT10_REPRO", _today_iso(),
+    return ValidationCaseResult("CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN", _today_iso(),
         (; criterion="±3 dB of PAIN's printed level per row; met if ≥ 4 of 5 rows in each of downsweep, upsweep and both sides",
          date="2026-11-15", down=r2(down), up=r2(up), both=r2(both), counts=Dict(counts)),
         table, series, met ? :met : :not_met,
@@ -145,17 +145,17 @@ function _run_flight10_repro()
 end
 
 function _iso102_validation_cases()
-    return [ValidationCase("FLIGHT10_REPRO", "CR-172428 flight run 10 (Merlin IVC), H1–H5: this code against PAIN's printed cabin levels, both propellers (155)", "155",
+    return [ValidationCase("CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN", "CR-172428 flight run 10 (Merlin IVC), H1–H5: this code against PAIN's printed cabin levels, both propellers (155)", "155",
         vcat([_r172428_csv("appD_run10_H$(H).csv") for H in 1:5], [_r172428_csv("table23_flight_levels.csv")]),
         FigureRef("NASA CR-172428", "App. D p. 237; Table 23", 166),
         "±3 dB of PAIN's printed space-average level per row (Phase 101b's tolerance); met if at least 4 of 5 rows are within it in each of downsweep (App. D), upsweep and both sides (Table 23). Fixed 2026-11-15 before any H1, H5 or upsweep run.",
         "2026-11-15", "V-CODE", _run_flight10_repro,
         PlotSpec(; xlabel="tone frequency (Hz)", ylabel="cabin space-average level (dB)", panel_titles=["both propellers", "downsweep side", "upsweep side"],
                  error_mode=:absolute, error_tol=3.0), ""),
-        ValidationCase("FLIGHT10_H234", "CR-172428 flight run 10, H2–H4: as shipped and trim per band vs PAIN (102)", "102",
+        ValidationCase("CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN", "CR-172428 flight run 10, H2–H4: as shipped and trim per band vs PAIN (102)", "102",
         [_r172428_csv("appD_run10_H$(H).csv") for H in 2:4], FigureRef("NASA CR-172428", "App. D pp. 229–237", 237),
         "None (diagnostic; fixed 2026-10-30 before the run: per tone, which form is closer to PAIN's printed level).",
         "2026-10-30", "V-CODE", _run_flight10_h234,
-        PlotSpec(; xlabel="tone frequency (Hz)", ylabel="interior SPL (dB)", panel_titles=["FLIGHT10_H234"],
+        PlotSpec(; xlabel="tone frequency (Hz)", ylabel="interior SPL (dB)", panel_titles=["CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN"],
                  error_mode=:absolute, error_tol=3.0), "")]
 end

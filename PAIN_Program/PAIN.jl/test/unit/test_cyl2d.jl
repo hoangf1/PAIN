@@ -52,7 +52,7 @@ end
     off = PAIN._solve_parity(g45, false, 22; check_real=false)
     @test 1e-3 < off.im_rel < 0.01 && all(isfinite, off.λ)
     s45 = @test_logs (:warn, r"real parts are used") match_mode = :any PAIN.cyl2d_modes_solvable(45.3; n_modes=20)
-    @test s45.NY == 11 && issorted([m.f_Hz_unit for m in s45.modes]) && s45.modes[1].f_Hz_unit < 0.01   # rigid mode, CYL2D_C1's bound
+    @test s45.NY == 11 && issorted([m.f_Hz_unit for m in s45.modes]) && s45.modes[1].f_Hz_unit < 0.01   # rigid mode, CR3813_CABIN_MODES_VS_TABLEC1's bound
     s10 = PAIN.cyl2d_modes_solvable(45.3; NY=10, n_modes=20)                              # NY 10 fails, NASA's 11 solves
     @test s10.NY == 11
     rp = PAIN.run_pain_pipeline(; source=:synthetic, use_synthetic=true, n_harmonics=1, bpf_Hz=150.0, theta0_deg=45.3)

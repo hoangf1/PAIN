@@ -45,8 +45,15 @@ const W_PHASE_SIGN = 1
 # --- Fig. A-2 insulation data ----------------------------------------------------------------
 
 """
-Acoustical properties of one insulation material per frequency (Fig. A-2 form): wavelength λ_m,
-attenuation α, phase φ and magnitude |W| of the wave impedance.
+Acoustical properties of one insulation material per frequency: wavelength λ_m, attenuation α, phase φ and magnitude
+|W| of the wave impedance.
+
+Two forms (ISSUE-057, author 2026-12-16):
+- `per_band = false`, a curve (CR-3813 Fig. A-2's marked points): read between its points by interpolation in log f.
+- `per_band = true`, PAIN's cards 22–33 (User Manual pp. 31–32: one value "for first frequency band" … "for (NI)th
+  frequency band", the form of the per-band loss factors of cards 12–18): each row is a standard 1/3-octave band, one
+  row for every band from the first to the last, and a row holds for every frequency in its band (the band edges of
+  `third_octave_band_edges`, as the per-band loss factors are found by `containing_third_octave`).
 """
 struct InsulationTable
     name::String
@@ -57,26 +64,53 @@ struct InsulationTable
     phi_deg::Vector{Float64}
     W_rayl::Vector{Float64}
     source::String
+    per_band::Bool
+    function InsulationTable(name, density, f_Hz, lambda_m, alpha_dB_per_m, phi_deg, W_rayl, source,
+                             per_band::Bool=false)
+        n = length(f_Hz)
+        all(==(n), length.((lambda_m, alpha_dB_per_m, phi_deg, W_rayl))) ||
+            error("insulation table $name: every column needs one value per frequency")
+        per_band && _check_band_rows(f_Hz, name)
+        return new(String(name), Float64(density), Float64.(f_Hz), Float64.(lambda_m), Float64.(alpha_dB_per_m),
+                   Float64.(phi_deg), Float64.(W_rayl), String(source), per_band)
+    end
 end
 
-function load_insulation_table(path::AbstractString; name::String="PF-105", density::Float64=9.6)
+# A per-band table: every row a standard 1/3-octave centre, one row per band with none left out (as PAIN's cards).
+function _check_band_rows(f_Hz, name)
+    std = standard_third_octave_centers()
+    idx = map(f_Hz) do f
+        c = snap_third_octave_center(f)
+        c === nothing && error("insulation table $name: $(f) Hz is not a 1/3-octave band centre; a table given per " *
+                               "band (cards 22–33) needs one row per band")
+        findfirst(==(c), std)
+    end
+    all(diff(idx) .== 1) || error("insulation table $name: a table given per band needs one row for every 1/3-octave " *
+                                  "band from its first to its last, in order, none left out")
+    return nothing
+end
+
+function load_insulation_table(path::AbstractString; name::String="PF-105", density::Float64=9.6, per_band::Bool=false)
     c = _read_csv_numeric(path)
     f = c[:f_Hz]
     issorted(f) || error("insulation table $path: f_Hz must be increasing")
-    return InsulationTable(name, density, f, c[:lambda_m], c[:alpha_dB_per_m], c[:phi_deg], c[:W_rayl], String(path))
+    return InsulationTable(name, density, f, c[:lambda_m], c[:alpha_dB_per_m], c[:phi_deg], c[:W_rayl], String(path),
+                           per_band)
 end
 
 """Fig. A-2 (Owens-Corning PF-105, 9.6 kg/m³), digitized at its six marked frequencies, 100–6300 Hz (`data/cr3813/fig_a2_pf105.csv`)."""
 pf105_table() = load_insulation_table(joinpath(_TRIM_DATA_DIR, "cr3813", "fig_a2_pf105.csv"))
 
 """NASA's per-band PF-105 table (CR-172428 App. D input deck, cards 22–33; 21 bands, 50–5000 Hz), as printed: λ at
-1600 Hz is NASA's 0.01 m (`data/cr172428/appD_pf105_deck.csv`, Phase 100)."""
-pf105_deck_table() = load_insulation_table(joinpath(_TRIM_DATA_DIR, "cr172428", "appD_pf105_deck.csv"); name="PF-105 (App. D deck)")
+1600 Hz is NASA's 0.01 m (`data/cr172428/appD_pf105_deck.csv`, Phase 100). Read per band, as PAIN reads its cards: it
+covers the 50 Hz band's lower edge to the 5 kHz band's upper edge (ISSUE-057, 2026-12-16)."""
+pf105_deck_table() = load_insulation_table(joinpath(_TRIM_DATA_DIR, "cr172428", "appD_pf105_deck.csv");
+                                           name="PF-105 (App. D deck)", per_band=true)
 
 """
 The insulation table a run takes when it names none: NASA's per-band PF-105 deck (`pf105_deck_table`), as printed.
 Author 2026-12-16: the defaults are the values the verified PAIN runs used; every case with a verdict that runs the lining
-(R172428_ETAT2, APPB_ETA_N_T2_BAND, APPB_ETA_RPP, FLIGHT10_REPRO) takes this table. Was CR-3813 Fig. A-2 (`pf105_table`).
+(CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN, CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN, CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN, CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN) takes this table. Was CR-3813 Fig. A-2 (`pf105_table`).
 """
 default_insulation_table() = pf105_deck_table()
 
@@ -89,20 +123,41 @@ function _interp_logf(f::Float64, fs::Vector{Float64}, ys::AbstractVector{Float6
 end
 
 """
+    insulation_range(table) -> (lo, hi)
+
+The frequencies a table gives values for: from its first to its last row for a curve; from the lower edge of its first
+band to the upper edge of its last for a table given per band.
+"""
+function insulation_range(t::InsulationTable)
+    t.per_band || return (lo=first(t.f_Hz), hi=last(t.f_Hz))
+    return (lo=third_octave_band_edges(snap_third_octave_center(first(t.f_Hz))).lo,
+            hi=third_octave_band_edges(snap_third_octave_center(last(t.f_Hz))).hi)
+end
+
+"""
     insulation_properties(table, f_Hz; allow_extrapolation=false)
         -> (lambda_m, alpha_Np_per_m, phi_rad, W_abs, extrapolated)
 
-Linear interpolation in log f of log λ, log α, log |W| and φ. Outside the digitized range
-an error unless `allow_extrapolation`; the end segment is then continued in the same variables and
+A table given per band: the row of the band holding `f_Hz` (the first, where two bands' edges overlap, as
+`containing_third_octave`; in a gap left by a narrow band width c_ω, the band whose centre is nearest in log f). A curve: linear interpolation in log f of log λ, log α, log |W| and φ. Outside
+`insulation_range` an error unless `allow_extrapolation`; the end segment is then continued in the same variables and
 `extrapolated = true` (the result is X-EXTRAP and must be carried as such).
 """
 function insulation_properties(t::InsulationTable, f_Hz::Real; allow_extrapolation::Bool=false)
     f = float(f_Hz)
     f > 0 || error("insulation_properties: f must be positive")
-    out = f < first(t.f_Hz) || f > last(t.f_Hz)
+    rg = insulation_range(t)
+    out = f < rg.lo || f > rg.hi
     out && !allow_extrapolation &&
-        error("insulation table $(t.name) covers $(first(t.f_Hz))–$(last(t.f_Hz)) Hz; $(f) Hz is outside. " *
-              "Pass allow_extrapolation=true to extend the end segment (X-EXTRAP).")
+        error("insulation table $(t.name) covers $(round(rg.lo; digits=1))–$(round(rg.hi; digits=1)) Hz; $(f) Hz is " *
+              "outside. Pass allow_extrapolation=true to extend the end segment (X-EXTRAP).")
+    if t.per_band && !out
+        i = findfirst(fr -> (e = third_octave_band_edges(snap_third_octave_center(fr)); e.lo ≤ f ≤ e.hi), t.f_Hz)
+        # a band width c_ω set below 2^(1/3) − 2^(-1/3) leaves gaps between bands: there the nearest centre in log f
+        i === nothing && (i = argmin(abs.(log.(t.f_Hz) .- log(f))))
+        return (lambda_m=t.lambda_m[i], alpha_Np_per_m=t.alpha_dB_per_m[i] * NP_PER_DB, phi_rad=deg2rad(t.phi_deg[i]),
+                W_abs=t.W_rayl[i], extrapolated=false)
+    end
     λ = 10^_interp_logf(f, t.f_Hz, log10.(t.lambda_m))
     α_dB = 10^_interp_logf(f, t.f_Hz, log10.(t.alpha_dB_per_m))
     W = 10^_interp_logf(f, t.f_Hz, log10.(t.W_rayl))
@@ -157,11 +212,12 @@ function stack_matrix(st::TrimStack, ω::Real; allow_extrapolation::Bool=false)
     return M
 end
 
-"""True when any insulation layer of the stack needs frequency `f_Hz` outside its digitized range."""
+"""True when any insulation layer of the stack needs frequency `f_Hz` outside its table's range (`insulation_range`)."""
 function stack_extrapolated(st::TrimStack, f_Hz::Real)
     for el in st.elements
         el isa InsulationLayer || continue
-        (f_Hz < first(el.material.f_Hz) || f_Hz > last(el.material.f_Hz)) && return true
+        rg = insulation_range(el.material)
+        (f_Hz < rg.lo || f_Hz > rg.hi) && return true
     end
     return false
 end

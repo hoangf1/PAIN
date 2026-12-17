@@ -2,10 +2,10 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 using PAIN
 
-# Phase 34a: computational core lives in run_validation_case("CYL2D_C1"); this script
+# Phase 34a: computational core lives in run_validation_case("CR3813_CABIN_MODES_VS_TABLEC1"); this script
 # still writes the report (R8) from the shared case result.
-result = run_validation_case("CYL2D_C1")
-plot_case(result, VALIDATION_CASES["CYL2D_C1"].plot_spec)
+result = run_validation_case("CR3813_CABIN_MODES_VS_TABLEC1")
+plot_case(result, VALIDATION_CASES["CR3813_CABIN_MODES_VS_TABLEC1"].plot_spec)
 
 records = ValidationRecord[]
 for row in result.table
@@ -22,5 +22,5 @@ out = joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "cyl2d_
 mkpath(dirname(out))
 write_validation_record(out, records)
 npass = count(r -> r.result == "PASS", records)
-println("CYL2D_C1: $(result.verdict) — $(result.reason)")
+println("CR3813_CABIN_MODES_VS_TABLEC1: $(result.verdict) — $(result.reason)")
 println("CYL2D Table C-1: $npass/$(length(records)) PASS → $out")

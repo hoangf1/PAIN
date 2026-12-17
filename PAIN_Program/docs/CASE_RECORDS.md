@@ -27,7 +27,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 **Title:** CCBlade BEMT
 **What this stage does:** Blade-element momentum theory thrust T and torque Q (coefficients C_T, C_P). Load error swamps acoustic error, so this sits before F1A amplitude checks. Code: `propeller_ccblade.jl`.
 **Code:** propeller_ccblade.jl
-**Note:** BEMT_HAND (41e): hand BEM vs wrapper, tip loss off, cl=2πα cd=0
+**Note:** CODE_BEMT_VS_HAND (41e): hand BEM vs wrapper, tip loss off, cl=2πα cd=0
 **Group:** G_AIR
 **Role:** function
 **Position:** 1,2
@@ -54,7 +54,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 **Title:** F1A amplitude
 **What this stage does:** Farassat F1A harmonic amplitudes in the static near field (Report 996 figures) plus a far-field Gutin coding check. Comes after loads because several cases scale loads to measured T, Q. Code: `propeller_ccblade.jl` (F1A).
 **Code:** propeller_ccblade.jl (F1A)
-**Note:** F1A_INDEP (41f): independent Farassat 1A vs AcousticAnalogies on identical loads
+**Note:** CODE_F1A_VS_INDEPENDENT_F1A (41f): independent Farassat 1A vs AcousticAnalogies on identical loads
 **Group:** G_AIR
 **Role:** check
 **Position:** 1,0
@@ -88,7 +88,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 **Title:** e11 free field
 **What this stage does:** Exterior free-field SPL that drives every App. E cabin run. Fig. E-11 is NASA's measured line along grid line ℓ = 1 with the fuselage absent; harmonic 3 (H3) and all phases come from ANOPP Table 8, not from the figure. Code: `freefield_digitized.jl`.
 **Code:** freefield_digitized.jl
-**Note:** Fig. E-11 measured line; H3 and all phases from ANOPP Table 8; ISO_FF_CONV / ISO_TABLE8 (phase 40)
+**Note:** Fig. E-11 measured line; H3 and all phases from ANOPP Table 8; CODE_FREEFIELD_CONVERSION_IDENTITY / CR3813_TABLE8_SCALING_IDENTITY (phase 40)
 **Group:** G_FF
 **Group title:** Free field
 **Role:** input
@@ -107,7 +107,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 **Title:** 160-point grid
 **What this stage does:** Builds the 160 fuselage-skin observers (User Manual Fig. 3) and, on the e11 path only, fills 150 of them from the one measured line by an assumed amplitude falloff and geometric delay (GEXT). Comes after free-field input because every later pressure lives on this grid. Code: `geometry.jl`, `grid_extension.jl`.
 **Code:** geometry.jl, grid_extension.jl
-**Note:** ISO_GEXT_LINE (40c): on-line identity; off-line GEXT stays V-ASSUMED
+**Note:** CODE_GRID_EXTENSION_LINE_IDENTITY (40c): on-line identity; off-line GEXT stays V-ASSUMED
 **Group:** G_GRID
 **Group title:** Grid and blocking
 **Role:** function
@@ -118,7 +118,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 **Title:** Blocking Eq. 43
 **What this stage does:** Scales free-field amplitude at each skin point by Magliozzi's empirical factor F(γ) so a rigid fuselage "blocks" (reflects) the wave; phases unchanged. Comes after the grid because γ is computed from hub-to-skin geometry. Code: `blocking.jl`.
 **Code:** blocking.jl
-**Note:** ISO_BLOCKING (40a): full-grid apply_blocking vs F(γ)·A
+**Note:** CR3813_EQ43_BLOCKING_GRID_IDENTITY (40a): full-grid apply_blocking vs F(γ)·A
 **Group:** G_GRID
 **Role:** function
 **Position:** 7,2
@@ -172,7 +172,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 **Title:** CYL2D
 **What this stage does:** Two-dimensional cabin acoustic modes (frequencies, generalized mass, shapes) from Appendix C. Needed with the structural modes before the Eq. (8) coupling sum. Code: `cyl2d.jl`.
 **Code:** cyl2d.jl
-**Note:** ISO_CYL2D_EXACT (40e, θ0=0° vs J′ zeros); ISO_CYL2D_BOUNDARY (40j)
+**Note:** CR3813_CYL2D_VS_EXACT_CIRCLE (40e, θ0=0° vs J′ zeros); CR3813_CYL2D_BOUNDARY_CHECK (40j)
 **Group:** G_CYL
 **Role:** function
 **Position:** 7,7
@@ -199,7 +199,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 **Title:** Trim and loss
 **What this stage does:** Sidewall/end trim transfer matrices and structural/acoustic loss factors that set every modal amplitude. Comes after modes and before the tone/broadband sums. Code: `trim_loss.jl`.
 **Code:** trim_loss.jl
-**Note:** ISO_JOINT_ACC (40g); TRIM_CLOSED (41b). `absorption_coefficient` is a fitted surrogate used only by `:surrogate` (40l; no isolated case)
+**Note:** CR3813_JOINT_ACCEPTANCE_VS_QUADRATURE (40g); CR3813_TRIM_VS_CLOSED_FORM (41b). `absorption_coefficient` is a fitted surrogate used only by `:surrogate` (40l; no isolated case)
 **Group:** G_TRIM
 **Role:** function
 **Position:** 7,9
@@ -226,7 +226,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 **Title:** Coupling / Eq. 8
 **What this stage does:** Generalized force, joint acceptance Ψ_G, and the tonal mean-square pressure sum Eq. (8) in `pain_core.jl`; high-frequency expected-value Eqs. (11)–(16) and crossover card 10 in `high_freq_tones.jl` (38b). Default `tone_model=:eq8`; `:auto` switches at the crossover band (default rule = Manual card 10 volume formula, phase 43a; ten-mode count remains `rule=:ten_modes`). Last equation stage before interior SPL checks.
 **Code:** pain_core.jl, high_freq_tones.jl
-**Note:** Uncertainty (phase 31): epistemic band on cabin inputs — not a CI. ISO_MODAL_DENSITY / ISO_BB_BAND (40h–40i); NR_BAND_HAND / HF_MASSLAW (41c–41d). `absorption_coefficient` fitted surrogate for `:surrogate` only (40l)
+**Note:** Uncertainty (phase 31): epistemic band on cabin inputs — not a CI. CR3813_MODAL_DENSITY_VS_COUNT / CODE_BROADBAND_BAND_VS_CLOSED_FORM (40h–40i); CR3813_EQ17_18_NR_BAND_VS_HAND / CR3813_EQ20_MASS_LAW_VS_HAND (41c–41d). `absorption_coefficient` fitted surrogate for `:surrogate` only (40l)
 **Group:** G_PAIN
 **Role:** function
 **Position:** 10,2
@@ -235,7 +235,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 #### Block: X_OUT
 **Title:** Interior SPL
 **What this stage does:** Interior tonal and 1/3-octave SPL from the cabin chain; feeds the vs-NASA-PAIN and vs-measurement comparisons. Aircraft cabin use stays X-EXTRAP.
-**Note:** ISO_SIL (40k): hand SIL from a known band spectrum
+**Note:** CODE_SIL_VS_HAND (40k): hand SIL from a known band spectrum
 **Group:** G_PAIN
 **Role:** output
 **Position:** 11,2
@@ -244,7 +244,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 #### Block: P_REPRO
 **Title:** vs NASA PAIN
 **What this stage does:** Code-on-code: run this cabin chain on the same free-field/blocking/trim settings NASA used and compare interior tonal SPL with NASA's PAIN circles (Fig. E-16 / E-18). Comes after the equation stages so a miss can be blamed on the chain, not on a missing mode.
-**Note:** Phase 44: R172428_CODE runs the chain on NASA's own printed CR-172428 inputs (App. B blocked field, Table 6, App. B trim) against NASA's printed predictions; R172428_PAIRS compares the top modal contributions.
+**Note:** Phase 44: CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN runs the chain on NASA's own printed CR-172428 inputs (App. B blocked field, Table 6, App. B trim) against NASA's printed predictions; R172428_PAIRS compares the top modal contributions.
 **Group:** G_VAL
 **Group title:** Validation comparisons
 **Role:** check
@@ -254,7 +254,7 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 #### Block: P_MEAS
 **Title:** vs measurement
 **What this stage does:** End-to-end checks against measured cabin levels and noise reduction (T1, T2, E-21/E-22). Last on the map because they inherit every upstream assumption (especially GEXT); several are calibrated or not claimable.
-**Note:** Uncertainty (phase 31): UNC_COVER is the epistemic P5–P95 coverage check vs E-16 means — not NASA accuracy and not a CI. T1_FROM_E12 (41a): measured E-12 blocked pressures into the cabin chain. Phase 43: T1_MEAS_DAMPING / T1_F1A_FILL / NR_TP1964 / NR_TP1964_REF2 / H3_ATTRIB. Phase 44: R172428_EXP (NASA's inputs vs measured CR-172428 Table 5)
+**Note:** Uncertainty (phase 31): UNC_COVER is the epistemic P5–P95 coverage check vs E-16 means — not NASA accuracy and not a CI. T1_FROM_E12 (41a): measured E-12 blocked pressures into the cabin chain. Phase 43: T1_MEAS_DAMPING / T1_F1A_FILL / TP1964_NR_VS_MEAS / TP1964_NR_VS_NASA_PRED / H3_ATTRIB. Phase 44: CR172428_LEVELS_VS_MEAS (NASA's inputs vs measured CR-172428 Table 5)
 **Group:** G_VAL
 **Role:** check
 **Position:** 12,3
@@ -262,8 +262,8 @@ Machine-readable case text for the Validation and Coverage tabs. Format: `### Ma
 
 #### Block: A_CABIN
 **Title:** Aircraft cabin
-**What this stage does:** Hand-off note: aircraft free-field on the 160-point grid feeds the cabin chain. Aircraft cabin SPL stays X-EXTRAP. Since Phase 121 (2026-11-03) one aircraft interior measurement is compared, as information: the Commander 695A cabin dB(A) of CR-178004 flight 3 (`AC_C695A_DBA`, no verdict: its blade and cabin section are assumed).
-**Note:** Aircraft cabin SPL is X-EXTRAP; the Commander 695A comparison (AC_C695A_DBA) is information, not a validation; epistemic uncertainty band (phase 31) is not a validation
+**What this stage does:** Hand-off note: aircraft free-field on the 160-point grid feeds the cabin chain. Aircraft cabin SPL stays X-EXTRAP. Since Phase 121 (2026-11-03) one aircraft interior measurement is compared, as information: the Commander 695A cabin dB(A) of CR-178004 flight 3 (`CR178004_C695A_CABIN_DBA_VS_MEAS`, no verdict: its blade and cabin section are assumed).
+**Note:** Aircraft cabin SPL is X-EXTRAP; the Commander 695A comparison (CR178004_C695A_CABIN_DBA_VS_MEAS) is information, not a validation; epistemic uncertainty band (phase 31) is not a validation
 **Group:** G_VAL
 **Role:** check
 **Position:** 12,5
@@ -291,7 +291,7 @@ Inputs: polar tables in package data / aircraft JSON as used by Pkg.test.
 Equations: none (loader); code `polars.jl`.
 Outputs: Pkg.test assertions only; no registry verdict.
 
-### Case: POLAR_R996
+### Case: NACA996_SECTION_POLARS_DISPLAY
 **Title:** Report 996 polars (display)
 **Map / block:** total / A_GEO
 **Category:** display
@@ -299,17 +299,17 @@ Outputs: Pkg.test assertions only; no registry verdict.
 **Chain span:** Blade and polars → Blade and polars
 **Compared with:** verification
 **Source:** `polars_forced_merged.json` via `load_polar_set`; Viterna via CCBlade.viterna; TN 1546 measured overlay via `measured_polar_series`; section ops from CCBlade (same path as `evaluate_propeller_source`)
-**What it tests:** Nothing — display of the XFOIL/Viterna polars, TN 1546 measured overlay, Mach gap to tip, and where R996_LOADS / FIG12 / FIG13A / FIG14 blade sections operate (Mach, α, Re).
+**What it tests:** Nothing — display of the XFOIL/Viterna polars, TN 1546 measured overlay, Mach gap to tip, and where NACA996_THRUST_TORQUE_VS_MEAS / FIG12 / FIG13A / FIG14 blade sections operate (Mach, α, Re).
 **Why it is here:** The Validation tab shows BEMT/F1A results that use the polars, not the polars; many runs sat outside the forced-transition grid (Mach ≤ 0.72, α −6°–14°, Re from 3×10⁵). Since 2026-10-28 the case shows the Phase 69 set (free transition, N_crit 8; Mach 0.1–0.9, α −6°–20°, Re 1.5×10⁵–2×10⁶; XFOIL converges poorly at M 0.9).
 **A pass means:** display only (verdict always `:no_verdict`; no criterion).
 **Not covered:** Not a load or acoustic check; measured data are display only (BEMT does not read them); Re in the coverage panel uses μ_air = 1.78×10⁻⁵ for display (production CCBlade still uses default μ = 1). The polar set (`polars_phase69_ncrit8.json`) has N_crit 8 fitted to TN 1546 sections 16-506 and 16-509 (Phase 69b), so it is tied to measured section data through that fit (note of 2026-11-10, Phase 141a).
-**Recorded outcome:** display only; figures `POLAR_R996.png` **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** display of the polars on the published sections (`polars_phase69_ncrit8.json`; the old set is `polars_phase69_ncrit8_pre047.json`).
+**Recorded outcome:** display only; figures `NACA996_SECTION_POLARS_DISPLAY.png` **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** display of the polars on the published sections (`polars_phase69_ncrit8.json`; the old set is `polars_phase69_ncrit8_pre047.json`).
 **Explanation:** Display only: panels 1–2 show c_l, c_d vs α for section n16_506 (NACA 16-506; exact TN 1546 match nearest 0.75 R, blade-form station ≈0.87 R) at the Re nearest the median outer-blade operating Re, one XFOIL series per Mach, Viterna extension dashed, and TN 1546 markers at M = 0.4, 0.55, 0.65, 0.72 (c_d rows with `assignment=uncertain` skipped). Axes limited to the operating α band. Panel 3: α vs local Mach with the polar domain box; inside points steel blue, outside red. Panel 4: c_l vs Mach at TN 1546 α — one colour per α for both the measured dashed curve and the XFOIL filled markers (≤0.9 since 2026-10-28); compact legend `α=…°: line=TN 1546, dots=XFOIL`; band 0.72–0.90 = tested tip Mach. Table: per-run outside counts, PolarStats lookup counts (each section evaluation counts once, so blended stations count twice), and informational c_l (XFOIL − TN 1546) at each overlaid (α, M), linear in M between grid tables.
 Inputs: `data/report996/polars_forced_merged.json` primary/bracket via `load_polar_set`; blade form `naca_4-5-08-03/blade_form_r996_fig3c.csv` (β from Report 996 Fig. 3(c) since Phase 154; was `blade_form.csv`); `data/airfoil_measured/tn1546_fig3_cl_cd_vs_mach.csv` (display overlay only); same (β₇₅, M_t, B) configs as the Report 996 load/acoustic cases.
 Equations: CCBlade BEMT section solve (`ccblade_section_operating_points`); Viterna (`CCBlade.viterna`); no new aero model.
 Outputs: four panels + table; verdict `:no_verdict`.
 
-### Case: POLAR_PER
+### Case: PEREIRA_SECTION_POLARS_DISPLAY
 **Title:** Pereira polars (display)
 **Map / block:** total / A_GEO
 **Category:** display
@@ -317,17 +317,17 @@ Outputs: four panels + table; verdict `:no_verdict`.
 **Chain span:** Blade and polars → Blade and polars
 **Compared with:** verification
 **Source:** `naca4412_xfoil_ncrit9.json` (plus ncrit5 / xtr005); Report 824 NACA 4412 via `measured_polar_series`; section ops from CCBlade (same path as `evaluate_propeller_source`)
-**What it tests:** Nothing — display of the Pereira XFOIL polars, Report 824 measured overlay, and where PER_LOADS / PER_FIG* blade sections operate.
-**Why it is here:** Same gap as POLAR_R996 for the forward-flight polar set.
+**What it tests:** Nothing — display of the Pereira XFOIL polars, Report 824 measured overlay, and where PEREIRA_THRUST_TORQUE_VS_MEAS / PER_FIG* blade sections operate.
+**Why it is here:** Same gap as NACA996_SECTION_POLARS_DISPLAY for the forward-flight polar set.
 **A pass means:** display only (verdict always `:no_verdict`; no criterion).
 **Not covered:** Not a thrust or SPL check; measured data are display only (BEMT does not read them); Report 824 is Re 3–9×10⁶ while Pereira operates near 1.4×10⁵.
-**Recorded outcome:** display only; figures `POLAR_PER.png`
-**Explanation:** Display only: panels 1–2 show NACA 4412 c_l, c_d vs α at the Re nearest the median outer-blade Re (ncrit9 all Mach; ncrit5/xtr005 at one mid Mach) with Report 824 c_l(α) markers on panel 1. Panel 3: α vs local Mach for the three polar-set runs behind PER_LOADS / PER_FIG*; inside steel blue, outside red. Panel 4: c_d vs c_l (XFOIL + Report 824 markers) — simpler honest option vs remapping c_d through c_l(α) at mismatched Re. Title notes the Re mismatch. Table: per-run outside counts and PolarStats.
+**Recorded outcome:** display only; figures `PEREIRA_SECTION_POLARS_DISPLAY.png`
+**Explanation:** Display only: panels 1–2 show NACA 4412 c_l, c_d vs α at the Re nearest the median outer-blade Re (ncrit9 all Mach; ncrit5/xtr005 at one mid Mach) with Report 824 c_l(α) markers on panel 1. Panel 3: α vs local Mach for the three polar-set runs behind PEREIRA_THRUST_TORQUE_VS_MEAS / PER_FIG*; inside steel blue, outside red. Panel 4: c_d vs c_l (XFOIL + Report 824 markers) — simpler honest option vs remapping c_d through c_l(α) at mismatched Re. Title notes the Re mismatch. Table: per-run outside counts and PolarStats.
 Inputs: `data/pereira/naca4412_xfoil_*.json` via `load_polar_set`; geometry from `pereira_fig1b_chord_twist.csv` (same downsample as the Pereira script); `data/airfoil_measured/tr824_naca4412_cl_alpha.csv` and `tr824_naca4412_cd_cl.csv` (display overlay only).
 Equations: CCBlade BEMT section solve; no new aero model.
 Outputs: four panels + table; verdict `:no_verdict`.
 
-### Case: POLAR_FIDELITY
+### Case: TN1546_SECTION_POLARS_VS_MEAS
 **Title:** Section polars: XFOIL vs NACA TN 1546 measured c_l (67a)
 **Map / block:** total / A_GEO
 **Category:** experiment
@@ -345,7 +345,7 @@ Inputs: TN 1546 Re(M) = 0.85·10⁶ + 1.15·10⁶ (M − 0.3)/0.5 (TN 1546 p. 5 
 Equations: —
 Outputs: Δc_l per (section, M, α).
 
-### Case: R996_LOADS
+### Case: NACA996_THRUST_TORQUE_VS_MEAS
 **Title:** Report 996 CCBlade loads
 **Map / block:** total / A_LOADS
 **Category:** calibrated
@@ -357,13 +357,13 @@ Outputs: Δc_l per (section, M, α).
 **Why it is here:** Load error swamps acoustic error.
 **A pass means:** C_T, C_P within ±15 % (23c).
 **Not covered:** Criteria set after results (registered after the loads were computed); polars XFOIL + Viterna. The polar set (`polars_phase69_ncrit8.json`) has N_crit 8 fitted to TN 1546 sections 16-506 and 16-509 (Phase 69b), so it is tied to measured section data through that fit (note of 2026-11-10, Phase 141a).
-**Recorded outcome:** 6/32 within ±15 % (not met); criteria set after results; scale_factors.csv / report996_loads.md. Isolation case BEMT_HAND (41e); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** **24/32** within ±15 % (C_T 11/14, C_P 13/18), was 6/32; still not met. The change comes from the Phase 69 polar set and the loader fixes (69a: per-station section blend, log-Re/Mach interpolation, μ in CCBlade). **Re-run 2026-11-14 (Phase 154; the only change is the blade angle from Report 996 Fig. 3(c), the case's own figure, found on Report 1012's data; nothing chosen from these residuals):** not met 24/32 within ±15 % (unchanged count; largest 39.1 %, median 9.3 %; was 38.7 %, 9.2 %). `phase154_r996_blade_angle.md`. **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** not met 27/32 within ±15 % (was 24/32; largest 58.9 %, median 6.5 %; the largest is C_P at tip Mach 0.9, +50 % on the new polars).
+**Recorded outcome:** 6/32 within ±15 % (not met); criteria set after results; scale_factors.csv / report996_loads.md. Isolation case CODE_BEMT_VS_HAND (41e); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** **24/32** within ±15 % (C_T 11/14, C_P 13/18), was 6/32; still not met. The change comes from the Phase 69 polar set and the loader fixes (69a: per-station section blend, log-Re/Mach interpolation, μ in CCBlade). **Re-run 2026-11-14 (Phase 154; the only change is the blade angle from Report 996 Fig. 3(c), the case's own figure, found on Report 1012's data; nothing chosen from these residuals):** not met 24/32 within ±15 % (unchanged count; largest 39.1 %, median 9.3 %; was 38.7 %, 9.2 %). `phase154_r996_blade_angle.md`. **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** not met 27/32 within ±15 % (was 24/32; largest 58.9 %, median 6.5 %; the largest is C_P at tip Mach 0.9, +50 % on the new polars).
 **Explanation:** Replay of a recorded result: CCBlade C_T, C_P vs RM L8H25a / Fig. 14 table / Fig. 7 legend (±15 %, 23c). Recorded 6/32. Criterion registered after the loads: criteria set after results. Not tuned.
 Inputs: recorded `scale_factors.csv` from the Report 996 loads script; aircraft/polar set used in that run (see report996_loads.md).
 Equations: BEMT in CCBlade via `propeller_ccblade.jl` (recorded outputs replayed).
 Outputs: C_T, C_P [-]; verdict |ratio−1| ≤ 0.15 (replay).
 
-### Case: PER_LOADS
+### Case: PEREIRA_THRUST_TORQUE_VS_MEAS
 **Title:** Pereira Table 3 loads
 **Map / block:** total / A_LOADS
 **Category:** experiment
@@ -381,7 +381,7 @@ Inputs: recorded `pereira_results.csv` / `pereira_tables3_4.csv` from the Pereir
 Equations: BEMT (replayed); not re-solved in the GUI case.
 Outputs: T, Q; verdict `:no_verdict`.
 
-### Case: R996_FIG14
+### Case: NACA996_FIG14_HARMONICS_VS_MEAS
 **Title:** Report 996 Fig. 14(a) — loads scaled to measured thrust and torque
 **Map / block:** total / A_AMP
 **Category:** experiment
@@ -399,7 +399,7 @@ Inputs: recorded `f1a_results.csv` from Report 996 acoustics script; scaled-load
 Equations: F1A (replayed); criterion 20 log10(A_rms/meas).
 Outputs: pressure [dyne/cm²] / SPL error [dB]; verdict ≥75 % within ±2 dB.
 
-### Case: R996_FIG12
+### Case: NACA996_FIG12_HARMONICS_VS_MEAS
 **Title:** Report 996 Fig. 12(a)(b) — loads scaled to measured thrust and torque
 **Map / block:** total / A_AMP
 **Category:** experiment
@@ -411,13 +411,13 @@ Outputs: pressure [dyne/cm²] / SPL error [dB]; verdict ≥75 % within ±2 dB.
 **Why it is here:** Axial shape of the near field.
 **A pass means:** Scaled-load harmonic within ±2 dB at ≥ 75 % of points (23c).
 **Not covered:** Loads scaled to measured T, Q (calibrated input); static only; amplitude convention fixed 2026-10-21, I-17. The polar set (`polars_phase69_ncrit8.json`) has N_crit 8 fitted to TN 1546 sections 16-506 and 16-509 (Phase 69b), so it is tied to measured section data through that fit (note of 2026-11-10, Phase 141a).
-**Recorded outcome:** not_met 21/40 within ±2 dB (re-run 2026-10-22 with regenerated polar entries; first recorded 22/40) (report996_acoustics.md; amplitude convention fixed 2026-10-21, I-17). Isolation case F1A_INDEP (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** **28/40** within ±2 dB (70 %; need ≥ 75 %), was 21/40; still not met. H6 4/10 is the weakest harmonic. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** **13/40** (was 28/40). Report 996 p. 6 defines positive x/D as ahead; the scripts had put the behind microphones ahead. With the documented sign the model is too loud behind and too quiet ahead at mB ≥ 4 for β = 10° (H2 7/10, H4 5/10, H6 0/10, H8 1/10). Report 996 says its own Eq. (2) with R_e = 0.8R overestimates by about 40 %. The earlier 28/40 depended on the mirrored observers. **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** **met, 32/40** (was 13/40; H2 8/10, H4 9/10, H6 7/10, H8 8/10; max error 3.5 dB, median 0.96 dB). **Re-run 2026-11-14 (Phase 154; the only change is the blade angle from Report 996 Fig. 3(c), the case's own figure, found on Report 1012's data; nothing chosen from these residuals):** met 32/40 within ±2 dB (largest 3.4 dB, median 0.93 dB; was 3.5 dB, 0.96 dB). `phase154_r996_blade_angle.md`. **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** met 31/40 within ±2 dB (was 32/40; largest 4.4 dB, median 1.1 dB; Fig. 12(b), tip Mach 0.9, moves most).
+**Recorded outcome:** not_met 21/40 within ±2 dB (re-run 2026-10-22 with regenerated polar entries; first recorded 22/40) (report996_acoustics.md; amplitude convention fixed 2026-10-21, I-17). Isolation case CODE_F1A_VS_INDEPENDENT_F1A (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** **28/40** within ±2 dB (70 %; need ≥ 75 %), was 21/40; still not met. H6 4/10 is the weakest harmonic. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** **13/40** (was 28/40). Report 996 p. 6 defines positive x/D as ahead; the scripts had put the behind microphones ahead. With the documented sign the model is too loud behind and too quiet ahead at mB ≥ 4 for β = 10° (H2 7/10, H4 5/10, H6 0/10, H8 1/10). Report 996 says its own Eq. (2) with R_e = 0.8R overestimates by about 40 %. The earlier 28/40 depended on the mirrored observers. **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** **met, 32/40** (was 13/40; H2 8/10, H4 9/10, H6 7/10, H8 8/10; max error 3.5 dB, median 0.96 dB). **Re-run 2026-11-14 (Phase 154; the only change is the blade angle from Report 996 Fig. 3(c), the case's own figure, found on Report 1012's data; nothing chosen from these residuals):** met 32/40 within ±2 dB (largest 3.4 dB, median 0.93 dB; was 3.5 dB, 0.96 dB). `phase154_r996_blade_angle.md`. **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** met 31/40 within ±2 dB (was 32/40; largest 4.4 dB, median 1.1 dB; Fig. 12(b), tip Mach 0.9, moves most).
 **Explanation:** Replay of a recorded result: axial near-field harmonics vs x/D. After I-17: 22/40 within ±2 dB (not met; need ≥75 %); polar re-run 2026-10-22: 21/40. Scaled loads; amplitude-convention fix (I-17).
 Inputs: recorded `f1a_results.csv`.
 Equations: F1A (replayed).
 Outputs: pressure vs x/D; verdict ≥75 % within ±2 dB.
 
-### Case: R996_FIG13A
+### Case: NACA996_FIG13A_H1_VS_MEAS
 **Title:** Report 996 Fig. 13(a) — loads scaled to measured thrust and torque
 **Map / block:** total / A_AMP
 **Category:** experiment
@@ -429,13 +429,13 @@ Outputs: pressure vs x/D; verdict ≥75 % within ±2 dB.
 **Why it is here:** Ahead/behind asymmetry check.
 **A pass means:** Scaled-load harmonic within ±2 dB at ≥ 75 % of points (23c).
 **Not covered:** Loads scaled to RM L51C27 T, Q (calibrated input); static only; amplitude convention fixed 2026-10-21, I-17. The polar set (`polars_phase69_ncrit8.json`) has N_crit 8 fitted to TN 1546 sections 16-506 and 16-509 (Phase 69b), so it is tied to measured section data through that fit (note of 2026-11-10, Phase 141a).
-**Recorded outcome:** not_met 8/14 within ±2 dB (report996_acoustics.md; amplitude convention fixed 2026-10-21, I-17). Isolation case F1A_INDEP (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** 8/14 (unchanged count; max error 4.0 dB, was 4.4); still not met. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** **met, 14/14** (was 8/14): the behind/ahead asymmetry (measured 1328 behind vs 1009 ahead dyne/cm²) is now reproduced (1193 vs 1032). **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** met, 14/14 (max error 1.6 dB, was 1.2). **Re-run 2026-11-14 (Phase 154; the only change is the blade angle from Report 996 Fig. 3(c), the case's own figure, found on Report 1012's data; nothing chosen from these residuals):** met 14/14 within ±2 dB (largest 1.6 dB, median 0.82 dB; was 1.6 dB, 0.85 dB). `phase154_r996_blade_angle.md`. **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** met 14/14 within ±2 dB (largest 1.6 dB, median 0.80 dB; unchanged).
+**Recorded outcome:** not_met 8/14 within ±2 dB (report996_acoustics.md; amplitude convention fixed 2026-10-21, I-17). Isolation case CODE_F1A_VS_INDEPENDENT_F1A (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** 8/14 (unchanged count; max error 4.0 dB, was 4.4); still not met. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** **met, 14/14** (was 8/14): the behind/ahead asymmetry (measured 1328 behind vs 1009 ahead dyne/cm²) is now reproduced (1193 vs 1032). **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** met, 14/14 (max error 1.6 dB, was 1.2). **Re-run 2026-11-14 (Phase 154; the only change is the blade angle from Report 996 Fig. 3(c), the case's own figure, found on Report 1012's data; nothing chosen from these residuals):** met 14/14 within ±2 dB (largest 1.6 dB, median 0.82 dB; was 1.6 dB, 0.85 dB). `phase154_r996_blade_angle.md`. **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** met 14/14 within ±2 dB (largest 1.6 dB, median 0.80 dB; unchanged).
 **Explanation:** Replay of a recorded result: first-harmonic amplitude vs x/D with L51C27 scale. After I-17: 8/14 within ±2 dB (not met). Amplitude-convention fix (I-17).
 Inputs: recorded `f1a_results.csv` (L51C27 scale).
 Equations: F1A (replayed).
 Outputs: H1 pressure vs x/D; verdict ≥75 % within ±2 dB.
 
-### Case: R996_FIG6
+### Case: NACA996_FIG6_RMS_VS_MEAS
 **Title:** Report 996 Fig. 6
 **Map / block:** total / A_AMP
 **Category:** experiment
@@ -453,7 +453,7 @@ Inputs: recorded `f1a_results.csv`, `tr996_fig6_tip_clearance_pressure_vs_xD.csv
 Equations: F1A (replayed).
 Outputs: total rms [dyne/cm²]; no pass rule.
 
-### Case: R996_FIG7
+### Case: NACA996_FIG7_LOADING_TREND_VS_MEAS
 **Title:** Report 996 Fig. 7
 **Map / block:** total / A_AMP
 **Category:** experiment
@@ -471,7 +471,7 @@ Inputs: recorded `f1a_results.csv`, `tr996_fig7_blade_loading_pc_over_CP_vs_xD.c
 Equations: F1A (replayed).
 Outputs: p_c/C_P [-]; no pass rule.
 
-### Case: BBN_CIRC
+### Case: CR158919_CIRC_PHASE_VS_MEAS
 **Title:** BBN circumferential phase
 **Map / block:** total / A_PHASE
 **Category:** experiment
@@ -483,13 +483,13 @@ Outputs: p_c/C_P [-]; no pass rule.
 **Why it is here:** First experimental phase check.
 **A pass means:** ≥ 80 % of coh≥0.15 rows within 15°/35° (23a).
 **Not covered:** Reflecting surface; low coherence; CR-159124 pair convention unresolved (Table 9 pair 8-9).
-**Recorded outcome:** Pre-registered FAIL 26/168 (2026-10-21) on record; re-run with the CR-158919 pair convention FAIL 134/168 (2026-10-22); replay of bbn_results.csv. Isolation case F1A_INDEP (41f); isolation passes: remaining miss attributed to model fidelity (method), not code.
+**Recorded outcome:** Pre-registered FAIL 26/168 (2026-10-21) on record; re-run with the CR-158919 pair convention FAIL 134/168 (2026-10-22); replay of bbn_results.csv. Isolation case CODE_F1A_VS_INDEPENDENT_F1A (41f); isolation passes: remaining miss attributed to model fidelity (method), not code.
 **Explanation:** Replay of a recorded result under frozen 23a. Pre-registered FAIL 26/168 used a reversed pair reading. Pair convention φ_b−φ_a from CR-158919 §3.4 (B/A) and Table 8 was found 2026-10-22 after that result; the re-run (134/168, still FAIL) uses the convention of CR-158919 §3.4 / Table 8. Criterion 23a unchanged.
 Inputs: recorded `bbn_results.csv` from BBN script.
 Equations: F1A phase (replayed); criterion 23a.
 Outputs: phase [deg]; verdict on 80 % within 15°/35°.
 
-### Case: R996_PHASE
+### Case: NACA996_P12_PHASE_VS_MEAS
 **Title:** Report 996 page-12 phase
 **Map / block:** total / A_PHASE
 **Category:** experiment
@@ -501,13 +501,13 @@ Outputs: phase [deg]; verdict on 80 % within 15°/35°.
 **Why it is here:** Only measured phase in Report 996.
 **A pass means:** within ±15° of 155° (23c).
 **Not covered:** One data point; stations ±0.125 used as candidates (report does not name them). The polar set (`polars_phase69_ncrit8.json`) has N_crit 8 fitted to TN 1546 sections 16-506 and 16-509 (Phase 69b), so it is tied to measured section data through that fit (note of 2026-11-10, Phase 141a).
-**Recorded outcome:** [older values in this paragraph are superseded; current 112.8°, |Δφ − 155°| = 42.2°, `report996_acoustics.md` 2026-10-28] FAIL 109.0° vs 155° (±15°) after the 2026-10-22 polar re-run (first recorded 103.8°); tr996_phase_values.csv + f1a_results.csv. Isolation case F1A_INDEP (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** F1A 113.6° vs 155° (±15°), was 109.0°; still FAIL. **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** still FAIL, error 42° (was 41°). **Re-run 2026-11-14 (Phase 154; the only change is the blade angle from Report 996 Fig. 3(c), the case's own figure, found on Report 1012's data; nothing chosen from these residuals):** no verdict, |Δφ − 155°| = 42.4° (was 42.2°). `phase154_r996_blade_angle.md`. **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** no verdict, |Δφ − 155°| = 42.5° (was 42.4°).
+**Recorded outcome:** [older values in this paragraph are superseded; current 112.8°, |Δφ − 155°| = 42.2°, `report996_acoustics.md` 2026-10-28] FAIL 109.0° vs 155° (±15°) after the 2026-10-22 polar re-run (first recorded 103.8°); tr996_phase_values.csv + f1a_results.csv. Isolation case CODE_F1A_VS_INDEPENDENT_F1A (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** F1A 113.6° vs 155° (±15°), was 109.0°; still FAIL. **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** still FAIL, error 42° (was 41°). **Re-run 2026-11-14 (Phase 154; the only change is the blade angle from Report 996 Fig. 3(c), the case's own figure, found on Report 1012's data; nothing chosen from these residuals):** no verdict, |Δφ − 155°| = 42.4° (was 42.2°). `phase154_r996_blade_angle.md`. **Re-run 2026-11-22 (ISSUE-047; the only change is the section shapes, regenerated from the published NACA 16-series definitions because the old files differed from them, and the Phase 69 polars on them; nothing chosen from these residuals; old results `*_pre047.csv`, compared in `issue047_r996_sections.md`):** no verdict, |Δφ − 155°| = 42.5° (was 42.4°).
 **Explanation:** Replay of a recorded result: one measured phase 155° (p. 12). Comparison uses ±0.125 x/D as candidates; F1A gives 109.0° (103.8° before the polar re-run). Fails ±15° (23c). Nothing tuned.
 Inputs: recorded `tr996_phase_values.csv`, `f1a_results.csv`.
 Equations: F1A phase (replayed).
 Outputs: phase difference [deg]; verdict within ±15° of 155°.
 
-### Case: PER_FIG7
+### Case: PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS
 **Title:** Pereira Fig. 7 waveform — loads scaled to measured thrust and torque
 **Map / block:** total / A_FWD
 **Category:** experiment
@@ -519,13 +519,13 @@ Outputs: phase difference [deg]; verdict within ±15° of 155°.
 **Why it is here:** Only forward-flight waveform/phase figure under 23d.
 **A pass means:** Δψ₁ ±5° (23d).
 **Not covered:** Motor noise above H2; far field only.
-**Recorded outcome:** replay of pereira_results.csv. Isolation case F1A_INDEP (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** 2/3 within ±5° (max error 18°, was 14°); not met. Thrust is now within 1 % of the measured value (69d), so this miss is not from the loads. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** **1/3** (was 2/3): Δψ₁ +5.5° and +7.3° at φ = 20° and 40° against +11.9° and +19.3°, with the phase sign of the Fig. 7 fit (p = A cos(kBθ − ψ)) matched to ours (Δψ = −Δφ). Pereira's own BEMT gives +7.6° and +22.4°. **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** **met, 3/3** (was 1/3; max error 3.4°).
+**Recorded outcome:** replay of pereira_results.csv. Isolation case CODE_F1A_VS_INDEPENDENT_F1A (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** 2/3 within ±5° (max error 18°, was 14°); not met. Thrust is now within 1 % of the measured value (69d), so this miss is not from the loads. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** **1/3** (was 2/3): Δψ₁ +5.5° and +7.3° at φ = 20° and 40° against +11.9° and +19.3°, with the phase sign of the Fig. 7 fit (p = A cos(kBθ − ψ)) matched to ours (Δψ = −Δφ). Pereira's own BEMT gives +7.6° and +22.4°. **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** **met, 3/3** (was 1/3; max error 3.4°).
 **Explanation:** Replay of a recorded result: Δψ₁(φ) = ψ₁(φ)−ψ₁(0°) vs Fig. 7 (±5°, 23d). Far field; motor noise above H2.
 Inputs: recorded `pereira_results.csv`, `pereira_fig7_harmonics.csv`.
 Equations: F1A phase (replayed).
 Outputs: Δψ₁ [deg]; verdict ±5°.
 
-### Case: PER_FIG8
+### Case: PEREIRA_FIG8_DIRECTIVITY_VS_MEAS
 **Title:** Pereira Fig. 8 directivity — loads scaled to measured thrust and torque
 **Map / block:** total / A_FWD
 **Category:** experiment
@@ -537,13 +537,13 @@ Outputs: Δψ₁ [deg]; verdict ±5°.
 **Why it is here:** Only forward-flight directivity under 23d.
 **A pass means:** H1 within ±1.7 dB and H2 within ±3 dB at every microphone (23d).
 **Not covered:** Harmonics above H2 (removed from the case 2026-10-28, author). Loads are scaled to Table 3's measured thrust and torque; as computed they are 0.7 % (thrust) and 3.5 % (torque) above it (`pereira_results.csv`, N_crit 9), so an unscaled line would lie on the scaled one and is not drawn (Phase 141c, 2026-11-11). **Why only H1 and H2:** they carry the propeller's loading and thickness noise, which is what the source block predicts. Above H2 the measurement is not the propeller: Pereira reports motor noise at the 3rd and 6th BPF, the measured H3–H6 sit flat at 40–50 dB while every prediction (ours, Pereira's BEMT, their CFD) falls with harmonic, and the paper reports disagreements above 6 dB for all methods there. A comparison above H2 would test the motor, not the code. Far field only; amplitude convention fixed 2026-10-21, I-17.
-**Recorded outcome:** replay of pereira_results.csv (amplitude convention fixed 2026-10-21, I-17). Isolation case F1A_INDEP (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** H1 3/7, H2 3/7 (6/37 over all rows, was 7/37); not met. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** H1 **5/7** (was 3/7), H2 3/7. With φ positive downstream (Pereira Fig. 2b) the H1 directivity matches Pereira's own BEMT curve within 0.8 dB at all seven angles. **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** H1 **6/7**, H2 **4/7** (was 5/7, 3/7); not met (median error 3.7 dB over all rows, was 7.0).
+**Recorded outcome:** replay of pereira_results.csv (amplitude convention fixed 2026-10-21, I-17). Isolation case CODE_F1A_VS_INDEPENDENT_F1A (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** H1 3/7, H2 3/7 (6/37 over all rows, was 7/37); not met. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** H1 **5/7** (was 3/7), H2 3/7. With φ positive downstream (Pereira Fig. 2b) the H1 directivity matches Pereira's own BEMT curve within 0.8 dB at all seven angles. **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** H1 **6/7**, H2 **4/7** (was 5/7, 3/7); not met (median error 3.7 dB over all rows, was 7.0).
 **Explanation:** Replay of a recorded result: directivity at 1 m vs Fig. 8 (H1 ±1.7 dB, H2 ±3 dB). Amplitude convention fixed 2026-10-21, I-17.
 Inputs: recorded `pereira_results.csv`, `pereira_fig8_directivity.csv`.
 Equations: F1A (replayed).
 Outputs: SPL [dB] vs φ; verdict on H1/H2 tolerances.
 
-### Case: PER_FIG9
+### Case: PEREIRA_FIG9_HARMONICS_VS_MEAS
 **Title:** Pereira Fig. 9 harmonics — loads scaled to measured thrust and torque
 **Map / block:** total / A_FWD
 **Category:** experiment
@@ -555,7 +555,7 @@ Outputs: SPL [dB] vs φ; verdict on H1/H2 tolerances.
 **Why it is here:** Only forward-flight harmonic bar check under 23d.
 **A pass means:** H1 ±1.7 dB, H2 ±3 dB (23d).
 **Not covered:** Motor noise above H2; far field only; amplitude convention fixed 2026-10-21, I-17. Loads are scaled to Table 3's measured thrust and torque; as computed they are 0.7 % (thrust) and 3.5 % (torque) above it (`pereira_results.csv`, N_crit 9), so an unscaled line would lie on the scaled one and is not drawn (Phase 141c, 2026-11-11).
-**Recorded outcome:** not_met H1 3/9, H2 6/9; pereira_results.csv (amplitude convention fixed 2026-10-21, I-17). Isolation case F1A_INDEP (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** H1 3/9, H2 6/9 (unchanged); not met. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** H1 **0/9** (was 3/9), H2 6/9. The computed H1 is 2.9–4.7 dB above the Fig. 9 bars (80 dB at every angle), while Pereira's Fig. 8 measured H1 at the same angles is 82.5–85.1 dB, so the two figures' measured H1 differ by about 4 dB (open digitization issue I-04). **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** H1 0/9, H2 6/9 (unchanged; Fig. 9's measured H1 is about 4 dB below Fig. 8's, I-04); not met. **Re-run 2026-10-28 (Phase 74a, reference re-digitized):** Fig. 9 re-read from the PDF vector graphics (`dig_pereira_fig9_vector.py`; every ΔSPL bar agrees with the SPL bars within 0.5 dB). The old H1 = 80 dB for all series was a misreading; the measured H1 is 84.22, 84.45, 82.57 dB at φ = 0°, 20°, 40°, equal to Fig. 8 within 0.1 dB. **H1 9/9** (was 0/9; within 0.36 dB), H2 6/9 (misses only at φ = 20°, +3.7 dB, the same point as PER_FIG8); not met.
+**Recorded outcome:** not_met H1 3/9, H2 6/9; pereira_results.csv (amplitude convention fixed 2026-10-21, I-17). Isolation case CODE_F1A_VS_INDEPENDENT_F1A (41f); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-10-28 (Phase 69; no criterion, tolerance or input was chosen from them):** H1 3/9, H2 6/9 (unchanged); not met. **Re-run 2026-10-28 (Phase 72, observer fore/aft convention; the convention is taken from the source documents, nothing chosen from the residuals):** H1 **0/9** (was 3/9), H2 6/9. The computed H1 is 2.9–4.7 dB above the Fig. 9 bars (80 dB at every angle), while Pereira's Fig. 8 measured H1 at the same angles is 82.5–85.1 dB, so the two figures' measured H1 differ by about 4 dB (open digitization issue I-04). **Re-run 2026-10-28 (Phase 76, thickness noise on; the loading-only results stay on record; the only new input is the section area from the airfoil coordinates, nothing chosen from the residuals):** H1 0/9, H2 6/9 (unchanged; Fig. 9's measured H1 is about 4 dB below Fig. 8's, I-04); not met. **Re-run 2026-10-28 (Phase 74a, reference re-digitized):** Fig. 9 re-read from the PDF vector graphics (`dig_pereira_fig9_vector.py`; every ΔSPL bar agrees with the SPL bars within 0.5 dB). The old H1 = 80 dB for all series was a misreading; the measured H1 is 84.22, 84.45, 82.57 dB at φ = 0°, 20°, 40°, equal to Fig. 8 within 0.1 dB. **H1 9/9** (was 0/9; within 0.36 dB), H2 6/9 (misses only at φ = 20°, +3.7 dB, the same point as PEREIRA_FIG8_DIRECTIVITY_VS_MEAS); not met.
 **Explanation:** Replay of a recorded result: harmonics at 1 m vs Fig. 9. After I-17: H1 3/9 within ±1.7 dB, H2 6/9 within ±3 dB (not met on H1). Amplitude convention fixed 2026-10-21, I-17.
 Inputs: recorded `pereira_results.csv`, `pereira_fig9_harmonics.csv`.
 Equations: F1A (replayed).
@@ -569,7 +569,7 @@ Blocks in map order: `P_FF` e11 free field → `X_SRC` Source select. Cases are 
 
 Blocks in map order: `P_GRID` 160-point grid → `P_BLK` Blocking Eq. 43 → `X_BLK_OUT` Blocked pressures. Cases are listed block by block, in the order the map shows them.
 
-### Case: BLK_P68
+### Case: CR172428_P68_BLOCKING_VS_PRINTED
 **Title:** Blocking Eq. (43) vs printed p.68 values
 **Map / block:** total / P_BLK
 **Category:** verification
@@ -587,7 +587,7 @@ Inputs: Checkpoint table `BLOCKING_P68_CHECKPOINTS` (γ = 0–90°); variants R1
 Equations: Eq. (43) F(γ)=10^[0.3−0.000224 e^(0.08γ)]; ΔL=20 log10 F; R2 per CR-172428 §5.3.2. Code: `blocking_factor`, `delta_L_blocking_dB`.
 Outputs: ΔL [dB] vs p.68; verdict |Δ| ≤ 0.06 dB on all R1 checkpoints.
 
-### Case: E12_BLOCK
+### Case: CR3813_FIGE12_BLOCKED_SPL_VS_PAIN
 **Title:** Fig. E-12 blocked SPL
 **Map / block:** total / P_BLK
 **Category:** verification
@@ -609,7 +609,7 @@ Outputs: blocked SPL [dB] H1–H3; verdict |Δ| ≤ 3.41 dB vs digitized NASA pr
 
 Blocks in map order: `X_MRP_IN` Structure inputs → `P_MRP` Structural modes → `X_MRP_OUT` Modes f_r, ψ_r. Cases are listed block by block, in the order the map shows them.
 
-### Case: MRP_APPD
+### Case: CR3813_APPD_SOLVER_VS_TABLED1
 **Title:** App. D Eqs. (D.17)–(D.26) vs Table D-1
 **Map / block:** total / P_MRP
 **Category:** verification
@@ -621,7 +621,7 @@ Blocks in map order: `X_MRP_IN` Structure inputs → `P_MRP` Structural modes �
 **Why it is here:** Any geometry other than the test article needs Eqs. (D.17)–(D.26), not the Table D-1 seed.
 **A pass means:** ≥ 75 % of the 32 Table D-1 modes within 5 % of their shape partner: the solver mode of the same symmetry and axial index with the highest MAC ≥ 0.9 against the Table D-1 shape rebuilt from its printed coefficients (shape pairing fixed 2026-10-28, author; count rule 2026-10-22); no calibration input.
 **Not covered:** Fig. D-2 shapes reported without a pass mark; production default remains Table D-1 / fitted surrogate.
-**Recorded outcome:** **No verdict since 2026-12-01 (ISSUE-052, author: "do whats logical to mrp appd"): calibrated.** The 32/32 needs the diagonal floor form (`floor_cross_terms=false`), which was selected by matching Table D-1, this case's own data; App. D prints the full integral (Eq. D.14), and with its cross terms the case gives 13/32 (run once 2026-12-01). The form stays the default; `FLIGHT_MODES` tests it held out and keeps its verdict. Earlier record: **met, 32/32** (2026-10-29, Phase 80; re-run; the earlier results were known). On NASA's own MRP input deck (User Manual pp. 42–43, `data/cr3813/um_mrp_input_deck.csv`) with the deck's series limits and NASA's floor form (no cross terms between floor terms), the solver reproduces Table D-1: all 32 frequencies within 0.012 %, every mode paired by shape in Table D-1's own order, generalized masses median 0.11 % (max 3.9 %, from NASA normalizing on its printed output grid), Fig. D-2 mode 1 within 0.027. The same solver on the inputs derived from the App. E sections gives 2/32 (information): the derived frame and floor rigidities differ from the deck (frames 4,992 vs 12,007 N·m; floor 6,147 / 13,024 vs 8,630 / 5,426 N·m; L 1.83 vs 1.8034 m). The "class I, floor stiffener model undocumented" record of 2026-10-28 is withdrawn: the deck documents it. Superseded record: **not met, 2/32** (2026-10-28, Phase 78d-4; median |Δf| 9.5 %, max 51 %). History: first run 2026-10-22 recorded **met**, 27/32 within 5 % (84.4 %) by frequency-only matching; Fig. D-2 max \|Δw\| = 1.4534 (info, no pass mark). First run 2026-10-22 (`mrp_appd_vs_d1.md`). **Audit 2026-10-28 (Phase 78):** this pass is an artifact of frequency-only matching (the solver has 61 modes below 820 Hz against Table D-1's 32); matched by mode identity the solver gives 2/32 within 5 %, 20–70 % low. The criterion moves to identity matching in Phase 78a. **Re-run 2026-10-28 (Phase 78a, identity criterion fixed before its first run):** **not met, 2/32** (19 Table D-1 modes have no solver mode of the same identity; frequency-only count 31/32, information). Isolation (78b): the shell and floor operators are exact against closed forms; the stiffener inertias drop the channel flanges (frames and floor beams 3.7× too soft) and the floor stiffness is isotropic. Fix plan 78c. **Re-run 2026-10-28 (Phase 78d F1–F2, inputs corrected from App. E):** still **not met, 2/32**; lowest solver mode 170.8 Hz (was 115; Table D-1 188.5), 39 modes below 820 Hz (was 61; Table D-1 32). Remaining leads in 78d-2. **Re-run 2026-10-28 (Phase 78d-3, author: pairing by shape, MAC ≥ 0.9; floor beams about the floor mid-plane, V1, chosen after a diagnostic: calibrated):** **not met, 2/32**; 7 of 32 Table D-1 modes have a solver mode of the same shape, 25 have none (identity 4/32, frequency-only 15/32, information). Next: junction constraints and the antisymmetric family (78d-3 c). **Re-run 2026-10-28 (Phase 78d-4, App. D consistency fixes J1–J6 from Fig. D-1 and pp. D-1–D-4, not fitted):** the returned shapes are converted to App. D's convention (θ from the top, floor upward), the shell spans the whole circumference (closed cylinder with an interior floor), the identically-zero n = 0 functions and the frequency dedup are removed, and the antisymmetric floor gets its uniform sway term and the membrane shear coupling. **Not met, 2/32** (median |Δf| 9.5 %, max 51 %); 10 Table D-1 modes have a shape partner (was 7), hinged 12 (information). The symmetric floor-dominated modes match in shape (MAC 0.98–1.00) but not in frequency; 14 of the 16 antisymmetric modes and the m = 1 floor modes have no partner. The floor frequencies depend on how the floor beams and supports act, which App. D leaves at "classical plate theory": recorded as an input limitation (§2.14 class I); no further solver change without a documentary basis.
+**Recorded outcome:** **No verdict since 2026-12-01 (ISSUE-052, author: "do whats logical to mrp appd"): calibrated.** The 32/32 needs the diagonal floor form (`floor_cross_terms=false`), which was selected by matching Table D-1, this case's own data; App. D prints the full integral (Eq. D.14), and with its cross terms the case gives 13/32 (run once 2026-12-01). The form stays the default; `CR172428_MERLIN_STRUCT_MODES_VS_PAIN` tests it held out and keeps its verdict. Earlier record: **met, 32/32** (2026-10-29, Phase 80; re-run; the earlier results were known). On NASA's own MRP input deck (User Manual pp. 42–43, `data/cr3813/um_mrp_input_deck.csv`) with the deck's series limits and NASA's floor form (no cross terms between floor terms), the solver reproduces Table D-1: all 32 frequencies within 0.012 %, every mode paired by shape in Table D-1's own order, generalized masses median 0.11 % (max 3.9 %, from NASA normalizing on its printed output grid), Fig. D-2 mode 1 within 0.027. The same solver on the inputs derived from the App. E sections gives 2/32 (information): the derived frame and floor rigidities differ from the deck (frames 4,992 vs 12,007 N·m; floor 6,147 / 13,024 vs 8,630 / 5,426 N·m; L 1.83 vs 1.8034 m). The "class I, floor stiffener model undocumented" record of 2026-10-28 is withdrawn: the deck documents it. Superseded record: **not met, 2/32** (2026-10-28, Phase 78d-4; median |Δf| 9.5 %, max 51 %). History: first run 2026-10-22 recorded **met**, 27/32 within 5 % (84.4 %) by frequency-only matching; Fig. D-2 max \|Δw\| = 1.4534 (info, no pass mark). First run 2026-10-22 (`mrp_appd_vs_d1.md`). **Audit 2026-10-28 (Phase 78):** this pass is an artifact of frequency-only matching (the solver has 61 modes below 820 Hz against Table D-1's 32); matched by mode identity the solver gives 2/32 within 5 %, 20–70 % low. The criterion moves to identity matching in Phase 78a. **Re-run 2026-10-28 (Phase 78a, identity criterion fixed before its first run):** **not met, 2/32** (19 Table D-1 modes have no solver mode of the same identity; frequency-only count 31/32, information). Isolation (78b): the shell and floor operators are exact against closed forms; the stiffener inertias drop the channel flanges (frames and floor beams 3.7× too soft) and the floor stiffness is isotropic. Fix plan 78c. **Re-run 2026-10-28 (Phase 78d F1–F2, inputs corrected from App. E):** still **not met, 2/32**; lowest solver mode 170.8 Hz (was 115; Table D-1 188.5), 39 modes below 820 Hz (was 61; Table D-1 32). Remaining leads in 78d-2. **Re-run 2026-10-28 (Phase 78d-3, author: pairing by shape, MAC ≥ 0.9; floor beams about the floor mid-plane, V1, chosen after a diagnostic: calibrated):** **not met, 2/32**; 7 of 32 Table D-1 modes have a solver mode of the same shape, 25 have none (identity 4/32, frequency-only 15/32, information). Next: junction constraints and the antisymmetric family (78d-3 c). **Re-run 2026-10-28 (Phase 78d-4, App. D consistency fixes J1–J6 from Fig. D-1 and pp. D-1–D-4, not fitted):** the returned shapes are converted to App. D's convention (θ from the top, floor upward), the shell spans the whole circumference (closed cylinder with an interior floor), the identically-zero n = 0 functions and the frequency dedup are removed, and the antisymmetric floor gets its uniform sway term and the membrane shear coupling. **Not met, 2/32** (median |Δf| 9.5 %, max 51 %); 10 Table D-1 modes have a shape partner (was 7), hinged 12 (information). The symmetric floor-dominated modes match in shape (MAC 0.98–1.00) but not in frequency; 14 of the 16 antisymmetric modes and the m = 1 floor modes have no partner. The floor frequencies depend on how the floor beams and supports act, which App. D leaves at "classical plate theory": recorded as an input limitation (§2.14 class I); no further solver change without a documentary basis.
 **Explanation:** Code-on-code (against printed values / NASA solver outputs): implements App. D constraints D.17–D.21, constitutive D.23–D.24, operator D.25, eigenproblem D.22, shapes D.26–D.29 with physical geometry from App. E / Manual §5.2. No parameter fitted to Table D-1. Label V-CODE; first run 2026-10-22.
 Inputs: `appd_nasa_deck()` (NASA's MRP deck, User Manual pp. 42–43, from 2026-10-29; was `appd_test_article_geometry()`); n_modes=80, M 1–10, ns 0–12, np 0–5 (the deck's card 8; was 7, 8, 5); `floor_cross_terms=false` (NASA's form); tol_frac=0.05; MAC ≥ 0.9 shape pairing (`match_modes_by_shape`); count rule ≥75 % of 32.
 Equations: App. D (D.17)–(D.26); code `appd_modes` in `mrp_appd.jl`.
@@ -631,7 +631,7 @@ Outputs: f [Hz] vs Table D-1; M_r vs Table D-1 TOTAL MASS (info); Fig. D-2 shape
 
 Blocks in map order: `X_CYL_IN` Cabin geometry → `P_CYL` CYL2D → `X_CYL_OUT` Modes Φ_G. Cases are listed block by block, in the order the map shows them.
 
-### Case: CYL2D_C1
+### Case: CR3813_CABIN_MODES_VS_TABLEC1
 **Title:** CYL2D vs Table C-1 / Fig. C-3
 **Map / block:** total / P_CYL
 **Category:** verification
@@ -664,14 +664,14 @@ Blocks in map order: `X_TRIM_IN` Trim stack → `P_TRIM` Trim and loss → `X_TR
 **What it tests:** Trim transfer matrices, joint acceptance, and loss-factor helpers in `trim_loss.jl`.
 **Why it is here:** Trim and losses set every modal amplitude in the cabin chain.
 **A pass means:** Exact limits, det = 1, passivity, quadrature agreement in Pkg.test.
-**Not covered:** No NASA coupon numbers for τ_t; curve check is E14_LOSS. No GUI figure — algebraic unit checks, not a spatial field (cheap plot would not add information).
+**Not covered:** No NASA coupon numbers for τ_t; curve check is CR3813_FIGE14_CABIN_LOSS_VS_PAIN. No GUI figure — algebraic unit checks, not a spatial field (cheap plot would not add information).
 **Recorded outcome:** Pkg.test pass ("App. A trim", "Loss factors")
-**Explanation:** Unit test (Pkg.test only, no figure): App. A trim matrices and §3.8 loss helpers. Covered by Pkg.test titles "App. A trim" and "Loss factors". NASA curve comparison is E14_LOSS / E15_STRUCT_LOSS.
+**Explanation:** Unit test (Pkg.test only, no figure): App. A trim matrices and §3.8 loss helpers. Covered by Pkg.test titles "App. A trim" and "Loss factors". NASA curve comparison is CR3813_FIGE14_CABIN_LOSS_VS_PAIN / CR3813_FIGE15_WALL_LOSS_VS_MEAS.
 Inputs: not run in the GUI registry; exercised in Pkg.test with synthetic stacks / App. A limits.
 Equations: App. A (A.10)–(A.22), Eqs. (63)–(83) helpers in `trim_loss.jl`.
 Outputs: matrix determinants, passivity, quadrature residuals in Pkg.test; no registry verdict.
 
-### Case: E14_LOSS
+### Case: CR3813_FIGE14_CABIN_LOSS_VS_PAIN
 **Title:** Fig. E-14 loss factor
 **Map / block:** total / P_TRIM
 **Category:** verification
@@ -683,13 +683,13 @@ Outputs: matrix determinants, passivity, quadrature residuals in Pkg.test; no re
 **Why it is here:** Only NASA-calculated loss curve available for the acoustic-loss path.
 **A pass means:** Within ±25 % of NASA's calculated η̄.
 **Not covered:** E-13 has no calculated curve; not tuned when criterion fails.
-**Recorded outcome:** 7/18 bands, not met (trim_loss_e13_e14_e15.md). Isolation case TRIM_CLOSED (41b); isolation passes: remaining miss attributed to model fidelity (method), not code. **No verdict since 2026-11-12 (ISSUE-037, input rule):** the side the facing sits on and the end-plate backing are not printed, and the loss factor moves with them by up to 8.5 % and 43 %; the outcome 7/18 is kept on record. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 7/18 → 6/18 within ±25 %, max |err| 128.9 → 124.3 %, median 39.3 → 43.9 % (as Phase 118c found on the deck); no verdict, before or after.
+**Recorded outcome:** 7/18 bands, not met (trim_loss_e13_e14_e15.md). Isolation case CR3813_TRIM_VS_CLOSED_FORM (41b); isolation passes: remaining miss attributed to model fidelity (method), not code. **No verdict since 2026-11-12 (ISSUE-037, input rule):** the side the facing sits on and the end-plate backing are not printed, and the loss factor moves with them by up to 8.5 % and 43 %; the outcome 7/18 is kept on record. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 7/18 → 6/18 within ±25 %, max |err| 128.9 → 124.3 %, median 39.3 → 43.9 % (as Phase 118c found on the deck); no verdict, before or after.
 **Explanation:** Code-on-code (against NASA calculated curve): Eq. (78) band-average loss with App. A trim conductance ξ vs digitized NASA calculated Fig. E-14. Axes: band Hz (log) vs loss factor (log). Recorded 7/18 within ±25 % — often not met; not tuned.
 Inputs: `e14_acoustic_loss_calculated.csv`; `phase3_trim(; η_lining=0.5)`; a = 0.508 m, L = 1.83 m, θ0 = 56.6°; c0 = 340 m/s, ρ0 = 1.225.
 Equations: Eq. (78) via `acoustic_loss_average`; trim conductance via `trim_conductance`.
 Outputs: η̄ [-] per band; verdict ±25 % vs NASA η_T = 0.5 curve.
 
-### Case: E15_STRUCT_LOSS
+### Case: CR3813_FIGE15_WALL_LOSS_VS_MEAS
 **Title:** Fig. E-15 η_r′ (struct. loss)
 **Map / block:** total / P_TRIM
 **Category:** experiment
@@ -701,13 +701,13 @@ Outputs: η̄ [-] per band; verdict ±25 % vs NASA η_T = 0.5 curve.
 **Why it is here:** Measured total structural loss vs frequency (with trim).
 **A pass means:** — (V-EXP info; no pass mark, as 16b)
 **Not covered:** No frozen pass criterion; quantity is η_r′ (with trim), not bare η_r.
-**Recorded outcome:** first run 2026-10-22; 4/8 within tol_frac (info); e15_structural_loss.md (no_verdict). Isolation case TRIM_CLOSED (41b); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 4/8 unchanged, median |err| 57.5 → 58.5 %; no verdict, before or after.
+**Recorded outcome:** first run 2026-10-22; 4/8 within tol_frac (info); e15_structural_loss.md (no_verdict). Isolation case CR3813_TRIM_VS_CLOSED_FORM (41b); isolation passes: remaining miss attributed to model fidelity (method), not code. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 4/8 unchanged, median |err| 57.5 → 58.5 %; no verdict, before or after.
 **Explanation:** Experiment comparison (info only): Fig. E-15 plots measured and predicted total structural loss with trim-loss curves at 0.5 and 1.0 and an upper-limit line at 0.15 — that is η_r′ of Eq. (82), not bare η_r. Uses Phase III trim η_T = 1.0 and η_r_cap = 0.15 (E-18/E-21 setting, p. E-30). Verdict always `:no_verdict`.
 Inputs: `e15_structural_loss_targets.csv`; `phase3_trim` with η_lining = 1.0; η_r_cap = 0.15; L = 1.83 m, a = 0.508 m, θ0 = 56.6°.
 Equations: Eq. (82) η_r′ in `trim_loss.jl` / structural-loss helpers.
 Outputs: η_r′ [-] vs measured; info counts within CSV tol_frac; verdict `:no_verdict`.
 
-### Case: R172428_ETA
+### Case: CR172428_APPB_WALL_ETA_VS_PAIN
 **Title:** CR-172428 structural loss factors η_r′ vs App. B (44c/44d)
 **Map / block:** total / P_TRIM
 **Category:** verification
@@ -719,13 +719,13 @@ Outputs: η_r′ [-] vs measured; info counts within CSV tol_frac; verdict `:no_
 **Why it is here:** The η_r′ correction is the documented change between CR-3813 and CR-172428; this checks that it is implemented as NASA programmed it.
 **A pass means:** η_r′ of each listed mode within ±25 % of App. B. Diagnostic hypothesis of Phase 139b (fixed by the author 2026-11-09, before any run; entered here 2026-11-10 before the run): Eq. (82) with ω and the trim conductance at the nominal 1/3-octave centre holding each mode is supported if at least 24 of the 32 modes are then within ±25 %. The criterion above does not change.
 **Not covered:** Modes above 811 Hz.
-**Recorded outcome:** **not_met**, 17/32 within ±25 % (first run 2026-10-23). Modes 1–12 agree within 13 % (several within 1 %); modes 13–32 are 30–50 % low. Without the App. A correction, the floor modes come out 10–180 times too high. Our M_r^X matches App. B's printed "SHELL W": median 0.19 %, at most 3.8 % over the 21 modes above 0.05 kg (Table D-1 prints five shell terms per mode) (unit test). **Re-run 2026-11-12 after the ISSUE-032 fix (fixed using its own data):** 32/32 within ±25 % (all within 6 %): a card η_r is η_r^struc only and Eq. (81)'s radiation loss is added (CR-3813 p. 42; User Manual §5.4.3). **No verdict since then:** the error was located by comparing with App. B, this case's data (independence rule); first run not met 17/32 (`issue032_structural_loss_card.md`).
+**Recorded outcome:** **not_met**, 17/32 within ±25 % (first run 2026-10-23). Modes 1–12 agree within 13 % (several within 1 %); modes 13–32 are 30–50 % low. Without the App. A correction, the floor modes come out 10–180 times too high. Our M_r^X matches App. B's printed "SHELL W": median 0.19 %, at most 3.8 % over the 21 modes above 0.05 kg (Table D-1 prints five shell terms per mode) (unit test). **Re-run 2026-11-12 after the ISSUE-032 fix (fixed using its own data):** 32/32 within ±25 % (all within 6 %): a card η_r is η_r^struc only and Eq. (81)'s radiation loss is added (CR-3813 p. 42; User Manual §5.4.3). **No verdict since then:** the error was located by comparing with App. B, this case's data (independence rule); first run not met 17/32 (`issue032_structural_loss_card.md`). **Re-run 2026-12-17 after ISSUE-057** (NASA's insulation deck read one row per band, as PAIN reads cards 22–33; User Manual pp. 31–32; author 2026-12-16): **31/32**, underlying not met. Mode 1 (188.5 Hz) now takes the 200 Hz band's row instead of a value interpolated between the 160 and 200 Hz rows: η_r′ 0.1071 against NASA's 0.0812 (+32 %, tolerance 25 %); the other 31 modes stay within 25 %. The reading follows the User Manual, not this case's data; the case carries no verdict, so the map does not change.
 **Explanation:** `app_a_modal_mass_per_area`, `trimmed_modal_mass` in `pain_core.jl`; enabled by `PainInputs(...; η_r_trimmed_area=true)` (default false = CR-3813 printed Eq. (82)).
 Inputs: Table D-1 modes; Table 6; App. B trim.
 Equations: Eq. (82) with m̄_r (CR-172428 p. 177).
 Outputs: η_r′ per mode, relative difference.
 
-### Case: R172428_TRIM
+### Case: CR172428_APPB_TRIM_FACTOR_VS_PAIN
 **Title:** CR-172428 trim factor / admittance vs App. B (diagnostic)
 **Map / block:** total / P_TRIM
 **Category:** verification
@@ -769,7 +769,7 @@ Outputs: Pkg.test residuals only; no registry verdict.
 
 Blocks in map order: `P_REPRO` vs NASA PAIN → `P_MEAS` vs measurement → `A_CABIN` Aircraft cabin. Cases are listed block by block, in the order the map shows them.
 
-### Case: NR_TP1964_XOVER_REF2
+### Case: TP1964_NR_CHANGEOVER_VS_NASA_PRED
 **Title:** TP-1964 NR with changeover vs NASA ref. 2 (45b)
 **Map / block:** total / P_REPRO
 **Category:** verification
@@ -777,17 +777,17 @@ Blocks in map order: `P_REPRO` vs NASA PAIN → `P_MEAS` vs measurement → `A_C
 **Chain span:** Skin field → Bands and dB(A)
 **Compared with:** NASA's printed prediction
 **Source:** NASA TP-1964 Fig. 8 predicted curve (ref. 2); criterion pre-registered 2026-10-23 (plan §8c)
-**What it tests:** As NR_TP1964_XOVER, against NASA's predicted curve.
+**What it tests:** As TP1964_NR_CHANGEOVER_VS_MEAS, against NASA's predicted curve.
 **Why it is here:** It is a code comparison for the same path.
 **A pass means:** Within ±3 dB in ≥ 75 % of the bands 100–5000 Hz.
-**Not covered:** As NR_TP1964_XOVER. NASA's curve is CR-159363's final Phase I prediction (Fig. 34, PDF pp. 140–146), and three of its inputs are not printed as numbers: the (1,1) structural mode left out, the closely coupled modes moved apart (no amount given) and the radiation damping raised at 630–1250 Hz (no value given). No verdict under the input rule (Phase 138b, 2026-11-10; `validation_reports/phase138_ref2_inputs.md`).
+**Not covered:** As TP1964_NR_CHANGEOVER_VS_MEAS. NASA's curve is CR-159363's final Phase I prediction (Fig. 34, PDF pp. 140–146), and three of its inputs are not printed as numbers: the (1,1) structural mode left out, the closely coupled modes moved apart (no amount given) and the radiation damping raised at 630–1250 Hz (no value given). No verdict under the input rule (Phase 138b, 2026-11-10; `validation_reports/phase138_ref2_inputs.md`).
 **Recorded outcome:** **not_met**, 8/18 (first run 7/18 with the band-matching error); the Eq. (19) bands 3/4 within ±3 dB.
-**Explanation:** Shared with NR_TP1964_XOVER.
-Inputs: as NR_TP1964_XOVER.
-Equations: as NR_TP1964_XOVER.
+**Explanation:** Shared with TP1964_NR_CHANGEOVER_VS_MEAS.
+Inputs: as TP1964_NR_CHANGEOVER_VS_MEAS.
+Equations: as TP1964_NR_CHANGEOVER_VS_MEAS.
 Outputs: NR per band [dB].
 
-### Case: E22_HF_CODE
+### Case: CR3813_FIGE22_HF_NR_VS_PAIN
 **Title:** High-frequency NR, this code vs NASA's E-22 prediction (61d)
 **Map / block:** total / P_REPRO
 **Category:** verification
@@ -805,7 +805,7 @@ Inputs: E-22 data; E-21 inputs.
 Equations: Eqs. (19)–(23).
 Outputs: NR [dB].
 
-### Case: R172428_CODE
+### Case: CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN
 **Title:** CR-172428 reproduction: NASA's inputs vs NASA's printed predictions (44d; CR-3813 printed form)
 **Map / block:** total / P_REPRO
 **Category:** verification
@@ -823,7 +823,7 @@ Inputs: App. B blocked field; Table 6; App. B p. 197 trim.
 Equations: Eq. (8) on the 16 × 19 grid; App. A Eq. (82) with m̄_r; Eq. (83) with the bare f′.
 Outputs: 9 interior tone levels [dB] next to NASA's printed values; verdict vs ±3 dB at ≥ 7/9.
 
-### Case: R172428_DBA_CODE
+### Case: CR172428_DBA_PRINTED_FORM_VS_PAIN
 **Title:** CR-172428 tonal dB(A): NASA's inputs vs NASA's printed predictions (124; CR-3813 printed form)
 **Map / block:** total / P_REPRO
 **Category:** verification
@@ -831,35 +831,35 @@ Outputs: 9 interior tone levels [dB] next to NASA's printed values; verdict vs �
 **Chain span:** Skin field → Bands and dB(A)
 **Compared with:** NASA's printed prediction
 **Source:** NASA CR-172428 App. B p. 206 and Table 10 (NASA's printed predictions, H1–H3 at 3000/4000/5000 rpm); criterion fixed 2026-11-04 before the first run (Phase 124)
-**What it tests:** The tonal dB(A), the A-weighted energy sum of H1–H3 (A-weight at each tone's frequency), of R172428_CODE's run (NASA's inputs, CR-3813 tone sum) against the same sum of NASA's printed prediction. Author 2026-11-04: "i just need a dba comparison against pains own output and an experimental".
+**What it tests:** The tonal dB(A), the A-weighted energy sum of H1–H3 (A-weight at each tone's frequency), of CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN's run (NASA's inputs, CR-3813 tone sum) against the same sum of NASA's printed prediction. Author 2026-11-04: "i just need a dba comparison against pains own output and an experimental".
 **Why it is here:** It is the only dB(A) that can be compared with what NASA's PAIN printed: CR-172428 prints PAIN's predicted interior tones for the test article; for the Commander 695A no PAIN output exists.
-**A pass means:** Within ±3 dB(A) of NASA's printed sum at each of the 3 rpm (±3 dB copied unchanged from R172428_CODE). Disclosure: the H1–H3 levels were seen in R172428_CODE (2026-10-23 onward); the dB(A) sums were not computed before this case.
-**Not covered:** H4+ (NASA prints them at 4000 rpm only) and broadband; the mode truncation of R172428_CODE.
-**Recorded outcome:** **not_met**, 0/3 (first run 2026-11-04). This code − NASA PAIN: 3000 rpm +3.2 (64.2 vs 61.0), 4000 rpm +12.4 (94.2 vs 81.8), 5000 rpm +4.2 dB(A) (92.6 vs 88.4); the 4000 rpm H1 of the CR-3813 tone sum is 13 dB over NASA's. Calibrated, no verdict: the code's default form (R172428_DBA_EXP's run) is within 0.9 dB(A) of NASA's printout at all 3 rpm (61.9 / 82.0 / 88.7); that form was inferred from these printouts (Phase 93), so the agreement is not independent.
-**Explanation:** `_run_r172428_dba(:code)` and `tonal_dBA` in `cases_cr172428_test_article.jl`, on `_r172428_levels` (shared with R172428_CODE).
-Inputs: as R172428_CODE; `data/cr172428/appB_predictions.csv`.
-Equations: as R172428_CODE; dB(A) = 10 log₁₀ Σ_H 10^((L_H + A(f_H))/10).
+**A pass means:** Within ±3 dB(A) of NASA's printed sum at each of the 3 rpm (±3 dB copied unchanged from CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN). Disclosure: the H1–H3 levels were seen in CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN (2026-10-23 onward); the dB(A) sums were not computed before this case.
+**Not covered:** H4+ (NASA prints them at 4000 rpm only) and broadband; the mode truncation of CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN.
+**Recorded outcome:** **not_met**, 0/3 (first run 2026-11-04). This code − NASA PAIN: 3000 rpm +3.2 (64.2 vs 61.0), 4000 rpm +12.4 (94.2 vs 81.8), 5000 rpm +4.2 dB(A) (92.6 vs 88.4); the 4000 rpm H1 of the CR-3813 tone sum is 13 dB over NASA's. Calibrated, no verdict: the code's default form (CR172428_DBA_VS_MEAS's run) is within 0.9 dB(A) of NASA's printout at all 3 rpm (61.9 / 82.0 / 88.7); that form was inferred from these printouts (Phase 93), so the agreement is not independent.
+**Explanation:** `_run_r172428_dba(:code)` and `tonal_dBA` in `cases_cr172428_test_article.jl`, on `_r172428_levels` (shared with CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN).
+Inputs: as CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN; `data/cr172428/appB_predictions.csv`.
+Equations: as CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN; dB(A) = 10 log₁₀ Σ_H 10^((L_H + A(f_H))/10).
 Outputs: 3 tonal dB(A) [dB(A)] next to NASA's; verdict vs ±3 dB(A) at each rpm.
 
-### Case: R172428_DB_CODE
+### Case: CR172428_DB_PRINTED_FORM_VS_PAIN
 **Title:** CR-172428 tonal dB (unweighted): NASA's inputs vs NASA's printed predictions (124; CR-3813 printed form)
 **Map / block:** total / P_REPRO
 **Category:** verification
 **Kind:** runnable
 **Chain span:** Skin field → Bands and dB(A)
 **Compared with:** NASA's printed prediction
-**Source:** As R172428_DBA_CODE; criterion fixed 2026-11-04 before its first run (Phase 124; author 2026-11-04: "i think you need both")
-**What it tests:** The unweighted interior tonal level, the energy sum of H1–H3 in dB re 20 µPa, of R172428_CODE's run against the same sum of NASA's printed prediction.
-**Why it is here:** The dB twin of R172428_DBA_CODE: the interior level without the A-weight, which de-emphasizes H1.
-**A pass means:** Within ±3 dB of NASA's printed sum at each of the 3 rpm (±3 dB copied unchanged from R172428_CODE). Disclosure: the H1–H3 levels and this phase's dB(A) sums were seen first.
-**Not covered:** As R172428_DBA_CODE.
+**Source:** As CR172428_DBA_PRINTED_FORM_VS_PAIN; criterion fixed 2026-11-04 before its first run (Phase 124; author 2026-11-04: "i think you need both")
+**What it tests:** The unweighted interior tonal level, the energy sum of H1–H3 in dB re 20 µPa, of CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN's run against the same sum of NASA's printed prediction.
+**Why it is here:** The dB twin of CR172428_DBA_PRINTED_FORM_VS_PAIN: the interior level without the A-weight, which de-emphasizes H1.
+**A pass means:** Within ±3 dB of NASA's printed sum at each of the 3 rpm (±3 dB copied unchanged from CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN). Disclosure: the H1–H3 levels and this phase's dB(A) sums were seen first.
+**Not covered:** As CR172428_DBA_PRINTED_FORM_VS_PAIN.
 **Recorded outcome:** **not_met**, 0/3 (first run 2026-11-04). This code − NASA PAIN: 3000 rpm +4.8 (73.4 vs 68.6), 4000 rpm +13.0 (105.0 vs 91.9), 5000 rpm +4.3 dB (96.7 vs 92.5). Calibrated, no verdict: the default form is within 0.7 dB of NASA's sum (69.3 / 92.0 / 92.7; inferred from these printouts in Phase 93).
 **Explanation:** `_run_r172428_dba(:code; weighted=false)` in `cases_cr172428_test_article.jl`.
-Inputs: as R172428_CODE.
-Equations: as R172428_CODE; L = 10 log₁₀ Σ_H 10^(L_H/10).
+Inputs: as CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN.
+Equations: as CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN; L = 10 log₁₀ Σ_H 10^(L_H/10).
 Outputs: 3 tonal levels [dB] next to NASA's; verdict vs ±3 dB at each rpm.
 
-### Case: E21_E22_NR
+### Case: CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS
 **Title:** Figs. E-21 / E-22 NR
 **Map / block:** total / P_MEAS
 **Category:** experiment
@@ -871,13 +871,13 @@ Outputs: 3 tonal levels [dB] next to NASA's; verdict vs ±3 dB at each rpm.
 **Why it is here:** Held out of any calibration (23e); first runnable NR check (38a).
 **A pass means:** |NR−NASA|≤3 dB at ≥75% of counted bands and NR inside E-22 95% at ≥75% (criterion dated 2026-10-21).
 **Not covered:** 80–160 Hz excluded (end-plate V-ASSUMED); counts below crossover only.
-**Recorded outcome:** first run 2026-10-21; V-CODE / V-EXP counts below crossover not met (`e21_e22_noise_reduction.md`); held out of calibration (23e). Isolation case NR_BAND_HAND (41c); isolation passes: remaining miss attributed to model fidelity (method), not code. **Phase 44f knock-on (2026-10-23, Eq. (52) floor-term sign of NASA's corrected program, CR-172428 App. A item 2):** V-CODE 0/4, V-EXP 1/4, E-21 range 3/4 (E-21/E-22 are pre-correction runs). Phase 93 default form (2026-10-29): not met, 5/35. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 5/35 unchanged, max |err| 60.2 → 60.1 dB, median 17.7 → 17.5 dB; no verdict, before or after.
+**Recorded outcome:** first run 2026-10-21; V-CODE / V-EXP counts below crossover not met (`e21_e22_noise_reduction.md`); held out of calibration (23e). Isolation case CR3813_EQ17_18_NR_BAND_VS_HAND (41c); isolation passes: remaining miss attributed to model fidelity (method), not code. **Phase 44f knock-on (2026-10-23, Eq. (52) floor-term sign of NASA's corrected program, CR-172428 App. A item 2):** V-CODE 0/4, V-EXP 1/4, E-21 range 3/4 (E-21/E-22 are pre-correction runs). Phase 93 default form (2026-10-29): not met, 5/35. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 5/35 unchanged, max |err| 60.2 → 60.1 dB, median 17.7 → 17.5 dB; no verdict, before or after.
 **Explanation:** Experiment comparison: noise reduction NR = 10 log10(⟨p_e²⟩/⟨p_i²⟩) from Eqs. (17)–(18) with Phase III trim η_T = 1.0 and η_r_cap = 0.15 (p. E-30). Compared with NASA E-21 prediction and E-22 95 % limits. Axes: band Hz vs NR [dB].
 Inputs: `noise_reduction_test_article_inputs(; η_lining=1.0)`; η_r_cap = 0.15; CSVs `e21_noise_reduction_range.csv`, `e22_noise_reduction_ci.csv`; L = 1.83 m.
 Equations: Eqs. (17)–(18) via `noise_reduction_band` / `noise_reduction_spectrum`.
 Outputs: NR(band) [dB]; verdict on NASA and E-22 fraction rules.
 
-### Case: T1_APPB
+### Case: CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS
 **Title:** T1 on CR-172428 App. B's printed field (119)
 **Map / block:** total / P_MEAS
 **Category:** experiment
@@ -888,32 +888,32 @@ Outputs: NR(band) [dB]; verdict on NASA and E-22 fraction rules.
 **What it tests:** T1's cabin as it ships (CR-3813's cabin, Phase III trim η_T = 0.5, Table D-1 modes) driven by the blocked field PAIN used for the same article, propeller and rpm, printed at all 16 × 19 points, in place of E-11's line + GEXT.
 **Why it is here:** Phase 118a took T1 off the map because its off-line field is GEXT's assumption; App. B is the one printed field for this article and condition (Phase 118b).
 **A pass means:** T1's gate unchanged (2026-10-20): each of H1–H3 within ±4 dB of the E-16 measured mean (gate A), or inside the envelope and within ±4 dB of NASA's E-16 prediction (gate B).
-**Not covered:** Not held out in full: CR-172428's 4000 rpm measurements are E-16's means, and R172428_EXP has set App. B's field against them with CR-172428's cabin. Gate B compares with NASA's E-16 prediction, whose own field is not printed.
+**Not covered:** Not held out in full: CR-172428's 4000 rpm measurements are E-16's means, and CR172428_LEVELS_VS_MEAS has set App. B's field against them with CR-172428's cabin. Gate B compares with NASA's E-16 prediction, whose own field is not printed.
 **Recorded outcome:** **met** 3/3 (first run 2026-11-02): H1–H3 = 88.51, 75.32, 65.36 dB against 90.0, 80.0, 65.0 dB; H1 and H3 by gate A (−1.49, +0.36 dB); H2 by gate B only (−4.68 dB from the measured mean, −0.18 dB from NASA's 75.5 dB). On E-11 + GEXT (T1, no verdict) H3 is 77.0 dB. **Re-run 2026-12-16** with NASA's per-band PF-105 deck as the default insulation (author's decision of that day; CR-3813 Fig. A-2 before): 4/6 unchanged, max |err| 9.5 → 9.6 dB, median 2.1 → 2.0 dB; no verdict, before or after.
 **Explanation:** `_run_t1_appb` in `cases_t1_appb.jl`: `t1_appb_inputs(inp)` swaps amplitudes, phases, points and ΔA for App. B's (`r172428_appb_field(4000)`, both quarters as printed, no blocking applied); everything else is T1's.
 Inputs: `data/cr172428/appB_4000rpm_H1–H3.csv`; `t1_interior_targets.csv`; T1's cabin and trim.
 Equations: Eq. (8), (42).
 Outputs: H1–H3 [dB]; verdict on T1's gate.
 
-### Case: T1_MEAS_DAMPING_APPB
+### Case: CR3813_FIGE16_TONES_APPB_FIELD_MEAS_DAMPING_VS_MEAS
 **Title:** T1 with measured damping on App. B's printed field (119)
 **Map / block:** total / P_MEAS
 **Category:** experiment
 **Kind:** runnable
 **Chain span:** Skin field → Interior tones
 **Compared with:** measurement
-**Source:** as T1_APPB, with CR-3813 Figs. E-13 / E-15 (measured η_n, η_r′); form and criterion fixed 2026-11-02 (plan §8bi, commit 84dbb27)
+**Source:** as CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS, with CR-3813 Figs. E-13 / E-15 (measured η_n, η_r′); form and criterion fixed 2026-11-02 (plan §8bi, commit 84dbb27)
 **What it tests:** T1_MEAS_DAMPING's inputs (measured η_n from E-13, measured η_r′ from E-15) on App. B's printed field.
-**Why it is here:** As T1_APPB, with the damping model replaced by the measurements.
-**A pass means:** T1's gate unchanged, as T1_APPB.
-**Not covered:** As T1_APPB.
+**Why it is here:** As CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS, with the damping model replaced by the measurements.
+**A pass means:** T1's gate unchanged, as CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS.
+**Not covered:** As CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS.
 **Recorded outcome:** **met** 3/3 (first run 2026-11-02): H1–H3 = 90.06, 78.74, 65.80 dB, all three by gate A (+0.06, −1.26, +0.80 dB from the measured mean). On E-11 + GEXT (T1_MEAS_DAMPING, no verdict) H3 is 78.6 dB.
 **Explanation:** `_run_t1_meas_damping_appb` in `cases_t1_appb.jl`.
-Inputs: as T1_APPB plus `e13_absorption_targets.csv`, `e15_structural_loss_measured_all.csv`.
+Inputs: as CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS plus `e13_absorption_targets.csv`, `e15_structural_loss_measured_all.csv`.
 Equations: Eq. (8); η_n from p. E-21; measured η_r′ override.
 Outputs: H1–H3 [dB]; verdict on T1's gate.
 
-### Case: NR_TP1964
+### Case: TP1964_NR_VS_MEAS
 **Title:** TP-1964 bare-cylinder NR vs measured (43d)
 **Map / block:** total / P_MEAS
 **Category:** experiment
@@ -931,7 +931,7 @@ Inputs: `tp1964_fig8_noise_reduction.csv`; `tp1964_fig17_reverberation.csv`; `ci
 Equations: Eqs. (17)–(18) via `noise_reduction_band_circular`.
 Outputs: NR(band) [dB]; fraction within ±5 dB; verdict.
 
-### Case: NR_TP1964_REF2
+### Case: TP1964_NR_VS_NASA_PRED
 **Title:** TP-1964 bare-cylinder NR vs NASA pred. (43d)
 **Map / block:** total / P_MEAS
 **Category:** verification
@@ -942,14 +942,14 @@ Outputs: NR(band) [dB]; fraction within ±5 dB; verdict.
 **What it tests:** Same bare-cylinder NR computation vs NASA's printed predicted curve on Fig. 8 (V-CODE).
 **Why it is here:** Code-on-code check of the circular NR path against NASA's Phase I prediction on the same figure.
 **A pass means:** Within ±3 dB in ≥ 75 % of bands 100–5000 Hz vs NASA ref. 2.
-**Not covered:** Same geometry limits as NR_TP1964; not a measurement comparison. NASA's curve is CR-159363's final Phase I prediction (Fig. 34, PDF pp. 140–146), and three of its inputs are not printed as numbers: the (1,1) structural mode left out, the closely coupled modes moved apart (no amount given) and the radiation damping raised at 630–1250 Hz (no value given). No verdict under the input rule (Phase 138b, 2026-11-10; `validation_reports/phase138_ref2_inputs.md`).
+**Not covered:** Same geometry limits as TP1964_NR_VS_MEAS; not a measurement comparison. NASA's curve is CR-159363's final Phase I prediction (Fig. 34, PDF pp. 140–146), and three of its inputs are not printed as numbers: the (1,1) structural mode left out, the closely coupled modes moved apart (no amount given) and the radiation damping raised at 630–1250 Hz (no value given). No verdict under the input rule (Phase 138b, 2026-11-10; `validation_reports/phase138_ref2_inputs.md`).
 **Recorded outcome:** **not_met**, 6/18 (33.3%) within ±3 dB (2026-10-23; first run 2026-10-23 had NR = +Inf at 100–160 Hz from a 4× band mode window (code defect, fixed the same day: every computed mode enters each band sum; criteria unchanged); first run 4/18)
-**Explanation:** Identical computation to NR_TP1964; reference column is Fig. 8 dashed (NASA CR-159363 Phase I / ref. 2).
-Inputs: same CSVs as NR_TP1964.
+**Explanation:** Identical computation to TP1964_NR_VS_MEAS; reference column is Fig. 8 dashed (NASA CR-159363 Phase I / ref. 2).
+Inputs: same CSVs as TP1964_NR_VS_MEAS.
 Equations: Eqs. (17)–(18) via `noise_reduction_band_circular`.
 Outputs: NR(band) [dB]; fraction within ±3 dB; verdict.
 
-### Case: NR_TP1964_XOVER
+### Case: TP1964_NR_CHANGEOVER_VS_MEAS
 **Title:** TP-1964 bare-cylinder NR with PAIN's changeover to Eqs. (19)–(23) (45a)
 **Map / block:** total / P_MEAS
 **Category:** experiment
@@ -957,17 +957,17 @@ Outputs: NR(band) [dB]; fraction within ±3 dB; verdict.
 **Chain span:** Skin field → Bands and dB(A)
 **Compared with:** measurement
 **Source:** NASA TP-1964 Fig. 8 (measured NR) and Fig. 17 (reverberation → η); criterion pre-registered 2026-10-23 before any run (plan §8c, commit 9ffb107)
-**What it tests:** The high-frequency cabin path used by T2, Eqs. (19)–(23), on an independent experiment. Eq. (18) is used below the card-10 changeover band (f = 4.1 c₀/∛V = 2269 Hz, in the 2500 Hz band) and Eqs. (19)–(23) at and above it; same inputs as NR_TP1964.
+**What it tests:** The high-frequency cabin path used by T2, Eqs. (19)–(23), on an independent experiment. Eq. (18) is used below the card-10 changeover band (f = 4.1 c₀/∛V = 2269 Hz, in the 2500 Hz band) and Eqs. (19)–(23) at and above it; same inputs as TP1964_NR_VS_MEAS.
 **Why it is here:** T2 cannot be checked end to end (no measured exterior broadband of the test article, 43e); this tests its cabin transmission block.
 **A pass means:** Within ±5 dB of the measured NR in ≥ 75 % of the 1/3-octave bands 100–5000 Hz.
 **Not covered:** Floored or trimmed cabins at high frequency; the exterior broadband input of T2.
 **Recorded outcome:** **not_met**, 9/18 within ±5 dB. The four Eq. (19) bands (2.5–5 kHz) are all within ±2.5 dB (4.1, 3.6, 8.0, 12.8 dB against 6.0, 4.5, 6.9, 10.3 measured); the misses are Eq. (18) bands (1–2 kHz NR negative, 100–315 Hz). The first run of the same day (8/18) left the 2500 Hz band on Eq. (18) because of a band-centre matching error (2520 vs 2500 Hz); it was fixed per the written rule, with the criterion unchanged.
 **Explanation:** `tp1964_hf_inputs` builds the bare cylinder as a PAIN cabin (θ₀ = 0, no trim, Donnell modes, measured η); `hf_pressure_ratio` gives Eq. (23).
-Inputs: TP-1964 Figs. 8 and 17; geometry as NR_TP1964.
+Inputs: TP-1964 Figs. 8 and 17; geometry as TP1964_NR_VS_MEAS.
 Equations: Eq. (18) below, Eqs. (19)–(23) at/above the changeover.
 Outputs: NR per band [dB].
 
-### Case: NR_PROP_TP2444
+### Case: TP2444_PROP_NR_VS_MEAS
 **Title:** TP-2444 model 2: measured propeller-noise NR vs model (47c)
 **Map / block:** total / P_MEAS
 **Category:** experiment
@@ -985,7 +985,7 @@ Inputs: `data/tp2444/tp2444_fig17_*_passA.csv`; CR-172428 article and App. B tri
 Equations: Eq. (18); Eqs. (19)–(23); 1/3-octave energy sum.
 Outputs: NR per band [dB].
 
-### Case: R172428_EXP
+### Case: CR172428_LEVELS_VS_MEAS
 **Title:** CR-172428 reproduction vs measured space averages (44e)
 **Map / block:** total / P_MEAS
 **Category:** experiment
@@ -993,17 +993,17 @@ Outputs: NR per band [dB].
 **Chain span:** Skin field → Interior tones
 **Compared with:** measurement
 **Source:** NASA CR-172428 Table 5 (via Table 10); criterion dated 2026-10-23
-**What it tests:** The same 9 predictions as R172428_CODE against the measured space-average levels (196 microphones).
+**What it tests:** The same 9 predictions as CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN against the measured space-average levels (196 microphones).
 **Why it is here:** It tests the model, not only the code, using NASA's own inputs. NASA's printed predictions themselves miss the measurement at 3000 rpm H1 (−17.7 dB) and 5000 rpm H1 (−13.8 dB).
 **A pass means:** Within ±4 dB of the measured space average at each of the 9 points.
-**Not covered:** Same mode truncation as R172428_CODE.
+**Not covered:** Same mode truncation as CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN.
 **Recorded outcome:** **not_met**, 1/9 within ±4 dB (first run 2026-10-23); NASA's own predictions meet the same gate at 5/9. **Phase 44f knock-on (2026-10-23, Eq. (52) floor-term sign of NASA's corrected program, CR-172428 App. A item 2):** 3/9 within ±4 dB. Phase 93 default form (2026-10-29): not met, 4/9. Phase 96 default (2026-10-30): not met, 5/9.
-**Explanation:** Uses `_r172428_levels()` (shared with R172428_CODE).
-Inputs: as R172428_CODE; measured Table 5 levels.
-Equations: as R172428_CODE.
+**Explanation:** Uses `_r172428_levels()` (shared with CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN).
+Inputs: as CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN; measured Table 5 levels.
+Equations: as CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN.
 Outputs: 9 levels [dB] vs measured; verdict vs ±4 dB at each point.
 
-### Case: R172428_DBA_EXP
+### Case: CR172428_DBA_VS_MEAS
 **Title:** CR-172428 tonal dB(A) vs measured space averages (124)
 **Map / block:** total / P_MEAS
 **Category:** experiment
@@ -1011,35 +1011,35 @@ Outputs: 9 levels [dB] vs measured; verdict vs ±4 dB at each point.
 **Chain span:** Skin field → Bands and dB(A)
 **Compared with:** measurement
 **Source:** NASA CR-172428 Table 5 via Table 10 (measured space-average tones, 196 microphones); criterion fixed 2026-11-04 before the first run (Phase 124)
-**What it tests:** The tonal dB(A) (A-weighted energy sum of H1–H3) of R172428_EXP's run (NASA's inputs, the code's default form) against the same sum of the measured space average; NASA PAIN's printed sum is shown alongside.
+**What it tests:** The tonal dB(A) (A-weighted energy sum of H1–H3) of CR172428_LEVELS_VS_MEAS's run (NASA's inputs, the code's default form) against the same sum of the measured space average; NASA PAIN's printed sum is shown alongside.
 **Why it is here:** The dB(A) comparison with experiment on NASA's own inputs (author 2026-11-04).
-**A pass means:** Within ±4 dB(A) of the measured sum at each of the 3 rpm (±4 dB copied unchanged from R172428_EXP). Disclosure: the H1–H3 levels were seen in R172428_EXP; the dB(A) sums were not computed before this case.
-**Not covered:** As R172428_DBA_CODE.
+**A pass means:** Within ±4 dB(A) of the measured sum at each of the 3 rpm (±4 dB copied unchanged from CR172428_LEVELS_VS_MEAS). Disclosure: the H1–H3 levels were seen in CR172428_LEVELS_VS_MEAS; the dB(A) sums were not computed before this case.
+**Not covered:** As CR172428_DBA_PRINTED_FORM_VS_PAIN.
 **Recorded outcome:** **not_met**, 1/3 (first run 2026-11-04). This code − measured: 3000 rpm −6.4 (61.9 vs 68.3), 4000 rpm +1.0 (82.0 vs 81.0), 5000 rpm −4.6 dB(A) (88.7 vs 93.2). NASA's own printout − measured: −7.2 / +0.8 / −4.8 dB(A), so NASA's PAIN would also meet this gate at 1/3.
 **Explanation:** `_run_r172428_dba(:exp)` in `cases_cr172428_test_article.jl`.
-Inputs: as R172428_EXP.
-Equations: as R172428_DBA_CODE.
+Inputs: as CR172428_LEVELS_VS_MEAS.
+Equations: as CR172428_DBA_PRINTED_FORM_VS_PAIN.
 Outputs: 3 tonal dB(A) [dB(A)] vs measured; verdict vs ±4 dB(A) at each rpm.
 
-### Case: R172428_DB_EXP
+### Case: CR172428_DB_VS_MEAS
 **Title:** CR-172428 tonal dB (unweighted) vs measured space averages (124)
 **Map / block:** total / P_MEAS
 **Category:** experiment
 **Kind:** runnable
 **Chain span:** Skin field → Bands and dB(A)
 **Compared with:** measurement
-**Source:** As R172428_DBA_EXP; criterion fixed 2026-11-04 before its first run (Phase 124)
-**What it tests:** The unweighted interior tonal level (energy sum of H1–H3) of R172428_EXP's run against the same sum of the measured space average; NASA PAIN's sum shown alongside.
-**Why it is here:** The dB twin of R172428_DBA_EXP (author 2026-11-04: "i think you need both").
-**A pass means:** Within ±4 dB of the measured sum at each of the 3 rpm (±4 dB copied unchanged from R172428_EXP). Disclosure: the H1–H3 levels and this phase's dB(A) sums were seen first.
-**Not covered:** As R172428_DBA_CODE.
+**Source:** As CR172428_DBA_VS_MEAS; criterion fixed 2026-11-04 before its first run (Phase 124)
+**What it tests:** The unweighted interior tonal level (energy sum of H1–H3) of CR172428_LEVELS_VS_MEAS's run against the same sum of the measured space average; NASA PAIN's sum shown alongside.
+**Why it is here:** The dB twin of CR172428_DBA_VS_MEAS (author 2026-11-04: "i think you need both").
+**A pass means:** Within ±4 dB of the measured sum at each of the 3 rpm (±4 dB copied unchanged from CR172428_LEVELS_VS_MEAS). Disclosure: the H1–H3 levels and this phase's dB(A) sums were seen first.
+**Not covered:** As CR172428_DBA_PRINTED_FORM_VS_PAIN.
 **Recorded outcome:** **not_met**, 1/3 (first run 2026-11-04). This code − measured: 3000 rpm −12.0 (69.3 vs 81.3), 4000 rpm +1.3 (92.0 vs 90.7), 5000 rpm −8.0 dB (92.7 vs 100.8). NASA's own printout − measured: −12.7 / +1.2 / −8.3 dB (1/3 on the same gate); the misses are H1's (3000 and 5000 rpm), which NASA's PAIN misses by the same amount.
 **Explanation:** `_run_r172428_dba(:exp; weighted=false)` in `cases_cr172428_test_article.jl`.
-Inputs: as R172428_EXP.
-Equations: as R172428_DB_CODE.
+Inputs: as CR172428_LEVELS_VS_MEAS.
+Equations: as CR172428_DB_PRINTED_FORM_VS_PAIN.
 Outputs: 3 tonal levels [dB] vs measured; verdict vs ±4 dB at each rpm.
 
-### Case: AC_C695A_DBA
+### Case: CR178004_C695A_CABIN_DBA_VS_MEAS
 **Title:** Commander 695A cabin dB(A) vs CR-178004 flight 3 (121)
 **Map / block:** total / A_CABIN
 **Category:** experiment
@@ -1057,7 +1057,7 @@ Inputs: `data/cr178004/table4_flight3_conditions.csv`, `data/cr178004/appE_fligh
 Equations: the aircraft chain (CCBlade, F1A, Eq. (43), App. C/D, Eq. (8), Eqs. (19)–(23)); overall_dBA's sum.
 Outputs: overall dB(A) per condition and mic [dB(A)].
 
-### Case: AC_C695A_TONES
+### Case: CR178004_C695A_CABIN_TONES_VS_MEAS
 **Title:** Commander 695A cabin tones vs CR-178004 App. B (122)
 **Map / block:** total / A_CABIN
 **Category:** experiment
@@ -1065,8 +1065,8 @@ Outputs: overall dB(A) per condition and mic [dB(A)].
 **Chain span:** Blade and polars → Interior tones
 **Compared with:** measurement
 **Source:** NASA CR-178004 App. B Tables B.7, B.8 (mic 3) and B.16, B.17 (mic 6), flight 3: each engine's cabin harmonics 1–3; Table 4; form fixed 2026-11-03 before the first run (Phase 122)
-**What it tests:** Only what PAIN models: the propeller tones in the cabin. The AC_C695A_DBA runs (one per engine, pitch for the printed power) give each engine's cabin H1–H3; App. B prints each engine's component at mics 3 and 6 for the conditions where the two propellers turn at different rpm or one is off (1–4, 9–12, 17, 18), so the tones are compared engine by engine, without the broadband PAIN leaves out. 108 points.
-**Why it is here:** AC_C695A_DBA's overall dB(A) mixes PAIN's propeller tones with broadband PAIN does not model (author 2026-11-03: compare only what PAIN models).
+**What it tests:** Only what PAIN models: the propeller tones in the cabin. The CR178004_C695A_CABIN_DBA_VS_MEAS runs (one per engine, pitch for the printed power) give each engine's cabin H1–H3; App. B prints each engine's component at mics 3 and 6 for the conditions where the two propellers turn at different rpm or one is off (1–4, 9–12, 17, 18), so the tones are compared engine by engine, without the broadband PAIN leaves out. 108 points.
+**Why it is here:** CR178004_C695A_CABIN_DBA_VS_MEAS's overall dB(A) mixes PAIN's propeller tones with broadband PAIN does not model (author 2026-11-03: compare only what PAIN models).
 **A pass means:** No verdict (input-completeness rule, Phase 118: the blade, cabin section and stiffener sections are assumed). Recorded against the form fixed 2026-11-03: each level within ±4 dB (T1's gate width, 2026-10-20) at ≥ 68 % of the points. PAIN's level is the cabin space average; App. B's is at the microphone.
 **Not covered:** The rotation sign of each engine in PAIN's convention (port +1, starboard −1 assumed; in PAIN the sign also sets which quarter of the fuselage the grid covers); conditions with both propellers at the same rpm (tones not separable). Disclosure: the App. B values were seen when they were transcribed for Cabin_Noise's V7 (2026-11-02), whose different program predicted them high (mean +17.9 dB); no PAIN input was chosen from them.
 **Recorded outcome:** No verdict (information). First run 2026-11-03: 27/108 within ±4 dB; PAIN − measured = −18.3 to +12.2 dB, mean −6.7 dB (H1 −5.7, H2 −7.4, H3 −7.0 dB; port engine −8.8, starboard −4.6 dB). Diagnostic after the result (no change to the case): with the two rotation signs swapped, 30/108 and the same mean −6.7 dB; the port/starboard difference follows the sign, the overall shortfall does not. Record: `validation_reports/phase122_c695a_tones.md`. **Rerun after the Phase 123 mode fix (2026-11-04):** 32/108 within ±4 dB; PAIN − measured −17.1 to +22.1 dB, mean +2.0 dB (H1 −5.5, H2 +8.2, H3 +3.4 dB).
@@ -1075,7 +1075,7 @@ Inputs: `data/cr178004/appB_flight3_cabin_harmonics.csv`, `data/cr178004/table4_
 Equations: the aircraft chain (CCBlade, F1A, Eq. (43), App. C/D, Eq. (8)).
 Outputs: cabin tone level per condition, mic, engine and harmonic [dB].
 
-### Case: AC_C695A_EXT
+### Case: CR178004_C695A_EXTERIOR_TONES_VS_MEAS
 **Title:** Commander 695A exterior tones vs CR-178004 App. A (123)
 **Map / block:** total / A_CABIN
 **Category:** experiment
@@ -1083,8 +1083,8 @@ Outputs: cabin tone level per condition, mic, engine and harmonic [dB].
 **Chain span:** Blade and polars → Skin field
 **Compared with:** measurement
 **Source:** NASA CR-178004 App. A Tables A.1 (port), A.2 (starboard), flight 3: the near propeller's H1–H3 at a flush microphone 7.5 cm forward of the propeller plane (Table 8); Table 4; form fixed 2026-11-03 before the first run (Phase 123)
-**What it tests:** The source alone: PAIN's blocked field on grid line ℓ = 1 (the propeller azimuth), interpolated in dB between k_p and k_p − 1 to 7.5 cm forward, from the AC_C695A_DBA runs, against the measured surface tones. 101 points (port 11 and starboard 12 shut down; port 15 H1 illegible).
-**Why it is here:** It splits AC_C695A_DBA's gap into source and transmission (author 2026-11-03: "yes find the cause and fix it").
+**What it tests:** The source alone: PAIN's blocked field on grid line ℓ = 1 (the propeller azimuth), interpolated in dB between k_p and k_p − 1 to 7.5 cm forward, from the CR178004_C695A_CABIN_DBA_VS_MEAS runs, against the measured surface tones. 101 points (port 11 and starboard 12 shut down; port 15 H1 illegible).
+**Why it is here:** It splits CR178004_C695A_CABIN_DBA_VS_MEAS's gap into source and transmission (author 2026-11-03: "yes find the cause and fix it").
 **A pass means:** No verdict (input-completeness rule, Phase 118: the blade is assumed). Recorded against the form fixed 2026-11-03: each tone within ±4 dB (T1's gate width) at ≥ 68 % of the points.
 **Not covered:** Thickness noise (the assumed blade has t/c = 0); the microphone sits about 5 cm below the spinner centre line, PAIN's line ℓ = 1 at the propeller azimuth.
 **Recorded outcome:** No verdict (information). First run 2026-11-03 (before the Phase 123 mode fix, which does not change the exterior field): 53/101 within ±4 dB; PAIN − measured −2.0 to +8.8 dB, mean +4.0 dB (H1 +6.5, H2 +3.3, H3 +2.2 dB). The source is high, not low, so the cabin shortfall was in transmission: it led to the App. D mode-truncation fix (32 modes ended at 105 Hz on the 5.33 m cabin).
@@ -1093,7 +1093,7 @@ Inputs: `data/cr178004/appA_flight3_exterior_harmonics.csv` (copied unchanged fr
 Equations: CCBlade, F1A, Eq. (43) blocking.
 Outputs: exterior tone level per condition, engine and harmonic [dB].
 
-### Case: AC_C695A_SEAT
+### Case: CR178004_C695A_SEAT_TONES_VS_MEAS
 **Title:** Commander 695A cabin tones at the mic seats vs CR-178004 App. B (125)
 **Map / block:** total / A_CABIN
 **Category:** experiment
@@ -1101,17 +1101,17 @@ Outputs: exterior tone level per condition, engine and harmonic [dB].
 **Chain span:** Blade and polars → Interior tones
 **Compared with:** measurement
 **Source:** NASA CR-178004 App. B Tables B.7, B.8, B.16, B.17 (flight 3, each engine's H1–H3 at mics 3 and 6); Table 7 (mic locations); Table 4; form fixed 2026-11-04 before the first run (Phase 125)
-**What it tests:** The like-for-like quantity: mics 3 and 6 are in the propeller plane at seated ear height (Table 7), while AC_C695A_TONES compares PAIN's cabin space average. Here PAIN's Eq. (8) point form (`point_tone_p2`, Phase 42) gives each engine's H1–H3 at the interior node nearest the seat: z = 1.435 m (station 117 − 60.5 in), |X| = 0.45 m, 1.0 m above PAIN's floor. 108 points, as AC_C695A_TONES.
+**What it tests:** The like-for-like quantity: mics 3 and 6 are in the propeller plane at seated ear height (Table 7), while CR178004_C695A_CABIN_TONES_VS_MEAS compares PAIN's cabin space average. Here PAIN's Eq. (8) point form (`point_tone_p2`, Phase 42) gives each engine's H1–H3 at the interior node nearest the seat: z = 1.435 m (station 117 − 60.5 in), |X| = 0.45 m, 1.0 m above PAIN's floor. 108 points, as CR178004_C695A_CABIN_TONES_VS_MEAS.
 **Why it is here:** Author 2026-11-04 ("Yes, add it") after the diagnostic showed PAIN's H1 at the seat 3–7 dB above its own space average.
-**A pass means:** No verdict (input-completeness rule, Phase 118). Recorded against AC_C695A_TONES' form: within ±4 dB at ≥ 68 % of the points. Disclosure: the seat position values were those of the 2026-11-03/04 condition-1 diagnostics, chosen before any seat level was seen; condition 1's seat levels were then seen.
+**A pass means:** No verdict (input-completeness rule, Phase 118). Recorded against CR178004_C695A_CABIN_TONES_VS_MEAS' form: within ±4 dB at ≥ 68 % of the points. Disclosure: the seat position values were those of the 2026-11-03/04 condition-1 diagnostics, chosen before any seat level was seen; condition 1's seat levels were then seen.
 **Not covered:** PAIN's point field is left–right symmetric (each structural mode drives cabin modes of one symmetry only), so the near and far mic get the same PAIN level; PAIN's cabin is circular (a = 0.725 m, 1.19 m high) where the real one is 1.45 m high, so the ear height is taken from PAIN's floor.
 **Recorded outcome:** No verdict (information). First run 2026-11-04: 43/108 within ±4 dB (space average: 32/108); PAIN − measured mean −0.2 / +9.3 / +7.3 dB at H1 / H2 / H3 (port +4.1 dB H2, starboard +14.4 dB H2); the seat is +5.3 / +1.1 / +3.8 dB above the space average. Diagnostic after the result (condition 1, no change): NASA's lower-quarter grid (I-18) evens the two engines but raises the port H2 by about 8 dB, so it is not the cause of the high H2. Record: `validation_reports/phase125_c695a_seat.md`.
 **Explanation:** `_run_ac_c695a_seat`, `c695a_seat_dB` in `cases_commander695a.jl`; `c695a_condition_spectrum(row; seat=true)`.
-Inputs: as AC_C695A_TONES.
+Inputs: as CR178004_C695A_CABIN_TONES_VS_MEAS.
 Equations: the aircraft chain; Eq. (8) point form (coherent over cabin modes, mean square over structural modes).
 Outputs: cabin tone level at the mic seat per condition, mic, engine and harmonic [dB].
 
-### Case: APPB_EPS_N
+### Case: CR172428_APPB_CABIN_EPS_VS_PAIN
 **Title:** Cabin-mode ε_n vs NASA's App. B printout (87a)
 **Map / block:** total / P_CYL
 **Category:** verification
@@ -1129,7 +1129,7 @@ Inputs: App. B p. 195; CYL2D modes of CR-172428's cabin.
 Equations: Eq. (C.11).
 Outputs: ε_n per mode, ratio to NASA.
 
-### Case: APPB_ETA_N
+### Case: CR172428_APPB_CABIN_ETA_VS_PAIN
 **Title:** Cabin-mode η_n vs NASA's App. B printout (87b; CR-3813 printed damping form)
 **Map / block:** total / P_TRIM
 **Category:** verification
@@ -1147,7 +1147,7 @@ Inputs: App. B p. 195; Table 6 trim (PF105 lining); CR-172428 cabin.
 Equations: Eq. (77).
 Outputs: η_n per mode, ratio to NASA.
 
-### Case: APPB_ETA_RPP
+### Case: CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN
 **Title:** Per-pair η_r″ vs NASA's App. B printout (87c)
 **Map / block:** total / P_EQ8
 **Category:** verification
@@ -1159,13 +1159,13 @@ Outputs: η_n per mode, ratio to NASA.
 **Why it is here:** η_r″ is the radiation damping of each structural mode into the cabin; App. B prints NASA's (P).
 **A pass means:** |η_r″/NASA − 1| ≤ 10 % at ≥ 80 % of the printed pairs with η_r″ ≥ 1e-4.
 **Not covered:** Pairs printed below 1e-4 (one significant digit).
-**Recorded outcome:** **not_met**, 8/19 (first run 2026-10-29). The pair cabin mode 19 × structural mode 6 is printed 0.00053 at both 4000 and 5000 rpm (H2 and H1, 400 and 250 Hz), so NASA's η_r″ does not depend on the tone; ours does (1.01× at 400 Hz, 9.5× at 250 Hz), because N is taken at the tone frequency. With the deck table (Phase 100, 2026-10-30): not met, 12/19. With N at the mode frequency (tried after the result, information) 8/19 as well; the misses then follow the η_n misses of APPB_ETA_N (44f reproduced NASA's η_r″ within 5 % with NASA's own η_n). **After Phase 106 (2026-10-30; 2-D cabin-mode part at 341 m/s):** met, 16/19 (was not met, 12/19).
+**Recorded outcome:** **not_met**, 8/19 (first run 2026-10-29). The pair cabin mode 19 × structural mode 6 is printed 0.00053 at both 4000 and 5000 rpm (H2 and H1, 400 and 250 Hz), so NASA's η_r″ does not depend on the tone; ours does (1.01× at 400 Hz, 9.5× at 250 Hz), because N is taken at the tone frequency. With the deck table (Phase 100, 2026-10-30): not met, 12/19. With N at the mode frequency (tried after the result, information) 8/19 as well; the misses then follow the η_n misses of CR172428_APPB_CABIN_ETA_VS_PAIN (44f reproduced NASA's η_r″ within 5 % with NASA's own η_n). **After Phase 106 (2026-10-30; 2-D cabin-mode part at 341 m/s):** met, 16/19 (was not met, 12/19).
 **Explanation:** P case. `_eta_r_pp_pair` on `r172428_inputs(rpm)`.
 Inputs: App. B pp. 195, 197, 202; CR-172428 inputs.
 Equations: Eq. (83).
 Outputs: η_r″ per pair, ratio to NASA.
 
-### Case: R996_FIG10_FLAT
+### Case: NACA996_FIG10_BLOCKING_FLAT_VS_MEAS
 **Title:** Eq. (43) blocking vs Report 996 Fig. 10 flat wall (90b)
 **Map / block:** total / P_BLK
 **Category:** experiment
@@ -1174,7 +1174,7 @@ Outputs: η_r″ per pair, ratio to NASA.
 **Compared with:** measurement
 **Source:** NACA Report 996 Fig. 10 (PDF p. 12), digitized 2026-10-29 by `data/digitizers/dig_r996_fig10.py` (`data/report996/tr996_fig10_reflecting_walls.csv`); criterion fixed 2026-10-29 before digitizing (plan §8ag)
 **What it tests:** PAIN's blocking factor, Eq. (43) R1, against the measured increase of the total rms pressure at a flat wall over the free-space value, at the five x/D where both are measured (−0.25 … 0.25), with γ = atan(|x/D| / (0.5 + d/D)), d/D = 0.083.
-**Why it is here:** The only comparison of Eq. (43) with a measurement; the blocking block had a reproduction of NASA's printed values (BLK_P68) and the E-12 check against NASA's prediction.
+**Why it is here:** The only comparison of Eq. (43) with a measurement; the blocking block had a reproduction of NASA's printed values (CR172428_P68_BLOCKING_VS_PRINTED) and the E-12 check against NASA's prediction.
 **A pass means:** |20 log₁₀ F_R1 − 20 log₁₀(p_flat/p_free)| ≤ 1.5 dB at ≥ 4 of the 5 points.
 **Not covered:** γ spans only 0–23°, where F is close to 2: the near-normal doubling is tested, not the fall-off toward grazing incidence. Total pressure (all harmonics), not per harmonic. Eq. (43) is Magliozzi's curve fitted to prop-fan fuselage data (J. Aircraft 1980, not in hand); whether Report 996 was among its data is not known.
 **Recorded outcome:** **met**, 5/5 (first run 2026-10-29): measured 4.56, 6.07, 6.00, 6.27, 7.30 dB against R1 5.97–6.00 dB. R2 (CR-172428's revision, information) 4.03–4.06 dB, 2 dB under the flat-wall measurement.
@@ -1183,25 +1183,25 @@ Inputs: Fig. 10 free-space and flat-wall p̄; d/D = 0.083.
 Equations: Eq. (43); γ as CR-3813 p. 31 for a plane wall.
 Outputs: wall increase [dB], measured and R1, per x/D.
 
-### Case: R996_FIG10_CIRC
+### Case: NACA996_FIG10_BLOCKING_CIRC_VS_MEAS
 **Title:** Eq. (43) blocking vs Report 996 Fig. 10 circular wall, information (90c)
 **Map / block:** total / P_BLK
 **Category:** experiment
 **Kind:** runnable
 **Chain span:** Free field → Skin field
 **Compared with:** measurement
-**Source:** NACA Report 996 Fig. 10, digitized 2026-10-29 (as R996_FIG10_FLAT); information by the plan (§8ag, 2026-10-29)
+**Source:** NACA Report 996 Fig. 10, digitized 2026-10-29 (as NACA996_FIG10_BLOCKING_FLAT_VS_MEAS); information by the plan (§8ag, 2026-10-29)
 **What it tests:** Eq. (43) against the measured increase at the circular (fuselage-like) wall. On the cylinder's generator line nearest the hub γ is as for the flat wall, so Eq. (43) predicts the same increase whatever the radius.
 **Why it is here:** Shows what Eq. (43) leaves out: the wall's curvature.
 **A pass means:** No criterion: Eq. (43) has no curvature term, so it predicts the same increase whatever the radius (wording of 2026-11-10, Phase 144c; Report 996 pp. 5–6 do not state the radius either).
-**Not covered:** As R996_FIG10_FLAT.
+**Not covered:** As NACA996_FIG10_BLOCKING_FLAT_VS_MEAS.
 **Recorded outcome:** no verdict (2026-10-29): measured 0.67, 2.87, 4.22, 4.41, 4.92 dB against R1 about 6.0 dB and R2 about 4.05 dB; R2 is the closer (within 1 dB at three points), in line with CR-172428's reason for R2 (a fuselage scatters less than a flat wall).
 **Explanation:** Information. `_run_r996_fig10("circular_wall")`.
 Inputs: Fig. 10 free-space and circular-wall p̄.
 Equations: Eq. (43).
 Outputs: wall increase [dB].
 
-### Case: R172428_ETAT2
+### Case: CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN
 **Title:** CR-172428 η_T = 2.0 run: default form vs NASA's Table 12 (94a)
 **Map / block:** total / P_REPRO
 **Category:** verification
@@ -1219,7 +1219,7 @@ Inputs: `r172428_inputs(rpm; η_T=2.0)`.
 Equations: Eq. (8) in the default form.
 Outputs: SPL [dB].
 
-### Case: APPB_ETA_N_T2
+### Case: CR172428_P85_CABIN_ETA_ETAT2_VS_PAIN
 **Title:** Cabin-mode η_n at η_T = 2.0 vs CR-172428 p. 85 (94b)
 **Map / block:** total / P_TRIM
 **Category:** verification
@@ -1227,7 +1227,7 @@ Outputs: SPL [dB].
 **Chain span:** Cabin modes → Damping and trim
 **Compared with:** NASA's printed prediction
 **Source:** CR-172428 p. 85 text (η_n of App. B modes 6, 7, 8 at η_T = 2); criterion fixed 2026-10-29 before any run (plan §8ak)
-**What it tests:** Eq. (77) η_n at each mode's frequency with η_T = 2.0, as APPB_ETA_N, against the three values NASA prints.
+**What it tests:** Eq. (77) η_n at each mode's frequency with η_T = 2.0, as CR172428_APPB_CABIN_ETA_VS_PAIN, against the three values NASA prints.
 **Why it is here:** NASA's printed η_n for a second trim setting (P), held out.
 **A pass means:** Within ±10 % at all three modes.
 **Not covered:** Three modes (237–271 Hz), all near the trim resonance of the η_T = 0.13 case.
@@ -1237,7 +1237,7 @@ Inputs: `r172428_inputs(4000; η_T=2.0)`.
 Equations: Eq. (77).
 Outputs: η_n.
 
-### Case: APPB_ETA_N_BAND
+### Case: CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN
 **Title:** Cabin-mode η_n by the band-centre rule vs App. B (96a)
 **Map / block:** total / P_TRIM
 **Category:** verification
@@ -1255,7 +1255,7 @@ Inputs: `r172428_inputs(4000)`.
 Equations: Eq. (77).
 Outputs: η_n.
 
-### Case: APPB_ETA_N_T2_BAND
+### Case: CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN
 **Title:** Cabin-mode η_n at η_T = 2.0 by the band-centre rule vs CR-172428 p. 85 (96b)
 **Map / block:** total / P_TRIM
 **Category:** verification
@@ -1273,7 +1273,7 @@ Inputs: `r172428_inputs(4000; η_T=2.0)`.
 Equations: Eq. (77).
 Outputs: η_n.
 
-### Case: R172428_CODE_DEFAULT
+### Case: CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN
 **Title:** CR-172428 reproduction with the code as it ships (96d)
 **Map / block:** total / P_REPRO
 **Category:** verification
@@ -1281,7 +1281,7 @@ Outputs: η_n.
 **Chain span:** Skin field → Interior tones
 **Compared with:** NASA's printed prediction
 **Source:** CR-172428 Table 10 / App. B p. 206; plan §8am
-**What it tests:** R172428_CODE's nine points with the defaults of Phase 96 (App. A corrections, q = 0 uncoupled, band-centre η_n).
+**What it tests:** CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN's nine points with the defaults of Phase 96 (App. A corrections, q = 0 uncoupled, band-centre η_n).
 **Why it is here:** How close the code as it ships comes to the run its defaults were inferred from.
 **A pass means:** No criterion (diagnostic, calibrated).
 **Not covered:** The defaults were inferred from these points.
@@ -1291,7 +1291,7 @@ Inputs: `r172428_inputs(rpm)`, defaults.
 Equations: Eq. (8).
 Outputs: SPL [dB].
 
-### Case: FLIGHT_MODES
+### Case: CR172428_MERLIN_STRUCT_MODES_VS_PAIN
 **Title:** MRP solver on NASA's Merlin IVC deck vs PAIN's printed mode list (101a)
 **Map / block:** total / P_MRP
 **Category:** verification
@@ -1309,7 +1309,7 @@ Inputs: `data/cr172428/appC_merlin_mrp_deck.csv`, `data/cr172428/appC_merlin_str
 Equations: App. D Eqs. (D.17)–(D.29).
 Outputs: f_r [Hz], generalized mass [kg].
 
-### Case: FLIGHT_ETA
+### Case: CR172428_MERLIN_WALL_ETA_VS_PAIN
 **Title:** Structural-mode loss factors of the flight aircraft against PAIN's printout (CR-172428, App. C)
 **Map / block:** total / P_TRIM
 **Category:** verification
@@ -1317,17 +1317,17 @@ Outputs: f_r [Hz], generalized mass [kg].
 **Chain span:** Wall modes → Damping and trim
 **Compared with:** NASA's printed prediction
 **Source:** CR-172428 App. C pp. 213–216 (PAIN's printed LOSS FACTOR column of the Merlin IVC's 221 modes), App. C pp. 204–205 (NASA's MRP deck) and App. D pp. 229–237 (run 10's deck); criterion fixed 2026-11-12 and committed (d0f6a07) before the column was read (ISSUE-041)
-**What it tests:** η_r′ of Eq. (82) for each listed Merlin mode, from run 10's printed deck (η_r = 2/f per band, PF-105 0.055 m trim with 1.95 kg/m² and η = 2.0), each printed mode paired with the solver mode of the same symmetry and axial order nearest in frequency (FLIGHT_MODES' rule).
+**What it tests:** η_r′ of Eq. (82) for each listed Merlin mode, from run 10's printed deck (η_r = 2/f per band, PF-105 0.055 m trim with 1.95 kg/m² and η = 2.0), each printed mode paired with the solver mode of the same symmetry and axial order nearest in frequency (CR172428_MERLIN_STRUCT_MODES_VS_PAIN' rule).
 **Why it is here:** The held-out test of the ISSUE-032 fix (a card structural loss factor is η_r^struc; the radiation loss is added), on an aircraft and a deck the fix was not found on.
 **A pass means:** η_r′ within ±25 % of PAIN's printed loss factor for ≥ 75 % of the listed modes.
 **Not covered:** Modes 47–52, 111–121, 182–185 and 243–250 (cut off in the scan). Mode 1 (39.6 Hz) lies below the trim table's 50 Hz start and uses its end-segment extrapolation.
-**Recorded outcome:** **met**, 218/221 (first run 2026-11-12): median |difference| 8.3 %, largest 29.7 %; this code is 0.92 of PAIN's value at the median. The form before the fix gives 64/221 on the same modes (`issue041_merlin_loss_factors.md`).
+**Recorded outcome:** **met**, 218/221 (first run 2026-11-12): median |difference| 8.3 %, largest 29.7 %; this code is 0.92 of PAIN's value at the median. The form before the fix gives 64/221 on the same modes (`issue041_merlin_loss_factors.md`). **Re-run 2026-12-17 after ISSUE-057** (NASA's deck read one row per band): **met, 216/221**, largest 34.8 %, median 8.6 % (`COMPLETED_PHASES.md` §8dk).
 **Explanation:** `_run_flight_eta` in `cases_flight_loss_factors.jl`; `r172428_flight10_inputs()`.
 Inputs: `data/cr172428/appC_merlin_loss_factors.csv` (two passes; 8 against 0 settled by glyph shape against the page's known digits), `data/cr172428/appC_merlin_structural_modes_checked.csv`.
 Equations: Eqs. (79)–(82), (A.8).
 Outputs: η_r′ (loss factor).
 
-### Case: CYL2D_PRINTED
+### Case: CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN
 **Title:** CYL2D grid rule vs PAIN's printed cabin modes of three CR-172428 aircraft (105)
 **Map / block:** total / P_CYL
 **Category:** verification
@@ -1345,7 +1345,7 @@ Inputs: `data/cr172428/appC_smalldia_acoustic_modes.csv`, `appC_narrowbody_acous
 Equations: App. C Eqs. (C.1)–(C.12).
 Outputs: 2-D frequency [Hz], ε(0,0).
 
-### Case: CABIN_FREQ_PRINTED
+### Case: CR172428_CABIN_FREQ_341MPS_VS_PAIN
 **Title:** Cabin-mode frequencies with CYL2D's 2-D part at 341 m/s vs PAIN's printed lists (106)
 **Map / block:** total / P_CYL
 **Category:** verification
@@ -1363,7 +1363,7 @@ Inputs: `data/cr172428/appB_acoustic_modes.csv`, `appC_merlin_acoustic_modes.csv
 Equations: App. C Eqs. (C.7), (C.12).
 Outputs: cabin-mode frequency [Hz].
 
-### Case: FLIGHT10_REPRO
+### Case: CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN
 **Title:** CR-172428 flight run 10 (Merlin IVC), H1–H5: this code against PAIN's printed cabin levels, both propellers (155)
 **Map / block:** total / P_REPRO
 **Category:** verification
@@ -1377,11 +1377,11 @@ Outputs: cabin-mode frequency [Hz].
 **Not covered:** The measured flight levels (Table 23): their 95 % confidence limits are too wide to carry a verdict at ±4 dB, so the comparison is information only (`phase155_merlin_flight.md`). Runs 11 and 12 (not printed). Downsweep H2–H4 were seen before the run; the other rows are held out.
 **Recorded outcome:** first run 2026-11-15; see `phase155_merlin_flight.md`.
 **Explanation:** `_run_flight10_repro` in `cases_flight_run10.jl`; `r172428_flight10_inputs(; sweep)`.
-Inputs: `appD_run10_H1.csv`–`appD_run10_H5.csv`, `table23_flight_levels.csv`, the run 10 deck as in FLIGHT10_H234.
+Inputs: `appD_run10_H1.csv`–`appD_run10_H5.csv`, `table23_flight_levels.csv`, the run 10 deck as in CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN.
 Equations: the shipped PAIN chain; upsweep field = downsweep field mirrored L → 20 − L; both = power sum.
 Outputs: cabin space-average level per tone [dB re 20 μPa], three forms; verdict ≥ 4 of 5 within ±3 dB in each.
 
-### Case: FLIGHT10_H234
+### Case: CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN
 **Title:** CR-172428 flight run 10, H2–H4: as shipped and trim per band vs PAIN (102)
 **Map / block:** total / P_REPRO
 **Category:** verification
@@ -1391,7 +1391,7 @@ Outputs: cabin space-average level per tone [dB re 20 μPa], three forms; verdic
 **Source:** CR-172428 App. D pp. 229–237 (deck, field, printed levels); what is compared fixed 2026-10-30 before the run (plan §8ar, commit f00c03f)
 **What it tests:** Run 10 from PAIN's printed deck and field, H2–H4 (H1 and H5 fields are cut off in the scan), with the code as it ships and with the trim of tones and modes at the band centre (`trim_band_centre`).
 **Why it is here:** The flight tones lie off band centres, so they test whether PAIN takes the trim per band (diagnostic).
-**A pass means:** No verdict: a diagnostic of the trim-per-band question (Phase 102). FLIGHT_MODES is met since Phase 142; the reproduction of run 10 with a verdict is FLIGHT10_REPRO (Phase 155).
+**A pass means:** No verdict: a diagnostic of the trim-per-band question (Phase 102). CR172428_MERLIN_STRUCT_MODES_VS_PAIN is met since Phase 142; the reproduction of run 10 with a verdict is CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN (Phase 155).
 **Not covered:** H1 and H5; the mode list of NASA's file (lowest 400 used); CYL2D at NY = 11 (assumption).
 **Recorded outcome:** no verdict (2026-10-30): as shipped 98.30 / 89.76 / 79.19 dB, trim per band 98.68 / 89.77 / 79.17 dB, PAIN 96.59 / 88.06 / 83.92 dB; the trim per band is closer at 0/3 (not supported). **Re-run after Phase 104 (2026-10-30; θ as printed, from the bottom):** as shipped 96.80 / 88.85 / 80.67 dB, trim per band 97.14 / 88.87 / 80.64 dB; still 0/3. **After Phase 105 (NASA's printed Merlin grid, NY = 11, 0.45h):** 97.13 / 89.37 / 81.34 dB, trim per band 97.47 / 89.40 / 81.31 dB; 0/3. **After Phases 106–107:** 97.33 / 89.00 / 82.86 dB, trim per band 97.66 / 89.02 / 82.80 dB; 0/3. **After Phase 108 (run 10's pre-correction floor sign):** 94.60 / 87.44 / 83.89 dB, trim per band 94.99 / 87.47 / 83.91 dB; closer at 3/3 (by ≤ 0.4 dB).
 **Explanation:** `r172428_flight10_inputs()` and `_run_flight10_h234` in `cases_flight_run10.jl`.

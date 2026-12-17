@@ -102,8 +102,8 @@ function gui_input_specs()
            "Speed of sound in the outside air at altitude, at the propeller and on the outside of the fuselage wall."),
         _F("mu_Pa_s", "Flight", "Air viscosity", "Pa·s", :float, ["operating_point", "mu_Pa_s"], _gstr(AIR_MU_PA_S),
            "Viscosity of the outside air, for the blade sections' Reynolds number."),
-        _F("anopp_table8_calibrate", "Flight", "Scale to ANOPP Table 8 peaks", "", :bool, ["anopp_table8_calibrate"], "true",
-           "Scale the outside field to NASA's measured peaks for its test propeller (right for that propeller only)."),
+        _F("anopp_table8_calibrate", "Flight", "Scale to ANOPP Table 8 peaks", "", :bool, ["anopp_table8_calibrate"], "false",
+           "Off: the field computed for this propeller. On: the first five tones are scaled to NASA's measured peaks for its 0.762 m test propeller; only for that propeller."),
         _F("anopp_table8_csv", "Flight", "Table 8 file", "", :text, ["anopp_table8_csv"], "",
            "File of the peak levels to scale to."; optional=true),
         # Placement
@@ -162,7 +162,7 @@ function gui_input_specs()
            "The sidewall lining: bare, NASA's Phase III treatment, or the layers listed below.";
            choices=["bare", "phase3", "stack"]),
         _F("trim_insulation_table", "Damping and trim", "Stack: insulation per band", "", :table, ["cabin", "trim_stack", "insulation_table"], "",
-           "The insulation's measured properties, one 1/3-octave band per line: f [Hz], wavelength [m], attenuation [dB/m], phase of W [deg], |W| [rayl]."; optional=true),
+           "The insulation's measured properties, one 1/3-octave band per line, none left out (PAIN's cards 22–33): band centre [Hz], wavelength [m], attenuation [dB/m], phase of W [deg], |W| [rayl]. A line holds for its whole band. Or one line \"file <path>\": a table in a file, read between its points as a curve (such as CR-3813 Fig. A-2), or per band with \"file <path> per_band\"."; optional=true),
         _F("trim_sidewall", "Damping and trim", "Stack: sidewall elements", "", :elements, ["cabin", "trim_stack", "sidewall", "elements"],
            "insulation 0.0508\nlimp_mass 0.095 0.05",
            "Lining layers from the skin inward, one per line: insulation thickness or limp-mass sheet."),
@@ -179,7 +179,7 @@ function gui_input_specs()
            "Number of mounting lines along the cabin."),
         # Bands (Phase 130: the broadband inputs are not GUI fields; GUI runs are tones only, see GUI_BROADBAND_SETTINGS)
         _F("allow_extrapolation", "Bands", "Extrapolate the insulation table", "", :bool, ["cabin", "allow_extrapolation"], "false",
-           "Continue the insulation's properties outside the bands its table covers (50 Hz to 5 kHz for NASA's deck)."),
+           "Continue the insulation's properties outside the bands its table covers (the 50 Hz to 5 kHz bands for NASA's deck, 44 Hz to 5.6 kHz)."),
         _F("bands_Hz", "Bands", "Band centres", "Hz", :list, ["bands_Hz"], "",
            "Centres of the 1/3-octave bands to report."; optional=true),
         _F("eta_r_measured", "Bands", "Measured η_r per band", "", :bool, ["__gui", "eta_r_measured"], "false",
@@ -469,14 +469,38 @@ function _insulation_rows_text(v)
         return join((join(_gstr.(Float64.(r)), "  ") for r in rows), "\n")
     end
     t = try
-        first(_resolve_insulation_table(v))          # a file named in the project: its rows
+        first(_resolve_insulation_table(v))          # a file named in the project
     catch e
         return "# " * sprint(showerror, e)           # shown on the field, which is then red until rows are given
     end
-    return _insulation_rows_text(t)
+    # A named file stays a file (review of 2026-12-17): shown as "file <path>", with "per_band" when the project says
+    # its rows are bands; turning it into rows would read a curve (such as Fig. A-2) as bands, or refuse it.
+    path = v isa AbstractString ? String(v) : string(something(_dict_get(v, :path, nothing), _dict_get(v, :file, "")))
+    return "file " * path * (t.per_band ? " per_band" : "")
+end
+
+# "file <path>" or "file <path> per_band": a table in a file, kept as the file (nothing if the text is rows)
+function _insulation_file_line(txt::AbstractString)
+    lines = [strip(l) for l in split(txt, '\n') if !isempty(strip(l)) && !startswith(strip(l), "#")]
+    (length(lines) == 1 && startswith(lines[1], "file ")) || return nothing
+    rest = strip(lines[1][6:end])
+    per_band = endswith(rest, " per_band")
+    per_band && (rest = strip(rest[1:end-length(" per_band")]))
+    return (; path=String(rest), per_band)
 end
 
 function _parse_insulation_rows(txt::AbstractString, label)
+    fl = _insulation_file_line(txt)
+    if fl !== nothing   # a table in a file: checked by loading it as a run will, then kept as the file
+        d = Dict{String,Any}("path" => fl.path)
+        fl.per_band && (d["per_band"] = true)
+        try
+            _resolve_insulation_table(d)
+        catch e
+            error("$label: " * sprint(showerror, e))
+        end
+        return d
+    end
     rows = Vector{Float64}[]
     for (i, ln) in enumerate(split(txt, '\n'))
         if startswith(strip(ln), "#")
@@ -496,6 +520,7 @@ function _parse_insulation_rows(txt::AbstractString, label)
         push!(rows, r)
     end
     length(rows) ≥ 2 || error("$label: at least two bands are needed")
+    _check_band_rows(first.(rows), label)   # PAIN's cards 22–33: one row per 1/3-octave band, none left out (ISSUE-057)
     return rows
 end
 
@@ -564,7 +589,14 @@ function gui_build_project(base::AbstractDict, values::AbstractDict)
         stack = Dict{String,Any}()
         old_stack isa AbstractDict && haskey(old_stack, "tag") && (stack["tag"] = old_stack["tag"])
         rows = parsed["trim_insulation_table"]
-        if rows !== nothing
+        if rows isa AbstractDict   # a table in a file: the loaded entry if it names the same file, else the file
+            old_tab = old_stack isa AbstractDict ? get(old_stack, "insulation_table", nothing) : nothing
+            old_d = old_tab isa AbstractString ? Dict{String,Any}("path" => old_tab) : old_tab
+            same_file = old_d isa AbstractDict &&
+                        string(get(old_d, "path", get(old_d, "file", ""))) == rows["path"] &&
+                        (get(old_d, "per_band", false) === true) == (get(rows, "per_band", false) === true)
+            stack["insulation_table"] = same_file ? old_tab : rows
+        elseif rows !== nothing
             deck = default_insulation_table()
             same = length(rows) == length(deck.f_Hz) &&
                    all(rows[i] == [deck.f_Hz[i], deck.lambda_m[i], deck.alpha_dB_per_m[i], deck.phi_deg[i], deck.W_rayl[i]] for i in eachindex(rows))
@@ -722,7 +754,7 @@ function gui_input_state(base::AbstractDict, values::AbstractDict)
     vals = Dict{String,String}(String(k) => String(v) for (k, v) in values)
     stack = get(vals, "trim", "") == "stack"
     mech = stack && get(vals, "trim_mech", "false") == "true"
-    cal = get(vals, "anopp_table8_calibrate", "true") == "true"
+    cal = get(vals, "anopp_table8_calibrate", "false") == "true"
     decks_given = any(k -> !_blank(vals, k), _GUI_DECK_KEYS)
     fields = Dict{String,Any}()
     missing = String[]

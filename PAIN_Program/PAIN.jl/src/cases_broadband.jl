@@ -39,7 +39,7 @@ function _run_bpm_rp1218()
     frac = n_ok / n
     series = [PlotSeries("RP-1218 Tables D2, D3 total", :reference_points, xs, ref; panel=1),
               PlotSeries("bpm_spectrum total", :computed, xs, got; panel=1)]
-    return ValidationCaseResult("BPM_RP1218", _today_iso(),
+    return ValidationCaseResult("RP1218_BPM_VS_NASA_CODE", _today_iso(),
         (; criterion="within 1 dB of the printed code output at ≥ 90 % of points", date="2026-10-23", n_ok, n, frac),
         table, series, frac ≥ 0.9 ? :met : :not_met,
         "$n_ok/$n points within 1 dB of RP-1218 App. D Tables D2/D3 (max |Δ| $(round(maximum(abs(t.residual) for t in table); digits=2)) dB)",
@@ -107,11 +107,11 @@ end
 
 function _iso48_validation_cases()
     return [
-        ValidationCase("BPM_RP1218", "Airfoil self-noise (BPM) vs NASA's printed code output, RP-1218 Tables D2/D3 (48a)", "48",
+        ValidationCase("RP1218_BPM_VS_NASA_CODE", "Airfoil self-noise (BPM) vs NASA's printed code output, RP-1218 Tables D2/D3 (48a)", "48",
             [_data_path("rp1218", "rp1218_tableD2.csv"), _data_path("rp1218", "rp1218_tableD3.csv")],
             FigureRef("NASA RP-1218", "App. D Tables D2, D3", 122),
             "Within 1 dB of the printed code output at ≥ 90 % of the points.", "2026-10-23", "V-UNIT", _run_bpm_rp1218,
-            PlotSpec(; xlabel="frequency (Hz)", ylabel="SPL (dB)", xscale=:log10, panel_titles=["BPM_RP1218"],
+            PlotSpec(; xlabel="frequency (Hz)", ylabel="SPL (dB)", xscale=:log10, panel_titles=["RP1218_BPM_VS_NASA_CODE"],
                      error_mode=:absolute, error_tol=1.0), ""),
         ValidationCase("PROP_BB_FIG14", "Propeller broadband (BPM) vs CR-172428 Fig. 14 free field, 5000 rpm (48c)", "48",
             [_data_path("cr172428", "cr172428_fig14_mic1_5000rpm_passA.csv")], FigureRef("NASA CR-172428", "Fig. 14", 38),

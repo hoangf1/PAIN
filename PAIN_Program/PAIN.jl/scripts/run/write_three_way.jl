@@ -16,15 +16,15 @@ const OUT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "validation_re
 # Runs whose case prints all three at the same points, with the code as it ships. `note` says what the
 # tool-to-NASA gap of that run may be read as.
 const RUNS = [
-    (case="R172428_EXP", run="cr172428_trim013",
+    (case="CR172428_LEVELS_VS_MEAS", run="cr172428_trim013",
      title="NASA's test article, CR-172428 (trim loss factor 0.13)",
      source="CR-172428 Table 5 (measured) and Table 10 / App. B (NASA's PAIN)",
      note="calibrated: the shipped cabin loss-factor rule was read from NASA's printout of this run (Phase 96a), " *
           "so the tool-to-NASA gap here is not evidence; the gaps to the measurement still are"),
-    (case="R172428_ETAT2", run="cr172428_trim2",
+    (case="CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN", run="cr172428_trim2",
      title="NASA's test article, CR-172428 (trim loss factor 2.0)",
      source="CR-172428 Table 12 (measured and NASA's PAIN)",
-     note="held out: no default of the code was read from this run (case R172428_ETAT2, criterion fixed 2026-10-29)"),
+     note="held out: no default of the code was read from this run (case CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN, criterion fixed 2026-10-29)"),
 ]
 
 function series_of(res, kind)

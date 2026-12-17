@@ -62,7 +62,7 @@ function _iso45_run_nr_tp1964_xover(vs::Symbol)
     end
     n = length(bands)
     frac = n_ok / max(n, 1)
-    id = vs === :meas ? "NR_TP1964_XOVER" : "NR_TP1964_XOVER_REF2"
+    id = vs === :meas ? "TP1964_NR_CHANGEOVER_VS_MEAS" : "TP1964_NR_CHANGEOVER_VS_NASA_PRED"
     label = vs === :meas ? "V-EXP" : "V-CODE"
     series = [PlotSeries(vs === :meas ? "measured Fig. 8" : "NASA pred. ref. 2", :reference_points, bands, ref; panel=1),
               PlotSeries("PAIN Eq. (18) / Eqs. (19)–(23)", :computed, bands, got; panel=1)]
@@ -81,17 +81,17 @@ function _iso45_validation_cases()
     files = [_iso43_data("tp1964", "tp1964_fig8_noise_reduction.csv"),
              _iso43_data("tp1964", "tp1964_fig17_reverberation.csv")]
     return [
-        ValidationCase("NR_TP1964_XOVER", "TP-1964 bare-cylinder NR with PAIN's changeover to Eqs. (19)–(23) (45a)", "45",
+        ValidationCase("TP1964_NR_CHANGEOVER_VS_MEAS", "TP-1964 bare-cylinder NR with PAIN's changeover to Eqs. (19)–(23) (45a)", "45",
             files, FigureRef("NASA TP-1964", "Fig. 8 measured", 22),
             "Within ±5 dB in ≥ 75 % of 1/3-octave bands 100–5000 Hz vs measured.",
             "2026-10-23", "V-EXP", _run_nr_tp1964_xover,
             PlotSpec(; xlabel="band (Hz)", ylabel="NR (dB)", xscale=:log10,
-                     panel_titles=["NR_TP1964_XOVER"], error_mode=:absolute, error_tol=5.0), ""),
-        ValidationCase("NR_TP1964_XOVER_REF2", "TP-1964 NR with changeover vs NASA ref. 2 (45b)", "45",
+                     panel_titles=["TP1964_NR_CHANGEOVER_VS_MEAS"], error_mode=:absolute, error_tol=5.0), ""),
+        ValidationCase("TP1964_NR_CHANGEOVER_VS_NASA_PRED", "TP-1964 NR with changeover vs NASA ref. 2 (45b)", "45",
             files, FigureRef("NASA TP-1964", "Fig. 8 predicted (ref. 2)", 22),
             "Within ±3 dB in ≥ 75 % of 1/3-octave bands 100–5000 Hz vs NASA predicted curve.",
             "2026-10-23", "V-CODE", _run_nr_tp1964_xover_ref2,
             PlotSpec(; xlabel="band (Hz)", ylabel="NR (dB)", xscale=:log10,
-                     panel_titles=["NR_TP1964_XOVER_REF2"], error_mode=:absolute, error_tol=3.0), ""),
+                     panel_titles=["TP1964_NR_CHANGEOVER_VS_NASA_PRED"], error_mode=:absolute, error_tol=3.0), ""),
     ]
 end

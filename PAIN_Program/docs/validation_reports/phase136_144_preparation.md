@@ -15,7 +15,7 @@ My reading of CR-165869 pp. 60–61: NK = int(7(1 + cos θ₀)), h = (1 + cos θ
 | 62.6° | 10 | 74 | 67 |
 | 73.7° | 8 | 81 | 50 |
 
-At 56.6° (the validated angle) the grids have the same h; the code keeps three nodes the printed rule does not: (m, n) = (1, 10), (2, 10), (4, 9), all just outside the wall. So the change could move CYL2D_C1 and APPB_EPS_N; it is not free. The reading of "nearer point" for a line that meets the wall at the crown and floor is mine and has not been checked against the page again; the User Manual §5.1 check of 140a′ is not done. Both are needed before 140a″ ([CONFIRM], `src/`).
+At 56.6° (the validated angle) the grids have the same h; the code keeps three nodes the printed rule does not: (m, n) = (1, 10), (2, 10), (4, 9), all just outside the wall. So the change could move CR3813_CABIN_MODES_VS_TABLEC1 and CR172428_APPB_CABIN_EPS_VS_PAIN; it is not free. The reading of "nearer point" for a line that meets the wall at the crown and floor is mine and has not been checked against the page again; the User Manual §5.1 check of 140a′ is not done. Both are needed before 140a″ ([CONFIRM], `src/`).
 
 ## 141b Unscaled results already seen
 - `data/report996/f1a_results.csv`: four `ccblade_unscaled` rows, all Fig. 6 (tip-clearance ratios, no measured level), none for Figs. 12, 13a or 14.

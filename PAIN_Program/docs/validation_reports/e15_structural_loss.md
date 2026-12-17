@@ -1,6 +1,6 @@
 Re-recorded 2026-10-22 at L = 1.83 m (I-22, post-hoc; earlier 1.803 m values: see length_sensitivity.md)
 
-# E15_STRUCT_LOSS — re-recorded at L = 1.83 m
+# CR3813_FIGE15_WALL_LOSS_VS_MEAS — re-recorded at L = 1.83 m
 
 Label: **V-EXP; Fig. E-15 η_r′ with η_T=1.0 and η_r_cap=0.15; no pass mark; first run 2026-10-22**
 

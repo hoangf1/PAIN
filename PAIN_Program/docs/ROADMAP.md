@@ -7,21 +7,22 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 ## Where it stands
 
 - **Against NASA's PAIN:** 9 of the 10 cases that compare with what NASA's program printed are met. The one not met is
-  the cabin modes of two more aircraft (`CYL2D_PRINTED`): every frequency is 0.30–0.31 % low, one common factor that an
+  the cabin modes of two more aircraft (`CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN`): every frequency is 0.30–0.31 % low, one common factor that an
   input NASA did not print would give.
 - **Against measurement:** 5 of the 9 cases that compare with measured data are met. Of the 4 not met, two are misses
   that PAIN's own printed prediction (or a higher-fidelity method) makes too, one is a property of PAIN's
   noise-reduction equation, and one (propeller loads) comes partly from the blade-section drag this recreation computes (about half the torque gap).
 - **Real aircraft:** the Commander 695A and the ATR 72-500 run end to end, with no verdict, because inputs such as the
   blade shape and the fuselage structure are not published.
-- Open: the skin grid for a long cabin (below); renaming the validation cases with plain names; and whether the
-  outside field should still be scaled to NASA's Table 8 peaks by default, which needs the author's decision.
+- Done on 2026-12-16: the outside field is no longer scaled to NASA's Table 8 peaks unless a project asks for it;
+  NASA's insulation deck is read one value per band, as PAIN reads it; every run reports what the skin grid covers and
+  warns when the skin outside it may matter; every case ID names its report and what it is compared with.
 
 ## Next, and why
 
 | Item | Why | State |
 |---|---|---|
-| Check that the skin grid covers enough of a long cabin | PAIN samples the outside pressure on a fixed patch around the propeller, as NASA did; a long cabin needs that patch extended at the same spacing until the result stops changing, which is now done by hand | Open |
+| Extend the skin grid automatically on a long cabin | PAIN samples the outside pressure on a fixed patch around the propeller, as NASA did; every run now reports what the patch covers and warns when the skin outside it may matter (2026-12-16), but the patch is still extended by hand at the same spacing | Open (ISSUE-053's option 1, not chosen yet) |
 | A three-way view of every comparison that NASA printed a prediction for | Being close to NASA's PAIN does not show the tool is right; putting the tool, NASA's PAIN and the measurement side by side shows whether a miss is the recreation's or PAIN's | On the Validation page for CR-172428's test article; other sources are added when they print all three |
 
 ## Open questions for the author
