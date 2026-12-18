@@ -28,7 +28,7 @@ Compact the context after every phase or issue: close it, update the documents, 
 ## PAIN_Program
 
 For every PAIN code change update all documents:
-PAIN_Program\README.md
+README.md (the repository's front page; the only README since 2026-12-18)
 PAIN_Program\docs\flowchart.md
 PAIN_Program\docs\history\IMPLEMENTATION_PLAN.md
 Once task is completed mark as done and move the completed phase to the bottom of PAIN_Program\docs\history\COMPLETED_PHASES.md with the rest of the other phases (its queue row to that file's §3); IMPLEMENTATION_PLAN.md keeps only the rules, the open queue and the references.

@@ -1,6 +1,6 @@
 # Test-article cylinder length [m]. I-22 decision 2026-10-22: default is 1.83 m (72 in.)
 # from App. D body / App. E / validation report. Table D-1 title prints 1.803 m (71 in.)
-# — read as a caption typo (see digitized_table_D1.csv header / data README). Override
+# — read as a caption typo (see digitized_table_D1.csv header / data/SOURCES.md). Override
 # `TEST_ARTICLE_L` remains for sensitivity; no length is selected from any error.
 const TEST_ARTICLE_L_DEFAULT = 1.83
 const TEST_ARTICLE_L = Ref(TEST_ARTICLE_L_DEFAULT)

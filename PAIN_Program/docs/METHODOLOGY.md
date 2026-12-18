@@ -1867,12 +1867,12 @@ Preferred cabin path (calibrated): `data/cr3813/e11_freefield_measured_A.csv` (w
 | Evidence, tolerances, parameter register, reporting template | `VALIDATION_GUIDELINE.md` |
 | Build order, phase checklist, data inventory | `IMPLEMENTATION_PLAN.md` |
 | Diagrams (overview/total, NASA validation, aircraft validation, cabin model, coverage chart) | `flowchart.md` |
-| How to run it | `../README.md` |
-| Testset titles / filter / typical times (P1) | `PAIN.jl/test/README.md` |
-| Persistent Julia for checks (DaemonMode; not a PAIN dep) | `PAIN.jl/scripts/devtools/README.md` |
+| How to run it | `README.md` at the repository root |
+| Testset titles / filter / typical times (P1) | `TESTS.md` |
+| Persistent Julia for checks (DaemonMode; not a PAIN dep) | `TESTS.md` |
 | Validation reports | `history/reports/` (the figures and the recorded snapshot: `validation_reports/`) |
-| Digitized data and READMEs with uncertainties | `../data/` (`cr3813/` for E-11/T1/T2/E-14/E-15/…, `report996/`, `pereira/`; see `data/README.md`) |
-| Scripts by purpose (R1) | `PAIN.jl/scripts/{run,checks,digitize,setup,smoke}/` (`scripts/README.md`) |
+| Digitized data and their SOURCE.md files with uncertainties | `../data/` (`cr3813/` for E-11/T1/T2/E-14/E-15/…, `report996/`, `pereira/`; see `data/SOURCES.md`) |
+| Scripts by purpose (R1) | `PAIN.jl/scripts/{run,checks,digitize,setup,smoke}/` (`SCRIPTS.md`) |
 | Case registry + runners | `PAIN.jl/src/validation_cases.jl`, `validation_case_extras.jl` |
 | Case records from §2.13 (CASE_INFO; blocks kept as figure folders) | `PAIN.jl/src/validation_map.jl` |
 | Case plots (error panel, source page) | `PAIN.jl/src/validation_plots.jl`; figures under `validation_reports/figures/<block folder>/` (one folder per validation-map block, e.g. `F1A_amplitude/NACA996_FIG14_HARMONICS_VS_MEAS.png`); optional `PlotSpec.error_xlabel` when error-panel x ≠ main-panel x (`MANUAL_FIG3_GRID_CHECK`); no-verdict cases: grey error points, no tolerance band (2026-10-28); information rows grey in every case (2026-10-29) |

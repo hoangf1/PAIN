@@ -278,10 +278,10 @@ res.verdict, res.reason                           # met, and the points within i
 <h3 id="first-run-optional-checks">Optional checks</h3><p>To confirm the installation works before using it, or after changing the code.</p><h4>Step 4 - Run the tests (optional check)</h4>
 <p>The whole suite takes over an hour. Run the testsets you need by a part of their title (case-insensitive):</p>
 <pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;test_args&#61;&#91;&#96;&quot;CYL2D&#96;&quot;, &#96;&quot;Unit tests: trim_loss&#96;&quot;&#93;&#41;&quot;</code></pre>
-<p>An empty list runs everything. The titles and their times are in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/PAIN.jl/test/README.md" class="filelink" target="_blank" rel="noopener">PAIN.jl/test/README.md</a>. The tests write only to a temporary folder, so the git tree stays clean.</p>
+<p>An empty list runs everything. The titles and their times are in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/TESTS.md" class="filelink" target="_blank" rel="noopener">TESTS.md</a>. The tests write only to a temporary folder, so the git tree stays clean.</p>
 <h4>Step 5 - Run the full pipeline and validation checks (optional check)</h4>
 <pre><code class="language-powershell">julia --project&#61;. scripts/run/run_pain.jl</code></pre>
-<p>Runs NASA's test article end to end and prints the tone levels and a PASS/FAIL summary; its reports go to <code>docs\history\reports\</code>. It ends with an error if a check fails: read the summary above that line.</p>
+<p>Runs NASA's test article end to end and prints the tone levels and a PASS/FAIL summary; its reports go to <code>PAIN_Program\docs\history\reports\</code>. It ends with an error if a check fails: read the summary above that line.</p>
 <h4>Step 6 - Run the BEMT + F1A smoke test (optional check)</h4>
 <pre><code class="language-powershell">julia --project&#61;. scripts/run/run_f1a_smoke.jl</code></pre>
 <p>Compares the computed propeller noise on one line of the skin grid with ANOPP's Table 8.</p>

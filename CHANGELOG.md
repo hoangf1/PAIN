@@ -60,10 +60,10 @@ carries a verdict: their blade shape and fuselage structure are not published, s
 - NASA's insulation deck is read one row per band, as PAIN reads its cards 22–33 (ISSUE-057). No verdict changed.
 - Every run reports what the skin grid covers (ISSUE-053).
 - Every case ID names its report, what it covers and what it is compared with (ISSUE-054).
-- The repository reorganized: current documents in `docs/`, the project's record in `docs/history/`, a short README
+- The repository reorganized: current documents in `docs/`, the project's record in `docs/history/`, a single short README at the repository's front page, the other notes under plain names in `docs/`
   (ISSUE-058).
 
 ### Requirements
 
 Julia 1.13 (the lock file was made with 1.13.2). Windows is the tested platform; the commands are the same elsewhere.
-Install and first run: `PAIN_Program/README.md`.
+Install and first run: `README.md` (the repository's front page).

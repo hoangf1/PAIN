@@ -699,7 +699,7 @@ Do **not** claim that replacing ANOPP with CCBlade/F1A inherits NASA’s exterio
 
 ## 3.2 Directory layout
 
-Where each kind of file lives: `PAIN_Program/README.md`, "Where things are" (current since ISSUE-058, 2026-12-17; the layout of R1, 2026-10-22, is in `history/COMPLETED_PHASES.md`).
+Where each kind of file lives: `README.md` at the repository root, "Where things are" (current since ISSUE-058, 2026-12-17; the layout of R1, 2026-10-22, is in `history/COMPLETED_PHASES.md`).
 
 ---
 

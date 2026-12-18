@@ -3,7 +3,7 @@
 #
 # Six linked pages, each lifting named sections from the repository's Markdown, so no text is written twice:
 #   index.html            Introduction: start here (site/content/introduction.md), the table of contents
-#   getting-started.html  README steps, docs/GLOSSARY.md + CASE_ID_GLOSSARY.md, references/SOURCES.md
+#   getting-started.html  the root README.md's steps, docs/GLOSSARY.md + CASE_ID_GLOSSARY.md, references/SOURCES.md
 #   user-guide.html       the window step by step (site/content/user_guide.md, pictures in docs/figures/gui, each
 #                         tab's rows of docs/INPUTS_AND_SETTINGS.md), the ATR 72-500 example, WALKTHROUGH.md part 2
 #   methodology.html      the pipeline stage by stage (docs/METHODOLOGY.md, flowchart.md, stage diagrams), with
@@ -360,6 +360,9 @@ end
 
 # The release shown on every page: the package version, and the release notes at the repository root.
 const PAIN_VERSION = string(pkgversion(PAIN))
+# The one README, at the repository's root (2026-12-18); the sections lifted from it resolve their links from there
+const REPO_ROOT = normpath(joinpath(REA, ".."))
+const README_MD = joinpath(REPO_ROOT, "README.md")
 const NOTES_HREF = REPO_WEB === nothing ? "../../../CHANGELOG.md" : REPO_WEB.base * "CHANGELOG.md"
 
 """Where a reader who has only the page opens a repository file: its GitHub copy when there is a GitHub remote
@@ -810,7 +813,7 @@ tile(
 
 # ---- Getting started -------------------------------------------------------------------------------------------------
 function page_getting_started(state)
-    readme = read(joinpath(REA, "README.md"), String)
+    readme = read(README_MD, String)
     step(h) = md_block(readme, h; keep_heading = true)
     clone = REPO_WEB === nothing ? "" : replace(REPO_WEB.base, r"/blob/HEAD/$" => "")
     secs = []
@@ -832,7 +835,7 @@ function page_getting_started(state)
                     ]),
                     "\n\n",
                 );
-                base = REA,
+                base = REPO_ROOT,
             ),
             lead = "Julia, the packages, and a check that they work. Windows PowerShell; the commands are the same elsewhere.",
         ),
@@ -844,12 +847,12 @@ function page_getting_started(state)
         section(
             "first-run",
             "First run",
-            render_md(state, step("Step 3 - Open the program window (GUI)"); base = REA) *
+            render_md(state, step("Step 3 - Open the program window (GUI)"); base = REPO_ROOT) *
             "<p>What each tab of the window does is in <a href=\"user-guide.html#window\">the user guide</a>.</p>" *
             render_md(
                 state,
                 "### From the Julia prompt\n\n" * md_block(readme, "Using PAIN from the Julia prompt (optional)");
-                base = REA,
+                base = REPO_ROOT,
             ) *
             "<h3>Optional checks</h3><p>To confirm the installation works before using it, or after changing the code.</p>" *
             render_md(
@@ -862,7 +865,7 @@ function page_getting_started(state)
                     ]),
                     "\n\n",
                 );
-                base = REA,
+                base = REPO_ROOT,
                 shift = 1,
             ),
             lead = "Open the program window, or use it from the Julia prompt; the checks are optional.",
@@ -892,7 +895,7 @@ function page_getting_started(state)
         section(
             "troubleshoot",
             "If something fails",
-            render_md(state, md_block(readme, "If something fails"); base = REA),
+            render_md(state, md_block(readme, "If something fails"); base = REPO_ROOT),
         ),
     )
     return secs
@@ -1074,7 +1077,7 @@ end
 
 function page_user_guide(state)
     guide = read(joinpath(SITE_DIR, "content", "user_guide.md"), String)
-    readme = read(joinpath(REA, "README.md"), String)
+    readme = read(README_MD, String)
     inp = read(joinpath(DOCS, "INPUTS_AND_SETTINGS.md"), String)
     rows = input_rows_by_group(inp)
     used = Set{String}()
@@ -1112,7 +1115,7 @@ function page_user_guide(state)
             write(
                 html,
                 "<h3>The run-status box</h3>",
-                render_md(state, win[i:prevind(win, first(findnext("\n\n", win, i)))]; base = REA),
+                render_md(state, win[i:prevind(win, first(findnext("\n\n", win, i)))]; base = REPO_ROOT),
             )
         end
         push!(secs, section(id, title, "<div class=\"prose\">" * String(take!(html)) * "</div>"; lead = leads[id]))
@@ -1748,7 +1751,7 @@ built. The documents:</p>
   <tr><td>Every case record and its criterion</td><td>$(doc_link(state, "docs/CASE_RECORDS.md"))</td></tr>
   <tr><td>All the diagrams</td><td>$(doc_link(state, "docs/flowchart.md"))</td></tr>
   <tr><td>The program run stage by stage</td><td>$(doc_link(state, "docs/WALKTHROUGH.md"))</td></tr>
-  <tr><td>Installing and running the program</td><td>$(doc_link(state, "README.md"))</td></tr>
+  <tr><td>Installing and running the program</td><td>$(doc_link(state, "../README.md", "README.md"))</td></tr>
   <tr><td>The work queue and the finished phases</td><td>$(doc_link(state, "docs/history/IMPLEMENTATION_PLAN.md")) · $(doc_link(state, "docs/history/COMPLETED_PHASES.md"))</td></tr>
 </table>""",
         ),

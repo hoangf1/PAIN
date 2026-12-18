@@ -12,7 +12,7 @@ const BBN_159124 = joinpath(@__DIR__, "..", "..", "..", "data", "cr159124")
     load_bbn_phase_coherence_long() -> Vector{NamedTuple}
 
 Long-form rows from CR-158919 App. C and CR-159124 App. D.
-Coherence cut (folder READMEs): < 0.15 low confidence; < 0.05 drop for 23a/23b.
+Coherence cut (the folders' SOURCE.md): < 0.15 low confidence; < 0.05 drop for 23a/23b.
 """
 function load_bbn_phase_coherence_long(;
     path_158919::AbstractString = joinpath(BBN_158919, "bbn_phase_coherence_CR158919_appendixC.csv"),
