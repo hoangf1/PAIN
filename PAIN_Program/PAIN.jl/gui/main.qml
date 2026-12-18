@@ -5,10 +5,11 @@ import jlqml
 
 ApplicationWindow {
     id: root
+    // the tabs in order (author 2026-12-18): Run, Cabin modes, Coverage, Validation, Printed outputs
     readonly property int tabRun: 0
-    readonly property int tabValidation: 1
-    readonly property int tabCabin: 2
-    readonly property int tabCoverage: 3
+    readonly property int tabCabin: 1
+    readonly property int tabCoverage: 2
+    readonly property int tabValidation: 3
     readonly property int tabPrinted: 4
     visible: true
     width: 1180
@@ -543,9 +544,9 @@ ApplicationWindow {
             }
             // the order of the pages below, and of root.tab* (author 2026-12-18)
             TabButton { text: "Run" }
-            TabButton { text: "Validation" }
             TabButton { text: "Cabin modes" }
             TabButton { text: "Coverage" }
+            TabButton { text: "Validation" }
             TabButton { text: "Printed outputs" }
         }
 
@@ -946,258 +947,6 @@ ApplicationWindow {
                     }
                 }
             }
-
-            // ---- Validation tab (read-only registered cases) ----
-            RowLayout {
-                spacing: 14
-
-                Frame {
-                    Layout.preferredWidth: 420
-                    Layout.fillHeight: true
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 8
-
-                        Text {
-                            text: "Validation cases"
-                            font.bold: true
-                            font.pixelSize: 15
-                            color: root.ink
-                        }
-                        Text {
-                            text: "Fixed inputs and criteria. Not a calibration tool."
-                            color: root.muted
-                            wrapMode: Text.WordWrap
-                            Layout.fillWidth: true
-                            font.pixelSize: 11
-                        }
-
-                        ListView {
-                            id: caseList
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            clip: true
-                            model: root.valCaseRows
-                            // Selection keyed by case id (survives Run / Run all and model rebuilds).
-                            currentIndex: root.indexOfValSelected()
-                            Component.onCompleted: {
-                                if (root.valCaseRows.length > 0 && String(pain.val_selected || "").length === 0)
-                                    Julia.select_validation_case_from_qml(root.caseIdFromRow(root.valCaseRows[0]))
-                            }
-                            delegate: ItemDelegate {
-                                width: caseList.width
-                                text: modelData
-                                font.pixelSize: 11
-                                opacity: root.caseUnavailable(modelData) ? 0.45 : 1.0
-                                highlighted: root.caseIdFromRow(modelData) === pain.val_selected
-                                onClicked: {
-                                    var id = root.caseIdFromRow(modelData)
-                                    // Always select through Julia so val_selected / val_runnable stay in sync.
-                                    Julia.select_validation_case_from_qml(id)
-                                }
-                            }
-                        }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Button {
-                                text: pain.busy ? "Running…" : "Run"
-                                // Use Julia-side val_selected / val_runnable — not ListView.currentItem
-                                // (currentItem.text was unreliable after selecting other rows).
-                                enabled: !pain.busy && pain.val_runnable && pain.val_selected.length > 0
-                                highlighted: true
-                                onClicked: Julia.run_validation_from_qml(pain.val_selected)
-                            }
-                            Button {
-                                text: "Run all"
-                                enabled: !pain.busy
-                                onClicked: Julia.run_all_validation_from_qml()
-                            }
-                            Button {
-                                text: "Open report"
-                                enabled: pain.val_report_path.length > 0
-                                onClicked: Julia.open_validation_report_from_qml()
-                            }
-                        }
-                    }
-                }
-
-                Frame {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    ScrollView {
-                        id: valDetailScroll
-                        anchors.fill: parent
-                        anchors.margins: 12
-                        clip: true
-                        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-                        onAvailableWidthChanged: contentWidth = availableWidth
-                        Component.onCompleted: contentWidth = availableWidth
-
-                        ColumnLayout {
-                            width: valDetailScroll.availableWidth
-                            spacing: 8
-
-                            RunStatusBox {
-                                runState: pain.val_state
-                                statusText: pain.val_status
-                                logText: pain.val_log
-                                signature: pain.val_selected
-                            }
-                            Text {
-                                text: (root.valInfo && root.valInfo.title)
-                                      ? (String(root.valInfo.title) + " (" + pain.val_selected + ")")
-                                      : ("Selected: " + pain.val_selected)
-                                color: root.ink
-                                font.bold: true
-                                font.pixelSize: 13
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                            }
-                            Text {
-                                visible: !!(root.valInfo && root.valInfo.verifies)
-                                text: "What it tests: " + (root.valInfo.verifies || "")
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: root.ink
-                                font.pixelSize: 11
-                            }
-                            Text {
-                                visible: !!(root.valInfo && root.valInfo.why)
-                                text: "Why it is here: " + (root.valInfo.why || "")
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: root.ink
-                                font.pixelSize: 11
-                            }
-                            Text {
-                                visible: !!(root.valInfo && root.valInfo.meaning)
-                                text: "A pass means: " + (root.valInfo.meaning || "")
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: root.ink
-                                font.pixelSize: 11
-                            }
-                            Text {
-                                visible: !!(root.valInfo && root.valInfo.missing)
-                                text: "Not covered: " + (root.valInfo.missing || "")
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: root.ink
-                                font.pixelSize: 11
-                            }
-                            Text {
-                                visible: !!(root.valInfo && root.valInfo.chain_span)
-                                text: "Chain span: " + (root.valInfo.chain_span || "") + "; compared with "
-                                      + (root.valInfo.compared_with || "")
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: root.ink
-                                font.pixelSize: 11
-                            }
-                            Text {
-                                visible: !!(root.valInfo && root.valInfo.recorded)
-                                text: "Recorded outcome: " + (root.valInfo.recorded || "")
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: root.ink
-                                font.pixelSize: 11
-                            }
-                            Text {
-                                visible: !!(root.valInfo && root.valInfo.explanation)
-                                text: "Explanation: " + (root.valInfo.explanation || "")
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: root.ink
-                                font.pixelSize: 11
-                            }
-                            Text {
-                                text: pain.val_criterion
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: root.muted
-                                font.pixelSize: 11
-                            }
-
-                            Text { text: "Comparison plot"; font.bold: true; color: root.ink; font.pixelSize: 12 }
-                            Item {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 560
-                                Image {
-                                    id: valPlot
-                                    anchors.fill: parent
-                                    fillMode: Image.PreserveAspectFit
-                                    asynchronous: true
-                                    cache: false
-                                    visible: pain.val_plot_path.length > 0
-                                    source: pain.val_plot_path.length > 0
-                                            ? ("file:///" + String(pain.val_plot_path).replace(/\\/g, "/"))
-                                            : ""
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        enabled: pain.val_plot_path.length > 0
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: Qt.openUrlExternally("file:///" + String(pain.val_plot_path).replace(/\\/g, "/"))
-                                    }
-                                }
-                                Text {
-                                    anchors.centerIn: parent
-                                    visible: pain.val_plot_path.length === 0
-                                    text: "Press Run to draw the comparison plot"
-                                    color: root.muted
-                                    font.pixelSize: 13
-                                    wrapMode: Text.WordWrap
-                                    width: parent.width - 24
-                                    horizontalAlignment: Text.AlignHCenter
-                                }
-                            }
-
-                            CheckBox {
-                                id: valShowSource
-                                visible: pain.val_source_path.length > 0
-                                text: "Show source figure"
-                                checked: false
-                            }
-                            Image {
-                                visible: valShowSource.visible && valShowSource.checked
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: Math.min(480, implicitHeight > 0 ? implicitHeight : 480)
-                                Layout.maximumHeight: 480
-                                fillMode: Image.PreserveAspectFit
-                                asynchronous: true
-                                cache: false
-                                source: pain.val_source_path.length > 0
-                                        ? ("file:///" + String(pain.val_source_path).replace(/\\/g, "/"))
-                                        : ""
-                                MouseArea {
-                                    anchors.fill: parent
-                                    enabled: pain.val_source_path.length > 0
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: Qt.openUrlExternally("file:///" + String(pain.val_source_path).replace(/\\/g, "/"))
-                                }
-                            }
-
-                            Text { text: "Result table / inputs echo"; font.bold: true; color: root.ink }
-                            TextArea {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: Math.min(420, Math.max(160, contentHeight + 16))
-                                readOnly: true
-                                wrapMode: TextEdit.Wrap
-                                text: pain.val_result_text
-                                color: root.ink
-                                font.family: "Consolas"
-                                font.pixelSize: 11
-                                background: null
-                            }
-                        }
-                    }
-                }
-            }
-
-            // (Validation map tab removed in Phase 147, 2026-11-10: the coverage chart is the one view, ISSUE-015)
 
             // ---- Cabin modes tab (phase 36; display only). 2026-12-18: 3D views, and the tab scrolls ----
             ScrollView {
@@ -1601,6 +1350,258 @@ ApplicationWindow {
                     }
                 }
             }
+
+            // ---- Validation tab (read-only registered cases) ----
+            RowLayout {
+                spacing: 14
+
+                Frame {
+                    Layout.preferredWidth: 420
+                    Layout.fillHeight: true
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 8
+
+                        Text {
+                            text: "Validation cases"
+                            font.bold: true
+                            font.pixelSize: 15
+                            color: root.ink
+                        }
+                        Text {
+                            text: "Fixed inputs and criteria. Not a calibration tool."
+                            color: root.muted
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                            font.pixelSize: 11
+                        }
+
+                        ListView {
+                            id: caseList
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            model: root.valCaseRows
+                            // Selection keyed by case id (survives Run / Run all and model rebuilds).
+                            currentIndex: root.indexOfValSelected()
+                            Component.onCompleted: {
+                                if (root.valCaseRows.length > 0 && String(pain.val_selected || "").length === 0)
+                                    Julia.select_validation_case_from_qml(root.caseIdFromRow(root.valCaseRows[0]))
+                            }
+                            delegate: ItemDelegate {
+                                width: caseList.width
+                                text: modelData
+                                font.pixelSize: 11
+                                opacity: root.caseUnavailable(modelData) ? 0.45 : 1.0
+                                highlighted: root.caseIdFromRow(modelData) === pain.val_selected
+                                onClicked: {
+                                    var id = root.caseIdFromRow(modelData)
+                                    // Always select through Julia so val_selected / val_runnable stay in sync.
+                                    Julia.select_validation_case_from_qml(id)
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Button {
+                                text: pain.busy ? "Running…" : "Run"
+                                // Use Julia-side val_selected / val_runnable — not ListView.currentItem
+                                // (currentItem.text was unreliable after selecting other rows).
+                                enabled: !pain.busy && pain.val_runnable && pain.val_selected.length > 0
+                                highlighted: true
+                                onClicked: Julia.run_validation_from_qml(pain.val_selected)
+                            }
+                            Button {
+                                text: "Run all"
+                                enabled: !pain.busy
+                                onClicked: Julia.run_all_validation_from_qml()
+                            }
+                            Button {
+                                text: "Open report"
+                                enabled: pain.val_report_path.length > 0
+                                onClicked: Julia.open_validation_report_from_qml()
+                            }
+                        }
+                    }
+                }
+
+                Frame {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+
+                    ScrollView {
+                        id: valDetailScroll
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        clip: true
+                        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                        onAvailableWidthChanged: contentWidth = availableWidth
+                        Component.onCompleted: contentWidth = availableWidth
+
+                        ColumnLayout {
+                            width: valDetailScroll.availableWidth
+                            spacing: 8
+
+                            RunStatusBox {
+                                runState: pain.val_state
+                                statusText: pain.val_status
+                                logText: pain.val_log
+                                signature: pain.val_selected
+                            }
+                            Text {
+                                text: (root.valInfo && root.valInfo.title)
+                                      ? (String(root.valInfo.title) + " (" + pain.val_selected + ")")
+                                      : ("Selected: " + pain.val_selected)
+                                color: root.ink
+                                font.bold: true
+                                font.pixelSize: 13
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
+                            Text {
+                                visible: !!(root.valInfo && root.valInfo.verifies)
+                                text: "What it tests: " + (root.valInfo.verifies || "")
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: root.ink
+                                font.pixelSize: 11
+                            }
+                            Text {
+                                visible: !!(root.valInfo && root.valInfo.why)
+                                text: "Why it is here: " + (root.valInfo.why || "")
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: root.ink
+                                font.pixelSize: 11
+                            }
+                            Text {
+                                visible: !!(root.valInfo && root.valInfo.meaning)
+                                text: "A pass means: " + (root.valInfo.meaning || "")
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: root.ink
+                                font.pixelSize: 11
+                            }
+                            Text {
+                                visible: !!(root.valInfo && root.valInfo.missing)
+                                text: "Not covered: " + (root.valInfo.missing || "")
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: root.ink
+                                font.pixelSize: 11
+                            }
+                            Text {
+                                visible: !!(root.valInfo && root.valInfo.chain_span)
+                                text: "Chain span: " + (root.valInfo.chain_span || "") + "; compared with "
+                                      + (root.valInfo.compared_with || "")
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: root.ink
+                                font.pixelSize: 11
+                            }
+                            Text {
+                                visible: !!(root.valInfo && root.valInfo.recorded)
+                                text: "Recorded outcome: " + (root.valInfo.recorded || "")
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: root.ink
+                                font.pixelSize: 11
+                            }
+                            Text {
+                                visible: !!(root.valInfo && root.valInfo.explanation)
+                                text: "Explanation: " + (root.valInfo.explanation || "")
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: root.ink
+                                font.pixelSize: 11
+                            }
+                            Text {
+                                text: pain.val_criterion
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: root.muted
+                                font.pixelSize: 11
+                            }
+
+                            Text { text: "Comparison plot"; font.bold: true; color: root.ink; font.pixelSize: 12 }
+                            Item {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 560
+                                Image {
+                                    id: valPlot
+                                    anchors.fill: parent
+                                    fillMode: Image.PreserveAspectFit
+                                    asynchronous: true
+                                    cache: false
+                                    visible: pain.val_plot_path.length > 0
+                                    source: pain.val_plot_path.length > 0
+                                            ? ("file:///" + String(pain.val_plot_path).replace(/\\/g, "/"))
+                                            : ""
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        enabled: pain.val_plot_path.length > 0
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: Qt.openUrlExternally("file:///" + String(pain.val_plot_path).replace(/\\/g, "/"))
+                                    }
+                                }
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: pain.val_plot_path.length === 0
+                                    text: "Press Run to draw the comparison plot"
+                                    color: root.muted
+                                    font.pixelSize: 13
+                                    wrapMode: Text.WordWrap
+                                    width: parent.width - 24
+                                    horizontalAlignment: Text.AlignHCenter
+                                }
+                            }
+
+                            CheckBox {
+                                id: valShowSource
+                                visible: pain.val_source_path.length > 0
+                                text: "Show source figure"
+                                checked: false
+                            }
+                            Image {
+                                visible: valShowSource.visible && valShowSource.checked
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Math.min(480, implicitHeight > 0 ? implicitHeight : 480)
+                                Layout.maximumHeight: 480
+                                fillMode: Image.PreserveAspectFit
+                                asynchronous: true
+                                cache: false
+                                source: pain.val_source_path.length > 0
+                                        ? ("file:///" + String(pain.val_source_path).replace(/\\/g, "/"))
+                                        : ""
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: pain.val_source_path.length > 0
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: Qt.openUrlExternally("file:///" + String(pain.val_source_path).replace(/\\/g, "/"))
+                                }
+                            }
+
+                            Text { text: "Result table / inputs echo"; font.bold: true; color: root.ink }
+                            TextArea {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Math.min(420, Math.max(160, contentHeight + 16))
+                                readOnly: true
+                                wrapMode: TextEdit.Wrap
+                                text: pain.val_result_text
+                                color: root.ink
+                                font.family: "Consolas"
+                                font.pixelSize: 11
+                                background: null
+                            }
+                        }
+                    }
+                }
+            }
+
+            // (Validation map tab removed in Phase 147, 2026-11-10: the coverage chart is the one view, ISSUE-015)
 
             // ---- Printed outputs tab (Manual §5.4.3, phase 38h; read-only) ----
             ColumnLayout {

@@ -977,7 +977,7 @@ const GUIDE_STEPS = Dict(   # step number => (input tabs whose picture and rows 
     8 => (["Numerics: Coupling", "Numerics: Tones"], String[]),
     9 => (["Broadband (not a window field)"], String[]),
     10 => (String[], ["run"]),
-    11 => (String[], ["validation", "cabin_modes", "coverage", "printed_outputs"]),
+    11 => (String[], ["cabin_modes", "coverage", "validation", "printed_outputs"]),
 )
 const GUI_CAPTIONS = Dict(
     "window" => "The window as it opens: the Run tab, the inputs on the left, the results on the right.",

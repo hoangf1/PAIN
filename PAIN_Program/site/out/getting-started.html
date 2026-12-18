@@ -266,7 +266,10 @@ made, then follow the steps.</p><h3 id="install-step-0---check-that-julia-is-ins
 <section class="stage" id="first-run">
  <header class="stage-head"><h2 class="stage-title">First run</h2><p class="stage-lead">Open the program window, or use it from the Julia prompt; the checks are optional.</p></header>
  <h3 id="first-run-step-3---open-the-program-window-gui">Step 3 - Open the program window (GUI)</h3>
-<pre><code class="language-powershell">julia --project&#61;. scripts/run_gui.jl</code></pre>
+<p>From the repository's top folder, with no <code>cd</code>: <code>pain.cmd</code> opens it (or double-click <code>pain.cmd</code> in Explorer).</p>
+<pre><code class="language-powershell">.\pain</code></pre>
+<p>From <code>PAIN_Program\PAIN.jl</code>, as in the steps above, the same is <code>julia --project&#61;. scripts/run_gui.jl</code>. To open it from any folder by typing <code>pain</code>, add one line to your PowerShell profile (<code>notepad &#36;PROFILE</code>), with your path to the repository in place of the example:</p>
+<pre><code class="language-powershell">function pain &#123; &amp; &quot;C:\path\to\PAIN\pain.cmd&quot; @args &#125;</code></pre>
 <p>The main way to use the program: every input as a field, a Run button, the validation cases, NASA's printed tables and the coverage chart. It opens in about 15–30 s; the first plot of a session takes about 5 s more.</p>
 <p>What each tab of the window does is in <a href="user-guide.html#window">the user guide</a>.</p><h3 id="first-run-from-the-julia-prompt">From the Julia prompt</h3>
 <p>From <code>PAIN.jl</code>, <code>julia --project&#61;.</code> opens the Julia prompt (<code>julia&gt;</code>). Paste these lines there, not in PowerShell; <code>exit&#40;&#41;</code> leaves.</p>
