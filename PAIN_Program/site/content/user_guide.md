@@ -73,5 +73,5 @@ prediction, not a validated level.
 **Validation** runs one registered check, or all of them, and shows the comparison, its fixed criterion and the
 verdict; the picture shows `CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN`, NASA's test article against NASA's printed prediction.
 **Cabin modes** animates a cabin acoustic mode and a wall structural mode in 3D; **Open in new window** shows them in a
-viewer you can turn, zoom and pan. **Coverage** shows each check over the stages of the program it runs, coloured by
+viewer you can turn, zoom and pan, and pick or step through the other modes. **Coverage** shows each check over the stages of the program it runs, coloured by
 what it is compared with. **Printed outputs**, the last tab, puts NASA's printed tables beside this code's numbers.
