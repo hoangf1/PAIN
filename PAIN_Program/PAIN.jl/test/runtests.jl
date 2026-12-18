@@ -4359,6 +4359,24 @@ _run_if("CR-172428 reproduction (phase 44)") do
     end
 end
 
+_run_if("Merlin IVC loss factors, held-out test of ISSUE-032 (ISSUE-041)") do
+    # Criterion fixed and committed 2026-11-12 (d0f6a07) before the column was read. Recorded first run: met, 218/221.
+    # Re-recorded 2026-12-17 after ISSUE-057 (NASA's deck read one row per band, author 2026-12-16): met, 216/221
+    # (COMPLETED_PHASES 8dk). This testset sat after the failure count until 2026-12-17, so its failures were not counted.
+    r = run_validation_case("CR172428_MERLIN_WALL_ETA_VS_PAIN")
+    @test r.verdict === :met && r.inputs_echo.n == 221 && r.inputs_echo.n_ok == 216
+    rows =
+        [split(l, ",") for l in eachline(PAIN._r172428_csv("appC_merlin_loss_factors.csv")) if !startswith(l, "#")][2:end]
+    lf = Dict(parse(Int, r[1]) => parse(Float64, r[4]) for r in rows)
+    @test length(rows) == 221 && lf[13] == 0.54897 && lf[188] == 0.03076          # the two cells the passes disagreed on
+    png = plot_case(
+        r,
+        VALIDATION_CASES["CR172428_MERLIN_WALL_ETA_VS_PAIN"].plot_spec;
+        path = joinpath(TEST_OUT, "CR172428_MERLIN_WALL_ETA_VS_PAIN.png"),
+    )
+    @test isfile(png) && filesize(png) > 0
+end
+
 _run_if("Suite leaves tree clean") do
     rea = abspath(joinpath(@__DIR__, "..", ".."))  # PAIN_Program
     if Sys.which("git") === nothing
@@ -4413,20 +4431,4 @@ if !isempty(_TESTSETS_FAILED)
         println("  ! ", t)
     end
     error("$(length(_TESTSETS_FAILED)) testset(s) failed: " * join(_TESTSETS_FAILED, "; "))
-end
-
-_run_if("Merlin IVC loss factors, held-out test of ISSUE-032 (ISSUE-041)") do
-    # Criterion fixed and committed 2026-11-12 (d0f6a07) before the column was read. Recorded first run: met, 218/221.
-    r = run_validation_case("CR172428_MERLIN_WALL_ETA_VS_PAIN")
-    @test r.verdict === :met && r.inputs_echo.n == 221 && r.inputs_echo.n_ok == 218
-    rows =
-        [split(l, ",") for l in eachline(PAIN._r172428_csv("appC_merlin_loss_factors.csv")) if !startswith(l, "#")][2:end]
-    lf = Dict(parse(Int, r[1]) => parse(Float64, r[4]) for r in rows)
-    @test length(rows) == 221 && lf[13] == 0.54897 && lf[188] == 0.03076          # the two cells the passes disagreed on
-    png = plot_case(
-        r,
-        VALIDATION_CASES["CR172428_MERLIN_WALL_ETA_VS_PAIN"].plot_spec;
-        path = joinpath(TEST_OUT, "CR172428_MERLIN_WALL_ETA_VS_PAIN.png"),
-    )
-    @test isfile(png) && filesize(png) > 0
 end
