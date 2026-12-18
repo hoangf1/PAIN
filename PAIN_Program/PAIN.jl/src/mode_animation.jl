@@ -756,11 +756,15 @@ function structural_mode_3d(st::StructuralMode, fuse::FuselageGeometry; nx::Int 
         dY = zeros(nx, nf),
         dZ = ones(nx, nf),
     )
-    peak = max(maximum(abs, wall.ψ; init = 0.0), maximum(abs, floor.ψ; init = 0.0), 1e-12)
+    shell_peak, floor_peak = maximum(abs, wall.ψ; init = 0.0), maximum(abs, floor.ψ; init = 0.0)
+    peak = max(shell_peak, floor_peak, 1e-12)
     return (;
         wall,
         floor,
         peak,
+        shell_peak,
+        floor_peak,
+        part = _moving_part(shell_peak, floor_peak),
         index = st.index,
         f_Hz = st.f_Hz,
         symmetric = st.symmetric,
@@ -771,13 +775,21 @@ function structural_mode_3d(st::StructuralMode, fuse::FuselageGeometry; nx::Int 
     )
 end
 
+"""
+Which part of the fuselage a structural mode moves, from the peaks of its shell and floor ψ (Table D-1 shapes share
+one scale, CR-3813 p. D-10): "mostly floor" or "mostly shell" when one peak is under a third of the other, else
+"shell and floor". Most low modes of NASA's test article are floor modes (Fig. D-2, mode 1: floor 1.0, shell 0.1).
+"""
+_moving_part(shell_peak::Real, floor_peak::Real) =
+    shell_peak < floor_peak / 3 ? "mostly floor" : floor_peak < shell_peak / 3 ? "mostly shell" : "shell and floor"
+
 """Positions of a deformed surface at phase factor `c` with peak displacement `amp`·a (display only)."""
 _deformed(s, c::Real, scale::Real) = (s.X, s.Y .+ scale * c .* s.ψ .* s.dY, s.Z .+ scale * c .* s.ψ .* s.dZ)
 
 const _FRINGE = :turbo   # a rainbow fringe, as Nastran / Patran show results
 
 """
-    render_mode3d_frame_pngs(dir, m3, s3; nframes=24, amp=0.12, azimuth=-0.6π, elevation=0.18π) -> (cabin, wall)
+    render_mode3d_frame_pngs(dir, m3, s3; nframes=24, amp=0.3, azimuth=-0.6π, elevation=0.18π) -> (cabin, wall)
 
 The Cabin modes tab's frames in 3D, from one fixed view: the cabin mode `m3` (`cabin_mode_3d`) coloured by pressure,
 and the structural mode `s3` (`structural_mode_3d`) deformed by ψ cos(2πk/n) with peak displacement `amp`·a and
@@ -790,7 +802,7 @@ function _render_mode3d_frame_pngs_makie(
     m3,
     s3;
     nframes::Int = 24,
-    amp::Real = 0.12,
+    amp::Real = 0.3,
     azimuth::Real = -0.6π,
     elevation::Real = 0.18π,
 )
@@ -844,7 +856,8 @@ function _render_mode3d_frame_pngs_makie(
             xlabel = "x (m)",
             ylabel = "y (m)",
             zlabel = "z (m)",
-            title = "Wall mode $(s3.index): $(round(s3.f_Hz; digits=1)) Hz  ($(k+1)/$(nframes))",
+            title = "Wall mode $(s3.index): $(round(s3.f_Hz; digits=1)) Hz, $(s3.part)  ($(k+1)/$(nframes))\n" *
+                    "peak |ψ|: shell $(round(s3.shell_peak; digits=2)), floor $(round(s3.floor_peak; digits=2))",
         )
         for s in (s3.wall, s3.floor)
             wireframe!(ax, s.X[1:4:end, 1:4:end], s.Y[1:4:end, 1:4:end], s.Z[1:4:end, 1:4:end]; color = (:gray, 0.35))

@@ -142,9 +142,9 @@ Five tabs. A validation case has fixed inputs and a fixed criterion: the window 
 |---|---|
 | Run | Every input as a field, in groups (propeller, flight, placement, cabin, structure, damping, bands, numerical constants); **Open** / **Save** a project file, **Defaults** for the built-in project. Each field shows the value the run uses, its source and a **more** link to its row on the website. Inputs are white; values computed from other inputs, and NASA's values fixed in the code, are grey; an empty or wrong input is red and **Run** waits for it. |
 | Validation | Pick a case and **Run** it (or **Run all**): the comparison plot with its error panel, the criterion and the verdict. |
-| Printed outputs | NASA's printed tables beside this code's numbers. |
 | Cabin modes | A cabin acoustic mode (with its axial order q) and a wall structural mode, animated in 3D on NASA's test article: the cabin coloured by pressure, the wall deformed and coloured by displacement. **Open in new window** opens both in a 3D viewer: drag to rotate, scroll to zoom, right-drag to pan. Display only. |
 | Coverage | One row per case over the program stages it runs, coloured by what it is compared with. Click a row to open the case. |
+| Printed outputs | NASA's printed tables beside this code's numbers. |
 
 Every Run button has a status pill above its results:
 

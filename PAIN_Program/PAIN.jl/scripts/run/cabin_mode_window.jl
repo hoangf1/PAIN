@@ -27,7 +27,7 @@ ls = LScene(fig[1, 1]; show_axis = false)
 phase = Observable(1.0)                     # cos(2πk/n) of the frame shown
 show_cabin = Observable(true)               # which mode the scene shows
 show_wall = Observable(true)                # the cabin mode's wall (off: see inside)
-amp = Observable(0.12)                      # the wall mode's peak displacement, in cabin radii
+amp = Observable(0.5)                       # the wall mode's peak displacement, in cabin radii (larger since 2026-12-18)
 show_ghost = Observable(true)               # the wall mode's undeformed outline
 
 # the cabin mode: every boundary surface coloured by the pressure
@@ -74,7 +74,7 @@ end
 title = lift(show_cabin) do c
     c ?
     "Cabin mode $(m3.mode), axial order q = $(m3.q): $(round(m3.f_Hz; digits = 1)) Hz  ($(m3.symmetric ? "symmetric" : "antisymmetric"))" :
-    "Wall mode $(s3.index): $(round(s3.f_Hz; digits = 1)) Hz  (displacement exaggerated)"
+    "Wall mode $(s3.index): $(round(s3.f_Hz; digits = 1)) Hz, $(s3.part) (peak |ψ| shell $(round(s3.shell_peak; digits = 2)), floor $(round(s3.floor_peak; digits = 2)); displacement exaggerated)"
 end
 Label(fig[0, 1:2], title; fontsize = 16, font = :bold, tellwidth = false)
 Colorbar(
@@ -94,7 +94,7 @@ Label(controls[2, 2], "speed")
 speed = Slider(controls[2, 3]; range = 0.25:0.25:4.0, startvalue = 1.0, width = 300)
 Label(controls[2, 4], lift(s -> "$(s)×", speed.value))
 Label(controls[3, 2], "deformation")
-defo = Slider(controls[3, 3]; range = 0.02:0.02:0.4, startvalue = 0.12, width = 300)
+defo = Slider(controls[3, 3]; range = 0.05:0.05:4.0, startvalue = 0.5, width = 300)
 Label(controls[3, 4], lift(v -> "$(round(v; digits = 2)) a (wall mode)", defo.value))
 tw = Toggle(controls[2, 5]; active = true)
 Label(controls[2, 6], "show wall (cabin mode)")

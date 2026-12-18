@@ -122,6 +122,14 @@ end
           PAIN.structural_shell_psi(st, s3.wall.X[3, 5], rad2deg(atan(s3.wall.Y[3, 5], -s3.wall.Z[3, 5])), L)
     @test s3.floor.ψ[4, 2] ≈ PAIN.structural_floor_psi(st, s3.floor.X[4, 2], s3.floor.Y[4, 2], L, 2a * sin(θ0))
     @test all(hypot.(s3.wall.dY, s3.wall.dZ) .≈ 1) && s3.peak ≈ max(maximum(abs, s3.wall.ψ), maximum(abs, s3.floor.ψ))
+    # which part moves: wall mode 1 is a floor mode, as NASA's Fig. D-2 draws it (floor 1.0, shell 0.0995 digitized)
+    s1 = PAIN.structural_mode_3d(
+        PAIN.structural_modes_from_table_d1(; L = fuse.L, a = fuse.a, theta0_deg = fuse.theta0_deg).modes[1],
+        fuse,
+    )
+    @test s1.part == "mostly floor" && s1.floor_peak > 0.9 && 0.05 < s1.shell_peak < 0.15
+    @test s3.shell_peak ≈ maximum(abs, s3.wall.ψ) && s3.floor_peak ≈ maximum(abs, s3.floor.ψ)
+    @test PAIN._moving_part(1.0, 0.2) == "mostly shell" && PAIN._moving_part(0.6, 1.0) == "shell and floor"
     X, Y, Z = PAIN._deformed(s3.wall, 1.0, 0.1)
     @test hypot.(Y, Z) .- a ≈ 0.1 .* s3.wall.ψ                              # radial by ψ × scale
     @test PAIN._deformed(s3.floor, 0.0, 0.1)[3] == s3.floor.Z               # a quarter period: undeformed

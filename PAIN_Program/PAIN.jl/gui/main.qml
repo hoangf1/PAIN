@@ -5,6 +5,11 @@ import jlqml
 
 ApplicationWindow {
     id: root
+    readonly property int tabRun: 0
+    readonly property int tabValidation: 1
+    readonly property int tabCabin: 2
+    readonly property int tabCoverage: 3
+    readonly property int tabPrinted: 4
     visible: true
     width: 1180
     height: 780
@@ -273,7 +278,7 @@ ApplicationWindow {
         running: String(pain.smoke_runbox_png || "").length > 0
         repeat: false
         onTriggered: {
-            tabs.currentIndex = 1
+            tabs.currentIndex = root.tabValidation
             Julia.select_validation_case_from_qml("CR172428_P68_BLOCKING_VS_PRINTED")
             Julia.run_validation_from_qml("CR172428_P68_BLOCKING_VS_PRINTED")
         }
@@ -310,7 +315,7 @@ ApplicationWindow {
             var out = String(pain.smoke_inputs_png)
             step += 1
             if (step === 1) {
-                tabs.currentIndex = 0
+                tabs.currentIndex = root.tabRun
                 inputsFrame.groupIndex = 1
             } else if (step === 2) {
                 inputsFrame.grabToImage(function (result) {
@@ -342,7 +347,7 @@ ApplicationWindow {
             var out = String(pain.smoke_coverage_png)
             step += 1
             if (step === 1) {
-                tabs.currentIndex = 4
+                tabs.currentIndex = root.tabCoverage
             } else if (step === 2) {
                 coveragePage.grabToImage(function (result) {
                     result.saveToFile(out)
@@ -378,7 +383,7 @@ ApplicationWindow {
             var out = String(pain.smoke_cabin_png)
             elapsedMs += interval
             if (step === 0) {
-                tabs.currentIndex = 3
+                tabs.currentIndex = root.tabCabin
                 step = 1
             } else if (step === 1) {
                 if (pain.cm_frame_path.length > 0 && !pain.busy) {
@@ -436,7 +441,7 @@ ApplicationWindow {
         onTriggered: {
             waitMs += interval
             if (step === 0) {
-                tabs.currentIndex = 0
+                tabs.currentIndex = root.tabRun
                 inputsFrame.groupIndex = 0
                 step = 1
             } else if (step === 1) {
@@ -456,25 +461,25 @@ ApplicationWindow {
             } else if (step === 5) {
                 if (settled(pain.run_state) || waitMs >= 900000) shot(mainColumn, "run", 6)
             } else if (step === 6) {
-                tabs.currentIndex = 1
+                tabs.currentIndex = root.tabValidation
                 Julia.select_validation_case_from_qml("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN")
                 Julia.run_validation_from_qml("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN")
                 step = 7
             } else if (step === 7) {
                 if (settled(pain.val_state) || waitMs >= 300000) shot(mainColumn, "validation", 8)
             } else if (step === 8) {
-                tabs.currentIndex = 2
+                tabs.currentIndex = root.tabPrinted
                 Julia.run_printed_outputs_from_qml()
                 step = 9
             } else if (step === 9) {
                 if (settled(pain.po_state) || waitMs >= 300000) shot(mainColumn, "printed_outputs", 10)
             } else if (step === 10) {
-                tabs.currentIndex = 3
+                tabs.currentIndex = root.tabCabin
                 step = 11
             } else if (step === 11) {
                 if ((pain.cm_frame_path.length > 0 && !pain.busy) || waitMs >= 300000) shot(mainColumn, "cabin_modes", 12)
             } else if (step === 12) {
-                tabs.currentIndex = 4
+                tabs.currentIndex = root.tabCoverage
                 step = 13
             } else if (step === 13) {
                 shot(mainColumn, "coverage", 14)
@@ -529,18 +534,19 @@ ApplicationWindow {
             id: tabs
             Layout.fillWidth: true
             onCurrentIndexChanged: {
-                // Coverage tab (index 4): re-parse §2.13 so an edited .md shows without restart.
-                if (currentIndex === 4)
+                // the Coverage tab: re-parse §2.13 so an edited .md shows without restart.
+                if (currentIndex === root.tabCoverage)
                     Julia.reload_validation_docs_from_qml()
-                // Phase 151c: the cabin-mode frames (tab index 3) are built when the tab first opens, not only on Refresh
-                if (currentIndex === 3 && pain.cm_frame_path.length === 0 && !pain.busy)
+                // Phase 151c: the cabin-mode frames (the Cabin modes tab) are built when the tab first opens, not only on Refresh
+                if (currentIndex === root.tabCabin && pain.cm_frame_path.length === 0 && !pain.busy)
                     Julia.run_cabin_modes_from_qml()
             }
+            // the order of the pages below, and of root.tab* (author 2026-12-18)
             TabButton { text: "Run" }
             TabButton { text: "Validation" }
-            TabButton { text: "Printed outputs" }
             TabButton { text: "Cabin modes" }
             TabButton { text: "Coverage" }
+            TabButton { text: "Printed outputs" }
         }
 
         StackLayout {
@@ -1193,75 +1199,6 @@ ApplicationWindow {
 
             // (Validation map tab removed in Phase 147, 2026-11-10: the coverage chart is the one view, ISSUE-015)
 
-            // ---- Printed outputs tab (Manual §5.4.3, phase 38h; read-only) ----
-            ColumnLayout {
-                spacing: 10
-
-                Frame {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 72
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 12
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 2
-                            Text {
-                                text: "Printed outputs (Manual §5.4.3)"
-                                font.bold: true
-                                font.pixelSize: 15
-                                color: root.ink
-                            }
-                            Text {
-                                text: "Read-only tables for the current Run-tab case. No comparison criterion."
-                                color: root.muted
-                                font.pixelSize: 11
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                            }
-                        }
-                        Button {
-                            text: pain.busy ? "Running…" : "Run / Refresh"
-                            enabled: !pain.busy
-                            highlighted: true
-                            onClicked: Julia.run_printed_outputs_from_qml()
-                        }
-                    }
-                }
-
-                Frame {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 8
-                        RunStatusBox {
-                            runState: pain.po_state
-                            statusText: pain.po_status
-                            logText: pain.po_log
-                            signature: root.pipelineSignature()
-                        }
-                        ScrollView {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            clip: true
-                            TextArea {
-                                readOnly: true
-                                wrapMode: TextEdit.Wrap
-                                text: pain.po_text
-                                color: root.ink
-                                font.family: "Consolas"
-                                font.pixelSize: 12
-                                selectByMouse: true
-                                background: null
-                            }
-                        }
-                    }
-                }
-            }
-
             // ---- Cabin modes tab (phase 36; display only). 2026-12-18: 3D views, and the tab scrolls ----
             ScrollView {
               id: cmScroll
@@ -1656,9 +1593,78 @@ ApplicationWindow {
                                                   + (modelData.method_limit ? "\na published prediction (PAIN's printout or a higher-fidelity method) misses the same gate" : "")
                                     onClicked: {
                                         Julia.select_validation_case_from_qml(modelData.id)
-                                        tabs.currentIndex = 1
+                                        tabs.currentIndex = root.tabValidation
                                     }
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---- Printed outputs tab (Manual §5.4.3, phase 38h; read-only) ----
+            ColumnLayout {
+                spacing: 10
+
+                Frame {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 72
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 12
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text {
+                                text: "Printed outputs (Manual §5.4.3)"
+                                font.bold: true
+                                font.pixelSize: 15
+                                color: root.ink
+                            }
+                            Text {
+                                text: "Read-only tables for the current Run-tab case. No comparison criterion."
+                                color: root.muted
+                                font.pixelSize: 11
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
+                        }
+                        Button {
+                            text: pain.busy ? "Running…" : "Run / Refresh"
+                            enabled: !pain.busy
+                            highlighted: true
+                            onClicked: Julia.run_printed_outputs_from_qml()
+                        }
+                    }
+                }
+
+                Frame {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 8
+                        RunStatusBox {
+                            runState: pain.po_state
+                            statusText: pain.po_status
+                            logText: pain.po_log
+                            signature: root.pipelineSignature()
+                        }
+                        ScrollView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            TextArea {
+                                readOnly: true
+                                wrapMode: TextEdit.Wrap
+                                text: pain.po_text
+                                color: root.ink
+                                font.family: "Consolas"
+                                font.pixelSize: 12
+                                selectByMouse: true
+                                background: null
                             }
                         }
                     }
