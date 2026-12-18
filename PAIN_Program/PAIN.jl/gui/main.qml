@@ -1376,7 +1376,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                 }
                 Text {
-                    text: "f = " + pain.cm_f + " Hz   Φ_G = " + pain.cm_Phi_G + "   " + pain.cm_symmetry
+                    text: "f = " + pain.cm_f + "   Φ_G = " + pain.cm_Phi_G + "   " + pain.cm_symmetry
                     color: root.ink
                     font.pixelSize: 13
                     font.bold: true
@@ -1390,15 +1390,16 @@ ApplicationWindow {
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
                 }
-                // the two 3D views side by side, each its frames loaded once and shown by index (Phase 151)
+                // the two 3D views side by side, each its frames loaded once and shown by index (Phase 151); the model reads only
+                // the frame lists, which change when the frames are rebuilt, not the frame path, which changes every tick
                 RowLayout {
                     id: cmFrameView
                     Layout.fillWidth: true
                     spacing: 12
                     Repeater {
                         model: [
-                            { title: "Cabin (acoustic) mode", json: pain.cm_frame_paths_json, has: pain.cm_frame_path.length > 0 },
-                            { title: "Wall (structural) mode, displacement exaggerated", json: pain.cm_struct_frame_paths_json, has: pain.cm_struct_path.length > 0 }
+                            { title: "Cabin (acoustic) mode", json: pain.cm_frame_paths_json, has: pain.cm_frame_paths_json !== "[]" },
+                            { title: "Wall (structural) mode, displacement exaggerated", json: pain.cm_struct_frame_paths_json, has: pain.cm_struct_frame_paths_json !== "[]" }
                         ]
                         delegate: Frame {
                             Layout.fillWidth: true

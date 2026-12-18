@@ -191,7 +191,7 @@ function make_gui_observables(; default_project::AbstractString = gui_default_pr
         "po_report_path" => Observable(""),
         # Phase 36 — Cabin modes panel (display only; fixed CR3813_CABIN_MODES_VS_TABLEC1 inputs)
         "cm_status" => Observable("Ready. Select mode and press Refresh."),
-        "cm_mode" => Observable(0.0),
+        "cm_mode" => Observable(3.0),            # 2026-12-18: opens on a mode that varies (mode 0 is uniform)
         "cm_q" => Observable(0.0),
         "cm_speed" => Observable(1.0),
         "cm_playing" => Observable(false),
@@ -487,11 +487,7 @@ function fill_cabin_modes_gui!(obs::AbstractDict)
         obs["cm_frame_path"][] = f3.cabin[1]
         obs["cm_struct_frame_paths_json"][] = JSON3.write(f3.wall)
         obs["cm_struct_path"][] = f3.wall[1]
-        obs["cm_f"][] =
-            string(round(m3.f_Hz; digits = 2)) *
-            " (3D, q = $q; 2-D unit radius: " *
-            string(round(fr.f_Hz; digits = 4)) *
-            ")"
+        obs["cm_f"][] = "$(round(m3.f_Hz; digits = 2)) Hz in 3D (q = $q); $(round(fr.f_Hz; digits = 4)) Hz at unit radius"
         cd = coupling_display(cy.modes[mode+1], st, fuse; q = q)
         obs["cm_f_prime"][] =
             "f′(n=$(cd.acoustic_index), r=$(cd.structural_index), q=$q) = " * string(round(cd.f_prime; digits = 6))
