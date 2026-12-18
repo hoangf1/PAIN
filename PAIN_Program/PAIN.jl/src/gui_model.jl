@@ -458,16 +458,12 @@ function fill_cabin_modes_gui!(obs::AbstractDict)
         cache = mode_animation_cache_dir()
         stem = joinpath(cache, "mode_$(lpad(mode, 2, '0'))_q$(q)")
         paths = render_mode_animation(stem * ".gif", fr; format = :gif, axial_q = q, L = test_article_length())
-        frame_pngs = render_mode_frame_pngs(joinpath(cache, "frames_m$(mode)"), fr; prefix = "f")
         obs["cm_f"][] = string(round(fr.f_Hz; digits = 4))
         obs["cm_Phi_G"][] = string(round(fr.Φ_G; digits = 5))
         obs["cm_symmetry"][] = fr.symmetric ? "symmetric" : "antisymmetric"
         obs["cm_fig_c3"][] = fr.fig_c3 === nothing ? "" : _fig_c3_text(fr.fig_c3)
         obs["cm_peak_path"][] = paths.png_path
         obs["cm_gif_path"][] = paths.gif_path
-        obs["cm_frame_paths_json"][] = JSON3.write(frame_pngs)
-        obs["cm_frame_index"][] = 0.0
-        obs["cm_frame_path"][] = isempty(frame_pngs) ? paths.png_path : frame_pngs[1]
         af0 = axial_factor(q, test_article_length())(0.0)
         afL = axial_factor(q, test_article_length())(test_article_length())
         obs["cm_axial_note"][] =
@@ -480,11 +476,22 @@ function fill_cabin_modes_gui!(obs::AbstractDict)
         obs["cm_struct_mode"][] = Float64(st_idx)
         fuse = FuselageGeometry(test_article_length(), 0.508, inp.theta0_deg)
         st = structural_modes_from_table_d1(; L = fuse.L, a = fuse.a, theta0_deg = fuse.theta0_deg).modes[st_idx]
-        # Phase 63: the structural mode animates with the acoustic frames (same frame count and timer)
-        sfr = structural_mode_frames(st, fuse; nframes = nframes)
-        spaths = render_structural_frame_pngs(joinpath(cache, "frames_s$(st_idx)"), sfr; prefix = "s")
-        obs["cm_struct_frame_paths_json"][] = JSON3.write(spaths)
-        obs["cm_struct_path"][] = spaths[1]
+        # 3D (author 2026-12-18): the cabin mode on the 3D cabin and the structural mode as the deformed shell and floor,
+        # one fixed view each, animated together (same frame count and timer); the new window can be turned and zoomed
+        gui_log!(obs, "cm", "rendering $(nframes) 3D frames of cabin mode $(mode) and wall mode $(st_idx)")
+        m3 = cabin_mode_3d(cy, mode; q, L = fuse.L, a = fuse.a, nx = 32, nθ = 64, nr = 10)
+        s3 = structural_mode_3d(st, fuse; nx = 32, nθ = 64, nf = 16)
+        f3 = render_mode3d_frame_pngs(joinpath(cache, "frames3d_m$(mode)_q$(q)_s$(st_idx)"), m3, s3; nframes)
+        obs["cm_frame_paths_json"][] = JSON3.write(f3.cabin)
+        obs["cm_frame_index"][] = 0.0
+        obs["cm_frame_path"][] = f3.cabin[1]
+        obs["cm_struct_frame_paths_json"][] = JSON3.write(f3.wall)
+        obs["cm_struct_path"][] = f3.wall[1]
+        obs["cm_f"][] =
+            string(round(m3.f_Hz; digits = 2)) *
+            " (3D, q = $q; 2-D unit radius: " *
+            string(round(fr.f_Hz; digits = 4)) *
+            ")"
         cd = coupling_display(cy.modes[mode+1], st, fuse; q = q)
         obs["cm_f_prime"][] =
             "f′(n=$(cd.acoustic_index), r=$(cd.structural_index), q=$q) = " * string(round(cd.f_prime; digits = 6))

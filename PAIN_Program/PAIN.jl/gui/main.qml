@@ -385,7 +385,7 @@ ApplicationWindow {
                     root.cmPlaying = true
                     pain.cm_playing = true
                     step = 2
-                } else if (elapsedMs >= 150000) {
+                } else if (elapsedMs >= 300000) {   // 3D frames since 2026-12-18
                     console.log("CABIN_ANIM: no frames after", elapsedMs, "ms")
                     Julia.mark_gui_closed_from_qml()
                     Qt.quit()
@@ -1262,8 +1262,13 @@ ApplicationWindow {
                 }
             }
 
-            // ---- Cabin modes tab (phase 36; display only; own tab — cheaper than map detail) ----
-            ColumnLayout {
+            // ---- Cabin modes tab (phase 36; display only). 2026-12-18: 3D views, and the tab scrolls ----
+            ScrollView {
+              id: cmScroll
+              clip: true
+              contentWidth: availableWidth
+              ColumnLayout {
+                width: cmScroll.availableWidth
                 spacing: 10
 
                 Frame {
@@ -1280,7 +1285,7 @@ ApplicationWindow {
                             color: root.ink
                         }
                         Text {
-                            text: "CYL2D App. C animation — no criterion, no verdict. Fixed CR3813_CABIN_MODES_VS_TABLEC1 inputs (not editable). Interpolation for drawing only; node values unchanged."
+                            text: "The cabin's acoustic mode (CYL2D, App. C) times cos(qπx/L), and the wall's structural mode (Table D-1), on NASA's test article in 3D. Display only: no criterion, no verdict; fixed CR3813_CABIN_MODES_VS_TABLEC1 inputs. Open in new window to turn and zoom the view."
                             color: root.muted
                             font.pixelSize: 11
                             wrapMode: Text.WordWrap
@@ -1337,7 +1342,7 @@ ApplicationWindow {
                         Button {
                             text: "Open in new window"
                             ToolTip.visible: hovered
-                            ToolTip.text: "Plays the selected mode in a window of its own, with Play / Pause and a frame slider"
+                            ToolTip.text: "Opens the cabin mode and the wall mode in a 3D window: drag to rotate, scroll to zoom, right-drag to pan"
                             onClicked: Julia.cabin_modes_open_window_from_qml()
                         }
                         Button {
@@ -1363,126 +1368,96 @@ ApplicationWindow {
                     onTriggered: Julia.cabin_modes_step_frame_from_qml(1)
                 }
 
-                Frame {
+                Text {
+                    text: "Status: " + pain.cm_status
+                    color: root.muted
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
                     Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 12
-                        ColumnLayout {
+                }
+                Text {
+                    text: "f = " + pain.cm_f + " Hz   Φ_G = " + pain.cm_Phi_G + "   " + pain.cm_symmetry
+                    color: root.ink
+                    font.pixelSize: 13
+                    font.bold: true
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+                Text {
+                    text: pain.cm_axial_note + "    " + pain.cm_f_prime
+                    color: root.muted
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+                // the two 3D views side by side, each its frames loaded once and shown by index (Phase 151)
+                RowLayout {
+                    id: cmFrameView
+                    Layout.fillWidth: true
+                    spacing: 12
+                    Repeater {
+                        model: [
+                            { title: "Cabin (acoustic) mode", json: pain.cm_frame_paths_json, has: pain.cm_frame_path.length > 0 },
+                            { title: "Wall (structural) mode, displacement exaggerated", json: pain.cm_struct_frame_paths_json, has: pain.cm_struct_path.length > 0 }
+                        ]
+                        delegate: Frame {
                             Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            spacing: 6
-                            Text {
-                                text: "Status: " + pain.cm_status
-                                color: root.muted
-                                font.pixelSize: 12
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                            }
-                            Text {
-                                text: "f = " + pain.cm_f + " Hz   Φ_G = " + pain.cm_Phi_G + "   " + pain.cm_symmetry
-                                color: root.ink
-                                font.pixelSize: 13
-                                font.bold: true
-                                Layout.fillWidth: true
-                            }
-                            Text {
-                                text: pain.cm_axial_note
-                                color: root.muted
-                                font.pixelSize: 11
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                            }
-                            Text {
-                                text: pain.cm_f_prime
-                                color: root.ink
-                                font.pixelSize: 12
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                            }
-                            Text {
-                                text: pain.cm_note
-                                color: root.muted
-                                font.pixelSize: 11
-                                Layout.fillWidth: true
-                            }
-                            Item {
-                                id: cmFrameView
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                Layout.preferredHeight: 360
-                                // Phase 151 (2026-11-10): every frame is loaded once when the frames are built and
-                                // shown by index, so playing does not read a file from disk at each tick.
-                                Repeater {
-                                    model: root.cmFrames(pain.cm_frame_paths_json)
-                                    delegate: Image {
-                                        anchors.fill: parent
-                                        fillMode: Image.PreserveAspectFit
-                                        asynchronous: false
-                                        cache: true
-                                        visible: index === Math.round(pain.cm_frame_index)
-                                        source: "file:///" + String(modelData).replace(/\\/g, "/")
+                            Layout.preferredWidth: 1
+                            Layout.preferredHeight: 470
+                            ColumnLayout {
+                                anchors.fill: parent
+                                spacing: 4
+                                Text { text: modelData.title; font.bold: true; color: root.ink; font.pixelSize: 12 }
+                                Item {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    Repeater {
+                                        model: root.cmFrames(modelData.json)
+                                        delegate: Image {
+                                            anchors.fill: parent
+                                            fillMode: Image.PreserveAspectFit
+                                            asynchronous: false
+                                            cache: true
+                                            visible: index === Math.round(pain.cm_frame_index)
+                                            source: "file:///" + String(modelData).replace(/\\/g, "/")
+                                        }
                                     }
-                                }
-                                Text {
-                                    anchors.centerIn: parent
-                                    visible: pain.cm_frame_path.length === 0
-                                    text: "Press Refresh to build frames"
-                                    color: root.muted
-                                    font.pixelSize: 13
-                                }
-                            }
-                        }
-                        ColumnLayout {
-                            Layout.preferredWidth: 280
-                            Layout.fillHeight: true
-                            spacing: 8
-                            Text {
-                                text: "Fig. C-3 (modes 0–5)"
-                                font.bold: true
-                                color: root.ink
-                                font.pixelSize: 12
-                            }
-                            ScrollView {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 200
-                                clip: true
-                                Text {
-                                    width: 250
-                                    text: pain.cm_fig_c3.length > 0 ? pain.cm_fig_c3 : "(select mode 0–5 and Refresh)"
-                                    color: root.ink
-                                    font.family: "Consolas"
-                                    font.pixelSize: 10
-                                    wrapMode: Text.WordWrap
-                                }
-                            }
-                            Text {
-                                text: "Structural mode ψ, animated with the frames above (36d / 63)"
-                                font.bold: true
-                                color: root.ink
-                                font.pixelSize: 12
-                            }
-                            Item {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 240
-                                visible: pain.cm_struct_path.length > 0
-                                Repeater {   // Phase 151: preloaded, shown by index (as the cabin frames)
-                                    model: root.cmFrames(pain.cm_struct_frame_paths_json)
-                                    delegate: Image {
-                                        anchors.fill: parent
-                                        fillMode: Image.PreserveAspectFit
-                                        asynchronous: false
-                                        cache: true
-                                        visible: index === Math.round(pain.cm_frame_index)
-                                        source: "file:///" + String(modelData).replace(/\\/g, "/")
+                                    Text {
+                                        anchors.centerIn: parent
+                                        visible: !modelData.has
+                                        text: "Press Refresh to build the frames"
+                                        color: root.muted
+                                        font.pixelSize: 13
                                     }
                                 }
                             }
                         }
                     }
                 }
+                Text {
+                    text: pain.cm_note
+                    color: root.muted
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+                Frame {
+                    Layout.fillWidth: true
+                    ColumnLayout {
+                        anchors.fill: parent
+                        spacing: 4
+                        Text { text: "Fig. C-3 (modes 0–5): NASA's printed node values"; font.bold: true; color: root.ink; font.pixelSize: 12 }
+                        Text {
+                            Layout.fillWidth: true
+                            text: pain.cm_fig_c3.length > 0 ? pain.cm_fig_c3 : "(select mode 0–5 and Refresh)"
+                            color: root.ink
+                            font.family: "Consolas"
+                            font.pixelSize: 10
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                }
+              }
             }
 
             // ---- Coverage tab (phase 134; display only): each case's chain span, what it is compared with, its verdict ----

@@ -159,6 +159,9 @@ function _interpolate_drawing_field(nodes; grid::Int = 81)
     h = nodes.h
     yfloor = nodes.yfloor
     for (ix, xv) in enumerate(xs), (iy, yv) in enumerate(ys)
+        # outside the cabin (past the wall or below the floor): nothing drawn (2026-12-18: the nearest-node fill below
+        # spilled the field past the wall in steps)
+        (xv^2 + yv^2 > 1 + 1e-9 || yv < yfloor - 1e-9) && continue
         # map to fractional (m, n)
         mf = xv / h
         nf = (yv - yfloor) / h
@@ -569,7 +572,7 @@ function _render_structural_mode_png_makie(path::AbstractString, disp)
     return abspath(path)
 end
 
-"""Script that opens one cabin mode in its own window (Phase 151, 2026-11-11): GLMakie, Play / Pause and a frame slider."""
+"""Script of the 3D mode viewer (2026-12-18; a 2D window from Phase 151 before): GLMakie, rotate / zoom / pan."""
 mode_window_script() = normpath(joinpath(@__DIR__, "..", "scripts", "run", "cabin_mode_window.jl"))
 
 """The command that opens cabin mode `mode` (axial order `q`) in its own window, in a separate Julia process so the GUI
@@ -577,16 +580,18 @@ does not wait on it."""
 mode_window_cmd(
     mode::Integer,
     q::Integer = 0,
-) = `$(Base.julia_cmd()) --project=$(normpath(joinpath(@__DIR__, ".."))) $(mode_window_script()) $(mode) $(q)`
+    r::Integer = 1,
+) = `$(Base.julia_cmd()) --project=$(normpath(joinpath(@__DIR__, ".."))) $(mode_window_script()) $(mode) $(q) $(r)`
 
 """Open cabin mode `mode` in its own window (display only). The process's output goes to `log` (by default
 `mode_window.log` in the mode cache), so a failure to open a window (no OpenGL, for example) is on record (code review
 2026-11-12). Returns the started process."""
 open_mode_window(
     mode::Integer,
-    q::Integer = 0;
+    q::Integer = 0,
+    r::Integer = 1;
     log::AbstractString = joinpath(mode_animation_cache_dir(), "mode_window.log"),
-) = run(pipeline(mode_window_cmd(mode, q); stdout = log, stderr = log); wait = false)
+) = run(pipeline(mode_window_cmd(mode, q, r); stdout = log, stderr = log); wait = false)
 
 """Cache directory for Cabin modes panel PNGs/GIFs (not under validation figure paths)."""
 function mode_animation_cache_dir()
@@ -601,4 +606,256 @@ CYL2D result for the Cabin modes panel: fixed CR3813_CABIN_MODES_VS_TABLEC1 inpu
 function cyl2d_c1_for_display(; n_modes::Int = 20)
     inp = CYL2D_C1_DISPLAY_INPUTS
     return cyl2d_modes(inp.theta0_deg; n_modes = n_modes, NY = inp.NY, c0 = inp.c0)
+end
+
+# --- 3D mode shapes (author 2026-12-18: "i would like 3d similar to how nastran does their animations and i can scroll
+# and move the view around"). Display only: the shapes are the ones above (CYL2D nodes; Table D-1 ψ), evaluated on a
+# 3D mesh of the cabin. No criterion, no verdict. ----------------------------------------------------------------------
+
+"""
+    _phi_point(nodes, xu, yu) -> Float64
+
+The CYL2D node field at one point of the unit-radius section (x across, y up, the centre at the origin): bilinear
+between the four surrounding nodes, else the nearest node inside the cabin within two cells (a point on the wall lies
+between nodes, some outside). NaN outside the cabin. Drawing only; node values unchanged.
+"""
+function _phi_point(nodes, xu::Real, yu::Real)
+    (xu^2 + yu^2 > 1 + 1e-9 || yu < nodes.yfloor - 1e-9) && return NaN
+    h = nodes.h
+    mf, nf = xu / h, (yu - nodes.yfloor) / h
+    m0, n0 = floor(Int, mf), floor(Int, nf)
+    at(m, n) = begin
+        (abs(m) > nodes.Mmax || n < 0 || n > nodes.ns[end]) && return NaN
+        ix, iy = m + nodes.Mmax + 1, n + 1
+        nodes.mask[ix, iy] ? nodes.φ[ix, iy] : NaN
+    end
+    v = (at(m0, n0), at(m0 + 1, n0), at(m0, n0 + 1), at(m0 + 1, n0 + 1))
+    if !any(isnan, v)
+        tx, ty = mf - m0, nf - n0
+        return (1 - tx) * (1 - ty) * v[1] + tx * (1 - ty) * v[2] + (1 - tx) * ty * v[3] + tx * ty * v[4]
+    end
+    best, bd = NaN, Inf
+    for m = (m0-1):(m0+2), n = (n0-1):(n0+2)
+        w = at(m, n)
+        isnan(w) && continue
+        d = (mf - m)^2 + (nf - n)^2
+        d < bd && ((best, bd) = (w, d))
+    end
+    return best
+end
+
+"""
+The cabin section's outline as one closed curve on the unit radius, from the floor's right end round the wall to its
+left end and back along the floor: `n` points (x, y). Used to mesh the end caps as a fan from an inside point.
+"""
+function _section_outline(θ0::Float64, n::Int)
+    nw = max(8, round(Int, n * (2π - 2θ0) / (2π - 2θ0 + 2sin(θ0))))
+    nf = max(2, n - nw)
+    θw = range(θ0, 2π - θ0; length = nw)
+    wall = [(sin(θ), -cos(θ)) for θ in θw]
+    xf = range(-sin(θ0), sin(θ0); length = nf + 1)[2:end]          # the floor, left to right, back to the start
+    floor = [(x, -cos(θ0)) for x in xf]
+    return vcat(wall, floor)
+end
+
+"""
+    cabin_mode_3d(res, mode; q=0, L=test_article_length(), a=0.508, nx=48, nθ=96, nr=14) -> NamedTuple
+
+Cabin acoustic mode `mode` (0–19) of `res` with axial order `q` on a 3D mesh of the cabin, at size a × L: pressure
+p(x, y, z) = φ(y/a, z/a) cos(qπx/L) (Eq. C.9) on the wall, the floor and both end caps. Each surface is
+`(X, Y, Z, P)` (matrices), x along the cabin, y across, z up. `f_Hz` is the 3D frequency (`cabin_frequency_3d`,
+c0 of the display inputs). Display only.
+"""
+function cabin_mode_3d(
+    res::Cyl2DResult,
+    mode::Integer;
+    q::Integer = 0,
+    L::Real = test_article_length(),
+    a::Real = 0.508,
+    nx::Int = 48,
+    nθ::Int = 96,
+    nr::Int = 14,
+)
+    (0 ≤ mode ≤ 19) || error("mode must be 0–19, got $mode")
+    q ≥ 0 || error("q must be ≥ 0, got $q")
+    m = res.modes[mode+1]
+    nodes = _full_section_nodes(res, m)
+    θ0 = deg2rad(res.theta0_deg)
+    L, a = float(L), float(a)
+    xs = collect(range(0, L; length = nx))
+    ax = axial_factor(Int(q), L).(xs)
+    # wall: θ from the bottom centreline, (y, z) = a (sin θ, −cos θ)
+    θs = collect(range(θ0, 2π - θ0; length = nθ))
+    φw = [_phi_point(nodes, sin(θ), -cos(θ)) for θ in θs]
+    wall = (
+        X = [x for x in xs, θ in θs],
+        Y = [a * sin(θ) for x in xs, θ in θs],
+        Z = [-a * cos(θ) for x in xs, θ in θs],
+        P = [c * p for c in ax, p in φw],
+    )
+    # floor: z = −a cos θ0, y across
+    ys = collect(range(-sin(θ0), sin(θ0); length = max(8, nθ ÷ 3)))
+    φf = [_phi_point(nodes, y, -cos(θ0)) for y in ys]
+    floor = (
+        X = [x for x in xs, y in ys],
+        Y = [a * y for x in xs, y in ys],
+        Z = [-a * cos(θ0) for x in xs, y in ys],
+        P = [c * p for c in ax, p in φf],
+    )
+    # end caps: a fan from an inside point to the outline
+    ol = _section_outline(θ0, nθ)
+    cx, cy = 0.0, (1 - cos(θ0)) / 2                                # midway between the floor and the crown
+    us = range(0, 1; length = nr)
+    pts = [(cx + u * (p[1] - cx), cy + u * (p[2] - cy)) for u in us, p in ol]
+    φc = [_phi_point(nodes, p[1], p[2]) for p in pts]
+    cap(x, c) = (X = fill(x, size(pts)), Y = [a * p[1] for p in pts], Z = [a * p[2] for p in pts], P = c .* φc)
+    surfaces = (; wall, floor, cap0 = cap(0.0, ax[1]), capL = cap(L, ax[end]))
+    peak = maximum(s -> maximum(abs, filter(!isnan, vec(s.P)); init = 0.0), surfaces)
+    return (;
+        surfaces,
+        clim = peak > 0 ? peak : 1.0,
+        mode = Int(mode),
+        q = Int(q),
+        L,
+        a,
+        theta0_deg = res.theta0_deg,
+        f_Hz = cabin_frequency_3d(m, a, L, Int(q); c0 = res.c0),
+        symmetric = m.symmetric,
+        note = "display only: the CYL2D mode times cos(qπx/L) (Eq. C.9) on the cabin's wall, floor and end caps",
+    )
+end
+
+"""
+    structural_mode_3d(st, fuse; nx=48, nθ=96, nf=24) -> NamedTuple
+
+Structural mode `st` on a 3D mesh of the fuselage: the shell's normal displacement ψ (Eqs. 46–47, Table D-1) on the
+wall and the floor's (Eqs. 48–49). `wall` and `floor` hold the undeformed `(X, Y, Z)`, the displacement ψ and the unit
+direction it acts in `(dY, dZ)` (radial on the wall, vertical on the floor), so a frame is X, Y + s·c·ψ·dY,
+Z + s·c·ψ·dZ. `peak` is the largest |ψ|. Display only.
+"""
+function structural_mode_3d(st::StructuralMode, fuse::FuselageGeometry; nx::Int = 48, nθ::Int = 96, nf::Int = 24)
+    L, a = fuse.L, fuse.a
+    θ0 = deg2rad(fuse.theta0_deg)
+    Lp = 2a * sin(θ0)
+    xs = collect(range(0, L; length = nx))
+    θs = collect(range(θ0, 2π - θ0; length = nθ))
+    wall = (
+        X = [x for x in xs, θ in θs],
+        Y = [a * sin(θ) for x in xs, θ in θs],
+        Z = [-a * cos(θ) for x in xs, θ in θs],
+        ψ = [structural_shell_psi(st, x, rad2deg(θ), L) for x in xs, θ in θs],
+        dY = [sin(θ) for x in xs, θ in θs],
+        dZ = [-cos(θ) for x in xs, θ in θs],
+    )
+    ys = collect(range(-Lp / 2, Lp / 2; length = nf))
+    floor = (
+        X = [x for x in xs, y in ys],
+        Y = [y for x in xs, y in ys],
+        Z = [-a * cos(θ0) for x in xs, y in ys],
+        ψ = [structural_floor_psi(st, x, y, L, Lp) for x in xs, y in ys],
+        dY = zeros(nx, nf),
+        dZ = ones(nx, nf),
+    )
+    peak = max(maximum(abs, wall.ψ; init = 0.0), maximum(abs, floor.ψ; init = 0.0), 1e-12)
+    return (;
+        wall,
+        floor,
+        peak,
+        index = st.index,
+        f_Hz = st.f_Hz,
+        symmetric = st.symmetric,
+        L,
+        a,
+        theta0_deg = fuse.theta0_deg,
+        note = "display only: Table D-1 shape on the shell and floor; displacement exaggerated",
+    )
+end
+
+"""Positions of a deformed surface at phase factor `c` with peak displacement `amp`·a (display only)."""
+_deformed(s, c::Real, scale::Real) = (s.X, s.Y .+ scale * c .* s.ψ .* s.dY, s.Z .+ scale * c .* s.ψ .* s.dZ)
+
+const _FRINGE = :turbo   # a rainbow fringe, as Nastran / Patran show results
+
+"""
+    render_mode3d_frame_pngs(dir, m3, s3; nframes=24, amp=0.12, azimuth=-0.6π, elevation=0.18π) -> (cabin, wall)
+
+The Cabin modes tab's frames in 3D, from one fixed view: the cabin mode `m3` (`cabin_mode_3d`) coloured by pressure,
+and the structural mode `s3` (`structural_mode_3d`) deformed by ψ cos(2πk/n) with peak displacement `amp`·a and
+coloured by |displacement| over the undeformed outline. Returns the two lists of PNG paths. Display only.
+"""
+render_mode3d_frame_pngs(dir::AbstractString, m3, s3; kw...) =
+    _with_cairomakie(_render_mode3d_frame_pngs_makie, dir, m3, s3; kw...)
+function _render_mode3d_frame_pngs_makie(
+    dir::AbstractString,
+    m3,
+    s3;
+    nframes::Int = 24,
+    amp::Real = 0.12,
+    azimuth::Real = -0.6π,
+    elevation::Real = 0.18π,
+)
+    isdir(dir) || mkpath(dir)
+    cabin, wallp = String[], String[]
+    scale = amp * s3.a / s3.peak
+    lim = 1.25 * max(m3.a, s3.a)
+    for k = 0:(nframes-1)
+        c = cos(2π * k / nframes)
+        # the cabin mode: every boundary surface coloured by p, the near half of the wall left out to see inside
+        fig = Figure(size = (640, 480); fontsize = 11)
+        ax = Axis3(
+            fig[1, 1];
+            aspect = :data,
+            azimuth,
+            elevation,
+            xlabel = "x (m)",
+            ylabel = "y (m)",
+            zlabel = "z (m)",
+            title = "Cabin mode $(m3.mode), q = $(m3.q): $(round(m3.f_Hz; digits=1)) Hz  ($(k+1)/$(nframes))",
+        )
+        for (name, s) in pairs(m3.surfaces)
+            X, Y, Z, P = s.X, s.Y, s.Z, s.P
+            if name === :wall   # the half nearer the viewer (y < 0) is not drawn, so the floor and caps show
+                keep = [j for j = 1:size(Y, 2) if Y[1, j] ≥ -1e-9]
+                X, Y, Z, P = X[:, keep], Y[:, keep], Z[:, keep], P[:, keep]
+            end
+            surface!(
+                ax,
+                X,
+                Y,
+                Z;
+                color = c .* P,
+                colormap = _FRINGE,
+                colorrange = (-m3.clim, m3.clim),
+                shading = NoShading,
+            )
+        end
+        limits!(ax, (0, m3.L), (-lim, lim), (-lim, lim))
+        Colorbar(fig[1, 2]; colormap = _FRINGE, limits = (-m3.clim, m3.clim), label = "pressure (relative)")
+        p = joinpath(dir, "c3d_$(lpad(k + 1, 3, '0')).png")
+        save(p, fig)
+        push!(cabin, abspath(p))
+        # the structural mode: the deformed shell and floor over the undeformed outline
+        fig = Figure(size = (640, 480); fontsize = 11)
+        ax = Axis3(
+            fig[1, 1];
+            aspect = :data,
+            azimuth,
+            elevation,
+            xlabel = "x (m)",
+            ylabel = "y (m)",
+            zlabel = "z (m)",
+            title = "Wall mode $(s3.index): $(round(s3.f_Hz; digits=1)) Hz  ($(k+1)/$(nframes))",
+        )
+        for s in (s3.wall, s3.floor)
+            wireframe!(ax, s.X[1:4:end, 1:4:end], s.Y[1:4:end, 1:4:end], s.Z[1:4:end, 1:4:end]; color = (:gray, 0.35))
+            X, Y, Z = _deformed(s, c, scale)
+            surface!(ax, X, Y, Z; color = abs.(c .* s.ψ ./ s3.peak), colormap = _FRINGE, colorrange = (0, 1))
+        end
+        limits!(ax, (0, s3.L), (-lim, lim), (-lim, lim))
+        Colorbar(fig[1, 2]; colormap = _FRINGE, limits = (0, 1), label = "|displacement| / peak")
+        p = joinpath(dir, "s3d_$(lpad(k + 1, 3, '0')).png")
+        save(p, fig)
+        push!(wallp, abspath(p))
+    end
+    return (cabin = cabin, wall = wallp)
 end

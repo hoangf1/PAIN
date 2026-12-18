@@ -16,6 +16,8 @@ propeller to the sound level in the cabin, with its validation record.
 - **A program window** (Qt): every input as a field with its unit, default and source; project files; the validation
   cases with their plots and verdicts; NASA's printed tables beside this code's numbers; the cabin modes animated; the
   coverage chart.
+- **3D mode animation:** a cabin acoustic mode and a wall structural mode on the 3D cabin, with a rainbow fringe as
+  Nastran shows results; a separate viewer that can be turned, zoomed and panned with the mouse.
 - **A website** ([hoangf1.github.io/PAIN](https://hoangf1.github.io/PAIN/)): the method stage by stage with each
   equation's source, the validation, a user guide to the window, the roadmap.
 

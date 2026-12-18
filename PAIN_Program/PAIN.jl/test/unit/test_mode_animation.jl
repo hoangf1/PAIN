@@ -69,10 +69,66 @@ end
     rm(d; recursive = true)
     @test isdir(PAIN.mode_animation_cache_dir())
 end
-@testset "own-window player command (Phase 151, 2026-11-11)" begin
+@testset "own-window player command (Phase 151, 2026-11-11; 3D with the wall mode 2026-12-18)" begin
     c = PAIN.mode_window_cmd(7, 2)
     @test isfile(PAIN.mode_window_script()) && endswith(PAIN.mode_window_script(), "cabin_mode_window.jl")
-    @test c.exec[(end-2):end] == [PAIN.mode_window_script(), "7", "2"]          # the script, then mode and axial order
+    @test c.exec[(end-3):end] == [PAIN.mode_window_script(), "7", "2", "1"]     # the script, mode, axial order, wall mode
+    @test PAIN.mode_window_cmd(7, 2, 5).exec[end] == "5"
     @test any(startswith(a, "--project=") && isfile(joinpath(a[11:end], "Project.toml")) for a in c.exec)
     @test occursin("using GLMakie", read(PAIN.mode_window_script(), String))
+end
+
+# 2026-12-18 (author: "i would like 3d similar to how nastran does their animations"): the 3D shapes and frames
+@testset "3D mode shapes: cabin and wall, against independent values" begin
+    cy = PAIN.cyl2d_c1_for_display()
+    a, L = 0.508, PAIN.test_article_length()
+    θ0 = deg2rad(cy.theta0_deg)
+    # mode 0 is the uniform mode (Fig. C-3 prints 1.0 at every node): every surface reads 1 at q = 0
+    u = PAIN.cabin_mode_3d(cy, 0; q = 0, nx = 8, nθ = 24, nr = 6)
+    @test all(s -> all(abs.(s.P) .≈ 1), u.surfaces)
+    # the geometry: the wall on radius a, the floor at −a cos θ0, the caps at the cabin's ends
+    m3 = PAIN.cabin_mode_3d(cy, 3; q = 1, nx = 9, nθ = 31, nr = 7)
+    w = m3.surfaces.wall
+    @test all(hypot.(w.Y, w.Z) .≈ a) && all(m3.surfaces.floor.Z .≈ -a * cos(θ0))
+    @test all(m3.surfaces.cap0.X .== 0) && all(m3.surfaces.capL.X .≈ L)
+    @test all(hypot.(m3.surfaces.cap0.Y, m3.surfaces.cap0.Z) .≤ a + 1e-9) &&
+          all(m3.surfaces.cap0.Z .≥ -a * cos(θ0) - 1e-9)
+    # Eq. (C.9): the far cap is the near cap times cos(qπ) = −1 at q = 1; at mid-length the wall is zero
+    @test m3.surfaces.capL.P ≈ -m3.surfaces.cap0.P
+    @test maximum(abs, w.P[5, :]) < 1e-12                                  # x = L/2 of 9 stations: cos(π/2) = 0
+    @test m3.f_Hz ≈ PAIN.cabin_frequency_3d(cy.modes[4], a, L, 1; c0 = cy.c0)
+    @test !any(isnan, w.P) && !any(s -> any(isnan, s.P), m3.surfaces)
+    # the point evaluator: a node's own value at the node, nothing outside the cabin
+    nodes = PAIN._full_section_nodes(cy, cy.modes[4])
+    ix, iy = findfirst(nodes.mask).I
+    @test PAIN._phi_point(nodes, nodes.x[ix], nodes.y[iy]) ≈ nodes.φ[ix, iy]
+    @test isnan(PAIN._phi_point(nodes, 0.0, 1.01)) && isnan(PAIN._phi_point(nodes, 0.0, -cos(θ0) - 0.01))
+    @test_throws ErrorException PAIN.cabin_mode_3d(cy, 20)
+    @test_throws ErrorException PAIN.cabin_mode_3d(cy, 1; q = -1)
+    # the outline the caps are meshed to: closed round the wall and back along the floor, on the unit radius
+    ol = PAIN._section_outline(θ0, 40)
+    @test all(p -> hypot(p...) ≤ 1 + 1e-12 && p[2] ≥ -cos(θ0) - 1e-12, ol) && length(ol) == 40
+    # the 2D drawing no longer fills past the wall or below the floor
+    fr = PAIN.mode_animation_frames(cy, 3; nframes = 2, grid = 41)
+    @test all(
+        !isnan(fr.φ0[i, j]) ? hypot(fr.x[i], fr.y[j]) ≤ 1 + 1e-9 && fr.y[j] ≥ -cos(θ0) - 1e-9 : true for
+        i in eachindex(fr.x), j in eachindex(fr.y)
+    )
+    # the wall mode: ψ is Table D-1's shape at the same points; the displacement acts along the unit normal
+    fuse = FuselageGeometry(L, a, cy.theta0_deg)
+    st = PAIN.structural_modes_from_table_d1(; L = fuse.L, a = fuse.a, theta0_deg = fuse.theta0_deg).modes[2]
+    s3 = PAIN.structural_mode_3d(st, fuse; nx = 9, nθ = 31, nf = 7)
+    @test s3.wall.ψ[3, 5] ≈
+          PAIN.structural_shell_psi(st, s3.wall.X[3, 5], rad2deg(atan(s3.wall.Y[3, 5], -s3.wall.Z[3, 5])), L)
+    @test s3.floor.ψ[4, 2] ≈ PAIN.structural_floor_psi(st, s3.floor.X[4, 2], s3.floor.Y[4, 2], L, 2a * sin(θ0))
+    @test all(hypot.(s3.wall.dY, s3.wall.dZ) .≈ 1) && s3.peak ≈ max(maximum(abs, s3.wall.ψ), maximum(abs, s3.floor.ψ))
+    X, Y, Z = PAIN._deformed(s3.wall, 1.0, 0.1)
+    @test hypot.(Y, Z) .- a ≈ 0.1 .* s3.wall.ψ                              # radial by ψ × scale
+    @test PAIN._deformed(s3.floor, 0.0, 0.1)[3] == s3.floor.Z               # a quarter period: undeformed
+    # the tab's frames: one per phase for each mode, and the picture moves
+    d = joinpath(UNIT_OUT, "unit_mode3d")
+    f3 = PAIN.render_mode3d_frame_pngs(d, m3, s3; nframes = 2)
+    @test length(f3.cabin) == 2 && length(f3.wall) == 2 && all(filesize.(vcat(f3.cabin, f3.wall)) .> 0)
+    @test read(f3.cabin[1]) != read(f3.cabin[2]) && read(f3.wall[1]) != read(f3.wall[2])
+    rm(d; recursive = true)
 end

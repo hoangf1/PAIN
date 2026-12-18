@@ -212,12 +212,13 @@ function cabin_modes_open_window_from_qml()
     obs === nothing && return nothing
     mode = clamp(Int(round(Float64(obs["cm_mode"][]))), 0, 19)
     q = max(0, Int(round(Float64(obs["cm_q"][]))))
+    r = clamp(Int(round(Float64(obs["cm_struct_mode"][]))), 1, 32)
     log = joinpath(mode_animation_cache_dir(), "mode_window.log")
-    open_mode_window(mode, q; log)
+    open_mode_window(mode, q, r; log)
     gui_log!(
         obs,
         "cm",
-        "opening mode $mode (q = $q) in its own window (GLMakie; the first opening compiles for a while); " *
+        "opening cabin mode $mode (q = $q) and wall mode $r in a 3D window (GLMakie; the first opening compiles for a while); " *
         "if no window appears, see $log",
     )
     return nothing
