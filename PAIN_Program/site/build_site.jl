@@ -977,7 +977,8 @@ const GUIDE_STEPS = Dict(   # step number => (input tabs whose picture and rows 
     8 => (["Numerics: Coupling", "Numerics: Tones"], String[]),
     9 => (["Broadband (not a window field)"], String[]),
     10 => (String[], ["run"]),
-    11 => (String[], ["cabin_modes", "coverage", "validation", "printed_outputs"]),
+    11 => (String[], ["cabin_modes", "mode_viewer_cabin", "mode_viewer"]),
+    12 => (String[], ["coverage", "validation", "printed_outputs"]),
 )
 const GUI_CAPTIONS = Dict(
     "window" => "The window as it opens: the Run tab, the inputs on the left, the results on the right.",
@@ -985,6 +986,8 @@ const GUI_CAPTIONS = Dict(
     "validation" => "The Validation tab after running CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN.",
     "printed_outputs" => "The Printed outputs tab: NASA's printed tables beside this code's numbers.",
     "cabin_modes" => "The Cabin modes tab: the cabin and wall modes in 3D.",
+    "mode_viewer_cabin" => "Open in new window: the 3D viewer on cabin mode 5 at q = 1, coloured by pressure.",
+    "mode_viewer" => "The same viewer on wall mode 6, picked from its menu: the shell and floor deformed (exaggerated), coloured by displacement.",
     "coverage" => "The Coverage tab: the cases with a verdict.",
 )
 gui_slug(s) = strip(replace(lowercase(String(s)), r"[^a-z0-9]+" => "_"), '_')

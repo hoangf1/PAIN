@@ -8,10 +8,14 @@ pictures and its inputs' table (what it is, unit, default, source) from `build_s
 
 ### Step 1 — Open the program window
 
-Open the window as in [Getting started, Step 3](getting-started.html#first-run). It opens on the **Run** tab with the
-built-in project loaded: a model of NASA's 0.762 m test propeller on NASA's test fuselage. The left panel holds every input,
-in tabs that follow the pipeline from the propeller to the cabin; the right panel shows the results of the last run. Five tabs run along the
-top; what each does is listed under Step 11.
+From the repository's top folder, type `.\pain` in PowerShell, or double-click `pain.cmd`: no `cd` is needed (the
+other ways are in [Getting started, Step 3](getting-started.html#first-run)). The window takes 15–30 s to open. It
+opens on the **Run** tab with the built-in project loaded: a model of NASA's 0.762 m test propeller on NASA's test
+fuselage. The left panel holds every input, in tabs that follow the pipeline from the propeller to the cabin; the right
+panel shows the results of the last run.
+
+Five tabs run along the top, in this order: **Run** (Steps 2–10), **Cabin modes** (Step 11), and **Coverage**,
+**Validation** and **Printed outputs** (Step 12).
 
 Three buttons above the inputs handle the project file: **Open** reads a project (`.json`), **Save** writes the
 inputs on screen to one, **Defaults** reloads the built-in project. The file is optional: every input is a field.
@@ -68,11 +72,28 @@ every octave from 500 to 4000 Hz has a level), the level of each tone and the 1/
 right reads **X-EXTRAP** for a computed propeller: the run is outside what has been compared with data, so it is a
 prediction, not a validated level.
 
-### Step 11 — The other tabs
+### Step 11 — Cabin modes, in 3D
 
-**Cabin modes** animates a cabin acoustic mode and a wall structural mode in 3D; **Open in new window** shows them in a
-viewer you can turn, zoom and pan, and pick or step through the other modes. **Coverage** shows each check over the
-stages of the program it runs, coloured by what it is compared with. **Validation** runs one registered check, or all
-of them, and shows the comparison, its fixed criterion and the verdict; the picture shows
-`CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN`, NASA's test article against NASA's printed prediction. **Printed outputs**,
-the last tab, puts NASA's printed tables beside this code's numbers.
+The **Cabin modes** tab shows two modes of NASA's test article, animated together: a cabin acoustic mode on the 3D
+cabin, its wall, floor and end caps coloured by pressure, the near half of the wall left out so the inside shows; and a
+wall structural mode, the shell and floor drawn deformed (exaggerated) over their undeformed outline and coloured by
+displacement. Pick the cabin mode (0–19), its axial order **q** (the number of half-waves along the cabin, Eq. C.9)
+and the wall mode **Struct r** (1–32), then **Refresh**; **Play** animates them. The page scrolls; NASA's printed
+node values of Fig. C-3 are at the bottom for modes 0–5. Display only: no criterion, no verdict.
+
+**Open in new window** opens both in a 3D viewer of their own, which takes about a minute to appear the first time.
+Drag with the left mouse button to turn the view, scroll to zoom, drag with the right button to move it. The menus pick
+what is shown (the cabin or the wall mode), the cabin mode, q and the wall mode, each listed with its frequency; **◀**
+and **▶** step to the previous or next mode, and the view keeps its angle. **Pause** / **Play**, the frame slider and
+**speed** run the animation; **deformation** sets how far the wall mode is exaggerated (0.05 to 4 cabin radii);
+**show wall** hides the cabin mode's wall to see inside, and **undeformed outline** the wall mode's outline. The wall
+menu says which part each mode moves: most of the low modes of the test article move the floor much more than the
+shell (mode 1: the shell 0.09 of the floor, as NASA's Fig. D-2 draws it), so raise **deformation** to see the shell,
+or pick a mode marked "shell and floor" (6, 8, 9, 12).
+
+### Step 12 — Coverage, Validation and Printed outputs
+
+**Coverage** shows each check over the stages of the program it runs, coloured by what it is compared with; click a
+row to open the case. **Validation** runs one registered check, or all of them, and shows the comparison, its fixed
+criterion and the verdict; the picture shows `CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN`, NASA's test article against
+NASA's printed prediction. **Printed outputs**, the last tab, puts NASA's printed tables beside this code's numbers.
