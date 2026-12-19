@@ -266,7 +266,7 @@ made, then follow the steps.</p><h3 id="install-step-0---check-that-julia-is-ins
 <section class="stage" id="first-run">
  <header class="stage-head"><h2 class="stage-title">First run</h2><p class="stage-lead">Open the program window, or use it from the Julia prompt; the checks are optional.</p></header>
  <h3 id="first-run-step-3---open-the-program-window-gui">Step 3 - Open the program window (GUI)</h3>
-<p>From the repository's top folder, with no <code>cd</code>: <code>pain.cmd</code> opens it (or double-click <code>pain.cmd</code> in Explorer).</p>
+<p>From the repository's top folder, with no <code>cd</code>: <code>pain.cmd</code> opens it (or double-click <code>pain.cmd</code> in Explorer). It needs <code>julia.exe</code> on PATH (the PowerShell <code>function julia</code> of Step 0 does not reach it); if Julia is not on PATH, set <code>JULIA</code> once to its full path: <code>setx JULIA &quot;C:\path\to\julia.exe&quot;</code>, then open a new PowerShell.</p>
 <pre><code class="language-powershell">.\pain</code></pre>
 <p>From <code>PAIN_Program\PAIN.jl</code>, as in the steps above, the same is <code>julia --project&#61;. scripts/run_gui.jl</code>. To open it from any folder by typing <code>pain</code>, add one line to your PowerShell profile (<code>notepad &#36;PROFILE</code>), with your path to the repository in place of the example:</p>
 <pre><code class="language-powershell">function pain &#123; &amp; &quot;C:\path\to\PAIN\pain.cmd&quot; @args &#125;</code></pre>
