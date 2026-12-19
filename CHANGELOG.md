@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.0 (2026-12-17)
+## v1.0.0 (2026-12-19)
 
 The first release. A Julia reimplementation of NASA's Propeller Aircraft Interior Noise (PAIN) program, from the
 propeller to the sound level in the cabin, with its validation record.
@@ -13,11 +13,12 @@ propeller to the sound level in the cabin, with its validation record.
 - **The cabin**, as NASA's CR-3813 and CR-172428 print it: the fuselage's blocking (Eq. 43), the cabin's acoustic modes
   (CYL2D), the wall's structural modes (App. D), the lining's trim and loss factors (App. A, §3.8), and the tone levels
   in the cabin (Eq. 8), with the high-frequency tones and broadband of Eqs. 11–23.
-- **A program window** (Qt): every input as a field with its unit, default and source; project files; the validation
-  cases with their plots and verdicts; NASA's printed tables beside this code's numbers; the cabin modes animated; the
-  coverage chart.
+- **A program window** (Qt), opened with `pain.cmd` from the repository's top folder: tabs Run (every input as a field
+  with its unit, default and source; project files), Cabin modes, Coverage (the stages each check runs), Validation
+  (the cases with their plots and verdicts) and Printed outputs (NASA's printed tables beside this code's numbers).
 - **3D mode animation:** a cabin acoustic mode and a wall structural mode on the 3D cabin, with a rainbow fringe as
-  Nastran shows results; a separate viewer that can be turned, zoomed and panned with the mouse.
+  Nastran shows results; a separate viewer that can be turned, zoomed and panned with the mouse, with menus and ◀ ▶
+  buttons to pick or step through every cabin mode (with its axial order q) and wall mode.
 - **A website** ([hoangf1.github.io/PAIN](https://hoangf1.github.io/PAIN/)): the method stage by stage with each
   equation's source, the validation, a user guide to the window, the roadmap.
 
@@ -60,8 +61,10 @@ carries a verdict: their blade shape and fuselage structure are not published, s
 - NASA's insulation deck is read one row per band, as PAIN reads its cards 22–33 (ISSUE-057). No verdict changed.
 - Every run reports what the skin grid covers (ISSUE-053).
 - Every case ID names its report, what it covers and what it is compared with (ISSUE-054).
-- The repository reorganized: current documents in `docs/`, the project's record in `docs/history/`, a single short README at the repository's front page, the other notes under plain names in `docs/`
-  (ISSUE-058).
+- The repository reorganized: current documents in `docs/`, the project's record in `docs/history/`, one README at the
+  repository's front page, the other notes under plain names (ISSUE-058).
+- The window's tabs reordered (Run, Cabin modes, Coverage, Validation, Printed outputs); `pain.cmd` opens it without
+  `cd`; the 3D viewer picks any mode; all Julia code formatted with JuliaFormatter (layout only).
 
 ### Requirements
 

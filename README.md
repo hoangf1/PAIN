@@ -1,6 +1,6 @@
 # PAIN recreation
 
-**Version 1.0.0** (2026-12-17) · [release notes](CHANGELOG.md)
+**Version 1.0.0** (2026-12-19) · [release notes](CHANGELOG.md)
 
 A Julia reimplementation of NASA's **Propeller Aircraft Interior Noise (PAIN)** program: the propeller's noise at the
 fuselage skin, the fuselage's blocking, the cabin's acoustic modes and the wall's structural modes, and the sound level
