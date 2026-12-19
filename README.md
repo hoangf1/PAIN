@@ -99,7 +99,9 @@ when the prompt returns without an `ERROR`. Run it again after a pull that chang
 
 ### Step 3 - Open the program window (GUI)
 
-From the repository's top folder, with no `cd`: `pain.cmd` opens it (or double-click `pain.cmd` in Explorer).
+From the repository's top folder, with no `cd`: `pain.cmd` opens it (or double-click `pain.cmd` in Explorer). It needs
+`julia.exe` on PATH (the PowerShell `function julia` of Step 0 does not reach it); if Julia is not on PATH, set
+`JULIA` once to its full path: `setx JULIA "C:\path\to\julia.exe"`, then open a new PowerShell.
 
 ```powershell
 .\pain

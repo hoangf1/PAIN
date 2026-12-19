@@ -15,7 +15,7 @@ using GLMakie, PAIN
 
 const NFRAMES = 48
 const FRINGE = :turbo
-const QMAX = 10
+const QMAX = 20                              # as the Cabin modes tab allows (review 2026-12-19)
 mode0 = length(ARGS) ≥ 1 ? clamp(parse(Int, ARGS[1]), 0, 19) : 1
 q0 = length(ARGS) ≥ 2 ? clamp(parse(Int, ARGS[2]), 0, QMAX) : 0
 r0 = length(ARGS) ≥ 3 ? clamp(parse(Int, ARGS[3]), 1, 32) : 1

@@ -864,7 +864,9 @@ function _render_mode3d_frame_pngs_makie(
             X, Y, Z = _deformed(s, c, scale)
             surface!(ax, X, Y, Z; color = abs.(c .* s.ψ ./ s3.peak), colormap = _FRINGE, colorrange = (0, 1))
         end
-        limits!(ax, (0, s3.L), (-lim, lim), (-lim, lim))
+        # the box holds the deformed shell: its crown reaches (1 + amp)·a where the shell moves most (review 2026-12-19)
+        limw = max(lim, 1.05 * (1 + amp) * s3.a)
+        limits!(ax, (0, s3.L), (-limw, limw), (-limw, limw))
         Colorbar(fig[1, 2]; colormap = _FRINGE, limits = (0, 1), label = "|displacement| / peak")
         p = joinpath(dir, "s3d_$(lpad(k + 1, 3, '0')).png")
         save(p, fig)
