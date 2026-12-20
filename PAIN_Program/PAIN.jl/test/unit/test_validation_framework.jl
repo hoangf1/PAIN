@@ -210,3 +210,19 @@ end
     )
     @test all(v -> isempty(v[2]) || isfile(joinpath(PAIN._VAL_REPORT_DIR, v[2])), values(PAIN.RETIRED_CASES))
 end
+
+# ISSUE-059 (2026-12-20): a case's report link (the window's Open report) named three files that were never written.
+# Every report the case runners name, as a literal or through a `_P…_REPORT` constant, must exist.
+@testset "every report a case names exists (ISSUE-059)" begin
+    src = joinpath(pkgdir(PAIN), "src")
+    text = join((read(joinpath(src, f), String) for f in readdir(src) if endswith(f, ".jl")), "\n")
+    named = vcat(
+        [m.captures[1] for m in eachmatch(r"_VAL_REPORT_DIR,\s*\"([^\"]+)\"", text)],
+        [m.captures[1] for m in eachmatch(r"const _P\w*_REPORT\s*=\s*\"([^\"]+)\"", text)],
+    )
+    @test length(named) > 40                                                 # the scan finds the case runners' reports
+    missing = unique(filter(n -> !isfile(joinpath(PAIN._VAL_REPORT_DIR, n)), named))
+    @test isempty(missing)
+    isempty(missing) || @info "reports named by a case but not in docs/history/reports" missing
+    @test isfile(PAIN.case_records_path())                                   # the record the two polar displays point to
+end

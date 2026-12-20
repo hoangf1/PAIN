@@ -10,7 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
-| 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | open 2026-12-17 |
+| 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | closed 2026-12-20: option 1, each points at its real record (`COMPLETED_PHASES.md` §8dn) |
 | 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | closed 2026-12-17: all four decisions done (`COMPLETED_PHASES.md` §8dl) |
 | 057 | NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz: the lining is not defined across the top default band | Code, decision | closed 2026-12-16: read per band (option 1) |
 | 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | closed 2026-12-16: a check after each run (option 2); ATR 72-500 grid holds (2026-12-17) |
@@ -397,7 +397,7 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 
 ## ISSUE-059: three cases cite a report that was never written
 
-**Status:** open 2026-12-17, found by Claude while moving the reports to `docs/history/reports/` (ISSUE-058); not
+**Status:** closed 2026-12-20 by option 1 (author: "sounds like option 1 can be fixed pretty easily by pointing to something useful so you can proceed with that"): `CODE_F1A_VS_GUTIN` points at `phase66_bemt_f1a.md`, which records it, and the two polar displays at their records in `CASE_RECORDS.md` (a display has no report); a unit test checks that every report a case names exists (`COMPLETED_PHASES.md` §8dn). Opened 2026-12-17, found by Claude while moving the reports to `docs/history/reports/` (ISSUE-058); not
 caused by the move (none of the three files was in the repository before it). Not assigned to a phase.
 
 **What is wrong.** A case result carries the path of the report that records it (`report_path`). Three runners in

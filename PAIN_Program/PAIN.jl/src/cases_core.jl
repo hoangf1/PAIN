@@ -752,7 +752,7 @@ function _run_f1a_gutin()
         cmp.ok ? :met : :not_met,
         "Δ = $(round(cmp.delta_dB; digits=3)) dB (F1A=$(round(cmp.spl_f1a; digits=2)), Gutin=$(round(cmp.spl_gutin; digits=2)))",
         "V-CODE (cross-implementation)",
-        joinpath(_VAL_REPORT_DIR, "README.md"),
+        joinpath(_VAL_REPORT_DIR, "phase66_bemt_f1a.md"),   # ISSUE-059: the report that records this check (was a file never written)
     )
 end
 
@@ -2754,7 +2754,7 @@ function _run_polar_r996()
         :no_verdict,
         "display only; section $section at r/R≈$(_R996_SECTION_R_OVER_R) (TN 1546 match nearest 0.75 R); Re_rep=$Re_rep",
         "display only",
-        joinpath(_VAL_REPORT_DIR, "polar_display_r996.md"),
+        case_records_path(),   # ISSUE-059: a display has no report; its record (was a file never written)
     )
 end
 
@@ -2993,7 +2993,7 @@ function _run_polar_per()
         :no_verdict,
         "display only; section $section; Re_rep=$Re_rep; TR 824 overlay display only",
         "display only",
-        joinpath(_VAL_REPORT_DIR, "polar_display_pereira.md"),
+        case_records_path(),   # ISSUE-059: a display has no report; its record (was a file never written)
     )
 end
 
