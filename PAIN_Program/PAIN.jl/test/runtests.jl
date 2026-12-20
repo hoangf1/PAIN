@@ -17,6 +17,18 @@ if !isdefined(@__MODULE__, :_run_if)
     const _TESTSETS_SKIPPED = String[]
     const _TESTSETS_FAILED = String[]   # a failing testset no longer stops the suite (2026-10-23); listed and re-thrown at the end
     const TEST_OUT = mktempdir()
+
+    # Every case on the case list, run once per session and shared by the two testsets that need them all (2026-12-20:
+    # each ran every case itself, about 44 min apiece).
+    const _CASE_RESULTS = Dict{String,Any}()
+    function _all_case_results()
+        isempty(_CASE_RESULTS) || return _CASE_RESULTS
+        # filled only once every case has run: a case that throws leaves it empty, so the next caller runs them again
+        # and reports the case's own error, not a missing key (review 2026-12-20)
+        done = Dict{String,Any}(id => run_validation_case(id) for id in VALIDATION_CASE_ORDER)
+        merge!(_CASE_RESULTS, done)
+        return _CASE_RESULTS
+    end
     # Pre-existing dirty tracked docs/data paths (repo-relative → content hash) at suite start.
     const _DOCS_DATA_BASELINE = Dict{String,String}()
     const _DOCS_DATA_REPO = Ref{String}("")
@@ -85,6 +97,7 @@ empty!(_TEST_FILTER)
 append!(_TEST_FILTER, lowercase.(String.(ARGS)))
 empty!(_TESTSETS_RAN)
 empty!(_TESTSETS_SKIPPED)
+empty!(_CASE_RESULTS)   # a re-run in the same session (DaemonMode) runs the cases again, on the code as it now is
 
 # Snapshot already-dirty docs/data so mid-task edits are not blamed on the suite.
 empty!(_DOCS_DATA_BASELINE)
@@ -2829,7 +2842,7 @@ _run_if("Validation map errors (V-UNIT)") do
     # Snapshot writer/loader round-trip (temp dir); corrupt header → empty; one bad row keeps good.
     mktempdir() do tmp
         path = joinpath(tmp, "case_error_summary.csv")
-        write_case_error_summary(path; run_date = "2026-10-22")
+        write_case_error_summary(path; run_date = "2026-10-22", results = _all_case_results())
         rec = recorded_case_errors(path)
         @test haskey(rec, "NACA996_FIG14_HARMONICS_VS_MEAS")
         @test rec["NACA996_FIG14_HARMONICS_VS_MEAS"].n_within == 22      # ISSUE-047 (2026-11-22, post-hoc): published 16-series sections (Phase 76: 24, Phase 72: 14, before: 20)
@@ -3115,10 +3128,7 @@ _run_if("Validation case registry (34d)") do
         "NACA996_FIG7_LOADING_TREND_VS_MEAS",
         "CR158919_CIRC_PHASE_VS_MEAS",
     )   # PER_FIG6, BBN_LONG, BBN_LEVELS retired in Phase 150e
-    results_by_id = Dict{String,Any}()
-    for id in VALIDATION_CASE_ORDER
-        results_by_id[id] = run_validation_case(id)
-    end
+    results_by_id = _all_case_results()   # every case, run once per session (shared with "Validation map errors")
     ut = run_validation_case("MANUAL_FIG3_GRID_CHECK")   # test-only since ISSUE-040 (off the case list), still registered
     @test ut.verdict === :no_verdict && PAIN.underlying_verdict(ut) === :met   # information since Phase 85
     for id in converted

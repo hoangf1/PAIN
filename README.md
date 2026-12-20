@@ -120,7 +120,7 @@ the coverage chart. It opens in about 15–30 s; the first plot of a session tak
 
 ### Step 4 - Run the tests (optional check)
 
-The whole suite takes over an hour. Run the testsets you need by a part of their title (case-insensitive):
+The whole suite takes about 13 minutes. Run the testsets you need by a part of their title (case-insensitive):
 
 ```powershell
 julia --project=. -e "using Pkg; Pkg.test(test_args=[`"CYL2D`", `"Unit tests: trim_loss`"])"

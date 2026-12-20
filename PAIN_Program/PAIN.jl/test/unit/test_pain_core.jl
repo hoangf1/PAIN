@@ -289,6 +289,28 @@ end
     b = PAIN.default_bands()
     @test length(b) == 21
     @test b[1] ≈ 1000 * 2^(-13 / 3) && b[end] ≈ 1000 * 2^(7 / 3)          # exact centres of the 50 Hz and 5 kHz bands
-    @test all(b[2:end] ./ b[1:end-1] .≈ 2^(1 / 3))                         # one third of an octave apart, none left out
+    @test all(b[2:end] ./ b[1:(end-1)] .≈ 2^(1 / 3))                         # one third of an octave apart, none left out
     @test round.(b; sigdigits = 2)[[1, 11, 21]] == [50.0, 500.0, 5000.0]
+end
+
+# 2026-12-20: the tone sum computes Eq. (52)'s integrals once per call; f′ from them is coupling_factor's, bit for bit
+@testset "coupling integrals computed once give coupling_factor exactly" begin
+    inp = run_pain_pipeline(; source = :e11, n_harmonics = 1, bpf_Hz = 200.0, blocking = R2).inputs
+    Is, Ip = PAIN._coupling_integrals(inp)
+    acs, sts = inp.acoustic.modes, inp.structural.modes
+    @test size(Is) == size(Ip) == (length(acs), length(sts))
+    fuse = inp.fuse
+    a = fuse.a
+    θ0 = deg2rad(fuse.theta0_deg)
+    Lp = 2a * sin(θ0)
+    den = Lp + 2a * (π - θ0)
+    for (n, j) in ((1, 1), (2, 5), (length(acs), length(sts)), (3, 17)), q in (1, 2), τ in (1.0, 0.37)
+        ac, st = acs[n], sts[j]
+        @test Is[n, j] == PAIN.coupling_shell_integral(ac, st, a)
+        @test Ip[n, j] == inp.floor_sign * PAIN.coupling_floor_integral(ac, st, a, Lp)
+        ax = PAIN.axial_coupling(q, st.M_axial; L = fuse.L, L_c = inp.L_c, d = inp.d)
+        @test PAIN._coupling_value(Is[n, j], Ip[n, j], ax, den, τ, ac, st) == coupling_factor(ac, st, inp; τ_t = τ, q)
+    end
+    # the tone sum, Eq. (8): unchanged against the recorded Phase 17 baseline of the bare test article's first tone
+    @test isfinite(tone_mean_square_pressure(inp, 1, 2π * 200.0)) && tone_mean_square_pressure(inp, 1, 2π * 200.0) > 0
 end

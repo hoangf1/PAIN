@@ -406,6 +406,12 @@ function coupling_factor(
     Ip = floor_sign * coupling_floor_integral(ac, st, a, Lp)
     ax = axial_coupling(q, st.M_axial; L = fuse.L, L_c, d)
     den = Lp + 2a * (π - θ0)
+    return _coupling_value(Is, Ip, ax, den, τ_t, ac, st)
+end
+
+# f′ (τ_t = 1) or f̄′ from the shell and floor integrals Is, Ip (Ip with its floor sign), the axial factor and the
+# perimeter; shared by `coupling_factor` and the tone sum, which computes the integrals once (2026-12-20).
+function _coupling_value(Is::Float64, Ip::Float64, ax::Float64, den::Float64, τ_t::Float64, ac, st)
     # The bound |f′| ≤ 1 holds for the bare f′ of max-normalized modes; the trim weight √τ_t of f̄′
     # exceeds 1 at a trim resonance (TL < 0), so the check is on the bare factor.
     f_bare = ax * (Is + Ip) / den
@@ -413,6 +419,23 @@ function coupling_factor(
         "f'(n,r) = $f_bare exceeds 1 for acoustic mode $(ac.index), structural mode $(st.index): mode normalization or shape defect",
     )
     return τ_t == 1 ? f_bare : ax * (sqrt(τ_t) * Is + Ip) / den
+end
+
+"""
+    _coupling_integrals(inp) -> (Is, Ip)
+
+Eq. (52)'s shell and floor integrals for every (cabin mode, structural mode) pair of `inp`, as `coupling_factor` computes
+them (`Ip` with the floor sign): matrices indexed [cabin mode, structural mode]. They depend on neither q, τ_t nor the
+tone, so the tone sum computes them once instead of for every q and tone (2026-12-20: that was 94 % of an aircraft run).
+"""
+function _coupling_integrals(inp::PainInputs)
+    a = inp.fuse.a
+    Lp = 2a * sin(deg2rad(inp.fuse.theta0_deg))
+    abs(inp.floor_sign) == 1 || error("coupling_factor: floor_sign must be +1 or −1 (got $(inp.floor_sign))")
+    acs, sts = inp.acoustic.modes, inp.structural.modes
+    Is = [coupling_shell_integral(ac, st, a) for ac in acs, st in sts]
+    Ip = [inp.floor_sign * coupling_floor_integral(ac, st, a, Lp) for ac in acs, st in sts]
+    return Is, Ip
 end
 
 coupling_factor(ac::AcousticMode, st::StructuralMode, inp::PainInputs; τ_t::Float64 = 1.0, q::Int = 0) =
@@ -565,18 +588,23 @@ function tone_mean_square_pressure(
     # (c_int/V)² · (ρ_ext c_ext A)² ω_H⁴  ≡  4 c_int²/V² · (ρ_ext c_ext A/(2ω_H))² · ω_H⁶ / ω_H² …
     pref = (c_int / V)^2 * (ρ_ext * c_ext * A)^2 * ωH^4
     fH = ωH / 2π
+    # f′(n,r) of `coupling_factor(ac, st, inp; τ_t, q)`, with Eq. (52)'s integrals computed once for every pair
+    Is, Ip = _coupling_integrals(inp)
+    den = Lp + 2a * (π - θ0)
     p2 = 0.0
-    for q = 0:qtop, ac in inp.acoustic.modes
+    for q = 0:qtop, (n, ac) in enumerate(inp.acoustic.modes)
         ωn = 2π * cabin_frequency_3d(ac, a, L_c, q; c0 = c_int, c2d = inp.c_cyl2d)
         εn = cabin_eps_3d(ac, q)
         N = tone_acoustic_N(inp, ac, q, fH, ωn; ξ, ξ_e = ξe, V)
         Dn = (ωn^2 - ωH^2)^2 + N^2
         for (j, st) in enumerate(inp.structural.modes)
-            f = coupling_factor(ac, st, inp; τ_t, q)
+            q == 0 && !inp.q0_coupled && continue          # coupling_factor gives 0 there
+            ax = axial_coupling(q, st.M_axial; L = fuse.L, L_c = inp.L_c, d = inp.d)
+            f = _coupling_value(Is[n, j], Ip[n, j], ax, den, τ_t, ac, st)
             f == 0 && continue
             # Eq. (83) uses the bare f′(n,r) (no trim weighting; CR-3813 p. 43, CR-172428 p. 177/178:
             # TONE line 107 / NRED line 79). f̄′ (with √τ_t) is only for transmission (Eq. 8 / 18).
-            f′ = τ_t == 1 ? f : coupling_factor(ac, st, inp; τ_t = 1.0, q)
+            f′ = τ_t == 1 ? f : _coupling_value(Is[n, j], Ip[n, j], ax, den, 1.0, ac, st)
             ηrpp = structural_loss_coupled(N, ωn, ωr[j], f′, εn, st.M_r, V, A; ρ0 = ρ_int, c0 = c_int)
             Dr = (ωr[j]^2 - ωH^2)^2 + ((ηrp[j] + ηrpp) * ωr[j]^2)^2
             t = pref * εn * f^2 * Ψ[j] / (st.M_r^2 * Dn * Dr)

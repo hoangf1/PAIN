@@ -279,7 +279,7 @@ r.spectrum.harmonic_SPL_dB                        # the cabin&#39;s tone levels 
 res &#61; run_validation_case&#40;&quot;CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN&quot;&#41;        # a case with a verdict
 res.verdict, res.reason                           # met, and the points within its criterion</code></pre>
 <h3 id="first-run-optional-checks">Optional checks</h3><p>To confirm the installation works before using it, or after changing the code.</p><h4>Step 4 - Run the tests (optional check)</h4>
-<p>The whole suite takes over an hour. Run the testsets you need by a part of their title (case-insensitive):</p>
+<p>The whole suite takes about 13 minutes. Run the testsets you need by a part of their title (case-insensitive):</p>
 <pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;test_args&#61;&#91;&#96;&quot;CYL2D&#96;&quot;, &#96;&quot;Unit tests: trim_loss&#96;&quot;&#93;&#41;&quot;</code></pre>
 <p>An empty list runs everything. The titles and their times are in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/TESTS.md" class="filelink" target="_blank" rel="noopener">TESTS.md</a>. The tests write only to a temporary folder, so the git tree stays clean.</p>
 <h4>Step 5 - Run the full pipeline and validation checks (optional check)</h4>

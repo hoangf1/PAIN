@@ -1371,7 +1371,10 @@ $$\bar f'(n,r) \;=\; \frac{f_{qM}}{L_p + 2a(\pi - \theta_0)}\left[\sqrt{\tau_t}\
 $\tau_t$ is taken at the tone. A pair with $q = 0$ is skipped by default (NASA's CR-172428 program; Numerics: Coupling).
 The code stops if the bare factor ($\tau_t = 1$) exceeds 1, which only a shape error could cause. *Out:* $\bar f'$, and
 the bare $f'$ for Step 3. *Why:* a wall mode feeds a cabin mode only as far as their shapes overlap where they touch;
-the shell part goes through the lining, so it is weighted by what the lining lets through.
+the shell part goes through the lining, so it is weighted by what the lining lets through. In the code the two
+integrals are computed once for each pair in a tone sum (`_coupling_integrals`, 2026-12-20), since they depend on neither
+$q$, $\tau_t$ nor the tone; $f_{qM}$ and $\sqrt{\tau_t}$ are applied per term, with the same arithmetic, so every result
+is unchanged to the last digit.
 
 **Step 3 — the losses of the pair.** *In:* $N$ of the cabin mode at the tone, $\eta_r'$ (Stage 5), the bare $f'$.
 *Computed:* $\eta_r''$ of Eq. (83) (Stage 5, Step 6), then the two resonance denominators

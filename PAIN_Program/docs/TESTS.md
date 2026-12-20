@@ -18,6 +18,11 @@ Persistent Julia (optional): see the section below.
 
 ## Top-level testsets and typical times
 
+**2026-12-20:** the full `Pkg.test()` takes about 13 min (all 109 testsets; 94 min on 2026-12-19). The two testsets
+that need every case ("Validation map errors", "Validation case registry") share one run of each case
+(`_all_case_results` in `runtests.jl`), and the tone sum computes the coupling integrals once per call; the slowest
+testset is now "Validation map errors", about 7 min. The table below is the measurement of 2026-10-22.
+
 Measured once on 2026-10-22 (Windows, Julia 1.13.2, full `Pkg.test()` wall **224 s** including package load). Times are per-testset body only (`RAN:` lines), not cold-start.
 
 | Typical s | Title |

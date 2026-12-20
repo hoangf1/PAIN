@@ -236,15 +236,18 @@ case_error_summary_path() = joinpath(@__DIR__, "..", "..", "docs", "validation_r
 const _RECORDED_ERRORS_CACHE = Ref{Union{Nothing,Tuple{String,Float64,Dict{String,NamedTuple}}}}(nothing)
 
 """
-    write_case_error_summary(path; run_date) -> String
+    write_case_error_summary(path; run_date, results=nothing) -> String
 
-Run every registered case and write the display-only error snapshot CSV.
+Run every registered case and write the display-only error snapshot CSV. `results`, if given, maps each case id to its
+result already run (the test suite runs every case once and shares the results, 2026-12-20); the cases are not run
+again.
 Comment line records generation date and script. Does not change criteria.
 `run_date` is the snapshot date; `source_date` is each result's own `date` field.
 """
 function write_case_error_summary(
     path::AbstractString = case_error_summary_path();
     run_date::AbstractString = string(Dates.today()),
+    results::Union{Nothing,AbstractDict} = nothing,
 )
     mkpath(dirname(path))
     open(path, "w") do io
@@ -252,7 +255,7 @@ function write_case_error_summary(
         println(io, "id,run_date,source_date,verdict,n_within,n_rows,max_abs,median_abs,unit,text")
         for id in VALIDATION_CASE_ORDER
             case = VALIDATION_CASES[id]
-            result = run_validation_case(id)
+            result = results === nothing ? run_validation_case(id) : results[id]
             s = case_error_summary(result, case.plot_spec)
             max_s = isfinite(s.max_abs) ? _fmt_err_sig(s.max_abs) : ""
             med_s = isfinite(s.median_abs) ? _fmt_err_sig(s.median_abs) : ""
