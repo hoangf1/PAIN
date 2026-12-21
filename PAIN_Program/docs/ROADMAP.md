@@ -20,7 +20,8 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
   lining comes from the lining alone (a quarter to a seventh of what an assumed airliner-cabin reverberation time of 0.2-0.3 s
   implies near 100 Hz, and it matters in large cabins with many modes near the tone); the rest of the size of the absorbers and
   synchrophasing not modelled. Applied the same day: both examples take the cabin damping DLR measured in a Dornier
-  Do728 regional-airliner cabin (ATR 96.9 to 89.3 dB(A), Q400 90.0 to 84.7 dB(A)).
+  Do728 regional-airliner cabin (ATR 96.9 to 89.3 dB(A), Q400 90.0 to 84.7 dB(A)). A Class 1 measurement of an ATR 72
+  then showed its first tone still about 23 dB high (ISSUE-061, open, held until after the release).
 - Done on 2026-12-16: the outside field is no longer scaled to NASA's Table 8 peaks unless a project asks for it;
   NASA's insulation deck is read one value per band, as PAIN reads it; every run reports what the skin grid covers and
   warns when the skin outside it may matter; every case ID names its report and what it is compared with.

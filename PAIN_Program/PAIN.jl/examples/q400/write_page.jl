@@ -144,6 +144,7 @@ function write_page(results_path, out_path)
             "Predicted propeller tones, dB(A)";
             band_note = "Measured in cruise, front, middle and back seats, suppression on",
             band_label = "measured in cruise (suppression on)",
+            band_where = "all noise sources, three seats",
         ),
     )
 

@@ -122,6 +122,15 @@ const MEASURED = (
     cruise_segments_dBA = (flight1 = (74.1, 77.6), flight2 = (72.8, 81.0)),
     cruise_segments_dBC = (flight1 = (87.0, 92.9), flight2 = (88.6, 95.2)),
     takeoff = [(flight = 1, dBA = 84.5, dBC = 100.6), (flight = 2, dBA = 84.9, dBC = 100.1)],
+    # Müller et al., ICAS 2022 [12] (added 2026-12-21): an in-service ATR 72 in cruise at 17,000 ft, Class 1 B&K 2270 in
+    # the aisle row by row (Fig. 17, flight 1) and a calibrated recording at seat 9D/F (flight 2): the propeller tone at
+    # 100 Hz (6 blades, about 1000 rpm) in the 1/12-octave cruise spectrum (Fig. 14), read from the plot (about +/-3 dB).
+    muller = (
+        cruise_LAeq_row9 = 81.0,
+        rows_dBA = (76.5, 82.6),
+        tone1_Hz = 100.0,
+        tone1_dB = 86.0,
+    ),
 )
 
 """ISA outside air at `alt_ft`: density, sound speed and viscosity (Sutherland)."""

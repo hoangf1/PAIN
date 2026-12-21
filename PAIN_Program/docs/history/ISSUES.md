@@ -10,6 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 061 | ATR 72-500: the first tone is about 23 dB above a Class 1 measurement of it, after the cabin damping | Code, diagnostic | open; held until after the release |
 | 060 | ATR 72-500 and Dash 8 Q400: the first propeller tone is predicted about 12 dB above the measurement | Code, diagnostic | closed 2026-12-21: mainly the cabin damping; the examples take a measured cabin's damping (option b) |
 | 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | closed 2026-12-20: option 1, each points at its real record (`COMPLETED_PHASES.md` §8dn) |
 | 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | closed 2026-12-17: all four decisions done (`COMPLETED_PHASES.md` §8dl) |
@@ -396,6 +397,33 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 
 ---
 
+## ISSUE-061: the ATR 72-500's first tone is about 23 dB above a Class 1 measurement of it
+
+**Status:** open, held until after the release (author 2026-12-19: "if any major changes hold for after release").
+Raised 2026-12-21 when the author asked how the ATR comparison separates the propeller from other sources ("so nothing is
+differentiating it from other noise sources", "sounds like a major assumption") and a better measurement was found. Not
+assigned to a phase. The example carries no verdict.
+
+**What is wrong.** Müller et al., ICAS 2022, measured an in-service ATR 72 in cruise at 17,000 ft with a Class 1 B&K 2270
+(row by row, 76.5-82.6 dB(A)) and a calibrated recording at seat 9D/F whose 1/12-octave spectrum resolves the propeller's
+first tone: about 86 dB at 100 Hz (read from Fig. 14, about +/-3 dB), about 25 dB above the broadband around it. The ATR
+example predicts 108.6 dB for that tone (cabin average, both propellers, with the cabin damping of ISSUE-060): about
+23 dB high (22.6). The propeller tones alone (89.3 dB(A)) are also above that cabin's whole level.
+
+**What it is not.** Other noise sources (the 1/12-octave tone stands well above them); the lining (2026-12-20 sweep); the
+blade (ISSUE-060, section 1); the cabin damping alone (applied; it took 7.5 dB off). One seat against the cabin average
+and the reading of the plot are worth a few dB, not 23. Vibration absorbers and synchrophasing are reported to remove
+about 10-13 dB and a few dB.
+
+**Possible causes (not run).** The power flown (not published; 2,132 hp maximum cruise rating assumed); the outside level
+(this tool's source at ATR scale has no direct check against a measured ATR fuselage); the assumed structure (another
+aircraft's cards); the coupling of the first tone to the cabin's lowest modes in a long cabin. A measured ATR fuselage
+surface pressure, or the ATR's power in cruise, would separate the first two.
+
+**Done when.** The causes are run as diagnostics and recorded, as for ISSUE-060.
+
+---
+
 ## ISSUE-060: the first propeller tone of the ATR 72-500 and the Dash 8 Q400 is predicted about 12 dB high
 
 **Status:** closed 2026-12-21. Diagnostics run (author: "run those diagnostics"; `reports/issue060_first_tone_2026-12-21.md`,
@@ -461,6 +489,13 @@ frequency) is well above the measurement, while the second tone is close and the
    are tuned to) and a few dB of cabin average (synchrophasing on twins), the size of what remains on the ATR (8-11
    dB(A) with the reverberation-time damping).
 4. The measurements: unchanged.
+
+**Correction (2026-12-21, after closing).** The ATR measurement used here (Lee et al. 2023) is overall levels from a
+phone app: it cannot separate the propeller from other sources, and its accuracy near 100 Hz is not known. The damping
+conclusion rests on the diagnostics and on a pattern across three weak comparisons (that one, the Q400's estimate with its
+suppression off, and the Do728 study), not on any one measurement. A Class 1 measurement of an ATR 72 found afterwards
+(Müller et al., ICAS 2022) resolves the first tone and shows it still about 23 dB high after the change: for the ATR
+"the rest is of the size of the absorbers and synchrophasing" does not hold. That is ISSUE-061.
 
 **Options (the author decides).** (a) Record this and leave the examples as they are. (b) Give the examples a cabin
 loss factor per band from a published reverberation time through PAIN's existing cards 16-18 (`eta_n_band`; they replace

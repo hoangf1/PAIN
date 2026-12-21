@@ -18,7 +18,7 @@ const INPUT_ROWS = [
     ("Propeller", "Shaft power per engine", "2,132 hp (max cruise rating)", "Printed rating, assumed flown", [2]),
     ("Propeller", "Blade pitch", "set so the blade takes the shaft power", "Computed", Int[]),
     ("Flight", "True airspeed", "511 km/h (141.9 m/s)", "Printed", [1, 2]),
-    ("Flight", "Altitude", "17,000 ft, standard atmosphere", "Assumed", [10]),
+    ("Flight", "Altitude", "17,000 ft, standard atmosphere (the cruise altitude of [12]'s ATR 72 flights)", "Printed (another flight)", [10, 12]),
     ("Cabin", "Cabin radius", "1.285 m (half the 2.570 m width)", "Printed", [2]),
     ("Cabin", "Cabin length", "17.95 m", "Third-party", [3]),
     ("Cabin", "Hub to the side of the fuselage axis", "4.05 m (half of 8.10 m)", "Printed", [2]),
@@ -96,6 +96,10 @@ const SOURCES = [
         "M. Misol (DLR), “Full-scale experiments on the reduction of propeller-induced aircraft interior noise with active trim panels”, preprint submitted to Applied Acoustics, 2019. Table 2: the reverberation time measured in the fully equipped cabin of a Dornier Do728 regional airliner (ground test aircraft, dummies in most seats), 125–500 Hz.",
         "https://elib.dlr.de/129910/1/misol2019_AA.pdf",
     ),
+    (
+        "B. Müller, A. Lindner, V. Norrefeldt, Y. Song, N. Mansfield, P. Vink, “Measurement of noise and indoor climate on board a turboprop airplane flight”, ICAS 2022. An in-service ATR 72 in cruise at 17,000 ft: B&K 2270 Class 1 spot measurements row by row (Fig. 17), a calibrated recording at seat 9D/F with a 1/12-octave cruise spectrum (Fig. 14).",
+        "https://www.icas.org/icas_archive/ICAS2022/data/papers/ICAS2022_0115_paper.pdf",
+    ),
 ]
 
 const HOW_SET = [
@@ -104,7 +108,7 @@ const HOW_SET = [
     "Hub position: the fact sheet's front view [2] prints 8.10 m between the propeller axes and 0.835 m from the blade tip to the fuselage. With the 2.865 m outside width [4], this puts the hub 4.2325 m from the fuselage axis and 1.23 m above it.",
     "Blade and structure: the 568F blade and the ATR fuselage structure are not published. A blade of the same size and the structure of a smaller NASA turboprop stand in for them.",
     "Airfoil sections: no lift and drag tables are given to the blade-element solver (CCBlade). It uses PAIN's built-in polar: lift rises as 2π times the angle of attack with no camber and stops rising at 20°, and drag is 0.01 + 0.15 α². Because the pitch is solved to absorb the stated power, the total torque is set by the power, but the polar still decides how the load spreads along the blade and how it splits between thrust and torque. This matters: on NACA Report 1377's 3.40 m propellers in flight, changing only the airfoil family moved a tone level by up to 11.5 dB (METHODOLOGY §2.3, ISSUE-048). Thickness noise uses the stand-in blade's thickness. NASA's own PAIN took no polars: it read the propeller's pressure on the fuselage from a separate program (ANOPP), which NASA gave the blade's chord, angle and airfoil coordinates along the radius (CR-3813 App. E); this recreation replaces ANOPP with CCBlade and F1A, which need lift and drag tables.",
-    "Altitude: not printed for the measured flights. Pilots' posts [10] give 14,000–16,000 ft as typical and rarely above FL190; 17,000 ft is used and 25,000 ft (the ceiling) is run as a check.",
+    "Altitude: not printed for [1]'s flights. Pilots' posts [10] give 14,000–16,000 ft as typical and rarely above FL190; 17,000 ft was chosen, and [12]'s ATR 72 flights, found later, cruised at 17,000 ft. 25,000 ft (the ceiling) is run as a check.",
     "The place of the propeller plane in the cabin is not printed; it is run at three values.",
     "Cabin damping: with only a lining, PAIN damps the cabin by the lining's absorption alone, about 0.015-0.019 near the first tone, which made the first tone resonate (diagnostics of 2026-12-21). A furnished cabin is also damped by its seats, galleys and passengers. No reverberation time is published for this aircraft's cabin, so the one measured in a Dornier Do728 regional-airliner cabin [11] is used, per band, through PAIN's cabin loss-factor input (cards 16-18). It was chosen after those diagnostics were seen; it is not fitted to this aircraft's measurement. PAIN takes cabin modes below 100 Hz at the 100 Hz value (0.060 here).",
     "Flight condition (mission profile): PAIN computes one steady flight condition at a time. The paper [1] labels its recordings taxiing, takeoff, cruising or landing, but gives no altitude, propeller speed or power for any of them, and one cruise speed only. So only cruise is run here. Takeoff and landing have no flight condition to run, and taxiing on the ground is outside PAIN's in-flight model. The measured cruise segments range from 72.8 to 81.0 dB(A), so the conditions inside 'cruising' probably varied as well.",
@@ -310,11 +314,11 @@ function write_page(results_path, out_path)
         io,
         example_page_head("ATR 72-500 Example") * """<h1>ATR 72-500 cruise: example case</h1>
 <p class="lead">What PAIN predicts for the propeller tones in the cabin of an ATR 72-500 in cruise, with the inputs it was given and how much the answer moves when the unknown inputs change.</p>
-<div class="note"><strong>Not a validation.</strong> The blade shape and airfoils, the fuselage structure, the altitude, the power flown and the seat are not published, so they are assumed. The measured cabin levels <a href="#src1">[1]</a> are shown for context only: they cover every noise source at one seat, while PAIN gives the propeller tones averaged over the cabin. No verdict is given. Written $(esc(R.written)); inputs fixed before the runs, except the cabin damping (2026-12-21), chosen after diagnostic runs had been compared with the measurements.</div>
+<div class="note"><strong>Not a validation.</strong> The blade shape and airfoils, the fuselage structure and the power flown are not published, so they are assumed. Two measurements of an ATR 72 in cruise are set beside it. One <a href="#src12">[12]</a> resolves the propeller's first tone with a Class 1 meter and a calibrated recording; the other <a href="#src1">[1]</a> gives only overall levels from a phone app, every source together, and is context only. Both are at one seat, while PAIN gives the cabin average. No verdict is given. Written $(esc(R.written)); inputs fixed before the runs, except the cabin damping (2026-12-21), chosen after diagnostic runs had been compared with the measurements.</div>
 <div class="tiles">
 <div class="tile"><div class="k">Predicted tones, baseline</div><div class="v">$(fmt(base.tones_dBA)) dB(A)</div></div>
 <div class="tile"><div class="k">Spread over the study</div><div class="v">$(fmt(lowest))–$(fmt(highest)) dB(A)</div></div>
-<div class="tile"><div class="k">Measured, cruise average</div><div class="v">$(fmt(avgA[1])) / $(fmt(avgA[2])) dB(A)</div></div>
+<div class="tile"><div class="k">First tone: predicted (cabin average) / measured (seat 9D/F)</div><div class="v">$(fmt(base.both_engines_harmonic_SPL_dB[1])) / $(fmt(m.muller.tone1_dB)) dB</div></div>
 <div class="tile"><div class="k">Blade passing frequency</div><div class="v">$(fmt(base.bpf_Hz)) Hz</div></div>
 </div>
 
@@ -331,15 +335,41 @@ function write_page(results_path, out_path)
 
     print(
         io,
-        "<h2>Outputs</h2><p>Propeller tones of both engines, averaged over the cabin. Each row changes one assumed input from the baseline. The grey band is the range of the measured cruise segments; the dashed lines are the two flights' cruise averages.</p>",
+        "<h2>Outputs</h2><p>Propeller tones of both engines, averaged over the cabin. Each row changes one assumed input from the baseline. In the dB(A) chart the grey band is the Class 1 measurement row by row along the cabin <a href=\"#src12\">[12]</a> and the dashed line its seat 9D/F level; in the dB(C) chart, the phone-app cruise segments and averages <a href=\"#src1\">[1]</a>. Both measurements include every noise source.</p>",
     )
     gapA = lowest - maximum(avgA)
     print(
         io,
-        "<div class=\"note\"><strong>What the numbers show.</strong> In every row the predicted propeller tones alone are $(fmt(gapA))–$(fmt(highest - minimum(avgA))) dB(A) above the measured cruise level of all noise sources together. A part cannot be louder than the whole, so with these inputs the run over-predicts this cabin by at least $(fmt(gapA)) dB(A). Most of it is the first tone (98 Hz). Two diagnostics looked for the cause. A sweep of the lining (2026-12-20) found no realistic panel that brings the level near the measurement. Runs of 2026-12-21 found that the blade is not the cause either, and that the cabin was too lightly damped: with only a lining, PAIN damps the cabin by the lining alone. Since then the cabin is damped as a furnished regional-airliner cabin measured by DLR (see Cabin damping in the inputs); before that change the baseline was 96.9 dB(A). What remains is of the size of the vibration absorbers and propeller synchrophasing the model does not include. This is not a verdict: too many inputs are assumed to say which part is wrong.</div>",
+        "<div class=\"note\"><strong>What the numbers show.</strong> The better of the two measurements <a href=\"#src12\">[12]</a> (a Class 1 meter and a calibrated recording, 17,000 ft, a 6-blade propeller near 1000 rpm) resolves the propeller's first tone: about $(fmt(m.muller.tone1_dB)) dB at $(fmt(m.muller.tone1_Hz; d=0)) Hz at seat 9D/F, standing about 25 dB above the broadband noise around it, so other sources hardly affect it. The prediction for that tone is $(fmt(base.both_engines_harmonic_SPL_dB[1])) dB, about $(round(Int, base.both_engines_harmonic_SPL_dB[1] - m.muller.tone1_dB)) dB above it. One seat is not the cabin average (standing waves can put a seat several dB above or below it) and the level is read from a plot (about ±3 dB), but neither covers that gap; nor does the power flown, which is not published. The propeller tones alone ($(fmt(base.tones_dBA)) dB(A)) are also above that cabin's whole level, 76.5–82.6 dB(A) row by row. The other measurement <a href=\"#src1\">[1]</a> gives overall levels only, from a phone app whose accuracy near 100 Hz is not known, so it cannot separate the propeller from other sources and is context only. " *
+        "Diagnostics looked for the cause: no realistic lining closes the gap (2026-12-20); the blade is not the cause; the cabin was too lightly damped, and is now damped as a furnished regional-airliner cabin measured by DLR (see Cabin damping in the inputs; before that change the first tone was 116.1 dB). What remains is more than vibration absorbers and propeller synchrophasing are reported to remove; its cause is open. This is not a verdict: the blade, the structure and the power flown are assumed.</div>",
     )
-    print(io, dot_chart(rows, "tones_dBA", "dB(A)", bandA, avgA, "Predicted propeller tones, dB(A)"))
-    print(io, dot_chart(rows, "tones_dBC", "dB(C)", bandC, avgC, "Predicted propeller tones, dB(C)"))
+    print(
+        io,
+        dot_chart(
+            rows,
+            "tones_dBA",
+            "dB(A)",
+            Tuple(m.muller.rows_dBA),
+            [m.muller.cruise_LAeq_row9],
+            "Predicted propeller tones, dB(A)";
+            band_note = "Measured in cruise with a Class 1 meter, row by row [12]",
+            band_label = "measured, Class 1, all sources",
+            band_where = "all noise sources, row by row along the aisle",
+        ),
+    )
+    print(
+        io,
+        dot_chart(
+            rows,
+            "tones_dBC",
+            "dB(C)",
+            bandC,
+            avgC,
+            "Predicted propeller tones, dB(C)";
+            band_note = "Measured cruise segments, phone app, both flights [1]",
+            band_label = "measured, phone app, all sources",
+        ),
+    )
 
     print(io, gap_section(joinpath(dirname(results_path), "diagnostic_gap.json"), base))
     print(
@@ -369,7 +399,7 @@ function write_page(results_path, out_path)
 
     print(
         io,
-        "<h2>Measured on the aircraft (context only)</h2><p>From <a href=\"#src1\">[1]</a>, Tables 1, 2 and 5: a phone app calibrated against a type 1 meter, at the aisle seat of the front section. The row, altitude, power and propeller speed are not given.</p><div class=\"scroll\"><table><thead><tr><th>Flight</th><th class=\"num\">Cruise dB(A)</th><th class=\"num\">Cruise dB(C)</th><th class=\"num\">Takeoff dB(A)</th><th class=\"num\">Takeoff dB(C)</th></tr></thead><tbody>\n",
+        "<h2>Measured on the aircraft</h2><h3>Class 1, with the propeller tone resolved</h3><p>From <a href=\"#src12\">[12]</a>: an in-service ATR 72 in cruise at 17,000 ft. A B&amp;K 2270 Class 1 meter in the aisle, row by row (flight 1, Fig. 17), and a calibrated recording at seat 9D/F (flight 2): cruise LAeq $(fmt(m.muller.cruise_LAeq_row9)) dB(A); the propeller tone at $(fmt(m.muller.tone1_Hz; d=0)) Hz in the 1/12-octave cruise spectrum (Fig. 14) about $(fmt(m.muller.tone1_dB)) dB, read from the plot (about ±3 dB). The power and the exact propeller speed are not given; the authors attribute the 100 Hz tone to about 1000 rpm.</p><div class=\"scroll\"><table><thead><tr><th>Quantity</th><th class=\"num\">Measured</th><th class=\"num\">Predicted, baseline</th></tr></thead><tbody><tr><td>First propeller tone (dB)</td><td class=\"num\">$(fmt(m.muller.tone1_dB)) (seat 9D/F)</td><td class=\"num\">$(fmt(base.both_engines_harmonic_SPL_dB[1])) (cabin average)</td></tr><tr><td>Cabin level, dB(A)</td><td class=\"num\">$(fmt(m.muller.rows_dBA[1]))–$(fmt(m.muller.rows_dBA[2])) (rows, all sources)</td><td class=\"num\">$(fmt(base.tones_dBA)) (propeller tones only)</td></tr></tbody></table></div><h3>Phone app, overall levels only (context)</h3><p>From <a href=\"#src1\">[1]</a>, Tables 1, 2 and 5: a phone app calibrated against a type 1 meter, at the aisle seat of the front section. The row, altitude, power and propeller speed are not given.</p><div class=\"scroll\"><table><thead><tr><th>Flight</th><th class=\"num\">Cruise dB(A)</th><th class=\"num\">Cruise dB(C)</th><th class=\"num\">Takeoff dB(A)</th><th class=\"num\">Takeoff dB(C)</th></tr></thead><tbody>\n",
     )
     for k = 1:2
         print(
@@ -382,7 +412,7 @@ function write_page(results_path, out_path)
     print(
         io,
         """<h2>Why this is not a validation</h2>
-<p>A verdict needs every input printed or measured. Here the blade shape, its airfoils, the structure, the altitude, the power actually flown and the seat are missing (the propeller speed comes from training copies, not the flight manual), and the measured level includes noise PAIN does not model (engine, airflow, air conditioning). The study shows how far the prediction moves when one unknown input changes at a time: $(fmt(highest - lowest)) dB(A) from the lowest row to the highest, before counting the blade, the polar and the structure, which have no alternative to try. So this paper cannot show whether the tool is right or wrong for this aircraft.</p>
+<p>A verdict needs every input printed or measured. Here the blade shape, its airfoils, the structure and the power actually flown are missing (the propeller speed comes from training copies and agrees with [12]'s tone; the altitude agrees with [12]), and the one tone-resolved measurement is at one seat, read from a plot. The study shows how far the prediction moves when one unknown input changes at a time: $(fmt(highest - lowest)) dB(A) from the lowest row to the highest, before counting the blade, the polar and the structure, which have no alternative to try. So these measurements cannot give a verdict; the Class 1 tone shows the first tone is predicted far too high with these inputs.</p>
 <h2 id="sources">Sources</h2><ol class="sources">""",
     )
     for (k, (txt, url)) in enumerate(SOURCES)

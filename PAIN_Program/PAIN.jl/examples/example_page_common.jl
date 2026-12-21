@@ -92,7 +92,7 @@ end
 
 """Horizontal dot chart: one dot per study row, a grey band for the measured range and dashed lines at `avgs`.
 `band_note` is the band's hover text."""
-function dot_chart(rows, key, unit, band, avgs, title; band_note = "Measured cruise segments, both flights", band_label = "measured in cruise (all sources)")
+function dot_chart(rows, key, unit, band, avgs, title; band_note = "Measured cruise segments, both flights", band_label = "measured in cruise (all sources)", band_where = "all noise sources, one seat")
     W, rowh, left, right, top = 640, 30, 250, 24, 34
     H = top + rowh * length(rows) + 52
     vals = [r[key] for r in rows]
@@ -110,7 +110,7 @@ function dot_chart(rows, key, unit, band, avgs, title; band_note = "Measured cru
     # measured band
     print(
         io,
-        "<rect class=\"band\" x=\"$(x(band[1]))\" y=\"$(top - 8)\" width=\"$(x(band[2]) - x(band[1]))\" height=\"$(rowh * length(rows) + 8)\"><title>$(esc(band_note)): $(fmt(band[1]))–$(fmt(band[2])) $unit (all noise sources, one seat)</title></rect>",
+        "<rect class=\"band\" x=\"$(x(band[1]))\" y=\"$(top - 8)\" width=\"$(x(band[2]) - x(band[1]))\" height=\"$(rowh * length(rows) + 8)\"><title>$(esc(band_note)): $(fmt(band[1]))–$(fmt(band[2])) $unit ($(esc(band_where)))</title></rect>",
     )
     print(
         io,

@@ -565,3 +565,21 @@ The Q400's third tone rose: near 250 Hz its own lining (80 mm of foam behind a l
 Do728 cabin's measured total, and the input replaces it. The ATR's fell. The remaining excess of the first tone (about
 6.6 dB on the Q400 against the estimate with its suppression off; the ATR 11.6 dB(A) above its measured total) is of the
 size of the vibration absorbers and synchrophasing the model does not include (section 3).
+
+## 6. How strong the evidence is, and a better ATR measurement (2026-12-21)
+
+Asked by the author: how the ATR comparison separates the propeller from other sources ("so nothing is differentiating
+it from other noise sources", "is this a logical decision sounds like a major assumption"). It does not: Lee et al. 2023
+give overall levels from a phone app at one seat, every source together, with no known accuracy near 100 Hz. The bound
+"the propeller tones cannot exceed the whole" holds whatever the other sources are, but only if the measured whole is
+right at 100 Hz, which is not shown. So the ATR rows of sections 2 and 5, against that measurement, are weak evidence;
+the damping conclusion rests on the diagnostics and on a pattern across three weak comparisons.
+
+A better ATR measurement: B. Müller et al., "Measurement of noise and indoor climate on board a turboprop airplane
+flight", ICAS 2022 (https://www.icas.org/icas_archive/ICAS2022/data/papers/ICAS2022_0115_paper.pdf), read in full. An
+in-service ATR 72 in cruise at 17,000 ft; a B&K 2270 Class 1 meter in the aisle row by row, 76.5-82.6 dB(A) (Fig. 17);
+a calibrated recording at seat 9D/F, cruise LAeq 81 dB(A), and its 1/12-octave cruise spectrum (Fig. 14) with the
+propeller tone at 100 Hz (the authors: about 1000 rpm, 6 blades) at about 86 dB, read from the plot (about +/-3 dB),
+about 25 dB above the broadband around it. Against it the example's first tone (108.6 dB with the cabin damping) is
+about 23 dB high (22.6): more than vibration absorbers and synchrophasing are reported to remove. Recorded as ISSUE-061; the
+ATR example and the Aircraft comparisons page now lead with this measurement and keep Lee et al. as context.

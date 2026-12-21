@@ -957,28 +957,28 @@ function atr_summary(state; full::Bool)
     R = JSON3.read(read(joinpath(dir, "results.json"), String))
     base = R.rows[1]
     lo, hi = extrema(r.tones_dBA for r in R.rows)
-    avgA = [a.dBA for a in R.measured.cruise_avg]
+    mu = R.measured.muller
+    H1 = base.both_engines_harmonic_SPL_dB[1]
     f1(x) = @sprintf("%.1f", x)
     tiles =
         "<div class=\"tiles\">" *
         tile("Predicted propeller tones, baseline", "$(f1(base.tones_dBA)) dB(A)") *
         tile("Spread when one assumed input changes", "$(f1(lo))–$(f1(hi)) dB(A)") *
-        tile(
-            "Measured in the cabin, cruise average",
-            join(f1.(avgA), " / ") * " dB(A)",
-            "all sources together, one seat",
-        ) *
+        tile("First tone: predicted / measured", "$(f1(H1)) / $(f1(mu.tone1_dB)) dB", "cabin average / one seat, Class 1") *
         tile("Blade passing frequency", "$(f1(base.bpf_Hz)) Hz") *
         "</div>"
     lead = """<p>An ATR 72-500 in cruise, both engines: what the tool predicts for the propeller tones in the cabin, from
       the maker's printed data where it exists and assumed values where it does not. <b>It is not a validation:</b>
-      the blade shape, the fuselage structure, the altitude, the power flown and the seat are not published, so the
-      measured cabin level is shown for context only and there is no verdict.</p>"""
-    why = """<p>The prediction is well above the measurement, and the excess is in the first tone ($(f1(base.bpf_Hz)) Hz):
-      the outside level is close to what was measured on a similar aircraft. Changing the assumed lining does not close
-      the gap with any realistic panel (below); the cabin's damping did most (below, "What they say together"): the
-      cabin is now damped as a furnished regional-airliner cabin measured by DLR, which lowered the baseline from 96.9
-      dB(A). The full example page shows the run, the study table and the diagnostic.</p>"""
+      the blade shape, the fuselage structure and the power flown are not published, so there is no verdict. Two
+      measurements are set beside it: one with a Class 1 meter and a recording that resolves the propeller's first tone
+      (Müller et al., ICAS 2022), and one of overall levels from a phone app (Lee et al. 2023), context only.</p>"""
+    why = """<p>The Class 1 measurement, at one seat in cruise at 17,000 ft, puts the propeller's first tone at about
+      $(f1(mu.tone1_dB)) dB, well clear of the broadband noise around it, so other sources hardly affect it. The prediction
+      for that tone is $(f1(H1)) dB, about $(round(Int, H1 - mu.tone1_dB)) dB higher; one seat against the cabin average
+      and a level read from a plot (about ±3 dB) do not cover that gap. No realistic lining closes it (below); the cabin's
+      damping, now from a furnished regional-airliner cabin measured by DLR, took 7.5 dB off it; what remains is more than
+      vibration absorbers and synchrophasing are reported to remove, and its cause is open. The full example page shows
+      the run, the study table and both measurements.</p>"""
     run = """<p>To run it again: in PowerShell, from <code>PAIN_Program\\PAIN.jl\\examples\\atr72_500</code>,
       <code>julia --project=../.. run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
       writes <code>results.json</code> and the page.</p>"""
@@ -1134,7 +1134,7 @@ function page_aircraft(state, rec)
             "alone), so these levels are higher than the example's now; what they show, that no realistic lining closes " *
             "the gap, still holds.</p>" *
             render_md(state, md_block(rep, "1. ATR 72-500: what lining would match the measurement"); shift = 1),
-            lead = "Too high by the first tone; no realistic lining brings it down.",
+            lead = "The first tone, measured with a Class 1 meter, is predicted about 23 dB too high.",
         ),
     )
     push!(
@@ -1190,28 +1190,34 @@ function page_aircraft(state, rec)
               <li><b>Not the assumed blade.</b> Four full-scale blades from NACA Report 1377, scaled and given real XFOIL
               airfoil data, put the outside level within 0.6–2.2 dB of the stand-in blade, and higher: at a given power the
               first tone outside depends little on the blade's detail.</li>
-              <li><b>Mainly the cabin's damping.</b> With a lining, this model damps the cabin only by the lining's
+              <li><b>Partly the cabin's damping.</b> With a lining, this model damps the cabin only by the lining's
               absorption, a loss factor of about 0.015–0.019 for the cabin modes near the first tone. A reverberation time
               of 0.2–0.3 s implies 4–7 times more (assumed: a foam-lined A320 test section measured 0.15–0.2 s, which its
               authors call slightly below real A320 cabins; 0.3 s is an assumed upper value). With that damping the first tone falls
               7–11 dB: the Q400 then lies 3–6 dB above its estimate with the suppression off, and the ATR 8–11 dB(A) above
-              its measurement, about the size of the vibration absorbers and propeller synchrophasing the model does not
+              its phone-app measurement, about the size of the vibration absorbers and propeller synchrophasing the model does not
               include.</li>
               <li><b>Why the Merlin matches.</b> Its lined cabin is as lightly damped, but it is five times smaller: only 2
               cabin modes lie in its first tone's band (13 in the ATR's, 8 in the Q400's), so the tone is off resonance and
               more damping changes it by under 1 dB.</li>
               </ul>
+              <p><b>How strong this evidence is.</b> The damping change rests on the diagnostics (with only a lining, the model
+              damps a cabin far less than a furnished one is damped) and on a pattern across measurements that are each weak:
+              the ATR's phone-app levels (no source separation, unknown accuracy near 100 Hz), the Q400's estimate with its
+              suppression off (built from quoted reductions), and the Do728 study (mostly assumed inputs). No single one would
+              carry it. The ATR's Class 1 measurement, found afterwards, resolves the first tone and is the strongest of them;
+              it shows the first tone still about 23 dB high after the change, so the cause of the rest is open.</p>
               <p><b>Applied to the ATR and Q400 examples (2026-12-21).</b> No reverberation time is published for either
               cabin, so both now take the one DLR measured, per band, in the furnished cabin of a Dornier Do728 regional
               airliner (Misol 2019), through PAIN's cabin loss-factor input (cards 16–18), marked as an assumption from
               another aircraft and chosen after the diagnostics. The ATR's baseline fell from 96.9 to 89.3 dB(A), its first
               tone from 116.1 to 108.6 dB; the Q400's from 90.0 to 84.7 dB(A), its first tone from 112.5 to 106.9 dB. That
               input replaces the lining's own damping, so where the lining absorbs more than the measured cabin, as near the
-              Q400's third tone, that tone rose (67.3 to 74.1 dB). What remains above the measurements is of the size of the
-              vibration absorbers and synchrophasing the model does not include.</p>
+              Q400's third tone, that tone rose (67.3 to 74.1 dB). On the Q400 what remains is of the size of the vibration
+              absorbers and synchrophasing the model does not include; on the ATR, against the Class 1 tone, it is more.</p>
               <p>The records: $(doc_link(state, "docs/history/reports/aircraft_comparisons_2026-12-20.md", "the aircraft comparisons report")) and
               $(doc_link(state, "docs/history/reports/issue060_first_tone_2026-12-21.md", "the first-tone diagnostics"))</p>""",
-            lead = "The first tone was too high on both, mainly from too little cabin damping; now applied.",
+            lead = "The first tone was too high on both; too little cabin damping explains part of it (now applied), and on the ATR the rest is open.",
         ),
     )
     return secs

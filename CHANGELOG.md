@@ -81,6 +81,8 @@ On the website's Aircraft comparisons page, each with a page of its inputs, sour
 - **Dornier Do728 sensitivity study** (`PAIN.jl/examples/do728`, no verdict): DLR's ground test with a loudspeaker array
   in place of a propeller; the published values (tones, outside level, the cabin's reverberation time and width) and
   assumed ones, one changed per row. The measurement near the lining falls inside the spread at 2 of 5 tones.
+- **ATR 72 against a Class 1 measurement** (Müller et al., ICAS 2022): the first tone is predicted about 23 dB above the
+  measured tone; the phone-app comparison is kept as context only (ISSUE-061, open).
 
 ### Requirements
 
