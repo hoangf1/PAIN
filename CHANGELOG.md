@@ -78,6 +78,9 @@ On the website's Aircraft comparisons page, each with a page of its inputs, sour
   examples now take a cabin damping measured in a Dornier Do728 regional-airliner cabin (an assumption from another
   aircraft): ATR 96.9 to 89.3 dB(A), Q400 90.0 to 84.7 dB(A).
 - `pain.cmd` finds Julia by itself; README Steps 0 and 3 give commands to paste as they are.
+- **Dornier Do728 sensitivity study** (`PAIN.jl/examples/do728`, no verdict): DLR's ground test with a loudspeaker array
+  in place of a propeller; the published values (tones, outside level, the cabin's reverberation time and width) and
+  assumed ones, one changed per row. The measurement near the lining falls inside the spread at 2 of 5 tones.
 
 ### Requirements
 

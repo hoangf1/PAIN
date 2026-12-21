@@ -765,7 +765,7 @@ const PAGES = Page[
         "aircraft",
         "aircraft.html",
         "Aircraft comparisons",
-        "Real aircraft (ATR 72-500, Dash 8 Q400, Merlin IVC, Commander 695A) against their cabin measurements.",
+        "Real aircraft (ATR 72-500, Dash 8 Q400, Merlin IVC, Commander 695A, Dornier Do728) against their cabin measurements.",
     ),
     Page("roadmap", "roadmap.html", "Roadmap", "Where the tool is headed, what was decided against, and why."),
 ]
@@ -1075,6 +1075,34 @@ function merlin_summary(state)
     return lead * tiles * table * why * open_link
 end
 
+function do728_summary(state)
+    R = JSON3.read(read(joinpath(REA, "PAIN.jl", "examples", "do728", "results.json"), String))
+    f1(x) = @sprintf("%.1f", x)
+    n = length(R.tones_Hz)
+    meas = collect(Float64, R.measured_fig7_mean_dB)
+    lo = [minimum(r.cabin_avg_dB[h] for r in R.rows) for h = 1:n]
+    hi = [maximum(r.cabin_avg_dB[h] for r in R.rows) for h = 1:n]
+    inside = count(h -> lo[h] <= meas[h] <= hi[h], 1:n)
+    rows = join(
+        [
+            "<tr><td>$(round(Int, R.tones_Hz[h])) Hz</td><td>$(f1(R.rows[1].cabin_avg_dB[h]))</td><td>$(f1(lo[h]))–$(f1(hi[h]))</td><td>$(f1(meas[h]))</td></tr>"
+            for h = 1:n
+        ],
+        "\n",
+    )
+    table = "<table><tr><th>Tone</th><th>Baseline, cabin average (dB)</th><th>Spread over the study (dB)</th><th>Measured near the lining (dB)</th></tr>$(rows)</table>"
+    lead = """<p>DLR excited the fuselage of its Dornier Do728 test aircraft (on the ground, cabin fully equipped) with a
+      loudspeaker array playing an open rotor's first five tones, and measured the cabin. Published: the tones, the outside
+      level at one point, the cabin's reverberation time and width, and the levels near the lining. Not published: the
+      outside field's shape, the structure, the lining, the cabin length. <b>A sensitivity study, no verdict:</b> PAIN is
+      run with the published values and assumed ones, changing one assumed input per row.</p>"""
+    why = """<p>The measurement falls inside the study's spread at $(inside) of $(n) tones. The spread is wide because so much
+      is unknown, and the measurement is near the lining (DLR found about 10 dB more there than near the aisle), while PAIN
+      gives the cabin's average. It shows how much the unpublished inputs matter, not whether the tool is right.</p>"""
+    open_link = "<p><a class=\"button\" href=\"examples/do728.html\">Open the full Do728 study: inputs, sources, every row and the measurements</a></p>"
+    return lead * table * why * open_link
+end
+
 function page_aircraft(state, rec)
     rep = read(AIRCRAFT_REPORT, String)
     secs = []
@@ -1087,8 +1115,10 @@ function page_aircraft(state, rec)
               every input printed or measured. The <b>Merlin IVC</b> has that: NASA printed every input of its flight run,
               including the propeller's pressure on the fuselage, and what its own program predicted, so it carries a
               verdict against NASA's program. The <b>ATR 72-500</b>, the <b>Dash 8 Q400</b> and the <b>Commander 695A</b>
-              do not: some inputs (the blade's shape above all) are not published and are assumed. They show what the
-              tool predicts for a real aircraft and where it differs, not whether it is right. Every case with a verdict
+              do not: some inputs (the blade's shape above all) are not published and are assumed. The <b>Dornier Do728</b>
+              ground test is a sensitivity study: most of its inputs are unknown, so it shows how far the prediction moves
+              with them. They show what the tool predicts for a real aircraft and where it differs, not whether it is
+              right. Every case with a verdict
               is on the <a href="validation.html">Validation</a> page.</p>""",
             lead = "Real aircraft against their cabin measurements.",
         ),
@@ -1118,6 +1148,15 @@ function page_aircraft(state, rec)
             "Merlin IVC in flight (NASA flight run 10)",
             merlin_summary(state),
             lead = "Every input printed by NASA: a verdict against NASA's program.",
+        ),
+    )
+    push!(
+        secs,
+        section(
+            "do728",
+            "Dornier Do728 ground test (sensitivity study)",
+            do728_summary(state),
+            lead = "A loudspeaker array in place of a propeller; most inputs assumed.",
         ),
     )
     c695 = [
@@ -2704,6 +2743,7 @@ const EXAMPLE_PAGES = [   # (folder under PAIN.jl/examples, file under out/examp
     ("atr72_500", "atr72_500.html", "atr"),
     ("q400", "q400.html", "q400"),
     ("merlin_ivc", "merlin_ivc.html", "merlin"),
+    ("do728", "do728.html", "do728"),
 ]
 
 function copy_example_pages(outdir)

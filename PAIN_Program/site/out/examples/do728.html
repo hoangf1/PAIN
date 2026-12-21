@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script>(function(){
+  var t=null;
+  try{t=localStorage.getItem("pain-site-theme")}catch(e){}
+  if(t!=="dark"&&t!=="light"){
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  }
+  document.documentElement.setAttribute("data-theme",t);
+  var n=null; try{n=localStorage.getItem("pain-site-nav")}catch(e){}
+  if(n==="hidden") document.documentElement.setAttribute("data-nav","hidden");
+})();
+</script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dornier Do728 Sensitivity Study</title>
+<style>
+:root{color-scheme:light;--bg:#fcfcfb;--card:#ffffff;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--line:#e4e3df;
+--series:#2a78d6;--series2:#eb6834;--band:#e9e8e4;--avg:#8a8984;--chip-a:#fdecd9;--chip-a-ink:#8a4500;--chip-p:#e2efe4;--chip-p-ink:#1d5e2a;--chip-o:#e6eefb;--chip-o-ink:#1f4f8f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1a1a19;--card:#222220;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--line:#383835;
+--series:#3987e5;--series2:#d95926;--band:#33332f;--avg:#8f8e86;--chip-a:#4a3012;--chip-a-ink:#f6c99a;--chip-p:#1f3a25;--chip-p-ink:#a9dcb3;--chip-o:#1d2f4a;--chip-o-ink:#a9c6f0}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1a1a19;--card:#222220;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e86;--line:#383835;
+--series:#3987e5;--series2:#d95926;--band:#33332f;--avg:#8f8e86;--chip-a:#4a3012;--chip-a-ink:#f6c99a;--chip-p:#1f3a25;--chip-p-ink:#a9dcb3;--chip-o:#1d2f4a;--chip-o-ink:#a9c6f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:36px 0 10px}
+p{margin:8px 0;color:var(--ink2)} .lead{font-size:16px;color:var(--ink)}
+.note{border-left:3px solid var(--muted);padding:8px 14px;background:var(--card);border-radius:0 6px 6px 0;margin:16px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tile .k{font-size:13px;color:var(--ink2)} .tile .v{font-size:24px;font-weight:600}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--ink2);font-weight:600} td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td.wrap{white-space:normal;min-width:260px}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px}
+.chip-assumed{background:var(--chip-a);color:var(--chip-a-ink)}.chip-printed{background:var(--chip-p);color:var(--chip-p-ink)}.chip-other{background:var(--chip-o);color:var(--chip-o-ink)}
+.chart{margin:16px 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.chart figcaption{font-weight:600;margin-bottom:6px}
+svg{width:100%;height:auto;display:block}
+.grid{stroke:var(--line);stroke-width:1}.tick{fill:var(--muted);font-size:12px}
+.band{fill:var(--band)}.bandlabel{fill:var(--ink2);font-size:12px}
+.avg{stroke:var(--avg);stroke-width:1.5;stroke-dasharray:4 3}
+.rowlabel{fill:var(--ink2);font-size:13px}.val{fill:var(--ink);font-size:12px}
+.dot{fill:var(--series);stroke:var(--card);stroke-width:2}.hit{fill:transparent}
+.dot-ext{fill:var(--series2);stroke:var(--card);stroke-width:2}.meas{fill:var(--avg);opacity:.45}.cap{stroke:var(--avg);stroke-width:3}
+.line1{fill:none;stroke:var(--series);stroke-width:2}.line2{fill:none;stroke:var(--series2);stroke-width:2}
+.line1pt{fill:var(--series);stroke:var(--card);stroke-width:2}.line2pt{fill:var(--series2);stroke:var(--card);stroke-width:2}
+.zero{stroke:var(--ink2);stroke-width:1}.small{font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{display:inline-block;width:10px;height:10px;border-radius:50%}
+.sw-ext{background:var(--series2)}.sw-cab{background:var(--series)}.sw-meas{background:var(--avg);opacity:.6;border-radius:2px;width:16px}
+.pt:hover .dot{r:7}
+code{font-size:13px} h3{font-size:15px;margin:20px 0 6px} .how li{color:var(--ink2);margin:4px 0}
+.sources li{color:var(--ink2);margin:6px 0;overflow-wrap:anywhere} .muted{color:var(--muted)} a{color:var(--series)}
+</style></head><body><main><p><a href="../aircraft.html#do728">← Back to Aircraft comparisons</a></p>
+<h1>Dornier Do728 ground test: a sensitivity study</h1>
+<p class="lead">How far PAIN's prediction for the cabin of DLR's Do728 test aircraft moves when the inputs that were not published change, and whether the measured cabin levels fall inside that spread.</p>
+<div class="note"><strong>Not a validation, and not a prediction of this aircraft.</strong> The fuselage was excited by a loudspeaker array imitating an open rotor, not by a propeller. Published: the tone frequencies, the outside level at one point, the cabin's reverberation time, its width and the cabin levels <a href="#src1">[1]</a>. Not published: the outside field's shape, the structure, the lining, the cabin length. Those are assumed, and the study changes them one at a time. The measured levels are near the lining, PAIN's are the whole cabin's average. No verdict. Written 2026-12-21; every row fixed before any run.</div>
+<div class="tiles">
+<div class="tile"><div class="k">Tones whose measurement falls inside the study's spread</div><div class="v">2 of 5</div></div>
+<div class="tile"><div class="k">All five tones together, over the rows</div><div class="v">77.0–93.1 dB</div></div>
+<div class="tile"><div class="k">Measured near the lining, all five</div><div class="v">75.4 dB</div><div class="k">mean of 18 microphones</div></div>
+<div class="tile"><div class="k">Outside, all five</div><div class="v">114.5 dB</div></div>
+</div>
+
+<h2>Inputs</h2>
+<p>The baseline inputs and where each comes from. <strong>Printed</strong>: published for this test. <strong>Third-party</strong>: from a web page. <strong>Assumed</strong>: not published; chosen before the runs.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Input</th><th>Value</th><th>Kind</th><th>Source</th></tr></thead><tbody>
+<tr><td>Excitation</td><td>Tone frequencies</td><td class="wrap">119.4, 149.2, 268.6, 388.0, 417.9 Hz (an open rotor's first five)</td><td><span class="chip chip-printed">Printed</span></td><td><a href="#src1">[1]</a></td></tr>
+<tr><td>Excitation</td><td>Outside level per tone</td><td class="wrap">109, 110, 108, 93, 106 dB at one microphone between the array and the skin</td><td><span class="chip chip-printed">Printed</span></td><td><a href="#src1">[1]</a></td></tr>
+<tr><td>Excitation</td><td>Shape of the outside field</td><td class="wrap">a patch of that level, in phase, 1.2 m along the cabin × 2.1 m around it, centred 100° from the bottom</td><td><span class="chip chip-assumed">Assumed</span></td><td><a href="#src1">[1]</a> <a href="#src5">[5]</a></td></tr>
+<tr><td>Excitation</td><td>Place of the array along the cabin</td><td class="wrap">11.9 m from the cabin's front (aft cabin)</td><td><span class="chip chip-assumed">Assumed</span></td><td><a href="#src1">[1]</a></td></tr>
+<tr><td>Cabin</td><td>Cabin radius</td><td class="wrap">1.625 m (half the 3.25 m cabin width)</td><td><span class="chip chip-other">Third-party</span></td><td><a href="#src2">[2]</a></td></tr>
+<tr><td>Cabin</td><td>Cabin length</td><td class="wrap">17 m</td><td><span class="chip chip-assumed">Assumed</span></td><td><span class="muted">none</span></td></tr>
+<tr><td>Cabin</td><td>Floor angle</td><td class="wrap">56.6° (PAIN's default)</td><td><span class="chip chip-assumed">Assumed</span></td><td><span class="muted">none</span></td></tr>
+<tr><td>Cabin</td><td>Cabin damping</td><td class="wrap">loss factor per band from this cabin's measured reverberation time (0.06 at 100 Hz)</td><td><span class="chip chip-printed">Printed</span></td><td><a href="#src1">[1]</a></td></tr>
+<tr><td>Cabin</td><td>Air inside and outside</td><td class="wrap">1.204 kg/m³, 343 m/s (a hangar)</td><td><span class="chip chip-assumed">Assumed</span></td><td><span class="muted">none</span></td></tr>
+<tr><td>Structure</td><td>Skin, stringers, frames, floor</td><td class="wrap">NASA's small-turboprop cards (CR-172428 Table 13)</td><td><span class="chip chip-assumed">Assumed (another aircraft)</span></td><td><a href="#src3">[3]</a></td></tr>
+<tr><td>Structure</td><td>Lining</td><td class="wrap">0.05 m blanket behind a 2.0 kg/m² panel (DLR's stand-in glass-fibre linings)</td><td><span class="chip chip-assumed">Assumed</span></td><td><a href="#src1">[1]</a></td></tr>
+<tr><td>Run</td><td>Tones</td><td class="wrap">each tone run on its own, one at a time</td><td><span class="chip chip-other">Tool setting</span></td><td><span class="muted">none</span></td></tr>
+</tbody></table></div>
+<h3>How the study was set up</h3><ul class="how"><li>What was measured: DLR placed a 14 × 8 loudspeaker array 0.14 m from the fuselage of its Do728 test aircraft (on the ground, cabin fully equipped, dummies in most seats) and played the first five tones of an open rotor. Outside, one microphone between the array and the skin; inside, 18 microphones 0.4–1.2 m from the lining [1]. PAIN gives the space average of the whole cabin instead: the measured levels near the lining are higher than a cabin average would be (DLR found about 10 dB more near the lining than near the aisle [1]).</li><li>The outside field's shape is not published (it is in a paper with no open full text [5]). It is taken as a patch of the measured level, in phase, over the array's assumed size; rows change its phases, its size and its place.</li><li>The structure and the lining of the Do728 are not published; the linings were DLR's stand-ins [1]. NASA's card values for other aircraft stand in, and the lining is assumed; rows change them.</li><li>The cabin's damping is its own: the reverberation time DLR measured in it, per band [1]. One row runs the cabin damped by the lining alone, as PAIN does without that input.</li><li>Each row was fixed before any run (2026-12-21).</li></ul>
+<h2>Outputs</h2><figure class="chart"><figcaption>Cabin level per tone: the study's spread against the measurement</figcaption><div class="legend"><span><i class="sw sw-meas"></i>range over the study rows</span><span><i class="sw sw-cab"></i>baseline (cabin average)</span><span><i class="sw sw-ext"></i>measured, mean of 18 microphones near the lining</span></div><svg viewBox="0 0 640 322" role="img" aria-label="Cabin level per tone: the study's spread against the measurement"><line class="grid" x1="130.0" x2="130.0" y1="32" y2="278"/><text class="tick" x="130.0" y="294" text-anchor="middle">30</text><line class="grid" x1="199.42857142857144" x2="199.42857142857144" y1="32" y2="278"/><text class="tick" x="199.42857142857144" y="294" text-anchor="middle">40</text><line class="grid" x1="268.8571428571429" x2="268.8571428571429" y1="32" y2="278"/><text class="tick" x="268.8571428571429" y="294" text-anchor="middle">50</text><line class="grid" x1="338.2857142857143" x2="338.2857142857143" y1="32" y2="278"/><text class="tick" x="338.2857142857143" y="294" text-anchor="middle">60</text><line class="grid" x1="407.7142857142857" x2="407.7142857142857" y1="32" y2="278"/><text class="tick" x="407.7142857142857" y="294" text-anchor="middle">70</text><line class="grid" x1="477.14285714285717" x2="477.14285714285717" y1="32" y2="278"/><text class="tick" x="477.14285714285717" y="294" text-anchor="middle">80</text><line class="grid" x1="546.5714285714286" x2="546.5714285714286" y1="32" y2="278"/><text class="tick" x="546.5714285714286" y="294" text-anchor="middle">90</text><line class="grid" x1="616.0" x2="616.0" y1="32" y2="278"/><text class="tick" x="616.0" y="294" text-anchor="middle">100</text><text class="rowlabel" x="118" y="67.0" text-anchor="end">119.4 Hz</text><rect class="meas" x="428.54285714285714" y="56.0" width="134.69142857142862" height="14"><title>study rows: 73.0–92.4 dB</title></rect><circle class="dot-ext" cx="400.7714285714286" cy="63.0" r="5"><title>measured near the lining: 69.0 dB</title></circle><circle class="dot" cx="495.8885714285714" cy="63.0" r="5"><title>baseline: 82.7 dB</title></circle><text class="rowlabel" x="118" y="113.0" text-anchor="end">149.2 Hz</text><rect class="meas" x="420.21142857142854" y="102.0" width="104.83714285714291" height="14"><title>study rows: 71.8–86.9 dB</title></rect><circle class="dot-ext" cx="428.54285714285714" cy="109.0" r="5"><title>measured near the lining: 73.0 dB</title></circle><circle class="dot" cx="499.36" cy="109.0" r="5"><title>baseline: 83.2 dB</title></circle><text class="rowlabel" x="118" y="159.0" text-anchor="end">268.6 Hz</text><rect class="meas" x="390.35714285714283" y="148.0" width="97.89428571428573" height="14"><title>study rows: 67.5–81.6 dB</title></rect><circle class="dot-ext" cx="386.8857142857143" cy="155.0" r="5"><title>measured near the lining: 67.0 dB</title></circle><circle class="dot" cx="422.98857142857145" cy="155.0" r="5"><title>baseline: 72.2 dB</title></circle><text class="rowlabel" x="118" y="205.0" text-anchor="end">388.0 Hz</text><rect class="meas" x="152.21714285714287" y="194.0" width="100.67142857142855" height="14"><title>study rows: 33.2–47.7 dB</title></rect><circle class="dot-ext" cx="234.14285714285714" cy="201.0" r="5"><title>measured near the lining: 45.0 dB</title></circle><circle class="dot" cx="188.32" cy="201.0" r="5"><title>baseline: 38.4 dB</title></circle><text class="rowlabel" x="118" y="251.0" text-anchor="end">417.9 Hz</text><rect class="meas" x="238.30857142857144" y="240.0" width="99.97714285714284" height="14"><title>study rows: 45.6–60.0 dB</title></rect><circle class="dot-ext" cx="359.1142857142857" cy="247.0" r="5"><title>measured near the lining: 63.0 dB</title></circle><circle class="dot" cx="275.79999999999995" cy="247.0" r="5"><title>baseline: 51.0 dB</title></circle><text class="tick" x="373.0" y="316" text-anchor="middle">level, dB re 20 µPa</text></svg></figure><div class="note"><strong>What the numbers show.</strong> The measured level near the lining falls inside the spread of the study rows at 2 of the 5 tones. The spread is wide (up to 19.4 dB at one tone) because the outside field's shape, the structure and the lining are unknown; the measurement is near the lining, where DLR found levels about 10 dB above those near the aisle, so a cabin average would lie below it. This shows how much the unpublished inputs matter, not whether the tool is right.</div><h2>Study table</h2><p>Cabin space average per tone (dB re 20 µPa); each row changes one assumed input from the baseline.</p><div class="scroll"><table><thead><tr><th>Row</th><th class="num">119 Hz</th><th class="num">149 Hz</th><th class="num">269 Hz</th><th class="num">388 Hz</th><th class="num">418 Hz</th><th class="num">All five</th></tr></thead><tbody>
+<tr><td>Baseline</td><td class="num">82.7</td><td class="num">83.2</td><td class="num">72.2</td><td class="num">38.4</td><td class="num">51.0</td><td class="num">86.1</td></tr>
+<tr><td>Cabin damped by the lining alone</td><td class="num">92.3</td><td class="num">85.1</td><td class="num">74.0</td><td class="num">46.8</td><td class="num">60.0</td><td class="num">93.1</td></tr>
+<tr><td>Structure: NASA's business-aircraft deck</td><td class="num">82.6</td><td class="num">83.8</td><td class="num">71.2</td><td class="num">39.0</td><td class="num">51.3</td><td class="num">86.4</td></tr>
+<tr><td>Lining panel 1.0 kg/m²</td><td class="num">82.2</td><td class="num">80.1</td><td class="num">81.6</td><td class="num">44.4</td><td class="num">57.3</td><td class="num">86.2</td></tr>
+<tr><td>Lining panel 4.0 kg/m²</td><td class="num">92.4</td><td class="num">77.2</td><td class="num">67.7</td><td class="num">33.2</td><td class="num">45.6</td><td class="num">92.5</td></tr>
+<tr><td>Outside field: random phases</td><td class="num">73.0</td><td class="num">71.8</td><td class="num">71.5</td><td class="num">47.7</td><td class="num">58.6</td><td class="num">77.0</td></tr>
+<tr><td>Outside field: half the patch size</td><td class="num">74.9</td><td class="num">77.0</td><td class="num">67.5</td><td class="num">41.3</td><td class="num">53.5</td><td class="num">79.4</td></tr>
+<tr><td>Outside field: twice the patch size</td><td class="num">82.7</td><td class="num">86.8</td><td class="num">77.1</td><td class="num">42.3</td><td class="num">54.1</td><td class="num">88.6</td></tr>
+<tr><td>Outside field at mid-cabin</td><td class="num">82.0</td><td class="num">83.0</td><td class="num">72.2</td><td class="num">37.9</td><td class="num">50.9</td><td class="num">85.7</td></tr>
+<tr><td>Cabin length 14 m</td><td class="num">85.2</td><td class="num">84.9</td><td class="num">73.0</td><td class="num">38.6</td><td class="num">51.9</td><td class="num">88.2</td></tr>
+<tr><td>Fuselage radius 1.70 m (3.40 m)</td><td class="num">80.7</td><td class="num">86.9</td><td class="num">71.1</td><td class="num">38.7</td><td class="num">52.5</td><td class="num">87.9</td></tr>
+<tr><td><strong>Measured, mean of 18 microphones near the lining (Fig. 7)</strong></td><td class="num">69.0</td><td class="num">73.0</td><td class="num">67.0</td><td class="num">45.0</td><td class="num">63.0</td><td class="num">75.4</td></tr>
+<tr><td>Measured, one microphone about 1 m from the lining (Table 1)</td><td class="num">69.0</td><td class="num">72.0</td><td class="num">62.0</td><td class="num">48.0</td><td class="num">62.0</td><td class="num">74.3</td></tr>
+<tr><td>Outside, one microphone (Table 1)</td><td class="num">109.0</td><td class="num">110.0</td><td class="num">108.0</td><td class="num">93.0</td><td class="num">106.0</td><td class="num"></td></tr>
+</tbody></table></div>
+<h2>Why this carries no verdict</h2>
+<p>A verdict needs every input printed or measured and a measurement of what the tool computes. Here the outside field's shape, the structure, the lining and the cabin length are not published, and the cabin levels were measured near the lining rather than averaged over the cabin. What the study can show is the size of the spread the unknown inputs give, and whether the measurement lies within it.</p>
+<h2 id="sources">Sources</h2><ol class="sources"><li id="src1">M. Misol (DLR), “Full-scale experiments on the reduction of propeller-induced aircraft interior noise with active trim panels”, preprint submitted to Applied Acoustics, 2019. The Do728 ground test: Table 1 (tone frequencies, outside and inside levels), Table 2 (the cabin's reverberation time), Fig. 1 (where the linings and array are), Fig. 7 (the mean cabin spectrum of 18 microphones), Table 5 (each microphone's level). <a href="https://elib.dlr.de/129910/1/misol2019_AA.pdf">https://elib.dlr.de/129910/1/misol2019_AA.pdf</a></li><li id="src2">Airport Technology, 728JET page (third-party): cabin width 3.25 m. <a href="https://www.airport-technology.com/projects/728jet/">https://www.airport-technology.com/projects/728jet/</a></li><li id="src3">NASA CR-172428, Table 13: the structure cards of a small turboprop fuselage (as in the ATR 72-500 example).</li><li id="src4">NASA CR-172428, App. C pp. 204–205: the Merlin IVC's structure deck (the business-aircraft row).</li><li id="src5">S. Algermissen, S. Meyer, C. Appel, H.P. Monner, “Experimental synthesis of sound pressure fields for active structural acoustic control testing”, J. Intelligent Material Systems and Structures 25(7), 2014: how the array's field was made. Not read (no open full text); the field's shape is therefore assumed. <a href="https://doi.org/10.1177/1045389X13493361">https://doi.org/10.1177/1045389X13493361</a></li></ol>
+<p>Rerun: <code>julia --project=../.. run_do728_study.jl</code> from this folder (writes <code>results.json</code> and this page).</p>
+</main></body></html>

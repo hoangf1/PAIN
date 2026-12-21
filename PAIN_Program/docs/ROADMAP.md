@@ -64,5 +64,6 @@ In the order it was done:
 - NASA's printed flight run 10 (Merlin IVC, both propellers) reproduced
 - The ATR 72-500 example case
 - The Dash 8 Q400 example and the Aircraft comparisons page (2026-12-20)
+- The Dornier Do728 sensitivity study (2026-12-21)
 - Result labels: calibrated, fixed using its own data, criteria set after results
 - The website published on GitHub Pages and split into six pages; every input cited; each stage's equations step by step, each with its source
