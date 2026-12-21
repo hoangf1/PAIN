@@ -79,11 +79,12 @@ function inputs_table(io, rows)
     print(io, "</tbody></table></div>\n")
 end
 
-"""The numbered source list: (text, url) pairs."""
+"""The numbered source list: (text, url) pairs, the url a string (empty for none) or a list of them."""
 function sources_list(io, sources)
     print(io, "<h2 id=\"sources\">Sources</h2><ol class=\"sources\">")
     for (k, (txt, url)) in enumerate(sources)
-        link = isempty(url) ? "" : " <a href=\"$(esc(url))\">$(esc(url))</a>"
+        urls = url isa AbstractString ? (isempty(url) ? String[] : [url]) : url
+        link = join((" <a href=\"$(esc(u))\">$(esc(u))</a>" for u in urls))
         print(io, "<li id=\"src$k\">$(esc(txt))$link</li>")
     end
     print(io, "</ol>\n")

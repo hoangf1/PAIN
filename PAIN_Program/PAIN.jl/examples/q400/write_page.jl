@@ -18,6 +18,13 @@ const INPUT_ROWS = [
     ("Propeller", "Propeller speed", "850 rpm in cruise (1020 rpm for take-off)", "Third-party", [5, 3]),
     ("Propeller", "Shaft power per engine", "3,947 hp (max cruise power)", "Printed rating, assumed flown", [2]),
     ("Propeller", "Blade pitch", "set so the blade takes the shaft power", "Computed", Int[]),
+    (
+        "Propeller",
+        "Rotation",
+        "both the same way: the R408 turns clockwise viewed in the direction of flight, and both engines carry it; mirrored onto PAIN's one side as port +1, starboard −1",
+        "Derived from printed",
+        [3],
+    ),
     ("Flight", "True airspeed", "185.3 m/s (Mach 0.60)", "Printed", [2, 4]),
     ("Flight", "Altitude", "25,000 ft (7,620 m), standard atmosphere", "Printed", [2, 4]),
     ("Cabin", "Cabin radius", "1.255 m (half the 2.51 m width)", "Third-party", [6]),
@@ -55,16 +62,18 @@ const HOW_SET = [
     "Noise suppression: every published Q400 cabin measurement was taken with the active noise and vibration suppression (NVS) working [1]. This tool has no such system, so the measurement is shown as measured and with Bombardier's quoted reductions added back, an estimate of the cabin with it off.",
 ]
 
-"""The sources of q400_cruise.json as (text, url) pairs: the "[n] " prefix dropped, the first URL split off."""
+"""The sources of q400_cruise.json as (text, urls) pairs: the "[n] " prefix dropped and every URL split off (with the
+comma and space before it, and an emptied pair of brackets)."""
 function q400_sources(C)
-    out = Tuple{String,String}[]
+    out = Tuple{String,Vector{String}}[]
     for s in C.sources
         t = replace(String(s), r"^\[\d+\]\s*" => "")
-        m = match(r"https?://[^\s,;)]+", t)
-        url = m === nothing ? "" : String(rstrip(m.match, ['.', ':', ';', ',']))
-        # the URL goes with the comma and space before it; what follows it (": …", " (read …)") stays
-        txt = m === nothing ? t : String(strip(replace(t, Regex(",?\\s*\\Q" * url * "\\E") => ""), [' ', ',']))
-        push!(out, (txt, url))
+        urls = [String(rstrip(m.match, ['.', ':', ';', ','])) for m in eachmatch(r"https?://[^\s,;)]+", t)]
+        for u in urls
+            t = replace(t, Regex(",?\\s*\\Q" * u * "\\E") => "")
+        end
+        t = replace(replace(t, r"\s*\(\)" => ""), r"\(\s+" => "(")
+        push!(out, (String(strip(t, [' ', ','])), urls))
     end
     return out
 end

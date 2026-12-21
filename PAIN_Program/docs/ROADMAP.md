@@ -16,7 +16,8 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
   inputs such as the blade shape and the fuselage structure are not published. On both turboprop airliners the first
   tone is predicted well above the measurement, and a realistic lining does not close the gap (2026-12-20, report
   `history/reports/aircraft_comparisons_2026-12-20.md`); the cause is open: the assumed blades, the damping of a lined
-  cabin (seats and passengers are not modelled), or the real aircraft's vibration absorbers.
+  cabin (seats and passengers are not modelled), or the real aircraft's vibration absorbers (ISSUE-060, held until after
+  the release).
 - Done on 2026-12-16: the outside field is no longer scaled to NASA's Table 8 peaks unless a project asks for it;
   NASA's insulation deck is read one value per band, as PAIN reads it; every run reports what the skin grid covers and
   warns when the skin outside it may matter; every case ID names its report and what it is compared with.

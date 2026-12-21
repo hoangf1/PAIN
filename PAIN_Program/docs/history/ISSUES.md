@@ -10,6 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 060 | ATR 72-500 and Dash 8 Q400: the first propeller tone is predicted about 12 dB above the measurement | Code, diagnostic | open; held until after the release |
 | 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | closed 2026-12-20: option 1, each points at its real record (`COMPLETED_PHASES.md` §8dn) |
 | 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | closed 2026-12-17: all four decisions done (`COMPLETED_PHASES.md` §8dl) |
 | 057 | NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz: the lining is not defined across the top default band | Code, decision | closed 2026-12-16: read per band (option 1) |
@@ -392,6 +393,55 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 - PEREIRA_FIG8_DIRECTIVITY_VS_MEAS: the CFD misses are taken from the case text; the rule of step 3 needs them computed from the digitized file and set against the same ±1.7 dB and ±3 dB gates.
 
 **Not done yet.** Nothing changed.
+
+---
+
+## ISSUE-060: the first propeller tone of the ATR 72-500 and the Dash 8 Q400 is predicted about 12 dB high
+
+**Status:** open, held until after the release (author 2026-12-19: "if any major changes hold for after release"). Raised
+2026-12-21 at the author's request ("yes you should fix the q400 source links and first tone ticket"), from the aircraft
+comparisons of 2026-12-20 (`reports/aircraft_comparisons_2026-12-20.md`, `COMPLETED_PHASES.md` §8dp). Not assigned to a
+phase. Neither example carries a verdict, so no recorded verdict is affected.
+
+**What is wrong.** On both turboprop airliners the cabin level of the first propeller tone (the blade passing
+frequency) is well above the measurement, while the second tone is close and the higher tones are under:
+
+| Aircraft | First tone, predicted (both propellers) | Measured | Over |
+|---|---|---|---|
+| ATR 72-500, 98.4 Hz | 116.1 dB; 96.9 dB(A) of tones | 77.7 / 77.8 dB(A) of all sources (Lee et al. 2023) | 19 dB(A) overall |
+| Dash 8 Q400, 85 Hz | 112.5 dB | 89 dB in the 80 Hz band with the noise suppression on; about 100.3 dB with Bombardier's reduction added back (NIOSH) | about 12 dB |
+
+**Evidence so far.**
+- Not mainly the assumed lining: on the ATR, every realistic trim panel (0.5-2 kg/m2, the Q400's 0.765) gives 93.6-95.5
+  dB(A); only an 8.1 kg/m2 panel, about ten times the Q400's, comes near the measurement (80.4). The Q400, run with its
+  published trim, is over by about as much.
+- In this model every realistic lining raises the first tone 6-10 dB above the bare wall (ATR sweep). With a lining the
+  cabin's damping comes only from the lining's absorption (diagnostic of 2026-12-01: raising the cabin loss factor then
+  changes nothing), which is small near 100 Hz for fibreglass.
+- The Merlin IVC (CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN, met against NASA's PAIN) is also lined (0.055 m + 1.95
+  kg/m2), and its first tone is within about 1 dB of the measured flight level, but there the pressure on the fuselage
+  is NASA's printed ANOPP field, not this tool's source. On the ATR and the Q400 the tool computes that pressure from an
+  assumed blade (HP_1650, scaled) and PAIN's built-in polar.
+- The diagnostic of 2026-12-01 found the ATR's computed outside level close to the Commander 695A's measured one (a
+  smaller propeller), which points the other way. The two have not been reconciled.
+
+**Possible causes, each with a diagnostic (the author decides which to run; none adopts anything).**
+1. **The propeller half: the assumed blade and polar.** Run the ATR and the Q400 with other stand-in blades of the
+   same size and with XFOIL polars in place of the built-in polar, and record how the outside level at the first tone
+   moves; compare the outside level with a published turboprop fuselage-surface measurement at similar size and tip Mach
+   if one is found.
+2. **The damping of a lined cabin.** Add the absorption of seats and passengers as a documented input from the
+   literature (not fitted to these aircraft) and record the first tone with it; check whether the Merlin's lined cabin
+   behaves differently and why.
+3. **What the real aircraft have and the model does not.** Tuned vibration absorbers on the frames and propeller
+   synchrophasing (and the Q400's noise suppression, already allowed for by NIOSH's quoted reductions). Record what the
+   literature says they remove at the first tone; they cannot be run here.
+4. **The measurement.** The ATR level is all sources at one seat from a phone app; the Q400's has the suppression on.
+   No change to the model; a better measurement would be a new source.
+
+**Done when.** Each cause run is recorded in a dated report with what it changes at the first tone, and the issue
+states which causes are ruled in or out. Nothing is tuned to the measured levels; any input added (for example seat
+absorption) comes from a source, not from these aircraft.
 
 ---
 
