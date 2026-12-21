@@ -12,8 +12,11 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 - **Against measurement:** 5 of the 9 cases that compare with measured data are met. Of the 4 not met, two are misses
   that PAIN's own printed prediction (or a higher-fidelity method) makes too, one is a property of PAIN's
   noise-reduction equation, and one (propeller loads) comes partly from the blade-section drag this recreation computes (about half the torque gap).
-- **Real aircraft:** the Commander 695A and the ATR 72-500 run end to end, with no verdict, because inputs such as the
-  blade shape and the fuselage structure are not published.
+- **Real aircraft:** the Commander 695A, the ATR 72-500 and the Dash 8 Q400 run end to end, with no verdict, because
+  inputs such as the blade shape and the fuselage structure are not published. On both turboprop airliners the first
+  tone is predicted well above the measurement, and a realistic lining does not close the gap (2026-12-20, report
+  `history/reports/aircraft_comparisons_2026-12-20.md`); the cause is open: the assumed blades, the damping of a lined
+  cabin (seats and passengers are not modelled), or the real aircraft's vibration absorbers.
 - Done on 2026-12-16: the outside field is no longer scaled to NASA's Table 8 peaks unless a project asks for it;
   NASA's insulation deck is read one value per band, as PAIN reads it; every run reports what the skin grid covers and
   warns when the skin outside it may matter; every case ID names its report and what it is compared with.
@@ -56,5 +59,6 @@ In the order it was done:
 - The coverage chart; a program form that does not ship carries no verdict
 - NASA's printed flight run 10 (Merlin IVC, both propellers) reproduced
 - The ATR 72-500 example case
+- The Dash 8 Q400 example and the Aircraft comparisons page (2026-12-20)
 - Result labels: calibrated, fixed using its own data, criteria set after results
 - The website published on GitHub Pages and split into six pages; every input cited; each stage's equations step by step, each with its source

@@ -19,8 +19,8 @@ validation, a user guide to the window, and the roadmap.
 
 - **Against NASA's PAIN** (same inputs, compared with what NASA's program printed): 9 of 10 met.
 - **Against measurement:** 5 of 9 met. Two of the four misses are missed by the published prediction as well (NASA's for the test article's cabin levels, Pereira's for the forward-flight directivity).
-- **Real aircraft** (Commander 695A, ATR 72-500) run end to end, with no verdict, because their blade and structure are
-  not published.
+- **Real aircraft** (Commander 695A, ATR 72-500, Dash 8 Q400) run end to end, with no verdict, because their blade (and
+  for some the structure) is not published. They have their own page on the website, "Aircraft comparisons".
 
 A case carries a verdict only if it runs the shipped code, every input it uses is printed or measured, and it is
 compared with a measurement or with NASA's program output. The other cases (hand checks, identities, diagnostics,
@@ -31,7 +31,7 @@ compared with is labelled **calibrated** and never counts as a pass ([criteria](
 
 | Folder | What is in it |
 |---|---|
-| `PAIN_Program/PAIN.jl/` | The Julia package: `src/`, `test/`, `gui/` (the window), `examples/` (project files, the ATR 72-500 study), `scripts/` ([what each does](PAIN_Program/docs/SCRIPTS.md)) |
+| `PAIN_Program/PAIN.jl/` | The Julia package: `src/`, `test/`, `gui/` (the window), `examples/` (project files, the ATR 72-500 and Dash 8 Q400 studies), `scripts/` ([what each does](PAIN_Program/docs/SCRIPTS.md)) |
 | `PAIN_Program/docs/` | The current documents (below), the notes on the [scripts](PAIN_Program/docs/SCRIPTS.md), [tests](PAIN_Program/docs/TESTS.md) and [website](PAIN_Program/docs/WEBSITE.md), `figures/`, `validation_reports/` (each case's figure and the recorded results, `case_error_summary.csv`) |
 | `PAIN_Program/docs/history/` | The project's record: the plan, the completed phases, the issues, the validation history, the task specs and the dated reports |
 | `PAIN_Program/data/` | NASA's digitized and transcribed data, one folder per report, each with a `SOURCE.md` saying where it came from ([index](PAIN_Program/data/SOURCES.md)) |

@@ -70,7 +70,7 @@ const _MD_ITEMS = join(
     [
         raw"ISSUE-\d+(?:\s*(?:,|and)\s*\d{3}(?!\d))*",
         raw"(?:plan\s+)?[Pp]hases?\s+\d+[a-z]*(?:-\d+)?(?:\s*(?:[–-]|,|and)\s*\d+[a-z]*(?:-\d+)?)*(?!\.\d|°|\d)(?:['’]s\b)?",
-        raw"\bQ\d+\b",
+        raw"\bQ(?!400\b)\d+\b",   # not the Dash 8 Q400
         raw"\bplan\s+(?:§\s?\w+|I-\d+|\d+[a-z]*\b)",
         raw"\bcommits?\s+[0-9a-f]{7}\b",
         raw"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7}\b",   # a bare commit hash
@@ -746,6 +746,12 @@ const PAGES = Page[
         "Validation",
         "How close the tool is to NASA's PAIN, and how close both are to measurement.",
     ),
+    Page(
+        "aircraft",
+        "aircraft.html",
+        "Aircraft comparisons",
+        "Real aircraft (ATR 72-500, Dash 8 Q400, Commander 695A) against their cabin measurements, without a verdict.",
+    ),
     Page("roadmap", "roadmap.html", "Roadmap", "Where the tool is headed, what was decided against, and why."),
 ]
 
@@ -951,15 +957,140 @@ function atr_summary(state; full::Bool)
       the maker's printed data where it exists and assumed values where it does not. <b>It is not a validation:</b>
       the blade shape, the fuselage structure, the altitude, the power flown and the seat are not published, so the
       measured cabin level is shown for context only and there is no verdict.</p>"""
-    why = """<p>The prediction is well above the measurement. A diagnostic run traces the excess to the first tone
-      ($(f1(base.bpf_Hz)) Hz): the outside level is close to what was measured on a similar aircraft, but the assumed
-      lining resonates at that tone, so the wall cuts too little there. The page below shows the run, the study table
-      and the diagnostic.</p>"""
+    why = """<p>The prediction is well above the measurement, and the excess is in the first tone ($(f1(base.bpf_Hz)) Hz):
+      the outside level is close to what was measured on a similar aircraft. The assumed lining resonates near that tone
+      (the diagnostic of 2026-12-01), but changing it does not close the gap with any realistic panel (below). The full
+      example page shows the run, the study table and the diagnostic.</p>"""
     run = """<p>To run it again: in PowerShell, from <code>PAIN_Program\\PAIN.jl\\examples\\atr72_500</code>,
       <code>julia --project=../.. run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
       writes <code>results.json</code> and the page.</p>"""
     open_link = "<p><a class=\"button\" href=\"examples/atr72_500.html\">Open the full ATR 72-500 example: inputs, sources, outputs and the diagnostic</a></p>"
     return lead * tiles * why * (full ? run : "") * open_link
+end
+
+# ---- Aircraft comparisons (author 2026-12-20: "instead of putting these comparisons into methodology and validation i
+# think it should have its own separate page") ----------------------------------------------------------------------------
+const AIRCRAFT_REPORT = joinpath(DOCS, "history", "reports", "aircraft_comparisons_2026-12-20.md")
+
+function q400_summary(state)
+    dir = joinpath(REA, "PAIN.jl", "examples", "q400")
+    R = JSON3.read(read(joinpath(dir, "results.json"), String))
+    C = JSON3.read(read(joinpath(dir, "q400_cruise.json"), String))
+    base = R.rows[1]
+    lo, hi = extrema(r.tones_dBA for r in R.rows)
+    f1(x) = @sprintf("%.1f", x)
+    M = R.measured
+    front = only(x for x in M.cruise_table1 if x.seat == "front")
+    band(v, f) = (i = findfirst(x -> x.band_Hz == f, v); i === nothing ? nothing : v[i].dB)
+    H = base.both_engines_harmonic_SPL_dB
+    tiles =
+        "<div class=\"tiles\">" *
+        tile("Predicted propeller tones, baseline", "$(f1(base.tones_dBA)) dB(A)", "no noise suppression") *
+        tile("Spread when one assumed input changes", "$(f1(lo))–$(f1(hi)) dB(A)") *
+        tile("Measured, front seat, cruise", "$(f1(front.dBA)) dB(A)", "all sources, suppression working") *
+        tile("Blade passing frequency", "$(f1(base.bpf_Hz)) Hz") *
+        "</div>"
+    rows = join(
+        [
+            begin
+                b = (80, 160, 250)[h]
+                on = band(M.front_fig2_bands, b)
+                off = band(M.nvs_off_estimate, b)
+                "<tr><td>$(h == 1 ? "First" : h == 2 ? "Second" : "Third") ($(round(Int, h * base.bpf_Hz)) Hz)</td>" *
+                "<td>$(f1(H[h]))</td><td>$(on === nothing ? "–" : f1(on))</td><td>$(off === nothing ? "–" : "≈ " * f1(off))</td></tr>"
+            end for h = 1:3
+        ],
+        "\n",
+    )
+    table = """<table><tr><th>Tone</th><th>Predicted, both engines (dB)</th><th>Measured, suppression on (dB)</th>
+      <th>Estimate with it off (dB)</th></tr>$(rows)</table>
+      <p class="dim">Measured: NIOSH HETA 2002-0354-2931 (Horizon Air, May 2003), front seat in cruise, the 1/3-octave bands
+      holding the tones read from its Fig. 2 (about ±1 dB). "Off": those bands plus the reductions Bombardier gives for its
+      noise and vibration suppression, 11.3 dB at 80 Hz and 17.0 dB at 160 Hz (quoted by NIOSH) — an estimate.</p>"""
+    lead = """<p>A Dash 8-400 (Q400) in cruise, both engines, from the published data: the R408 propeller's size and blade
+      count, the cruise power, altitude and speed, and the fuselage's skin, frames, stringers and trim as NASA prints them
+      after a study of a Q400 fuselage section. <b>It is not a validation:</b> the blade shape, the propeller's exact place
+      and the seat are not published, and every published cabin measurement was taken with the Q400's active noise and
+      vibration suppression working, which this tool does not model.</p>"""
+    why = """<p>The first tone is predicted about $(round(Int, H[1] - band(M.nvs_off_estimate, 80))) dB above the estimate with
+      the suppression off; the second is close to it; the third is under the measurement. The assumed inputs move the
+      level by at most $(f1(hi - lo)) dB. Here the trim is the Q400's published one (a 0.765 kg/m² panel), not an assumed
+      one, and the first tone is over-predicted by about as much as on the ATR. In this model any realistic lining
+      raises the first tone above the bare wall (the ATR sweep above), so the lining's part in the excess stays open.</p>"""
+    src = "<details><summary>Sources and assumptions</summary><ol>" * join(["<li>$(esc(x))</li>" for x in C.sources]) *
+          "</ol><ul>" * join(["<li>$(esc(x))</li>" for x in C.assumptions]) * "</ul></details>"
+    run = """<p>To run it again: in PowerShell, from <code>PAIN_Program\\PAIN.jl\\examples\\q400</code>,
+      <code>julia --project=../.. run_q400_study.jl</code>. It reads <code>q400_cruise.json</code> and writes
+      <code>results.json</code>.</p>"""
+    return lead * tiles * table * why * src * run
+end
+
+function page_aircraft(state, rec)
+    rep = read(AIRCRAFT_REPORT, String)
+    secs = []
+    push!(
+        secs,
+        section(
+            "why",
+            "Why these carry no verdict",
+            """<p>Each aircraft is run end to end, from its propeller to the sound in its cabin, and set beside what was
+              measured in that cabin. None carries a met / not-met verdict: some inputs (the blade's shape above all) are
+              not published and are assumed, and a verdict needs every input printed or measured. They show what the tool
+              predicts for a real aircraft and where it differs, not whether it is right; the validation is on the
+              <a href="validation.html">Validation</a> page.</p>""",
+            lead = "Real aircraft against their cabin measurements.",
+        ),
+    )
+    push!(
+        secs,
+        section(
+            "atr",
+            "ATR 72-500 in cruise",
+            atr_summary(state; full = true) *
+            "<h3>What lining would match the measurement?</h3>" *
+            render_md(state, md_block(rep, "1. ATR 72-500: what lining would match the measurement"); shift = 1),
+            lead = "Too high by the first tone; no realistic lining brings it down.",
+        ),
+    )
+    push!(
+        secs,
+        section("q400", "Dash 8 Q400 in cruise", q400_summary(state), lead = "Published structure and trim; the measured cabin had active noise suppression."),
+    )
+    c695 = [
+        c for c in ("CR178004_C695A_CABIN_DBA_VS_MEAS", "CR178004_C695A_CABIN_TONES_VS_MEAS") if
+        haskey(rec, c) && haskey(PAIN.VALIDATION_CASES, c)
+    ]
+    push!(
+        secs,
+        section(
+            "c695a",
+            "Commander 695A in flight",
+            "<p>The tool run end to end against NASA's flight measurements of a Commander 695A (CR-178004). No verdict: the " *
+            "blade, the cabin cross-section and the stiffener sections are not printed, so they are assumed, and the cabin is " *
+            "rectangular, which PAIN's cylinder with a floor cannot represent.</p>" *
+            (isempty(c695) ? "" : "<div class=\"cards\">" * join([case_card(state, c, "aircraft · no verdict", rec) for c in c695], "\n") * "</div>") *
+            "<p><a class=\"button\" href=\"commander-695a.html\">Open the full Commander 695A page: inputs, sources, what was assumed, and all four comparisons</a></p>",
+            lead = "NASA's flight measurements of a twin turboprop.",
+        ),
+    )
+    push!(
+        secs,
+        section(
+            "together",
+            "What they say together",
+            """<p>On both the ATR 72-500 and the Q400 the first propeller tone is predicted well above the measurement
+              (about 12 dB above the Q400's estimate with its suppression off), the second is close, and the higher tones
+              are under. Changing the ATR's assumed lining cannot close the gap with a realistic panel: only a panel about
+              ten times heavier than the Q400's real one does. So the excess is not mainly in the lining. What remains open
+              (for after the release): the assumed blades and their airfoil data; the damping of a lined cabin, which in
+              this model comes only from the lining's absorption, small near 100 Hz, while a real cabin is also damped by
+              its seats and passengers; and the real aircraft's tuned vibration absorbers and propeller synchrophasing,
+              which this model does not include.</p>
+              <p>The record: $(doc_link(state, "docs/history/reports/aircraft_comparisons_2026-12-20.md", "the aircraft comparisons report"))</p>""",
+            lead = "The first tone is too high on both; the lining is not the main cause.",
+        ),
+    )
+    return secs
 end
 
 # ISSUE-055 (2026-12-10): the guide opens with the window, step by step in pipeline order. Each step of
@@ -1129,9 +1260,10 @@ function page_user_guide(state)
         secs,
         section(
             "atr",
-            "Example: ATR 72-500 in cruise",
-            atr_summary(state; full = true),
-            lead = "A real aircraft run end to end, with every input's source.",
+            "Example: real aircraft",
+            "<p>Real aircraft run end to end, with every input's source, are on the <a href=\"aircraft.html\">Aircraft " *
+            "comparisons</a> page: the ATR 72-500, the Dash 8 Q400 and the Commander 695A.</p>",
+            lead = "On the Aircraft comparisons page.",
         ),
     )
     wt = read(joinpath(DOCS, "WALKTHROUGH.md"), String)
@@ -1659,30 +1791,14 @@ $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src
         ),
     )
 
-    c695 = [
-        c for c in ("CR178004_C695A_CABIN_DBA_VS_MEAS", "CR178004_C695A_CABIN_TONES_VS_MEAS") if
-        haskey(rec, c) && haskey(PAIN.VALIDATION_CASES, c)
-    ]
-    aircraft =
-        "<h3>ATR 72-500 in cruise</h3>" *
-        atr_summary(state; full = false) *
-        "<h3>Commander 695A in flight</h3><p>The tool run end to end against NASA's flight measurements of a Commander 695A " *
-        "(CR-178004). No verdict: the blade, the cabin cross-section and the stiffener sections are not printed, so they " *
-        "are assumed, and the cabin is rectangular, which PAIN's cylinder with a floor cannot represent.</p>" *
-        (
-            isempty(c695) ? "" :
-            "<div class=\"cards\">" *
-            join([case_card(state, c, "aircraft · no verdict", rec) for c in c695], "\n") *
-            "</div>"
-        ) *
-        "<p><a class=\"button\" href=\"commander-695a.html\">Open the full Commander 695A page: inputs, sources, what was assumed, whether anything was tuned, and all four comparisons</a></p>"
     push!(
         secs,
         section(
             "aircraft",
             "Real aircraft, without a verdict",
-            aircraft,
-            lead = "Comparisons with measured aircraft whose inputs are not all published.",
+            "<p>The ATR 72-500, the Dash 8 Q400 and the Commander 695A, run end to end against their cabin measurements, " *
+            "are on their own page: <a href=\"aircraft.html\">Aircraft comparisons</a>.</p>",
+            lead = "On the Aircraft comparisons page.",
         ),
     )
 
@@ -2561,9 +2677,13 @@ function build(opts)
             page_validation(state, rec, method),
             "$(sc.n) cases carry a verdict: against NASA's PAIN $(sc.nasa.met) of $(sc.nasa.n) met, against measurement $(sc.meas.met) of $(sc.meas.n) met.",
         ),
+        "aircraft" => (
+            page_aircraft(state, rec),
+            "Real aircraft against their cabin measurements: what the tool predicts, where it differs, and why there is no verdict.",
+        ),
         "roadmap" => (rm_secs, rm_pre),
     )
-    others = [(page(id), built[id][1]) for id in ("start", "guide", "method", "valid", "roadmap")]
+    others = [(page(id), built[id][1]) for id in ("start", "guide", "method", "valid", "aircraft", "roadmap")]
     built["intro"] = (
         page_intro(state, rec, others),
         "A Julia recreation of NASA's Propeller Aircraft Interior Noise program, checked against NASA's own printouts and against measurements.",

@@ -296,7 +296,7 @@ function gap_section(diag_path, base)
             H = k,
             f_Hz = k * base.bpf_Hz,
             exterior_dB = b.ext_pp[k],
-            cabin_dB = base.both_engines_harmonic_SPL_dB[k],
+            cabin_dB = b.cabin[k],   # the diagnostic's own run: one propeller, the code of its date
             meas_low = (k <= length(D.measured_tone_low) ? D.measured_tone_low[k] : nothing),
             meas_high = D.measured_tone_high[k],
         ) for k = 1:length(b.ext_pp)
@@ -306,9 +306,9 @@ function gap_section(diag_path, base)
     print(io, "<h2>Why the prediction is so high</h2>")
     print(
         io,
-        "<p>A diagnostic run ($(esc(D.written)); nothing in the example was changed) splits the prediction into the noise outside the fuselage and the loss through the wall into the cabin.</p>",
+        "<p>A diagnostic run ($(esc(D.written)); nothing in the example was changed) splits the prediction into the noise outside the fuselage and the loss through the wall into the cabin. It was made with the code of that date, before the insulation tables were read band by band, so its levels are those of one propeller with that code and do not match the rows above (the baseline's first tone is now $(fmt(base.both_engines_harmonic_SPL_dB[1])) dB, both propellers). A later sweep of the lining (2026-12-20) found that no realistic lining brings the prediction near the measurement: the lining is not the main cause.</p>",
     )
-    print(io, tone_chart(tones, "Tone levels: outside, predicted inside, measured inside"))
+    print(io, tone_chart(tones, "Tone levels of the diagnostic run (one propeller): outside, predicted inside, measured inside"))
     print(
         io,
         "<p>The measured range comes from the paper <a href=\"#src1\">[1]</a>. Its cabin spectrum (Fig. 1, cruise segment 17) shows the strongest tones at about 98 and 197 Hz, the propeller's first two tones at 984 rpm; their peaks reach the top of the plot, 70 dB(C), so each is at least about 70 dB (the plot's bandwidth is not given, so this is a reading, not a measurement). No tone can be louder than the measured total of that segment, 89.4 dB(C), which sets the upper end. For tone 3 only that upper end is known.</p>",
@@ -435,7 +435,7 @@ code{font-size:13px} h3{font-size:15px;margin:20px 0 6px} .how li{color:var(--in
     gapA = lowest - maximum(avgA)
     print(
         io,
-        "<div class=\"note\"><strong>What the numbers show.</strong> In every row the predicted propeller tones alone are $(fmt(gapA))–$(fmt(highest - minimum(avgA))) dB(A) above the measured cruise level of all noise sources together. A part cannot be louder than the whole, so with these inputs the run over-predicts this cabin by at least $(fmt(gapA)) dB(A). Most of it is the first tone (98 Hz), and the diagnostic below traces it to the assumed sidewall lining, which resonates at that frequency and amplifies the tone instead of blocking it. This is not a verdict: too many inputs are assumed to say which part is wrong.</div>",
+        "<div class=\"note\"><strong>What the numbers show.</strong> In every row the predicted propeller tones alone are $(fmt(gapA))–$(fmt(highest - minimum(avgA))) dB(A) above the measured cruise level of all noise sources together. A part cannot be louder than the whole, so with these inputs the run over-predicts this cabin by at least $(fmt(gapA)) dB(A). Most of it is the first tone (98 Hz). The assumed sidewall lining resonates at that frequency (the diagnostic below), but a sweep of the lining (2026-12-20) found no realistic panel that brings the level near the measurement: 93.6–95.5 dB(A) for panels of 0.5–2 kg/m², 88.7 with no lining. The lining is not the main cause. This is not a verdict: too many inputs are assumed to say which part is wrong.</div>",
     )
     print(io, dot_chart(rows, "tones_dBA", "dB(A)", bandA, avgA, "Predicted propeller tones, dB(A)"))
     print(io, dot_chart(rows, "tones_dBC", "dB(C)", bandC, avgC, "Predicted propeller tones, dB(C)"))

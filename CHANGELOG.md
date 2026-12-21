@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Aircraft comparisons page** on the website (author 2026-12-20: "it should have its own separate page"): the ATR
+  72-500, the Dash 8 Q400 and the Commander 695A against their cabin measurements, no verdict. The Validation page and
+  the user guide point to it.
+- **Dash 8 Q400 example** (`PAIN.jl/examples/q400`): the published propeller size, cruise power, altitude, speed,
+  skin and trim; the blade assumed. Set beside NIOSH's cabin measurement, taken with the noise suppression on.
+- **ATR 72-500 lining sweep** (diagnostic, nothing adopted): no realistic lining brings the prediction to the
+  measurement. The ATR study's stored results re-run with the current code.
+- The test suite runs in 13 min instead of 94; ISSUE-059 (every case's report link opens a real record).
+
 ## v1.0.0 (2026-12-19)
 
 The first release. A Julia reimplementation of NASA's Propeller Aircraft Interior Noise (PAIN) program, from the
