@@ -74,6 +74,10 @@ On the website's Aircraft comparisons page, each with a page of its inputs, sour
 - Every case's report link opens a real record (ISSUE-059).
 - The full test suite runs in 13 min instead of 94 (the coupling integrals computed once per tone sum; same numbers).
 - The Aircraft comparisons page, the Dash 8 Q400 and Merlin IVC example pages, and the ATR lining sweep (2026-12-20).
+- Why the ATR and Q400 first tone was high (ISSUE-060): not the blade; mainly the cabin damping of a lined cabin. Both
+  examples now take a cabin damping measured in a Dornier Do728 regional-airliner cabin (an assumption from another
+  aircraft): ATR 96.9 to 89.3 dB(A), Q400 90.0 to 84.7 dB(A).
+- `pain.cmd` finds Julia by itself; README Steps 0 and 3 give commands to paste as they are.
 
 ### Requirements
 

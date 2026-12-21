@@ -71,10 +71,21 @@ close PowerShell, open a new one and check again:
 winget install julia -s msstore
 ```
 
-If Julia is installed but not found, point PowerShell at it for this window (your path in place of the example):
+If Julia is installed but still not found after opening a new PowerShell, these two lines point PowerShell at the
+newest `julia.exe` that juliaup or the julialang.org installer put in their folders (paste them as they are; they are
+for this window only). `$j` should print a path.
 
 ```powershell
-function julia { & "C:\path\to\julia.exe" @args }
+$j = (Get-ChildItem "$env:USERPROFILE\.julia\juliaup\julia-*\bin\julia.exe", "$env:LOCALAPPDATA\Programs\Julia-*\bin\julia.exe" -ErrorAction SilentlyContinue | Sort-Object { [version](($_.Directory.Parent.Name -replace '^[Jj]ulia-', '') -replace '\+.*$', '') } | Select-Object -Last 1).FullName; $j
+function julia { & $j @args }
+```
+
+If `$j` printed nothing, Julia is somewhere else: these two lines ask for the full path of your `julia.exe` instead (type
+or paste it when asked; quotes around it are fine):
+
+```powershell
+$j = (Read-Host "Full path of julia.exe").Trim('"')
+function julia { & $j @args }
 ```
 
 `julia --version` should print a version. The lock file was made with Julia 1.13.2; another version works but may
@@ -99,21 +110,42 @@ when the prompt returns without an `ERROR`. Run it again after a pull that chang
 
 ### Step 3 - Open the program window (GUI)
 
-From the repository's top folder, with no `cd`: `pain.cmd` opens it (or double-click `pain.cmd` in Explorer). It needs
-`julia.exe` on PATH (the PowerShell `function julia` of Step 0 does not reach it); if Julia is not on PATH, set
-`JULIA` once to its full path: `setx JULIA "C:\path\to\julia.exe"`, then open a new PowerShell.
+Steps 1 and 2 left you in `PAIN_Program\PAIN.jl`. Go back to the repository's top folder (the one with `README.md` and
+`pain.cmd`), check the launcher is there, and open the window:
 
 ```powershell
-.\pain
+cd ..\..
+Test-Path .\pain.cmd
+.\pain.cmd
 ```
 
-From `PAIN_Program\PAIN.jl`, as in the steps above, the same is `julia --project=. scripts/run_gui.jl`. To open it from
-any folder by typing `pain`, add one line to your PowerShell profile (`notepad $PROFILE`), with your path to the
-repository in place of the example:
+`Test-Path` should print `True`. If it prints `False`, your copy is older than the launcher: run `git pull` and try
+again. `pain.cmd` finds Julia by itself: on PATH, the Microsoft Store or juliaup install, or the newest `julia.exe` in
+juliaup's or the julialang.org installer's folders. To see which one it uses without opening the window, run
+`.\pain.cmd --which`. Double-clicking `pain.cmd` in Explorer does the same.
+
+If your `julia.exe` is somewhere else, tell the launcher once where it is: paste this line, type (or paste) the full
+path of your `julia.exe` when it asks, press Enter, then open a new PowerShell.
 
 ```powershell
-function pain { & "C:\path\to\PAIN\pain.cmd" @args }
+setx JULIA (Read-Host "Full path of julia.exe").Trim('"')
 ```
+
+If `JULIA` was set to a path that does not exist (an earlier version of this guide showed one), clear it once; the
+launcher ignores such a value and says so, but it is better gone:
+
+```powershell
+[Environment]::SetEnvironmentVariable('JULIA', $null, 'User')
+```
+
+**To open it from any folder by typing `pain`** (optional): run this once, from the repository's top folder. It adds
+that folder to your user PATH; then close PowerShell, open a new one, and type `pain` anywhere.
+
+```powershell
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$PWD", 'User')
+```
+
+Without the launcher, the same from `PAIN_Program\PAIN.jl` is `julia --project=. scripts/run_gui.jl`.
 
 The main way to use the program: every input as a field, a Run button, the validation cases, NASA's printed tables and
 the coverage chart. It opens in about 15–30 s; the first plot of a session takes about 5 s more.

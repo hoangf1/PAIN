@@ -10,7 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
-| 060 | ATR 72-500 and Dash 8 Q400: the first propeller tone is predicted about 12 dB above the measurement | Code, diagnostic | diagnostics run 2026-12-21: mainly the cabin damping; options for the author |
+| 060 | ATR 72-500 and Dash 8 Q400: the first propeller tone is predicted about 12 dB above the measurement | Code, diagnostic | closed 2026-12-21: mainly the cabin damping; the examples take a measured cabin's damping (option b) |
 | 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | closed 2026-12-20: option 1, each points at its real record (`COMPLETED_PHASES.md` §8dn) |
 | 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | closed 2026-12-17: all four decisions done (`COMPLETED_PHASES.md` §8dl) |
 | 057 | NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz: the lining is not defined across the top default band | Code, decision | closed 2026-12-16: read per band (option 1) |
@@ -398,8 +398,13 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 
 ## ISSUE-060: the first propeller tone of the ATR 72-500 and the Dash 8 Q400 is predicted about 12 dB high
 
-**Status:** diagnostics run 2026-12-21 (author: "run those diagnostics"; `reports/issue060_first_tone_2026-12-21.md`,
-`COMPLETED_PHASES.md` §8ds). Open for the author's decision among the options below; nothing adopted. Raised
+**Status:** closed 2026-12-21. Diagnostics run (author: "run those diagnostics"; `reports/issue060_first_tone_2026-12-21.md`,
+`COMPLETED_PHASES.md` §8ds), then applied 2026-12-21 (author: "apply those changes"): option (b) with a measured cabin (option c's search found a
+regional-airliner cabin, not a turboprop's): both examples take the reverberation time DLR measured in a Dornier Do728
+cabin (Misol 2019, Table 2), through cards 16-18, marked as an assumption from
+another aircraft and chosen after the diagnostics (`COMPLETED_PHASES.md` §8dt). ATR baseline 96.9 to 89.3 dB(A), first
+tone 116.1 to 108.6 dB; Q400 90.0 to 84.7 dB(A), first tone 112.5 to 106.9 dB, third tone 67.3 to 74.1 dB (the input
+replaces the lining's damping, which absorbs more near 250 Hz). Raised
 2026-12-21 at the author's request ("yes you should fix the q400 source links and first tone ticket"), from the aircraft
 comparisons of 2026-12-20 (`reports/aircraft_comparisons_2026-12-20.md`, `COMPLETED_PHASES.md` §8dp). Not assigned to a
 phase. Neither example carries a verdict, so no recorded verdict is affected.

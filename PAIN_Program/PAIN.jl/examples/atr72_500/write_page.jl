@@ -34,6 +34,13 @@ const INPUT_ROWS = [
     ("Cabin", "Cabin air", "8,000 ft pressure, 20 °C", "Assumed", Int[]),
     ("Cabin", "Floor angle", "56.6° (PAIN's default, the NASA test article)", "Assumed", Int[]),
     (
+        "Cabin",
+        "Cabin damping",
+        "loss factor per band from the reverberation time measured in a Do728 regional-airliner cabin (0.06 at 100 Hz)",
+        "Assumed (another aircraft)",
+        [11],
+    ),
+    (
         "Structure",
         "Skin, stringers, frames, floor",
         "small turboprop of NASA CR-172428 Table 13",
@@ -85,6 +92,10 @@ const SOURCES = [
         "Microsoft Flight Simulator forum, “How do you determine the cruise altitude of ATR 72 based on weight?” (pilots' posts, anecdotal): typical cruise 14,000–16,000 ft, rarely above FL190; ceiling 25,000 ft.",
         "https://forums.flightsimulator.com/t/how-do-you-determine-the-cruise-altitude-of-atr-72-based-on-weight/593149",
     ),
+    (
+        "M. Misol (DLR), “Full-scale experiments on the reduction of propeller-induced aircraft interior noise with active trim panels”, preprint submitted to Applied Acoustics, 2019. Table 2: the reverberation time measured in the fully equipped cabin of a Dornier Do728 regional airliner (ground test aircraft, dummies in most seats), 125–500 Hz.",
+        "https://elib.dlr.de/129910/1/misol2019_AA.pdf",
+    ),
 ]
 
 const HOW_SET = [
@@ -95,6 +106,7 @@ const HOW_SET = [
     "Airfoil sections: no lift and drag tables are given to the blade-element solver (CCBlade). It uses PAIN's built-in polar: lift rises as 2π times the angle of attack with no camber and stops rising at 20°, and drag is 0.01 + 0.15 α². Because the pitch is solved to absorb the stated power, the total torque is set by the power, but the polar still decides how the load spreads along the blade and how it splits between thrust and torque. This matters: on NACA Report 1377's 3.40 m propellers in flight, changing only the airfoil family moved a tone level by up to 11.5 dB (METHODOLOGY §2.3, ISSUE-048). Thickness noise uses the stand-in blade's thickness. NASA's own PAIN took no polars: it read the propeller's pressure on the fuselage from a separate program (ANOPP), which NASA gave the blade's chord, angle and airfoil coordinates along the radius (CR-3813 App. E); this recreation replaces ANOPP with CCBlade and F1A, which need lift and drag tables.",
     "Altitude: not printed for the measured flights. Pilots' posts [10] give 14,000–16,000 ft as typical and rarely above FL190; 17,000 ft is used and 25,000 ft (the ceiling) is run as a check.",
     "The place of the propeller plane in the cabin is not printed; it is run at three values.",
+    "Cabin damping: with only a lining, PAIN damps the cabin by the lining's absorption alone, about 0.015-0.019 near the first tone, which made the first tone resonate (diagnostics of 2026-12-21). A furnished cabin is also damped by its seats, galleys and passengers. No reverberation time is published for this aircraft's cabin, so the one measured in a Dornier Do728 regional-airliner cabin [11] is used, per band, through PAIN's cabin loss-factor input (cards 16-18). It was chosen after those diagnostics were seen; it is not fitted to this aircraft's measurement. PAIN takes cabin modes below 100 Hz at the 100 Hz value (0.060 here).",
     "Flight condition (mission profile): PAIN computes one steady flight condition at a time. The paper [1] labels its recordings taxiing, takeoff, cruising or landing, but gives no altitude, propeller speed or power for any of them, and one cruise speed only. So only cruise is run here. Takeoff and landing have no flight condition to run, and taxiing on the ground is outside PAIN's in-flight model. The measured cruise segments range from 72.8 to 81.0 dB(A), so the conditions inside 'cruising' probably varied as well.",
 ]
 
@@ -298,7 +310,7 @@ function write_page(results_path, out_path)
         io,
         example_page_head("ATR 72-500 Example") * """<h1>ATR 72-500 cruise: example case</h1>
 <p class="lead">What PAIN predicts for the propeller tones in the cabin of an ATR 72-500 in cruise, with the inputs it was given and how much the answer moves when the unknown inputs change.</p>
-<div class="note"><strong>Not a validation.</strong> The blade shape and airfoils, the fuselage structure, the altitude, the power flown and the seat are not published, so they are assumed. The measured cabin levels <a href="#src1">[1]</a> are shown for context only: they cover every noise source at one seat, while PAIN gives the propeller tones averaged over the cabin. No verdict is given. Written $(esc(R.written)); inputs fixed before the runs.</div>
+<div class="note"><strong>Not a validation.</strong> The blade shape and airfoils, the fuselage structure, the altitude, the power flown and the seat are not published, so they are assumed. The measured cabin levels <a href="#src1">[1]</a> are shown for context only: they cover every noise source at one seat, while PAIN gives the propeller tones averaged over the cabin. No verdict is given. Written $(esc(R.written)); inputs fixed before the runs, except the cabin damping (2026-12-21), chosen after diagnostic runs had been compared with the measurements.</div>
 <div class="tiles">
 <div class="tile"><div class="k">Predicted tones, baseline</div><div class="v">$(fmt(base.tones_dBA)) dB(A)</div></div>
 <div class="tile"><div class="k">Spread over the study</div><div class="v">$(fmt(lowest))–$(fmt(highest)) dB(A)</div></div>
@@ -307,7 +319,7 @@ function write_page(results_path, out_path)
 </div>
 
 <h2>Inputs</h2>
-<p>The baseline inputs, what kind of value each one is, and where it comes from (the numbers point to the source list at the end). <strong>Printed</strong>: printed for the ATR 72-500 by the maker or the paper. <strong>Third-party</strong>: from a web page, not checked against an ATR or EASA document. <strong>Assumed</strong>: no source found; chosen before the runs. The full file is <code>atr72_500_cruise.json</code> in this folder.</p>
+<p>The baseline inputs, what kind of value each one is, and where it comes from (the numbers point to the source list at the end). <strong>Printed</strong>: printed for the ATR 72-500 by the maker or the paper. <strong>Third-party</strong>: from a web page, not checked against an ATR or EASA document. <strong>Assumed</strong>: no source found for this aircraft; chosen before the runs (the cabin damping after them, see its line below). The full file is <code>atr72_500_cruise.json</code> in this folder.</p>
 """,
     )
     inputs_table(io, INPUT_ROWS)
@@ -324,7 +336,7 @@ function write_page(results_path, out_path)
     gapA = lowest - maximum(avgA)
     print(
         io,
-        "<div class=\"note\"><strong>What the numbers show.</strong> In every row the predicted propeller tones alone are $(fmt(gapA))–$(fmt(highest - minimum(avgA))) dB(A) above the measured cruise level of all noise sources together. A part cannot be louder than the whole, so with these inputs the run over-predicts this cabin by at least $(fmt(gapA)) dB(A). Most of it is the first tone (98 Hz). The assumed sidewall lining resonates at that frequency (the diagnostic below), but a sweep of the lining (2026-12-20) found no realistic panel that brings the level near the measurement: 93.6–95.5 dB(A) for panels of 0.5–2 kg/m², 88.7 with no lining. The lining is not the main cause. This is not a verdict: too many inputs are assumed to say which part is wrong.</div>",
+        "<div class=\"note\"><strong>What the numbers show.</strong> In every row the predicted propeller tones alone are $(fmt(gapA))–$(fmt(highest - minimum(avgA))) dB(A) above the measured cruise level of all noise sources together. A part cannot be louder than the whole, so with these inputs the run over-predicts this cabin by at least $(fmt(gapA)) dB(A). Most of it is the first tone (98 Hz). Two diagnostics looked for the cause. A sweep of the lining (2026-12-20) found no realistic panel that brings the level near the measurement. Runs of 2026-12-21 found that the blade is not the cause either, and that the cabin was too lightly damped: with only a lining, PAIN damps the cabin by the lining alone. Since then the cabin is damped as a furnished regional-airliner cabin measured by DLR (see Cabin damping in the inputs); before that change the baseline was 96.9 dB(A). What remains is of the size of the vibration absorbers and propeller synchrophasing the model does not include. This is not a verdict: too many inputs are assumed to say which part is wrong.</div>",
     )
     print(io, dot_chart(rows, "tones_dBA", "dB(A)", bandA, avgA, "Predicted propeller tones, dB(A)"))
     print(io, dot_chart(rows, "tones_dBC", "dB(C)", bandC, avgC, "Predicted propeller tones, dB(C)"))

@@ -260,12 +260,13 @@ is on the <a href="validation.html">Validation</a> page.</p>
  <p>An ATR 72-500 in cruise, both engines: what the tool predicts for the propeller tones in the cabin, from
 the maker's printed data where it exists and assumed values where it does not. <b>It is not a validation:</b>
 the blade shape, the fuselage structure, the altitude, the power flown and the seat are not published, so the
-measured cabin level is shown for context only and there is no verdict.</p><div class="tiles"><div class="tile"><div class="k">Predicted propeller tones, baseline</div><div class="v">96.9 dB(A)</div></div><div class="tile"><div class="k">Spread when one assumed input changes</div><div class="v">93.8–99.9 dB(A)</div></div><div class="tile"><div class="k">Measured in the cabin, cruise average</div><div class="v">77.7 / 77.8 dB(A)</div><div class="s">all sources together, one seat</div></div><div class="tile"><div class="k">Blade passing frequency</div><div class="v">98.4 Hz</div></div></div><p>The prediction is well above the measurement, and the excess is in the first tone (98.4 Hz):
-the outside level is close to what was measured on a similar aircraft. The assumed lining resonates near that tone
-(the diagnostic), but changing it does not close the gap with any realistic panel (below). The full
-example page shows the run, the study table and the diagnostic.</p><p>To run it again: in PowerShell, from <code>PAIN_Program\PAIN.jl\examples\atr72_500</code>,
+measured cabin level is shown for context only and there is no verdict.</p><div class="tiles"><div class="tile"><div class="k">Predicted propeller tones, baseline</div><div class="v">89.3 dB(A)</div></div><div class="tile"><div class="k">Spread when one assumed input changes</div><div class="v">86.5–94.7 dB(A)</div></div><div class="tile"><div class="k">Measured in the cabin, cruise average</div><div class="v">77.7 / 77.8 dB(A)</div><div class="s">all sources together, one seat</div></div><div class="tile"><div class="k">Blade passing frequency</div><div class="v">98.4 Hz</div></div></div><p>The prediction is well above the measurement, and the excess is in the first tone (98.4 Hz):
+the outside level is close to what was measured on a similar aircraft. Changing the assumed lining does not close
+the gap with any realistic panel (below); the cabin's damping did most (below, "What they say together"): the
+cabin is now damped as a furnished regional-airliner cabin measured by DLR, which lowered the baseline from 96.9
+dB(A). The full example page shows the run, the study table and the diagnostic.</p><p>To run it again: in PowerShell, from <code>PAIN_Program\PAIN.jl\examples\atr72_500</code>,
 <code>julia --project=../.. run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
-writes <code>results.json</code> and the page.</p><p><a class="button" href="examples/atr72_500.html">Open the full ATR 72-500 example: inputs, sources, outputs and the diagnostic</a></p><h3 id="atr-what-lining-would-match-the-measurement">What lining would match the measurement?</h3><p>The ATR example (<code>PAIN.jl/examples/atr72_500</code>) assumes a 0.09 m blanket behind a 2.7 kg/m2 trim panel; the ATR's real lining is not published. The baseline (984 rpm, 2,132 hp, 17,000 ft, both engines) was run with other linings, every other input as in the example. Measured: 77.7 / 77.8 dB(A) cruise averages (Lee et al. 2023).</p>
+writes <code>results.json</code> and the page.</p><p><a class="button" href="examples/atr72_500.html">Open the full ATR 72-500 example: inputs, sources, outputs and the diagnostic</a></p><h3 id="atr-what-lining-would-match-the-measurement">What lining would match the measurement?</h3><p class="dim">Run, before the cabin damping was added (the cabin then damped by the lining alone), so these levels are higher than the example's now; what they show, that no realistic lining closes the gap, still holds.</p><p>The ATR example (<code>PAIN.jl/examples/atr72_500</code>) assumes a 0.09 m blanket behind a 2.7 kg/m2 trim panel; the ATR's real lining is not published. The baseline (984 rpm, 2,132 hp, 17,000 ft, both engines) was run with other linings, every other input as in the example. Measured: 77.7 / 77.8 dB(A) cruise averages (Lee et al. 2023).</p>
 <table><tr><th align="right">Lining</th><th align="right">Cabin dB(A)</th><th align="right">H1, H2, H3 (dB)</th></tr><tr><td align="right">none (bare wall)</td><td align="right">88.7</td><td align="right">107.0, 91.7, 80.6</td></tr><tr><td align="right">panel 0.5 kg/m2, blanket 0.09 m</td><td align="right">95.5</td><td align="right">114.6, 92.7, 73.6</td></tr><tr><td align="right">panel 0.765 kg/m2, blanket 0.08 m (the Q400's, ISVR TM 983 via NASA)</td><td align="right">95.5</td><td align="right">114.5, 94.9, 75.5</td></tr><tr><td align="right">panel 1.0 kg/m2, blanket 0.09 m</td><td align="right">94.1</td><td align="right">113.3, 80.9, 77.1</td></tr><tr><td align="right">panel 1.5 kg/m2, blanket 0.09 m</td><td align="right">93.6</td><td align="right">112.8, 84.4, 77.9</td></tr><tr><td align="right">panel 2.0 kg/m2, blanket 0.09 m</td><td align="right">94.1</td><td align="right">113.3, 85.9, 78.6</td></tr><tr><td align="right">panel 2.7 kg/m2, blanket 0.09 m (the example)</td><td align="right">96.9</td><td align="right">116.1, 86.5, 80.0</td></tr><tr><td align="right">panel 4.0 kg/m2, blanket 0.09 m</td><td align="right">98.2</td><td align="right">117.5, 86.4, 81.9</td></tr><tr><td align="right">panel 8.1 kg/m2, blanket 0.09 m</td><td align="right">80.4</td><td align="right">93.2, 86.0, 83.7</td></tr></table>
 <p><strong>Findings.</strong></p>
 <ul>
@@ -285,17 +286,17 @@ writes <code>results.json</code> and the page.</p><p><a class="button" href="exa
 count, the cruise power, altitude and speed, and the fuselage's skin, frames, stringers and trim as NASA prints them
 after a study of a Q400 fuselage section. <b>It is not a validation:</b> the blade shape, the propeller's exact place
 and the seat are not published, and every published cabin measurement was taken with the Q400's active noise and
-vibration suppression working, which this tool does not model.</p><div class="tiles"><div class="tile"><div class="k">Predicted propeller tones, baseline</div><div class="v">90.0 dB(A)</div><div class="s">no noise suppression</div></div><div class="tile"><div class="k">Spread when one assumed input changes</div><div class="v">87.5–91.0 dB(A)</div></div><div class="tile"><div class="k">Measured, front seat, cruise</div><div class="v">83.2 dB(A)</div><div class="s">all sources, suppression working</div></div><div class="tile"><div class="k">Blade passing frequency</div><div class="v">85.0 Hz</div></div></div><table><tr><th>Tone</th><th>Predicted, both engines (dB)</th><th>Measured, suppression on (dB)</th>
-<th>Estimate with it off (dB)</th></tr><tr><td>First (85 Hz)</td><td>112.5</td><td>89.0</td><td>≈ 100.3</td></tr>
-<tr><td>Second (170 Hz)</td><td>89.6</td><td>76.0</td><td>≈ 93.0</td></tr>
-<tr><td>Third (255 Hz)</td><td>67.3</td><td>80.5</td><td>–</td></tr></table>
+vibration suppression working, which this tool does not model.</p><div class="tiles"><div class="tile"><div class="k">Predicted propeller tones, baseline</div><div class="v">84.7 dB(A)</div><div class="s">no noise suppression</div></div><div class="tile"><div class="k">Spread when one assumed input changes</div><div class="v">82.2–85.7 dB(A)</div></div><div class="tile"><div class="k">Measured, front seat, cruise</div><div class="v">83.2 dB(A)</div><div class="s">all sources, suppression working</div></div><div class="tile"><div class="k">Blade passing frequency</div><div class="v">85.0 Hz</div></div></div><table><tr><th>Tone</th><th>Predicted, both engines (dB)</th><th>Measured, suppression on (dB)</th>
+<th>Estimate with it off (dB)</th></tr><tr><td>First (85 Hz)</td><td>106.9</td><td>89.0</td><td>≈ 100.3</td></tr>
+<tr><td>Second (170 Hz)</td><td>88.3</td><td>76.0</td><td>≈ 93.0</td></tr>
+<tr><td>Third (255 Hz)</td><td>74.1</td><td>80.5</td><td>–</td></tr></table>
 <p class="dim">Measured: NIOSH HETA 2002-0354-2931 (Horizon Air, May 2003), front seat in cruise, the 1/3-octave bands
 holding the tones read from its Fig. 2 (about ±1 dB). "Off": those bands plus the reductions Bombardier gives for its
-noise and vibration suppression, 11.3 dB at 80 Hz and 17.0 dB at 160 Hz (quoted by NIOSH) — an estimate.</p><p>The first tone is predicted about 12 dB above the estimate with
-the suppression off; the second is close to it; the third is under the measurement. The assumed inputs move the
-level by at most 3.5 dB. Here the trim is the Q400's published one (a 0.765 kg/m² panel), not an assumed
-one, and the first tone is over-predicted by about as much as on the ATR. In this model any realistic lining
-raises the first tone above the bare wall (the ATR sweep above), so the lining's part in the excess stays open.</p><p><a class="button" href="examples/q400.html">Open the full Dash 8 Q400 example: inputs, sources, outputs and the study table</a></p>
+noise and vibration suppression, 11.3 dB at 80 Hz and 17.0 dB at 160 Hz (quoted by NIOSH) — an estimate.</p><p>The first tone is predicted about 7 dB above the estimate with
+the suppression off and the second about 5 dB under it; the third
+is under the measurement. The assumed inputs move the level by at most 3.5 dB. The cabin is damped as a
+furnished regional-airliner cabin measured by DLR; with the lining's damping alone the first tone was 112.5 dB
+(below, "What they say together").</p><p><a class="button" href="examples/q400.html">Open the full Dash 8 Q400 example: inputs, sources, outputs and the study table</a></p>
 </section>
 
 <section class="stage" id="merlin">
@@ -347,7 +348,7 @@ tones 2 and 4, as NASA's own prediction was.</p><p><a class="button" href="examp
 </section>
 
 <section class="stage" id="together">
- <header class="stage-head"><h2 class="stage-title">What they say together</h2><p class="stage-lead">The first tone is too high on both, mainly from too little cabin damping.</p></header>
+ <header class="stage-head"><h2 class="stage-title">What they say together</h2><p class="stage-lead">The first tone was too high on both, mainly from too little cabin damping; now applied.</p></header>
  <p>On both the ATR 72-500 and the Q400 the first propeller tone is predicted well above the measurement
 (about 12 dB above the Q400's estimate with its suppression off), the second is close, and the higher tones
 are under. Diagnostic runs (no verdict, nothing adopted) looked for the cause:</p>
@@ -368,9 +369,14 @@ include.</li>
 cabin modes lie in its first tone's band (13 in the ATR's, 8 in the Q400's), so the tone is off resonance and
 more damping changes it by under 1 dB.</li>
 </ul>
-<p>PAIN already takes a cabin loss factor per band as an input (cards 16–18, which replace the lining's
-damping), so a project can give one from a measured reverberation time. Whether the examples should do so is open; the values used here come from
-other aircraft and rooms, and none is adopted.</p>
+<p><b>Applied to the ATR and Q400 examples.</b> No reverberation time is published for either
+cabin, so both now take the one DLR measured, per band, in the furnished cabin of a Dornier Do728 regional
+airliner (Misol 2019), through PAIN's cabin loss-factor input (cards 16–18), marked as an assumption from
+another aircraft and chosen after the diagnostics. The ATR's baseline fell from 96.9 to 89.3 dB(A), its first
+tone from 116.1 to 108.6 dB; the Q400's from 90.0 to 84.7 dB(A), its first tone from 112.5 to 106.9 dB. That
+input replaces the lining's own damping, so where the lining absorbs more than the measured cabin, as near the
+Q400's third tone, that tone rose (67.3 to 74.1 dB). What remains above the measurements is of the size of the
+vibration absorbers and synchrophasing the model does not include.</p>
 <p>The records: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/history/reports/aircraft_comparisons_2026-12-20.md" class="filelink" target="_blank" rel="noopener">the aircraft comparisons report</a> and
 <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/history/reports/issue060_first_tone_2026-12-21.md" class="filelink" target="_blank" rel="noopener">the first-tone diagnostics</a></p>
 </section>

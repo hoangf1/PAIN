@@ -209,8 +209,23 @@ finished HTML as MathJax's own delimiters. A `\$` that never closes on the same 
 stray dollars are safe.
 """
 function extract_math(md::AbstractString)
+    # Code is not math: fenced blocks and inline code spans are passed through as they are (2026-12-21: a PowerShell line
+    # with two `$` in README Step 0 was rendered as LaTeX on the Getting started page).
     found = String[]
-    text = String(md)
+    parts = String[]
+    last = 1
+    s = String(md)
+    for m in eachmatch(r"```.*?```|`[^`\n]*`"s, s)
+        push!(parts, _extract_math_text(s[last:prevind(s, m.offset)], found))
+        push!(parts, m.match)
+        last = m.offset + ncodeunits(m.match)
+    end
+    push!(parts, _extract_math_text(s[last:end], found))
+    return join(parts), found
+end
+
+function _extract_math_text(text::AbstractString, found::Vector{String})
+    text = String(text)
     text = replace(text, r"\$\$(.+?)\$\$"s => function (m)
         tex = String(match(r"\$\$(.+?)\$\$"s, m).captures[1])
         push!(found, "\\[" * tex * "\\]")
@@ -224,7 +239,7 @@ function extract_math(md::AbstractString)
             return "@@MATH$(length(found) - 1)@@"
         end,
     )
-    return text, found
+    return text
 end
 
 function restore_math(html::AbstractString, found::Vector{String})
@@ -960,9 +975,10 @@ function atr_summary(state; full::Bool)
       the blade shape, the fuselage structure, the altitude, the power flown and the seat are not published, so the
       measured cabin level is shown for context only and there is no verdict.</p>"""
     why = """<p>The prediction is well above the measurement, and the excess is in the first tone ($(f1(base.bpf_Hz)) Hz):
-      the outside level is close to what was measured on a similar aircraft. The assumed lining resonates near that tone
-      (the diagnostic of 2026-12-01), but changing it does not close the gap with any realistic panel (below). The full
-      example page shows the run, the study table and the diagnostic.</p>"""
+      the outside level is close to what was measured on a similar aircraft. Changing the assumed lining does not close
+      the gap with any realistic panel (below); the cabin's damping did most (below, "What they say together"): the
+      cabin is now damped as a furnished regional-airliner cabin measured by DLR, which lowered the baseline from 96.9
+      dB(A). The full example page shows the run, the study table and the diagnostic.</p>"""
     run = """<p>To run it again: in PowerShell, from <code>PAIN_Program\\PAIN.jl\\examples\\atr72_500</code>,
       <code>julia --project=../.. run_atr72_study.jl</code>. It reads <code>atr72_500_cruise.json</code> and
       writes <code>results.json</code> and the page.</p>"""
@@ -1015,10 +1031,10 @@ function q400_summary(state)
       and the seat are not published, and every published cabin measurement was taken with the Q400's active noise and
       vibration suppression working, which this tool does not model.</p>"""
     why = """<p>The first tone is predicted about $(round(Int, H[1] - band(M.nvs_off_estimate, 80))) dB above the estimate with
-      the suppression off; the second is close to it; the third is under the measurement. The assumed inputs move the
-      level by at most $(f1(hi - lo)) dB. Here the trim is the Q400's published one (a 0.765 kg/m² panel), not an assumed
-      one, and the first tone is over-predicted by about as much as on the ATR. In this model any realistic lining
-      raises the first tone above the bare wall (the ATR sweep above), so the lining's part in the excess stays open.</p>"""
+      the suppression off and the second about $(round(Int, band(M.nvs_off_estimate, 160) - H[2])) dB under it; the third
+      is under the measurement. The assumed inputs move the level by at most $(f1(hi - lo)) dB. The cabin is damped as a
+      furnished regional-airliner cabin measured by DLR; with the lining's damping alone the first tone was 112.5 dB
+      (below, "What they say together").</p>"""
     open_link = "<p><a class=\"button\" href=\"examples/q400.html\">Open the full Dash 8 Q400 example: inputs, sources, outputs and the study table</a></p>"
     return lead * tiles * table * why * open_link
 end
@@ -1084,6 +1100,9 @@ function page_aircraft(state, rec)
             "ATR 72-500 in cruise",
             atr_summary(state; full = true) *
             "<h3>What lining would match the measurement?</h3>" *
+            "<p class=\"dim\">Run on 2026-12-20, before the cabin damping was added (the cabin then damped by the lining " *
+            "alone), so these levels are higher than the example's now; what they show, that no realistic lining closes " *
+            "the gap, still holds.</p>" *
             render_md(state, md_block(rep, "1. ATR 72-500: what lining would match the measurement"); shift = 1),
             lead = "Too high by the first tone; no realistic lining brings it down.",
         ),
@@ -1143,12 +1162,17 @@ function page_aircraft(state, rec)
               cabin modes lie in its first tone's band (13 in the ATR's, 8 in the Q400's), so the tone is off resonance and
               more damping changes it by under 1 dB.</li>
               </ul>
-              <p>PAIN already takes a cabin loss factor per band as an input (cards 16–18, which replace the lining's
-              damping), so a project can give one from a measured reverberation time. Whether the examples should do so is open; the values used here come from
-              other aircraft and rooms, and none is adopted.</p>
+              <p><b>Applied to the ATR and Q400 examples (2026-12-21).</b> No reverberation time is published for either
+              cabin, so both now take the one DLR measured, per band, in the furnished cabin of a Dornier Do728 regional
+              airliner (Misol 2019), through PAIN's cabin loss-factor input (cards 16–18), marked as an assumption from
+              another aircraft and chosen after the diagnostics. The ATR's baseline fell from 96.9 to 89.3 dB(A), its first
+              tone from 116.1 to 108.6 dB; the Q400's from 90.0 to 84.7 dB(A), its first tone from 112.5 to 106.9 dB. That
+              input replaces the lining's own damping, so where the lining absorbs more than the measured cabin, as near the
+              Q400's third tone, that tone rose (67.3 to 74.1 dB). What remains above the measurements is of the size of the
+              vibration absorbers and synchrophasing the model does not include.</p>
               <p>The records: $(doc_link(state, "docs/history/reports/aircraft_comparisons_2026-12-20.md", "the aircraft comparisons report")) and
               $(doc_link(state, "docs/history/reports/issue060_first_tone_2026-12-21.md", "the first-tone diagnostics"))</p>""",
-            lead = "The first tone is too high on both, mainly from too little cabin damping.",
+            lead = "The first tone was too high on both, mainly from too little cabin damping; now applied.",
         ),
     )
     return secs

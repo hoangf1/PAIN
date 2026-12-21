@@ -252,8 +252,12 @@ made, then follow the steps.</p><h3 id="install-step-0---check-that-julia-is-ins
 <pre><code class="language-powershell">Get-Command julia</code></pre>
 <p>If it prints <code>julia.exe</code> and a path, go to Step 1. If it says <code>The term &#39;julia&#39; is not recognized</code>, install Julia, then close PowerShell, open a new one and check again:</p>
 <pre><code class="language-powershell">winget install julia -s msstore</code></pre>
-<p>If Julia is installed but not found, point PowerShell at it for this window (your path in place of the example):</p>
-<pre><code class="language-powershell">function julia &#123; &amp; &quot;C:\path\to\julia.exe&quot; @args &#125;</code></pre>
+<p>If Julia is installed but still not found after opening a new PowerShell, these two lines point PowerShell at the newest <code>julia.exe</code> that juliaup or the julialang.org installer put in their folders (paste them as they are; they are for this window only). <code>&#36;j</code> should print a path.</p>
+<pre><code class="language-powershell">&#36;j &#61; &#40;Get-ChildItem &quot;&#36;env:USERPROFILE\.julia\juliaup\julia-*\bin\julia.exe&quot;, &quot;&#36;env:LOCALAPPDATA\Programs\Julia-*\bin\julia.exe&quot; -ErrorAction SilentlyContinue | Sort-Object &#123; &#91;version&#93;&#40;&#40;&#36;_.Directory.Parent.Name -replace &#39;^&#91;Jj&#93;ulia-&#39;, &#39;&#39;&#41; -replace &#39;\&#43;.*&#36;&#39;, &#39;&#39;&#41; &#125; | Select-Object -Last 1&#41;.FullName; &#36;j
+function julia &#123; &amp; &#36;j @args &#125;</code></pre>
+<p>If <code>&#36;j</code> printed nothing, Julia is somewhere else: these two lines ask for the full path of your <code>julia.exe</code> instead (type or paste it when asked; quotes around it are fine):</p>
+<pre><code class="language-powershell">&#36;j &#61; &#40;Read-Host &quot;Full path of julia.exe&quot;&#41;.Trim&#40;&#39;&quot;&#39;&#41;
+function julia &#123; &amp; &#36;j @args &#125;</code></pre>
 <p><code>julia --version</code> should print a version. The lock file was made with Julia 1.13.2; another version works but may re-resolve packages.</p>
 <h3 id="install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</h3>
 <pre><code class="language-powershell">cd PAIN_Program\PAIN.jl</code></pre>
@@ -267,10 +271,18 @@ made, then follow the steps.</p><h3 id="install-step-0---check-that-julia-is-ins
 <section class="stage" id="first-run">
  <header class="stage-head"><h2 class="stage-title">First run</h2><p class="stage-lead">Open the program window, or use it from the Julia prompt; the checks are optional.</p></header>
  <h3 id="first-run-step-3---open-the-program-window-gui">Step 3 - Open the program window (GUI)</h3>
-<p>From the repository's top folder, with no <code>cd</code>: <code>pain.cmd</code> opens it (or double-click <code>pain.cmd</code> in Explorer). It needs <code>julia.exe</code> on PATH (the PowerShell <code>function julia</code> of Step 0 does not reach it); if Julia is not on PATH, set <code>JULIA</code> once to its full path: <code>setx JULIA &quot;C:\path\to\julia.exe&quot;</code>, then open a new PowerShell.</p>
-<pre><code class="language-powershell">.\pain</code></pre>
-<p>From <code>PAIN_Program\PAIN.jl</code>, as in the steps above, the same is <code>julia --project&#61;. scripts/run_gui.jl</code>. To open it from any folder by typing <code>pain</code>, add one line to your PowerShell profile (<code>notepad &#36;PROFILE</code>), with your path to the repository in place of the example:</p>
-<pre><code class="language-powershell">function pain &#123; &amp; &quot;C:\path\to\PAIN\pain.cmd&quot; @args &#125;</code></pre>
+<p>Steps 1 and 2 left you in <code>PAIN_Program\PAIN.jl</code>. Go back to the repository's top folder (the one with <code>README.md</code> and <code>pain.cmd</code>), check the launcher is there, and open the window:</p>
+<pre><code class="language-powershell">cd ..\..
+Test-Path .\pain.cmd
+.\pain.cmd</code></pre>
+<p><code>Test-Path</code> should print <code>True</code>. If it prints <code>False</code>, your copy is older than the launcher: run <code>git pull</code> and try again. <code>pain.cmd</code> finds Julia by itself: on PATH, the Microsoft Store or juliaup install, or the newest <code>julia.exe</code> in juliaup's or the julialang.org installer's folders. To see which one it uses without opening the window, run <code>.\pain.cmd --which</code>. Double-clicking <code>pain.cmd</code> in Explorer does the same.</p>
+<p>If your <code>julia.exe</code> is somewhere else, tell the launcher once where it is: paste this line, type (or paste) the full path of your <code>julia.exe</code> when it asks, press Enter, then open a new PowerShell.</p>
+<pre><code class="language-powershell">setx JULIA &#40;Read-Host &quot;Full path of julia.exe&quot;&#41;.Trim&#40;&#39;&quot;&#39;&#41;</code></pre>
+<p>If <code>JULIA</code> was set to a path that does not exist (an earlier version of this guide showed one), clear it once; the launcher ignores such a value and says so, but it is better gone:</p>
+<pre><code class="language-powershell">&#91;Environment&#93;::SetEnvironmentVariable&#40;&#39;JULIA&#39;, &#36;null, &#39;User&#39;&#41;</code></pre>
+<p><strong>To open it from any folder by typing <code>pain</code></strong> (optional): run this once, from the repository's top folder. It adds that folder to your user PATH; then close PowerShell, open a new one, and type <code>pain</code> anywhere.</p>
+<pre><code class="language-powershell">&#91;Environment&#93;::SetEnvironmentVariable&#40;&#39;Path&#39;, &#91;Environment&#93;::GetEnvironmentVariable&#40;&#39;Path&#39;, &#39;User&#39;&#41; &#43; &quot;;&#36;PWD&quot;, &#39;User&#39;&#41;</code></pre>
+<p>Without the launcher, the same from <code>PAIN_Program\PAIN.jl</code> is <code>julia --project&#61;. scripts/run_gui.jl</code>.</p>
 <p>The main way to use the program: every input as a field, a Run button, the validation cases, NASA's printed tables and the coverage chart. It opens in about 15–30 s; the first plot of a session takes about 5 s more.</p>
 <p>What each tab of the window does is in <a href="user-guide.html#window">the user guide</a>.</p><h3 id="first-run-from-the-julia-prompt">From the Julia prompt</h3>
 <p>From <code>PAIN.jl</code>, <code>julia --project&#61;.</code> opens the Julia prompt (<code>julia&gt;</code>). Paste these lines there, not in PowerShell; <code>exit&#40;&#41;</code> leaves.</p>

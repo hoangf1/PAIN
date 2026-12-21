@@ -33,6 +33,13 @@ const INPUT_ROWS = [
     ("Cabin", "Hub angle from the bottom", "106.9° (above the axis, as the ATR)", "Assumed", Int[]),
     ("Cabin", "Propeller plane behind the cabin front", "3.0 m", "Assumed", Int[]),
     ("Cabin", "Cabin air", "0.897 kg/m³, 343.3 m/s (8,000 ft, 20 °C)", "Printed", [4]),
+    (
+        "Cabin",
+        "Cabin damping",
+        "loss factor per band from the reverberation time measured in a Do728 regional-airliner cabin (0.06 at 100 Hz)",
+        "Assumed (another aircraft)",
+        [10],
+    ),
     ("Structure", "Skin", "1.6 mm aluminium, 4.35 kg/m²", "Printed", [4]),
     (
         "Structure",
@@ -59,6 +66,7 @@ const HOW_SET = [
     "Hub position: the propellers clear the fuselage by about 1.1 m [7] (a secondary source); with the 2.69 m fuselage [6] and the 2.0575 m tip radius this puts the hub 4.5025 m from the fuselage axis. 0.3 m closer is run as a check. The hub's height and the propeller plane's place along the cabin are not printed; the study runs the hub level with the axis and the plane at 2.0 and 4.5 m.",
     "Structure and trim: the Q400's skin, frame and stringer spacing and its trim come from NASA's description of a Q400 fuselage section [4]. The stringer and frame sections are not printed, so the stiffener and floor values are those of a smaller NASA turboprop [9]. The trim's foam is melamine; PAIN has NASA's PF-105 fibreglass tables only, which are used in its place.",
     "Blade and airfoils: the R408's blade is not published. A blade of another propeller scaled to the R408's size stands in for it [8], with PAIN's built-in polar (see the ATR 72-500 example for what this choice can do).",
+    "Cabin damping: with only a lining, PAIN damps the cabin by the lining's absorption alone, about 0.015-0.019 near the first tone, which made the first tone resonate (diagnostics of 2026-12-21). A furnished cabin is also damped by its seats, galleys and passengers. No reverberation time is published for this aircraft's cabin, so the one measured in a Dornier Do728 regional-airliner cabin [10] is used, per band, through PAIN's cabin loss-factor input (cards 16-18). It was chosen after those diagnostics were seen; it is not fitted to this aircraft's measurement. PAIN takes cabin modes below 100 Hz at the 100 Hz value (0.060 here).",
     "Noise suppression: every published Q400 cabin measurement was taken with the active noise and vibration suppression (NVS) working [1]. This tool has no such system, so the measurement is shown as measured and with Bombardier's quoted reductions added back, an estimate of the cabin with it off.",
 ]
 
@@ -97,7 +105,7 @@ function write_page(results_path, out_path)
         example_page_head("Dash 8 Q400 Example") *
         """<h1>Dash 8 Q400 cruise: example case</h1>
 <p class="lead">What PAIN predicts for the propeller tones in the cabin of a De Havilland Dash 8-400 (Q400) in cruise, with the inputs it was given and how much the answer moves when the unknown inputs change.</p>
-<div class="note"><strong>Not a validation.</strong> The blade shape and airfoils, the propeller's exact place and the stiffener sections are not published, so they are assumed. The measured cabin levels <a href="#src1">[1]</a> were taken with the Q400's active noise and vibration suppression working, which this tool does not model, and they cover every noise source at one seat, while PAIN gives the propeller tones averaged over the cabin. They are shown for context only. No verdict is given. Written $(esc(R.written)); inputs fixed before the runs.</div>
+<div class="note"><strong>Not a validation.</strong> The blade shape and airfoils, the propeller's exact place and the stiffener sections are not published, so they are assumed. The measured cabin levels <a href="#src1">[1]</a> were taken with the Q400's active noise and vibration suppression working, which this tool does not model, and they cover every noise source at one seat, while PAIN gives the propeller tones averaged over the cabin. They are shown for context only. No verdict is given. Written $(esc(R.written)); inputs fixed before the runs, except the cabin damping (2026-12-21), chosen after diagnostic runs had been compared with the measurements.</div>
 <div class="tiles">
 <div class="tile"><div class="k">Predicted tones, baseline (no suppression)</div><div class="v">$(fmt(base.tones_dBA)) dB(A)</div></div>
 <div class="tile"><div class="k">Spread over the study</div><div class="v">$(fmt(lowest))–$(fmt(highest)) dB(A)</div></div>
@@ -106,7 +114,7 @@ function write_page(results_path, out_path)
 </div>
 
 <h2>Inputs</h2>
-<p>The baseline inputs, what kind of value each one is, and where it comes from (the numbers point to the source list at the end). <strong>Printed</strong>: printed for the Q400 by the maker, the type certificate, NASA or NIOSH. <strong>Third-party</strong>: from a web page or a secondary source, not checked against a De Havilland or Transport Canada document. <strong>Assumed</strong>: no source found; chosen before the runs. The full file is <code>q400_cruise.json</code> in this folder.</p>
+<p>The baseline inputs, what kind of value each one is, and where it comes from (the numbers point to the source list at the end). <strong>Printed</strong>: printed for the Q400 by the maker, the type certificate, NASA or NIOSH. <strong>Third-party</strong>: from a web page or a secondary source, not checked against a De Havilland or Transport Canada document. <strong>Assumed</strong>: no source found for this aircraft; chosen before the runs (the cabin damping after them, see its line below). The full file is <code>q400_cruise.json</code> in this folder.</p>
 """,
     )
     inputs_table(io, INPUT_ROWS)
@@ -123,7 +131,7 @@ function write_page(results_path, out_path)
     off1 = band(m.nvs_off_estimate, 80)
     print(
         io,
-        "<div class=\"note\"><strong>What the numbers show.</strong> The prediction is $(fmt(lowest - maximum(seatsA)))–$(fmt(highest - minimum(seatsA))) dB(A) above the measured cabin. Part of that is the noise suppression, which the tool does not have: Bombardier quotes 11.3 dB less at 80 Hz and 17.0 dB less at 160 Hz with it on. Even against the estimate with it off, the first tone is predicted about $(round(Int, H[1] - off1)) dB too high ($(fmt(H[1])) against about $(fmt(off1)) dB); the second is close and the third is under the measurement. The ATR 72-500 example shows the same pattern. This is not a verdict: too many inputs are assumed, and the estimate with the suppression off is not a measurement.</div>",
+        "<div class=\"note\"><strong>What the numbers show.</strong> The prediction is $(fmt(lowest - maximum(seatsA)))–$(fmt(highest - minimum(seatsA))) dB(A) above the measured cabin. Part of that is the noise suppression, which the tool does not have: Bombardier quotes 11.3 dB less at 80 Hz and 17.0 dB less at 160 Hz with it on. Even against the estimate with it off, the first tone is predicted about $(round(Int, H[1] - off1)) dB too high ($(fmt(H[1])) against about $(fmt(off1)) dB); the second is $(round(Int, band(m.nvs_off_estimate, 160) - H[2])) dB under its estimate, and the third under the measurement. The cabin is damped as a furnished regional-airliner cabin measured by DLR (see Cabin damping in the inputs); with the lining's damping alone, as before 2026-12-21, the first tone was 112.5 dB and the third 67.3 dB. That damping is the whole cabin's, measured in another aircraft; it replaces the lining's own, which near the third tone (250 Hz) absorbs more, so the third tone rose. This is not a verdict: too many inputs are assumed, and the estimate with the suppression off is not a measurement.</div>",
     )
     print(
         io,

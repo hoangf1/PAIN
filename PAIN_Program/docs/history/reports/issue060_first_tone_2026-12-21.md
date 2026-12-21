@@ -536,3 +536,32 @@ else
     @printf("DONE | %s | %.0f s\n", LABEL, time() - t0)
 end
 ```
+
+## 5. Applied (2026-12-21)
+
+The author, after reading the options: "apply those changes". A search for option (c), a measured turboprop cabin,
+found the reverberation time DLR measured in the fully equipped cabin of its Dornier Do728 ground test aircraft, a
+regional airliner of about the ATR's and the Q400's cabin size, with dummies in most seats (M. Misol, "Full-scale
+experiments on the reduction of propeller-induced aircraft interior noise with active trim panels", preprint for Applied
+Acoustics, 2019, Table 2, https://elib.dlr.de/129910/1/misol2019_AA.pdf): T60 = 0.37, 0.41, 0.14, 0.19, 0.18, 0.21,
+0.22 s at 125-500 Hz; below 200 Hz it depends strongly on position (p. 6). It is not a turboprop and not these
+aircraft, but it is measured per band in a furnished cabin of this class, so it was used in place of the A320 value.
+
+Both examples now give the cabin loss factor per band through PAIN's cards 16-18 (`cabin.eta_n_band`),
+eta = 2.2 / (f T60), T60 held at its 125 Hz value below 125 Hz and at its 500 Hz value above 500 Hz (0.060 at 100 Hz,
+0.048 at 125 Hz). PAIN takes cabin modes below 100 Hz at the 100 Hz value (its band floor, `eta_n_band_floor_Hz`), so the
+entries below 100 Hz are not used by the tone calculation. The input replaces the lining's damping: a measured reverberation time includes everything that
+absorbs, the lining too. It is marked in each project file and page as an assumption from another aircraft, chosen
+after the diagnostics were seen; it is not fitted to either aircraft's measurement.
+
+| Baseline | Before | After |
+|---|---|---|
+| ATR 72-500, tones dB(A) (measured 77.7 / 77.8, all sources) | 96.9 | 89.3 |
+| ATR 72-500, H1 / H2 / H3 (dB) | 116.1 / 86.5 / 79.9 | 108.6 / 79.2 / 69.6 |
+| Dash 8 Q400, tones dB(A) (measured 83.2, suppression on) | 90.0 | 84.7 |
+| Dash 8 Q400, H1 / H2 / H3 (dB) (estimate with suppression off: about 100.3 / 93.0 / -) | 112.5 / 89.6 / 67.3 | 106.9 / 88.3 / 74.1 |
+
+The Q400's third tone rose: near 250 Hz its own lining (80 mm of foam behind a light panel) absorbs more than the
+Do728 cabin's measured total, and the input replaces it. The ATR's fell. The remaining excess of the first tone (about
+6.6 dB on the Q400 against the estimate with its suppression off; the ATR 11.6 dB(A) above its measured total) is of the
+size of the vibration absorbers and synchrophasing the model does not include (section 3).

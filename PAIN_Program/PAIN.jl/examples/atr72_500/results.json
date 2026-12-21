@@ -1,1765 +1,1790 @@
 {
-    "note": "Tones of both propellers, space average of the cabin (CR-3813 Eq. 8). No verdict: inputs assumed.",
-    "base": {
-        "anopp_table8_calibrate": false,
-        "propeller": {
-            "radii_m": [
-                0.3761,
-                0.4176,
-                0.4593,
-                0.5007,
-                0.5424,
-                0.5838,
-                0.6255,
-                0.6669,
-                0.7085,
-                0.7501,
-                0.7918,
-                0.8332,
-                0.8748,
-                0.9163,
-                0.9579,
-                0.9994,
-                1.041,
-                1.0825,
-                1.124,
-                1.1657,
-                1.2071,
-                1.2488,
-                1.2902,
-                1.3319,
-                1.3733,
-                1.415,
-                1.4565,
-                1.4982,
-                1.5396,
-                1.5813,
-                1.6227,
-                1.6644,
-                1.7058,
-                1.7475,
-                1.7889,
-                1.8305,
-                1.8721,
-                1.9138,
-                1.9552
-            ],
-            "area_over_chord2": [
-                0.06686,
-                0.0657,
-                0.0646,
-                0.06351,
-                0.06248,
-                0.06138,
-                0.06036,
-                0.05933,
-                0.0583,
-                0.05734,
-                0.05631,
-                0.05535,
-                0.0544,
-                0.05351,
-                0.05255,
-                0.05166,
-                0.0507,
-                0.04974,
-                0.04878,
-                0.04782,
-                0.04686,
-                0.0459,
-                0.04508,
-                0.04432,
-                0.04364,
-                0.04302,
-                0.04261,
-                0.04227,
-                0.04193,
-                0.04165,
-                0.04131,
-                0.0411,
-                0.04083,
-                0.04063,
-                0.04042,
-                0.04028,
-                0.04015,
-                0.04008,
-                0.04008
-            ],
-            "thickness_over_chord": 0,
-            "hub_radius_m": 0.3649,
-            "num_blades": 6,
-            "chord_m": [
-                0.2404,
-                0.2518,
-                0.2628,
-                0.2734,
-                0.2836,
-                0.2935,
-                0.3031,
-                0.3121,
-                0.3207,
-                0.3289,
-                0.3368,
-                0.3441,
-                0.3509,
-                0.3573,
-                0.3631,
-                0.3686,
-                0.3741,
-                0.3798,
-                0.3852,
-                0.3902,
-                0.3947,
-                0.3986,
-                0.4015,
-                0.4036,
-                0.4044,
-                0.4039,
-                0.4027,
-                0.4005,
-                0.3976,
-                0.394,
-                0.3898,
-                0.3848,
-                0.3745,
-                0.3519,
-                0.3188,
-                0.2772,
-                0.2292,
-                0.1766,
-                0.1216
-            ],
-            "twist_deg": [
-                67.033,
-                65.52,
-                64.028,
-                62.558,
-                61.109,
-                59.682,
-                58.276,
-                56.891,
-                55.529,
-                54.187,
-                52.868,
-                51.57,
-                50.294,
-                49.04,
-                47.808,
-                46.595,
-                45.388,
-                44.187,
-                42.999,
-                41.829,
-                40.683,
-                39.567,
-                38.485,
-                37.445,
-                36.452,
-                35.511,
-                34.629,
-                33.803,
-                33.007,
-                32.244,
-                31.523,
-                30.849,
-                30.23,
-                29.674,
-                29.182,
-                28.733,
-                28.328,
-                27.971,
-                27.668
-            ],
-            "pitch_offset_deg": 0,
-            "rpm": 984,
-            "tip_radius_m": 1.965
-        },
-        "description": "Example case (2026-11-30): ATR 72-500 in cruise, one engine (the study runner runs both and adds them). Not a validation case: the blade shape, the fuselage structure, the altitude, the power flown and the seat are not printed in any source found, so they are assumed (see 'assumptions'). The cabin levels measured on this aircraft [1] are shown beside the results for context only; they carry no verdict. Values were fixed on 2026-11-30 before any run; nothing was changed after seeing a result. Sources are numbered in 'sources'.",
-        "cabin": {
-            "nu": {
-                "value": 0.33,
-                "tag": "assumed"
-            },
-            "phi_p_deg": {
-                "value": 106.88,
-                "tag": "assumed"
-            },
-            "rotation_direction": {
-                "value": 1,
-                "tag": "assumed"
-            },
-            "Dp_floor_beams_Nm": 1892,
-            "c_ext_mps": 319.787,
-            "trim_stack": {
-                "sidewall": {
-                    "elements": [
-                        {
-                            "thickness_m": 0.09,
-                            "type": "insulation"
-                        },
-                        {
-                            "m_kg_m2": 2.7,
-                            "type": "limp_mass"
-                        }
-                    ]
-                }
-            },
-            "allow_extrapolation": true,
-            "rho_ext_kg_m3": 0.72177,
-            "E_Pa": 72400000000,
-            "t_shell_card_m": 0.00193,
-            "r_p_m": 4.2325,
-            "L_m": 17.95,
-            "m_shell_kg_m2": 5.34,
-            "Dp_stringers_Nm": 1892,
-            "m_floor_kg_m2": 19.68,
-            "Dp_floor_supports_Nm": 43620,
-            "a_m": 1.285,
-            "Dp_frames_Nm": 43620,
-            "t_floor_card_m": 0.00191,
-            "rho_kg_m3": 0.8944,
-            "c0_mps": 343.232,
-            "L_c_m": 17.95,
-            "z_p_m": 2.5
-        },
-        "settings": {
-            "c_cyl2d_mps": 0,
-            "grid_k_p": 12,
-            "grid_k_max": 40,
-            "broadband": false,
-            "grid_ell_max": 19
-        },
-        "sources": [
-            "[1] H.M. Lee, S. Garg, K.M. Lim, H.P. Lee, 'Comparison of cabin noise of turboprop and turbofan aircrafts', Applied Acoustics 214 (2023) 109651, https://doi.org/10.1016/j.apacoust.2023.109651. Printed: ATR 72-500, PW127 engines, cruise speed 511 km/h; Tables 1, 2, 5 (cabin dB(A), dB(C) at the aisle seat of the front section).",
-            "[2] ATR, ATR 72-500 fact sheet, pp. 20-21, https://www.atr-aircraft.com/wp-content/uploads/2020/07/72-500.pdf (read 2026-11-30). Printed: Hamilton Standard 568F, 6 blades, diameter 3.93 m; PW127F/M max cruise 2,132 SHP; max cruise speed 275 KTAS (510 km/h) at 95 % MTOW, ISA, optimum flight level; propeller axes 8.10 m apart; propeller tip to fuselage 0.835 m; cabin width 2.570 m, height 1.91 m.",
-            "[3] RocketRoute, ATR 72-212 aircraft page, https://rocketroute.com/aircraft/atr-72-212 (third-party; read through a web search 2026-11-30): main cabin length 17.95 m.",
-            "[4] Brainscape flashcards, https://www.brainscape.com/flashcards/4648054/packs/6867476 (low-quality third-party source; read through a web search 2026-11-30): fuselage outside width 2.865 m.",
-            "[5] NASA CR-172428, Table 13 (PDF pp. 109-110): MRP card values of the small-body turboprop.",
-            "[6] The HP_1650 blade and the sidewall trim of PAIN's former window project aircraft_generic_twin_turboprop.json (removed 2026-12-10; in the git history).",
-            "[7] NASA CR-3813: PAIN's default damping (eta_n 0.05, C = 3).",
-            "[8] ATR 72-600 Propellers type course, ATA 61 (training material, Scribd copy), https://www.scribd.com/document/810984971/Atr72-600-Propellers-Type-Course-Ata-61: 100 % NP = 1200 rpm; 82 % NP in climb and cruise, 100 % in takeoff and max continuous.",
-            "[9] ATR 72 power plant training notes (PDFCoffee copy), https://pdfcoffee.com/atr72-power-plant-pdf-free.html: the same.",
-            "[10] Microsoft Flight Simulator forum, cruise altitude of the ATR 72 (pilots' posts, anecdotal), https://forums.flightsimulator.com/t/how-do-you-determine-the-cruise-altitude-of-atr-72-based-on-weight/593149: typical cruise 14,000-16,000 ft, rarely above FL190."
-        ],
-        "operating_point": {
-            "mu_Pa_s": 1.622e-5,
-            "c0_mps": 319.787,
-            "forward_speed_mps": 141.944,
-            "rho_kg_m3": 0.72177
-        },
-        "validity_class": "X-EXTRAP",
-        "assumptions": [
-            "Blade: the HP_1650 blade [6] with radii and chords scaled by 1.965 / 1.74994 to the 3.93 m diameter [2]; twist and thickness shape unchanged. The 568F blade geometry is not published.",
-            "Airfoil sections: no polar files, so CCBlade uses PAIN's built-in polar: c_l = 2 pi alpha (no camber), alpha clamped at +/-0.35 rad, c_d = 0.01 + 0.15 alpha^2 (PainSettings defaults). The blade's own airfoils (568F) are not published.",
-            "Propeller speed 984 rpm: 82 % NP, the climb and cruise setting, with 100 % NP = 1200 rpm [8, 9] (training copies read through a web search 2026-11-30, not the flight manual; the EASA type-certificate data sheet EASA.A.084 is the noise sheet and prints no rpm). The study also runs 1200 rpm (the takeoff setting).",
-            "Shaft power 2,132 hp per engine: the printed max cruise rating [2], taken as the power flown, since the measured flights' 511 km/h [1] matches the printed max cruise speed of 510 km/h [2]. The runner sets the blade pitch so the blade absorbs this power. The study also runs 1,800 and 1,500 hp.",
-            "Altitude 17000 ft, ISA: not printed for the measured flights ([2] says optimum flight level); pilots report 14,000-16,000 ft as typical [10]. The study also runs 25000 ft (the ceiling).",
-            "True airspeed 141.94 m/s: the 511 km/h of [1].",
-            "Cabin: a cylinder of radius a = 1.285 m (half the 2.570 m cabin width [2]), length 17.95 m [3], cavity = structure. The real section is not a circle (height 1.91 m [2]).",
-            "Hub position: 4.05 m to the side of the fuselage axis (half the printed 8.10 m between propeller axes [2]). Hub distance from the axis r_p = 1.4325 (half the 2.865 m outside width [4]) + 0.835 (printed tip clearance [2]) + 1.965 (tip radius) = 4.2325 m, so the hub is 1.229 m above the axis: phi_p = 90 + atan(1.229 / 4.05) = 106.88 deg from the bottom. This treats the printed clearance as the shortest distance from the tip circle to a round fuselage. The study also runs phi_p 90 deg and r_p +/- 0.15 m.",
-            "Propeller plane 2.5 m behind the front of the cabin (z_p): not printed; the seat 'at the front section' [1] is not placed either. The study also runs 1.5 m and 4.0 m.",
-            "Rotation: both propellers turn the same way, so mirrored onto PAIN's one side they turn opposite ways (port +1, starboard -1), as for the Commander 695A cases.",
-            "Structure: the eight card values of the small-body turboprop of [5] (D 2.29 m), unscaled; E 7.24e10 Pa, nu 0.33.",
-            "Sidewall trim: 0.09 m blanket behind a 2.7 kg/m2 trim panel [6]. The ATR's trim is not published.",
-            "Cabin air: ISA 8000 ft pressure at 293.15 K (rho 0.8944 kg/m3, c 343.23 m/s).",
-            "Floor angle theta0 56.6 deg and the other cabin-model defaults (eta_n 0.05, C = 3, CYL2D grid NY = 0 rule, structural solver App. D): PAIN defaults from the NASA test article, not set for the ATR (the run warns about them).",
-            "Damping: PAIN's defaults [7].",
-            "Grid: 40 axial stations x 19 lines at the User Manual step pi a / 18 = 0.2243 m; the propeller plane at station k_p = 12 so every station lies on the cabin (User Manual p. 9).",
-            "Tones only, 5 harmonics (broadband off, as in the GUI). The measured levels include every source (engines, boundary layer, air conditioning)."
-        ],
-        "run": {
-            "n_harmonics": 5,
-            "blocking": "R2"
-        }
+  "note": "Tones of both propellers, space average of the cabin (CR-3813 Eq. 8). No verdict: inputs assumed.",
+  "base": {
+    "anopp_table8_calibrate": false,
+    "propeller": {
+      "radii_m": [
+        0.3761,
+        0.4176,
+        0.4593,
+        0.5007,
+        0.5424,
+        0.5838,
+        0.6255,
+        0.6669,
+        0.7085,
+        0.7501,
+        0.7918,
+        0.8332,
+        0.8748,
+        0.9163,
+        0.9579,
+        0.9994,
+        1.041,
+        1.0825,
+        1.124,
+        1.1657,
+        1.2071,
+        1.2488,
+        1.2902,
+        1.3319,
+        1.3733,
+        1.415,
+        1.4565,
+        1.4982,
+        1.5396,
+        1.5813,
+        1.6227,
+        1.6644,
+        1.7058,
+        1.7475,
+        1.7889,
+        1.8305,
+        1.8721,
+        1.9138,
+        1.9552
+      ],
+      "area_over_chord2": [
+        0.06686,
+        0.0657,
+        0.0646,
+        0.06351,
+        0.06248,
+        0.06138,
+        0.06036,
+        0.05933,
+        0.0583,
+        0.05734,
+        0.05631,
+        0.05535,
+        0.0544,
+        0.05351,
+        0.05255,
+        0.05166,
+        0.0507,
+        0.04974,
+        0.04878,
+        0.04782,
+        0.04686,
+        0.0459,
+        0.04508,
+        0.04432,
+        0.04364,
+        0.04302,
+        0.04261,
+        0.04227,
+        0.04193,
+        0.04165,
+        0.04131,
+        0.0411,
+        0.04083,
+        0.04063,
+        0.04042,
+        0.04028,
+        0.04015,
+        0.04008,
+        0.04008
+      ],
+      "thickness_over_chord": 0,
+      "hub_radius_m": 0.3649,
+      "num_blades": 6,
+      "chord_m": [
+        0.2404,
+        0.2518,
+        0.2628,
+        0.2734,
+        0.2836,
+        0.2935,
+        0.3031,
+        0.3121,
+        0.3207,
+        0.3289,
+        0.3368,
+        0.3441,
+        0.3509,
+        0.3573,
+        0.3631,
+        0.3686,
+        0.3741,
+        0.3798,
+        0.3852,
+        0.3902,
+        0.3947,
+        0.3986,
+        0.4015,
+        0.4036,
+        0.4044,
+        0.4039,
+        0.4027,
+        0.4005,
+        0.3976,
+        0.394,
+        0.3898,
+        0.3848,
+        0.3745,
+        0.3519,
+        0.3188,
+        0.2772,
+        0.2292,
+        0.1766,
+        0.1216
+      ],
+      "twist_deg": [
+        67.033,
+        65.52,
+        64.028,
+        62.558,
+        61.109,
+        59.682,
+        58.276,
+        56.891,
+        55.529,
+        54.187,
+        52.868,
+        51.57,
+        50.294,
+        49.04,
+        47.808,
+        46.595,
+        45.388,
+        44.187,
+        42.999,
+        41.829,
+        40.683,
+        39.567,
+        38.485,
+        37.445,
+        36.452,
+        35.511,
+        34.629,
+        33.803,
+        33.007,
+        32.244,
+        31.523,
+        30.849,
+        30.23,
+        29.674,
+        29.182,
+        28.733,
+        28.328,
+        27.971,
+        27.668
+      ],
+      "pitch_offset_deg": 0,
+      "rpm": 984,
+      "tip_radius_m": 1.965
     },
-    "case_file": "atr72_500_cruise.json",
-    "written": "2026-12-20",
-    "measured": {
-        "cruise_avg": [
+    "description": "Example case (2026-11-30): ATR 72-500 in cruise, one engine (the study runner runs both and adds them). Not a validation case: the blade shape, the fuselage structure, the altitude, the power flown and the seat are not printed in any source found, so they are assumed (see 'assumptions'). The cabin levels measured on this aircraft [1] are shown beside the results for context only; they carry no verdict. Values were fixed on 2026-11-30 before any run; nothing was changed after seeing a result. The one exception is the cabin damping (2026-12-21, ISSUE-060), chosen after diagnostic runs had been compared with the measurements; it comes from another aircraft's measured cabin, not from this aircraft's measurement. Sources are numbered in 'sources'.",
+    "cabin": {
+      "nu": {
+        "value": 0.33,
+        "tag": "assumed"
+      },
+      "phi_p_deg": {
+        "value": 106.88,
+        "tag": "assumed"
+      },
+      "rotation_direction": {
+        "value": 1,
+        "tag": "assumed"
+      },
+      "Dp_floor_beams_Nm": 1892,
+      "c_ext_mps": 319.787,
+      "trim_stack": {
+        "sidewall": {
+          "elements": [
             {
-                "flight": 1,
-                "dBA": 77.7,
-                "dBC": 90
+              "thickness_m": 0.09,
+              "type": "insulation"
             },
             {
-                "flight": 2,
-                "dBA": 77.8,
-                "dBC": 92.1
+              "m_kg_m2": 2.7,
+              "type": "limp_mass"
             }
-        ],
-        "cruise_segments_dBA": {
-            "flight1": [
-                74.1,
-                77.6
-            ],
-            "flight2": [
-                72.8,
-                81.0
-            ]
-        },
-        "cruise_segments_dBC": {
-            "flight1": [
-                87,
-                92.9
-            ],
-            "flight2": [
-                88.6,
-                95.2
-            ]
-        },
-        "takeoff": [
-            {
-                "flight": 1,
-                "dBA": 84.5,
-                "dBC": 100.6
-            },
-            {
-                "flight": 2,
-                "dBA": 84.9,
-                "dBC": 100.1
-            }
-        ]
-    },
-    "rows": [
-        {
-            "both_engines_harmonic_SPL_dB": [
-                116.1,
-                86.5,
-                80.0,
-                64.4,
-                45.8
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": 116.1,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": 86.5,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": 79.9,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 64.4,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 45.8,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 14.061,
-                "thrust_N_per_engine": 9612,
-                "power_hp_check": 2132,
-                "helical_tip_mach": 0.773,
-                "efficiency": 0.858
-            },
-            "engines": [
-                {
-                    "dBA": 93.8,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        113,
-                        84.6,
-                        76.6,
-                        63,
-                        43.3
-                    ]
-                },
-                {
-                    "dBA": 94,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        113.2,
-                        82.1,
-                        77.3,
-                        58.7,
-                        42.2
-                    ]
-                }
-            ],
-            "bpf_Hz": 98.4,
-            "label": "Baseline",
-            "inputs": {
-                "phi_p_deg": 106.88,
-                "outside_rho_kg_m3": 0.7218,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 319.79,
-                "z_p_m": 2.5,
-                "grid_k_p": 12,
-                "shaft_power_hp": 2132,
-                "r_p_m": 4.2325,
-                "rpm": 984,
-                "altitude_ft": 17000
-            },
-            "id": "baseline",
-            "tones_dBA": 96.9,
-            "tones_dBC": 115.8,
-            "tones_dB": 116.1
-        },
-        {
-            "both_engines_harmonic_SPL_dB": [
-                108.9,
-                105.6,
-                99.4,
-                84.8,
-                75.4
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": 108.8,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": 105.7,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 99.3,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 84.7,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": 75.4,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 7.184,
-                "thrust_N_per_engine": 9631,
-                "power_hp_check": 2132,
-                "helical_tip_mach": 0.891,
-                "efficiency": 0.86
-            },
-            "engines": [
-                {
-                    "dBA": 96.8,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        107.3,
-                        101.4,
-                        96.6,
-                        83.0,
-                        74.6
-                    ]
-                },
-                {
-                    "dBA": 97,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        103.7,
-                        103.6,
-                        96.1,
-                        80.0,
-                        67.4
-                    ]
-                }
-            ],
-            "bpf_Hz": 120,
-            "label": "Propeller speed 1200 rpm",
-            "inputs": {
-                "phi_p_deg": 106.88,
-                "outside_rho_kg_m3": 0.7218,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 319.79,
-                "z_p_m": 2.5,
-                "grid_k_p": 12,
-                "shaft_power_hp": 2132,
-                "r_p_m": 4.2325,
-                "rpm": 1200,
-                "altitude_ft": 17000
-            },
-            "id": "rpm1200",
-            "tones_dBA": 99.9,
-            "tones_dBC": 110.8,
-            "tones_dB": 110.9
-        },
-        {
-            "both_engines_harmonic_SPL_dB": [
-                114.7,
-                85.7,
-                79.2,
-                64.1,
-                45.6
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": 114.7,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": 85.7,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": 79.2,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 64.1,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 45.6,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 13.166,
-                "thrust_N_per_engine": 8144,
-                "power_hp_check": 1800,
-                "helical_tip_mach": 0.773,
-                "efficiency": 0.861
-            },
-            "engines": [
-                {
-                    "dBA": 92.4,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        111.6,
-                        83.7,
-                        75.9,
-                        62.7,
-                        43.1
-                    ]
-                },
-                {
-                    "dBA": 92.6,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        111.8,
-                        81.3,
-                        76.5,
-                        58.5,
-                        42.1
-                    ]
-                }
-            ],
-            "bpf_Hz": 98.4,
-            "label": "Shaft power 1800 hp",
-            "inputs": {
-                "phi_p_deg": 106.88,
-                "outside_rho_kg_m3": 0.7218,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 319.79,
-                "z_p_m": 2.5,
-                "grid_k_p": 12,
-                "shaft_power_hp": 1800,
-                "r_p_m": 4.2325,
-                "rpm": 984,
-                "altitude_ft": 17000
-            },
-            "id": "p1800",
-            "tones_dBA": 95.5,
-            "tones_dBC": 114.4,
-            "tones_dB": 114.7
-        },
-        {
-            "both_engines_harmonic_SPL_dB": [
-                113.3,
-                84.9,
-                78.6,
-                63.8,
-                45.5
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": 113.3,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": 84.9,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": 78.6,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 63.8,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 45.5,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 12.346,
-                "thrust_N_per_engine": 6780,
-                "power_hp_check": 1500,
-                "helical_tip_mach": 0.773,
-                "efficiency": 0.86
-            },
-            "engines": [
-                {
-                    "dBA": 91,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        110.1,
-                        82.8,
-                        75.3,
-                        62.4,
-                        43.0
-                    ]
-                },
-                {
-                    "dBA": 91.2,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        110.4,
-                        80.7,
-                        75.9,
-                        58.3,
-                        42.0
-                    ]
-                }
-            ],
-            "bpf_Hz": 98.4,
-            "label": "Shaft power 1500 hp",
-            "inputs": {
-                "phi_p_deg": 106.88,
-                "outside_rho_kg_m3": 0.7218,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 319.79,
-                "z_p_m": 2.5,
-                "grid_k_p": 12,
-                "shaft_power_hp": 1500,
-                "r_p_m": 4.2325,
-                "rpm": 984,
-                "altitude_ft": 17000
-            },
-            "id": "p1500",
-            "tones_dBA": 94.1,
-            "tones_dBC": 113,
-            "tones_dB": 113.3
-        },
-        {
-            "both_engines_harmonic_SPL_dB": [
-                114.3,
-                86.2,
-                80.5,
-                66.1,
-                50.8
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": 114.3,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": 86.2,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": 80.4,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 66.1,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 50.8,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 15.837,
-                "thrust_N_per_engine": 9475,
-                "power_hp_check": 2132,
-                "helical_tip_mach": 0.799,
-                "efficiency": 0.846
-            },
-            "engines": [
-                {
-                    "dBA": 92,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        111.1,
-                        84.2,
-                        77.2,
-                        65.0,
-                        48.9
-                    ]
-                },
-                {
-                    "dBA": 92.3,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        111.5,
-                        81.9,
-                        77.7,
-                        59.6,
-                        46.2
-                    ]
-                }
-            ],
-            "bpf_Hz": 98.4,
-            "label": "Altitude 25000 ft",
-            "inputs": {
-                "phi_p_deg": 106.88,
-                "outside_rho_kg_m3": 0.549,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 309.67,
-                "z_p_m": 2.5,
-                "grid_k_p": 12,
-                "shaft_power_hp": 2132,
-                "r_p_m": 4.2325,
-                "rpm": 984,
-                "altitude_ft": 25000
-            },
-            "id": "alt25k",
-            "tones_dBA": 95.1,
-            "tones_dBC": 114,
-            "tones_dB": 114.3
-        },
-        {
-            "both_engines_harmonic_SPL_dB": [
-                114.9,
-                86.4,
-                79.9,
-                64.3,
-                45.5
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": 114.9,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": 86.4,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": 79.9,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 64.4,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 45.5,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 14.061,
-                "thrust_N_per_engine": 9612,
-                "power_hp_check": 2132,
-                "helical_tip_mach": 0.773,
-                "efficiency": 0.858
-            },
-            "engines": [
-                {
-                    "dBA": 92.6,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        111.8,
-                        84.6,
-                        76.7,
-                        63.0,
-                        43.2
-                    ]
-                },
-                {
-                    "dBA": 92.8,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        112,
-                        81.8,
-                        77,
-                        58.6,
-                        41.6
-                    ]
-                }
-            ],
-            "bpf_Hz": 98.4,
-            "label": "Propeller plane 1.5 m into cabin",
-            "inputs": {
-                "phi_p_deg": 106.88,
-                "outside_rho_kg_m3": 0.7218,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 319.79,
-                "z_p_m": 1.5,
-                "grid_k_p": 7,
-                "shaft_power_hp": 2132,
-                "r_p_m": 4.2325,
-                "rpm": 984,
-                "altitude_ft": 17000
-            },
-            "id": "zp1p5",
-            "tones_dBA": 95.7,
-            "tones_dBC": 114.6,
-            "tones_dB": 114.9
-        },
-        {
-            "both_engines_harmonic_SPL_dB": [
-                116.1,
-                86.3,
-                79.8,
-                64.4,
-                45.8
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": 116.1,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": 86.3,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": 79.8,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 64.4,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 45.8,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 14.061,
-                "thrust_N_per_engine": 9612,
-                "power_hp_check": 2132,
-                "helical_tip_mach": 0.773,
-                "efficiency": 0.858
-            },
-            "engines": [
-                {
-                    "dBA": 94,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        113.2,
-                        84.3,
-                        76.5,
-                        63.0,
-                        43.3
-                    ]
-                },
-                {
-                    "dBA": 93.7,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        112.9,
-                        82.0,
-                        77.0,
-                        58.7,
-                        42.2
-                    ]
-                }
-            ],
-            "bpf_Hz": 98.4,
-            "label": "Propeller plane 4.0 m into cabin",
-            "inputs": {
-                "phi_p_deg": 106.88,
-                "outside_rho_kg_m3": 0.7218,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 319.79,
-                "z_p_m": 4,
-                "grid_k_p": 18,
-                "shaft_power_hp": 2132,
-                "r_p_m": 4.2325,
-                "rpm": 984,
-                "altitude_ft": 17000
-            },
-            "id": "zp4p0",
-            "tones_dBA": 96.9,
-            "tones_dBC": 115.8,
-            "tones_dB": 116.1
-        },
-        {
-            "both_engines_harmonic_SPL_dB": [
-                112.9,
-                87.0,
-                80.9,
-                63.2,
-                44.2
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": 112.9,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": 87,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": 80.9,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 63.2,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 44.3,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 14.061,
-                "thrust_N_per_engine": 9612,
-                "power_hp_check": 2132,
-                "helical_tip_mach": 0.773,
-                "efficiency": 0.858
-            },
-            "engines": [
-                {
-                    "dBA": 90.8,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        109.9,
-                        84.6,
-                        77.4,
-                        61.9,
-                        43.2
-                    ]
-                },
-                {
-                    "dBA": 90.7,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        109.9,
-                        83.2,
-                        78.3,
-                        57.4,
-                        37.5
-                    ]
-                }
-            ],
-            "bpf_Hz": 98.4,
-            "label": "Hub level with the cabin axis",
-            "inputs": {
-                "phi_p_deg": 90,
-                "outside_rho_kg_m3": 0.7218,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 319.79,
-                "z_p_m": 2.5,
-                "grid_k_p": 12,
-                "shaft_power_hp": 2132,
-                "r_p_m": 4.2325,
-                "rpm": 984,
-                "altitude_ft": 17000
-            },
-            "id": "phi90",
-            "tones_dBA": 93.8,
-            "tones_dBC": 112.6,
-            "tones_dB": 112.9
-        },
-        {
-            "both_engines_harmonic_SPL_dB": [
-                116.8,
-                87.0,
-                80.5,
-                64.8,
-                46.5
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": 116.8,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": 87,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": 80.5,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 64.8,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 46.5,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 14.061,
-                "thrust_N_per_engine": 9612,
-                "power_hp_check": 2132,
-                "helical_tip_mach": 0.773,
-                "efficiency": 0.858
-            },
-            "engines": [
-                {
-                    "dBA": 94.5,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        113.6,
-                        85.1,
-                        77.1,
-                        63.3,
-                        43.3
-                    ]
-                },
-                {
-                    "dBA": 94.7,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        113.9,
-                        82.6,
-                        77.8,
-                        59.5,
-                        43.6
-                    ]
-                }
-            ],
-            "bpf_Hz": 98.4,
-            "label": "Hub 0.15 m closer to the fuselage",
-            "inputs": {
-                "phi_p_deg": 106.88,
-                "outside_rho_kg_m3": 0.7218,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 319.79,
-                "z_p_m": 2.5,
-                "grid_k_p": 12,
-                "shaft_power_hp": 2132,
-                "r_p_m": 4.0825,
-                "rpm": 984,
-                "altitude_ft": 17000
-            },
-            "id": "rp_in",
-            "tones_dBA": 97.6,
-            "tones_dBC": 116.5,
-            "tones_dB": 116.8
-        },
-        {
-            "both_engines_harmonic_SPL_dB": [
-                115.6,
-                86.1,
-                79.6,
-                64.1,
-                45.8
-            ],
-            "third_octave_SPL_dB": [
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 49.60628287400625
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 62.5
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 78.74506561842958
-                },
-                {
-                    "SPL_dB": 115.6,
-                    "band_Hz": 99.21256574801247
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 125
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 157.49013123685916
-                },
-                {
-                    "SPL_dB": 86.2,
-                    "band_Hz": 198.42513149602493
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 250
-                },
-                {
-                    "SPL_dB": 79.6,
-                    "band_Hz": 314.9802624737183
-                },
-                {
-                    "SPL_dB": 64.1,
-                    "band_Hz": 396.8502629920499
-                },
-                {
-                    "SPL_dB": 45.8,
-                    "band_Hz": 500
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 629.9605249474366
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 793.7005259840998
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1259.9210498948732
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 1587.4010519681995
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 2519.8420997897465
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 3174.8021039363994
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 4000
-                },
-                {
-                    "SPL_dB": -297,
-                    "band_Hz": 5039.684199579493
-                }
-            ],
-            "propeller": {
-                "pitch_offset_deg": 14.061,
-                "thrust_N_per_engine": 9612,
-                "power_hp_check": 2132,
-                "helical_tip_mach": 0.773,
-                "efficiency": 0.858
-            },
-            "engines": [
-                {
-                    "dBA": 93.3,
-                    "side": "port",
-                    "harmonic_SPL_dB": [
-                        112.5,
-                        84.2,
-                        76.3,
-                        62.8,
-                        43.9
-                    ]
-                },
-                {
-                    "dBA": 93.5,
-                    "side": "starboard",
-                    "harmonic_SPL_dB": [
-                        112.7,
-                        81.7,
-                        76.9,
-                        58.1,
-                        41.3
-                    ]
-                }
-            ],
-            "bpf_Hz": 98.4,
-            "label": "Hub 0.15 m farther away",
-            "inputs": {
-                "phi_p_deg": 106.88,
-                "outside_rho_kg_m3": 0.7218,
-                "true_airspeed_mps": 141.94,
-                "outside_c_mps": 319.79,
-                "z_p_m": 2.5,
-                "grid_k_p": 12,
-                "shaft_power_hp": 2132,
-                "r_p_m": 4.3825,
-                "rpm": 984,
-                "altitude_ft": 17000
-            },
-            "id": "rp_out",
-            "tones_dBA": 96.4,
-            "tones_dBC": 115.3,
-            "tones_dB": 115.6
+          ]
         }
+      },
+      "allow_extrapolation": true,
+      "rho_ext_kg_m3": 0.72177,
+      "E_Pa": 72400000000,
+      "t_shell_card_m": 0.00193,
+      "r_p_m": 4.2325,
+      "L_m": 17.95,
+      "m_shell_kg_m2": 5.34,
+      "Dp_stringers_Nm": 1892,
+      "m_floor_kg_m2": 19.68,
+      "Dp_floor_supports_Nm": 43620,
+      "eta_n_band": {
+        "250": 0.0463,
+        "500": 0.02,
+        "200": 0.0786,
+        "1000": 0.01,
+        "1250": 0.008,
+        "100": 0.0595,
+        "400": 0.0262,
+        "5000": 0.002,
+        "50": 0.1189,
+        "1600": 0.0063,
+        "4000": 0.0025,
+        "2000": 0.005,
+        "800": 0.0125,
+        "315": 0.0388,
+        "80": 0.0743,
+        "630": 0.0159,
+        "3150": 0.0032,
+        "160": 0.0335,
+        "125": 0.0476,
+        "63": 0.0944,
+        "2500": 0.004
+      },
+      "a_m": 1.285,
+      "Dp_frames_Nm": 43620,
+      "t_floor_card_m": 0.00191,
+      "rho_kg_m3": 0.8944,
+      "c0_mps": 343.232,
+      "L_c_m": 17.95,
+      "z_p_m": 2.5
+    },
+    "settings": {
+      "c_cyl2d_mps": 0,
+      "grid_k_p": 12,
+      "grid_k_max": 40,
+      "broadband": false,
+      "grid_ell_max": 19
+    },
+    "sources": [
+      "[1] H.M. Lee, S. Garg, K.M. Lim, H.P. Lee, 'Comparison of cabin noise of turboprop and turbofan aircrafts', Applied Acoustics 214 (2023) 109651, https://doi.org/10.1016/j.apacoust.2023.109651. Printed: ATR 72-500, PW127 engines, cruise speed 511 km/h; Tables 1, 2, 5 (cabin dB(A), dB(C) at the aisle seat of the front section).",
+      "[2] ATR, ATR 72-500 fact sheet, pp. 20-21, https://www.atr-aircraft.com/wp-content/uploads/2020/07/72-500.pdf (read 2026-11-30). Printed: Hamilton Standard 568F, 6 blades, diameter 3.93 m; PW127F/M max cruise 2,132 SHP; max cruise speed 275 KTAS (510 km/h) at 95 % MTOW, ISA, optimum flight level; propeller axes 8.10 m apart; propeller tip to fuselage 0.835 m; cabin width 2.570 m, height 1.91 m.",
+      "[3] RocketRoute, ATR 72-212 aircraft page, https://rocketroute.com/aircraft/atr-72-212 (third-party; read through a web search 2026-11-30): main cabin length 17.95 m.",
+      "[4] Brainscape flashcards, https://www.brainscape.com/flashcards/4648054/packs/6867476 (low-quality third-party source; read through a web search 2026-11-30): fuselage outside width 2.865 m.",
+      "[5] NASA CR-172428, Table 13 (PDF pp. 109-110): MRP card values of the small-body turboprop.",
+      "[6] The HP_1650 blade and the sidewall trim of PAIN's former window project aircraft_generic_twin_turboprop.json (removed 2026-12-10; in the git history).",
+      "[7] NASA CR-3813: PAIN's default damping (eta_n 0.05, C = 3).",
+      "[8] ATR 72-600 Propellers type course, ATA 61 (training material, Scribd copy), https://www.scribd.com/document/810984971/Atr72-600-Propellers-Type-Course-Ata-61: 100 % NP = 1200 rpm; 82 % NP in climb and cruise, 100 % in takeoff and max continuous.",
+      "[9] ATR 72 power plant training notes (PDFCoffee copy), https://pdfcoffee.com/atr72-power-plant-pdf-free.html: the same.",
+      "[10] Microsoft Flight Simulator forum, cruise altitude of the ATR 72 (pilots' posts, anecdotal), https://forums.flightsimulator.com/t/how-do-you-determine-the-cruise-altitude-of-atr-72-based-on-weight/593149: typical cruise 14,000-16,000 ft, rarely above FL190.",
+      "[11] M. Misol (DLR), 'Full-scale experiments on the reduction of propeller-induced aircraft interior noise with active trim panels', preprint submitted to Applied Acoustics (25 Oct 2019), https://elib.dlr.de/129910/1/misol2019_AA.pdf (read 2026-12-21): Table 2, reverberation time T60 measured in the fully equipped cabin of the DLR's Dornier Do728 ground test aircraft (a regional airliner; dummies in most seats), third-octave bands 125-500 Hz: 0.37, 0.41, 0.14, 0.19, 0.18, 0.21, 0.22 s; p. 6: below 200 Hz T60 depends strongly on the measurement position."
+    ],
+    "operating_point": {
+      "mu_Pa_s": 1.622e-05,
+      "c0_mps": 319.787,
+      "forward_speed_mps": 141.944,
+      "rho_kg_m3": 0.72177
+    },
+    "validity_class": "X-EXTRAP",
+    "assumptions": [
+      "Blade: the HP_1650 blade [6] with radii and chords scaled by 1.965 / 1.74994 to the 3.93 m diameter [2]; twist and thickness shape unchanged. The 568F blade geometry is not published.",
+      "Airfoil sections: no polar files, so CCBlade uses PAIN's built-in polar: c_l = 2 pi alpha (no camber), alpha clamped at +/-0.35 rad, c_d = 0.01 + 0.15 alpha^2 (PainSettings defaults). The blade's own airfoils (568F) are not published.",
+      "Propeller speed 984 rpm: 82 % NP, the climb and cruise setting, with 100 % NP = 1200 rpm [8, 9] (training copies read through a web search 2026-11-30, not the flight manual; the EASA type-certificate data sheet EASA.A.084 is the noise sheet and prints no rpm). The study also runs 1200 rpm (the takeoff setting).",
+      "Shaft power 2,132 hp per engine: the printed max cruise rating [2], taken as the power flown, since the measured flights' 511 km/h [1] matches the printed max cruise speed of 510 km/h [2]. The runner sets the blade pitch so the blade absorbs this power. The study also runs 1,800 and 1,500 hp.",
+      "Altitude 17000 ft, ISA: not printed for the measured flights ([2] says optimum flight level); pilots report 14,000-16,000 ft as typical [10]. The study also runs 25000 ft (the ceiling).",
+      "True airspeed 141.94 m/s: the 511 km/h of [1].",
+      "Cabin: a cylinder of radius a = 1.285 m (half the 2.570 m cabin width [2]), length 17.95 m [3], cavity = structure. The real section is not a circle (height 1.91 m [2]).",
+      "Hub position: 4.05 m to the side of the fuselage axis (half the printed 8.10 m between propeller axes [2]). Hub distance from the axis r_p = 1.4325 (half the 2.865 m outside width [4]) + 0.835 (printed tip clearance [2]) + 1.965 (tip radius) = 4.2325 m, so the hub is 1.229 m above the axis: phi_p = 90 + atan(1.229 / 4.05) = 106.88 deg from the bottom. This treats the printed clearance as the shortest distance from the tip circle to a round fuselage. The study also runs phi_p 90 deg and r_p +/- 0.15 m.",
+      "Propeller plane 2.5 m behind the front of the cabin (z_p): not printed; the seat 'at the front section' [1] is not placed either. The study also runs 1.5 m and 4.0 m.",
+      "Rotation: both propellers turn the same way, so mirrored onto PAIN's one side they turn opposite ways (port +1, starboard -1), as for the Commander 695A cases.",
+      "Structure: the eight card values of the small-body turboprop of [5] (D 2.29 m), unscaled; E 7.24e10 Pa, nu 0.33.",
+      "Sidewall trim: 0.09 m blanket behind a 2.7 kg/m2 trim panel [6]. The ATR's trim is not published.",
+      "Cabin air: ISA 8000 ft pressure at 293.15 K (rho 0.8944 kg/m3, c 343.23 m/s).",
+      "Floor angle theta0 56.6 deg and the other cabin-model defaults (eta_n 0.05, C = 3, CYL2D grid NY = 0 rule, structural solver App. D): PAIN defaults from the NASA test article, not set for the ATR (the run warns about them).",
+      "Damping: PAIN's defaults [7].",
+      "Grid: 40 axial stations x 19 lines at the User Manual step pi a / 18 = 0.2243 m; the propeller plane at station k_p = 12 so every station lies on the cabin (User Manual p. 9).",
+      "Tones only, 5 harmonics (broadband off, as in the GUI). The measured levels include every source (engines, boundary layer, air conditioning).",
+      "Cabin damping (2026-12-21, ISSUE-060 option b, chosen after the diagnostics of that day were seen): the cabin's acoustic loss factor per band, eta = 2.2 / (f T60), from the reverberation time measured in a Dornier Do728 regional-airliner cabin [11], given through PAIN's cards 16-18 (eta_n_band), which replace the lining's own damping (a measured reverberation time includes everything that absorbs, the lining too). Not this aircraft's cabin and not a turboprop's; T60 below 125 Hz is taken as the 125 Hz value, above 500 Hz as the 500 Hz value; below 200 Hz the measurement depends on position. PAIN takes cabin modes below 100 Hz at the 100 Hz value (its eta_n_band_floor_Hz setting), so 0.060 applies to them; the entries below 100 Hz are not used by the tone calculation."
+    ],
+    "run": {
+      "n_harmonics": 5,
+      "blocking": "R2"
+    }
+  },
+  "case_file": "atr72_500_cruise.json",
+  "written": "2026-12-21",
+  "measured": {
+    "cruise_avg": [
+      {
+        "flight": 1,
+        "dBA": 77.7,
+        "dBC": 90
+      },
+      {
+        "flight": 2,
+        "dBA": 77.8,
+        "dBC": 92.1
+      }
+    ],
+    "cruise_segments_dBA": {
+      "flight1": [
+        74.1,
+        77.6
+      ],
+      "flight2": [
+        72.8,
+        81.0
+      ]
+    },
+    "cruise_segments_dBC": {
+      "flight1": [
+        87,
+        92.9
+      ],
+      "flight2": [
+        88.6,
+        95.2
+      ]
+    },
+    "takeoff": [
+      {
+        "flight": 1,
+        "dBA": 84.5,
+        "dBC": 100.6
+      },
+      {
+        "flight": 2,
+        "dBA": 84.9,
+        "dBC": 100.1
+      }
     ]
+  },
+  "rows": [
+    {
+      "both_engines_harmonic_SPL_dB": [
+        108.6,
+        79.2,
+        69.6,
+        53.2,
+        34.9
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": 108.6,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": 79.2,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": 69.6,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 53.2,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 34.9,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 14.061,
+        "thrust_N_per_engine": 9612,
+        "power_hp_check": 2132,
+        "helical_tip_mach": 0.773,
+        "efficiency": 0.858
+      },
+      "engines": [
+        {
+          "dBA": 86,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            105.2,
+            77.3,
+            67.3,
+            52.3,
+            31.8
+          ]
+        },
+        {
+          "dBA": 86.6,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            105.9,
+            74.6,
+            65.8,
+            46.1,
+            31.9
+          ]
+        }
+      ],
+      "bpf_Hz": 98.4,
+      "label": "Baseline",
+      "inputs": {
+        "phi_p_deg": 106.88,
+        "outside_rho_kg_m3": 0.7218,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 319.79,
+        "z_p_m": 2.5,
+        "grid_k_p": 12,
+        "shaft_power_hp": 2132,
+        "r_p_m": 4.2325,
+        "rpm": 984,
+        "altitude_ft": 17000
+      },
+      "id": "baseline",
+      "tones_dBA": 89.3,
+      "tones_dBC": 108.3,
+      "tones_dB": 108.6
+    },
+    {
+      "both_engines_harmonic_SPL_dB": [
+        109.1,
+        95.0,
+        91.6,
+        79.5,
+        66.8
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": 109.1,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": 95,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 91.6,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 79.5,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": 66.8,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 7.184,
+        "thrust_N_per_engine": 9631,
+        "power_hp_check": 2132,
+        "helical_tip_mach": 0.891,
+        "efficiency": 0.86
+      },
+      "engines": [
+        {
+          "dBA": 92.5,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            107.5,
+            92.0,
+            87.5,
+            77.8,
+            66.2
+          ]
+        },
+        {
+          "dBA": 90.5,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            104.1,
+            91.9,
+            89.5,
+            74.5,
+            58.2
+          ]
+        }
+      ],
+      "bpf_Hz": 120,
+      "label": "Propeller speed 1200 rpm",
+      "inputs": {
+        "phi_p_deg": 106.88,
+        "outside_rho_kg_m3": 0.7218,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 319.79,
+        "z_p_m": 2.5,
+        "grid_k_p": 12,
+        "shaft_power_hp": 2132,
+        "r_p_m": 4.2325,
+        "rpm": 1200,
+        "altitude_ft": 17000
+      },
+      "id": "rpm1200",
+      "tones_dBA": 94.7,
+      "tones_dBC": 109.2,
+      "tones_dB": 109.4
+    },
+    {
+      "both_engines_harmonic_SPL_dB": [
+        107.2,
+        78.3,
+        68.9,
+        52.8,
+        34.7
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": 107.2,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": 78.3,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": 68.9,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 52.8,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 34.7,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 13.166,
+        "thrust_N_per_engine": 8144,
+        "power_hp_check": 1800,
+        "helical_tip_mach": 0.773,
+        "efficiency": 0.861
+      },
+      "engines": [
+        {
+          "dBA": 84.6,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            103.8,
+            76.4,
+            66.6,
+            51.9,
+            31.6
+          ]
+        },
+        {
+          "dBA": 85.2,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            104.5,
+            73.8,
+            65.1,
+            45.7,
+            31.8
+          ]
+        }
+      ],
+      "bpf_Hz": 98.4,
+      "label": "Shaft power 1800 hp",
+      "inputs": {
+        "phi_p_deg": 106.88,
+        "outside_rho_kg_m3": 0.7218,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 319.79,
+        "z_p_m": 2.5,
+        "grid_k_p": 12,
+        "shaft_power_hp": 1800,
+        "r_p_m": 4.2325,
+        "rpm": 984,
+        "altitude_ft": 17000
+      },
+      "id": "p1800",
+      "tones_dBA": 88,
+      "tones_dBC": 106.9,
+      "tones_dB": 107.2
+    },
+    {
+      "both_engines_harmonic_SPL_dB": [
+        105.7,
+        77.5,
+        68.4,
+        52.6,
+        34.6
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": 105.7,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": 77.5,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": 68.4,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 52.5,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 34.6,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 12.346,
+        "thrust_N_per_engine": 6780,
+        "power_hp_check": 1500,
+        "helical_tip_mach": 0.773,
+        "efficiency": 0.86
+      },
+      "engines": [
+        {
+          "dBA": 83.2,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            102.4,
+            75.6,
+            66.1,
+            51.6,
+            31.5
+          ]
+        },
+        {
+          "dBA": 83.8,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            103,
+            73.1,
+            64.5,
+            45.5,
+            31.7
+          ]
+        }
+      ],
+      "bpf_Hz": 98.4,
+      "label": "Shaft power 1500 hp",
+      "inputs": {
+        "phi_p_deg": 106.88,
+        "outside_rho_kg_m3": 0.7218,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 319.79,
+        "z_p_m": 2.5,
+        "grid_k_p": 12,
+        "shaft_power_hp": 1500,
+        "r_p_m": 4.2325,
+        "rpm": 984,
+        "altitude_ft": 17000
+      },
+      "id": "p1500",
+      "tones_dBA": 86.5,
+      "tones_dBC": 105.4,
+      "tones_dB": 105.7
+    },
+    {
+      "both_engines_harmonic_SPL_dB": [
+        106.8,
+        78.6,
+        69.9,
+        55.0,
+        40.2
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": 106.8,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": 78.6,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": 69.9,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 55,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 40.2,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 15.837,
+        "thrust_N_per_engine": 9475,
+        "power_hp_check": 2132,
+        "helical_tip_mach": 0.799,
+        "efficiency": 0.846
+      },
+      "engines": [
+        {
+          "dBA": 84.2,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            103.4,
+            76.6,
+            67.7,
+            54.1,
+            38.1
+          ]
+        },
+        {
+          "dBA": 84.9,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            104.1,
+            74.3,
+            65.9,
+            47.8,
+            36.1
+          ]
+        }
+      ],
+      "bpf_Hz": 98.4,
+      "label": "Altitude 25000 ft",
+      "inputs": {
+        "phi_p_deg": 106.88,
+        "outside_rho_kg_m3": 0.549,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 309.67,
+        "z_p_m": 2.5,
+        "grid_k_p": 12,
+        "shaft_power_hp": 2132,
+        "r_p_m": 4.2325,
+        "rpm": 984,
+        "altitude_ft": 25000
+      },
+      "id": "alt25k",
+      "tones_dBA": 87.6,
+      "tones_dBC": 106.5,
+      "tones_dB": 106.8
+    },
+    {
+      "both_engines_harmonic_SPL_dB": [
+        107.4,
+        79.4,
+        69.6,
+        53.3,
+        34.5
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": 107.4,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": 79.4,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": 69.6,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 53.2,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 34.5,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 14.061,
+        "thrust_N_per_engine": 9612,
+        "power_hp_check": 2132,
+        "helical_tip_mach": 0.773,
+        "efficiency": 0.858
+      },
+      "engines": [
+        {
+          "dBA": 84.9,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            104.1,
+            77.6,
+            67.3,
+            52.3,
+            31.8
+          ]
+        },
+        {
+          "dBA": 85.4,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            104.6,
+            74.7,
+            65.7,
+            46.2,
+            31.2
+          ]
+        }
+      ],
+      "bpf_Hz": 98.4,
+      "label": "Propeller plane 1.5 m into cabin",
+      "inputs": {
+        "phi_p_deg": 106.88,
+        "outside_rho_kg_m3": 0.7218,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 319.79,
+        "z_p_m": 1.5,
+        "grid_k_p": 7,
+        "shaft_power_hp": 2132,
+        "r_p_m": 4.2325,
+        "rpm": 984,
+        "altitude_ft": 17000
+      },
+      "id": "zp1p5",
+      "tones_dBA": 88.2,
+      "tones_dBC": 107.1,
+      "tones_dB": 107.4
+    },
+    {
+      "both_engines_harmonic_SPL_dB": [
+        108.3,
+        79.1,
+        69.6,
+        53.2,
+        34.9
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": 108.3,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": 79.1,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": 69.6,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 53.2,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 34.9,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 14.061,
+        "thrust_N_per_engine": 9612,
+        "power_hp_check": 2132,
+        "helical_tip_mach": 0.773,
+        "efficiency": 0.858
+      },
+      "engines": [
+        {
+          "dBA": 86.1,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            105.3,
+            77.1,
+            67.3,
+            52.3,
+            31.8
+          ]
+        },
+        {
+          "dBA": 86,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            105.2,
+            74.7,
+            65.7,
+            46.1,
+            31.9
+          ]
+        }
+      ],
+      "bpf_Hz": 98.4,
+      "label": "Propeller plane 4.0 m into cabin",
+      "inputs": {
+        "phi_p_deg": 106.88,
+        "outside_rho_kg_m3": 0.7218,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 319.79,
+        "z_p_m": 4,
+        "grid_k_p": 18,
+        "shaft_power_hp": 2132,
+        "r_p_m": 4.2325,
+        "rpm": 984,
+        "altitude_ft": 17000
+      },
+      "id": "zp4p0",
+      "tones_dBA": 89.1,
+      "tones_dBC": 108,
+      "tones_dB": 108.3
+    },
+    {
+      "both_engines_harmonic_SPL_dB": [
+        105.9,
+        78.6,
+        70.1,
+        51.5,
+        33.5
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": 105.9,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": 78.6,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": 70.1,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 51.5,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 33.5,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 14.061,
+        "thrust_N_per_engine": 9612,
+        "power_hp_check": 2132,
+        "helical_tip_mach": 0.773,
+        "efficiency": 0.858
+      },
+      "engines": [
+        {
+          "dBA": 83.8,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            102.9,
+            76.6,
+            67.5,
+            50.4,
+            32.2
+          ]
+        },
+        {
+          "dBA": 83.6,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            102.8,
+            74.3,
+            66.6,
+            45.0,
+            27.5
+          ]
+        }
+      ],
+      "bpf_Hz": 98.4,
+      "label": "Hub level with the cabin axis",
+      "inputs": {
+        "phi_p_deg": 90,
+        "outside_rho_kg_m3": 0.7218,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 319.79,
+        "z_p_m": 2.5,
+        "grid_k_p": 12,
+        "shaft_power_hp": 2132,
+        "r_p_m": 4.2325,
+        "rpm": 984,
+        "altitude_ft": 17000
+      },
+      "id": "phi90",
+      "tones_dBA": 86.7,
+      "tones_dBC": 105.6,
+      "tones_dB": 105.9
+    },
+    {
+      "both_engines_harmonic_SPL_dB": [
+        109.2,
+        79.9,
+        70.4,
+        53.5,
+        35.9
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": 109.2,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": 79.9,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": 70.4,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 53.5,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 35.9,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 14.061,
+        "thrust_N_per_engine": 9612,
+        "power_hp_check": 2132,
+        "helical_tip_mach": 0.773,
+        "efficiency": 0.858
+      },
+      "engines": [
+        {
+          "dBA": 86.7,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            105.9,
+            78.1,
+            68.0,
+            52.5,
+            32.2
+          ]
+        },
+        {
+          "dBA": 87.3,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            106.5,
+            75.2,
+            66.7,
+            46.6,
+            33.4
+          ]
+        }
+      ],
+      "bpf_Hz": 98.4,
+      "label": "Hub 0.15 m closer to the fuselage",
+      "inputs": {
+        "phi_p_deg": 106.88,
+        "outside_rho_kg_m3": 0.7218,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 319.79,
+        "z_p_m": 2.5,
+        "grid_k_p": 12,
+        "shaft_power_hp": 2132,
+        "r_p_m": 4.0825,
+        "rpm": 984,
+        "altitude_ft": 17000
+      },
+      "id": "rp_in",
+      "tones_dBA": 90,
+      "tones_dBC": 108.9,
+      "tones_dB": 109.2
+    },
+    {
+      "both_engines_harmonic_SPL_dB": [
+        108,
+        78.7,
+        69.1,
+        52.8,
+        34.8
+      ],
+      "third_octave_SPL_dB": [
+        {
+          "SPL_dB": -297,
+          "band_Hz": 49.60628287400625
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 62.5
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 78.74506561842958
+        },
+        {
+          "SPL_dB": 108,
+          "band_Hz": 99.21256574801247
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 125
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 157.49013123685916
+        },
+        {
+          "SPL_dB": 78.7,
+          "band_Hz": 198.42513149602493
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 250
+        },
+        {
+          "SPL_dB": 69.1,
+          "band_Hz": 314.9802624737183
+        },
+        {
+          "SPL_dB": 52.8,
+          "band_Hz": 396.8502629920499
+        },
+        {
+          "SPL_dB": 34.8,
+          "band_Hz": 500
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 629.9605249474366
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 793.7005259840998
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1259.9210498948732
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 1587.4010519681995
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 2519.8420997897465
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 3174.8021039363994
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 4000
+        },
+        {
+          "SPL_dB": -297,
+          "band_Hz": 5039.684199579493
+        }
+      ],
+      "propeller": {
+        "pitch_offset_deg": 14.061,
+        "thrust_N_per_engine": 9612,
+        "power_hp_check": 2132,
+        "helical_tip_mach": 0.773,
+        "efficiency": 0.858
+      },
+      "engines": [
+        {
+          "dBA": 85.5,
+          "side": "port",
+          "harmonic_SPL_dB": [
+            104.7,
+            76.7,
+            66.8,
+            51.9,
+            32.6
+          ]
+        },
+        {
+          "dBA": 86.1,
+          "side": "starboard",
+          "harmonic_SPL_dB": [
+            105.3,
+            74.3,
+            65.3,
+            45.7,
+            30.9
+          ]
+        }
+      ],
+      "bpf_Hz": 98.4,
+      "label": "Hub 0.15 m farther away",
+      "inputs": {
+        "phi_p_deg": 106.88,
+        "outside_rho_kg_m3": 0.7218,
+        "true_airspeed_mps": 141.94,
+        "outside_c_mps": 319.79,
+        "z_p_m": 2.5,
+        "grid_k_p": 12,
+        "shaft_power_hp": 2132,
+        "r_p_m": 4.3825,
+        "rpm": 984,
+        "altitude_ft": 17000
+      },
+      "id": "rp_out",
+      "tones_dBA": 88.8,
+      "tones_dBC": 107.7,
+      "tones_dB": 108
+    }
+  ]
 }

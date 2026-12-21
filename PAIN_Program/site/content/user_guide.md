@@ -8,8 +8,10 @@ pictures and its inputs' table (what it is, unit, default, source) from `build_s
 
 ### Step 1 — Open the program window
 
-From the repository's top folder, type `.\pain` in PowerShell, or double-click `pain.cmd`: no `cd` is needed (the
-other ways are in [Getting started, Step 3](getting-started.html#first-run)). The window takes 15–30 s to open. It
+In PowerShell, in the repository's top folder (the one with `README.md` and `pain.cmd`), type `.\pain.cmd`, or
+double-click `pain.cmd` in Explorer. It finds Julia by itself. If PowerShell says the name is not recognized, your copy
+predates the launcher: run `git pull` first. How to open it from any folder by typing `pain` is in
+[Getting started, Step 3](getting-started.html#first-run). The window takes 15–30 s to open. It
 opens on the **Run** tab with the built-in project loaded: a model of NASA's 0.762 m test propeller on NASA's test
 fuselage. The left panel holds every input, in tabs that follow the pipeline from the propeller to the cabin; the right
 panel shows the results of the last run.
