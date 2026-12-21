@@ -939,8 +939,9 @@ function references_html(state)
     body = join(["<tr><td>$(md_inline(r))</td><td>$(link(u))</td></tr>" for (_, r, u) in rows], "\n")
     return """
     <p>The first three are PAIN itself: its method (CR-3813), its user manual (CR-172425) and NASA's own validation
-    (CR-172428). The rest are the measurements and methods the checks compare with. A copy of each is in the
-    repository's <code>references</code> folder; the list with file names and checksums is
+    (CR-172428). The rest are the measurements and methods the checks and the aircraft comparisons compare with. A
+    copy of each is in the repository's <code>references</code> folder, except those whose copyright is with their
+    authors or publishers, which are linked only; the list with file names and checksums is
     $(doc_link(state, "references/SOURCES.md")).</p>
     <table class="refs"><tr><th>Report</th><th>Official copy</th></tr>
     $(body)

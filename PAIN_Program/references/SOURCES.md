@@ -88,3 +88,28 @@ Downloaded 2026-11-02 from the NASA Technical Reports Server (public use permitt
 |------|--------|------|---------|
 | `NASA_CR_132602.pdf` | Wilby, Scharton: *Acoustic transmission through a fuselage sidewall*, NASA CR-132602, 1975 (BBN Report 2742) | https://ntrs.nasa.gov/citations/19750010899 | `153677205699f2a6badec401b9e9fa828880a31bb34a8548d2b6c2ddde0ce4ff` |
 | `NASA_TM_85722.pdf` | Mixson, O'Neal, Grosveld: *Investigation of fuselage acoustic treatment for a twin-engine turboprop aircraft in flight and laboratory tests*, NASA TM-85722, 1984 | https://ntrs.nasa.gov/citations/19840008879 | `d4d6ac13ec6db822ec35992fad199861d63c02ecab18383dd559a0a1355b0d40` |
+
+## Added 2026-12-20/21 (the aircraft comparisons: ATR 72-500, Dash 8 Q400, Dornier Do728; ISSUE-060, ISSUE-061)
+
+Stored here: public-domain US government reports only. Every source was read before it was used; the values taken from
+each are listed in the example that cites it (`PAIN.jl/examples/*`) and in `docs/history/reports/aircraft_comparisons_2026-12-20.md`
+and `issue060_first_tone_2026-12-21.md`.
+
+| File | Report | Official copy | SHA-256 |
+|------|--------|---------------|---------|
+| `NIOSH_HETA_2002-0354-2931.pdf` | Tubbs: *Health hazard evaluation report HETA 2002-0354-2931, Horizon Air, Seattle, Washington*, NIOSH, February 2004 (Dash 8 Q400 cabin levels in cruise with the noise and vibration suppression working, Table 1 and Fig. 2; Bombardier's quoted reductions) | https://stacks.cdc.gov/view/cdc/170817 | `82d2d3b2ef7c66d2ee7cc30e8662379659f667c21d9ada80ecbb45cdd1ec3af1` |
+| `NASA_LCTR2_20130013992.pdf` | Grosveld, Cabell, Boyd: *Interior noise predictions in the preliminary design of the Large Civil Tiltrotor (LCTR2)*, NASA (the Q400 sidewall after ISVR TM 983: skin, frames, stringers, trim; the Q400 cruise and cabin conditions, Table 2) | https://ntrs.nasa.gov/citations/20130013992 | `385e268947ea361a3ece6cf76d737d74e4e734a30cf074aea948023fb86aee81` |
+
+Cited but not stored (copyright with their authors or publishers; read at the official copy):
+
+| File | Report | Official copy | SHA-256 |
+|------|--------|---------------|---------|
+| `(not stored)` | Müller, Lindner, Norrefeldt, Song, Mansfield, Vink: *Measurement of noise and indoor climate on board a turboprop airplane flight*, ICAS 2022 (an in-service ATR 72 in cruise at 17,000 ft: Class 1 levels row by row, Fig. 17; the 1/12-octave cruise spectrum with the 100 Hz propeller tone, Fig. 14) | https://www.icas.org/icas_archive/ICAS2022/data/papers/ICAS2022_0115_paper.pdf | – |
+| `(not stored)` | Lee, Garg, Lim, Lee: *Comparison of cabin noise of turboprop and turbofan aircrafts*, Applied Acoustics 214 (2023) 109651 (ATR 72-500 cabin levels from a phone app, overall only) | https://doi.org/10.1016/j.apacoust.2023.109651 | – |
+| `(not stored)` | Misol: *Full-scale experiments on the reduction of propeller-induced aircraft interior noise with active trim panels*, DLR, preprint submitted to Applied Acoustics, 2019 (the Dornier Do728 ground test: tones, levels, Table 2 cabin reverberation time) | https://elib.dlr.de/129910/1/misol2019_AA.pdf | – |
+| `(not stored)` | Plaumann, Kletschkowski, Chodvadiya, Hein: *Inverse test based estimation of equivalent acoustic excitation based on aircraft cabin response measurements*, HAW Hamburg, 2025 (an A320 fuselage section's reverberation time, p. 9) | https://reposit.haw-hamburg.de/bitstream/20.500.12738/18300/1/U-025_Plaumann.pdf | – |
+| `(not stored)` | EASA: *Type-certificate data sheet P.002, Dowty Propellers R408 series*, issue 3, 5 March 2008 (the Q400's propeller: 4.115 m, 6 blades, 1020 rpm take-off, rotation) | https://www.easa.europa.eu/en/document-library/type-certificates/propeller-cs-p/easap002-dowty-r-408-series-propellers | – |
+| `(not stored)` | De Havilland Aircraft of Canada: *Dash 8-400 spec sheet*, January 2025 (PW150A, maximum cruise power, maximum cruise speed and altitude) | https://dehavilland.com/wp-content/uploads/2025/01/DHC_Dash8_SpecSheet_v9_DIGITAL.pdf | – |
+| `(not stored)` | Couture, Buckley, Burns, Petzke: *Passenger cabin noise comfort evolution of the Dash-8Q*, Canadian Acoustics 28(3), 2000, p. 58 (Bombardier's tuned vibration absorbers and the ANVS system) | – | – |
+| `(not stored)` | Algermissen, Meyer, Appel, Monner: *Experimental synthesis of sound pressure fields for active structural acoustic control testing*, J. Intelligent Material Systems and Structures 25(7), 2014 (the Do728 array's field; not read: no open full text) | https://doi.org/10.1177/1045389X13493361 | – |
+
