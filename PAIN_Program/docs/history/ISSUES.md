@@ -10,7 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
-| 060 | ATR 72-500 and Dash 8 Q400: the first propeller tone is predicted about 12 dB above the measurement | Code, diagnostic | open; held until after the release |
+| 060 | ATR 72-500 and Dash 8 Q400: the first propeller tone is predicted about 12 dB above the measurement | Code, diagnostic | diagnostics run 2026-12-21: mainly the cabin damping; options for the author |
 | 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | closed 2026-12-20: option 1, each points at its real record (`COMPLETED_PHASES.md` §8dn) |
 | 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | closed 2026-12-17: all four decisions done (`COMPLETED_PHASES.md` §8dl) |
 | 057 | NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz: the lining is not defined across the top default band | Code, decision | closed 2026-12-16: read per band (option 1) |
@@ -398,7 +398,8 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 
 ## ISSUE-060: the first propeller tone of the ATR 72-500 and the Dash 8 Q400 is predicted about 12 dB high
 
-**Status:** open, held until after the release (author 2026-12-19: "if any major changes hold for after release"). Raised
+**Status:** diagnostics run 2026-12-21 (author: "run those diagnostics"; `reports/issue060_first_tone_2026-12-21.md`,
+`COMPLETED_PHASES.md` §8ds). Open for the author's decision among the options below; nothing adopted. Raised
 2026-12-21 at the author's request ("yes you should fix the q400 source links and first tone ticket"), from the aircraft
 comparisons of 2026-12-20 (`reports/aircraft_comparisons_2026-12-20.md`, `COMPLETED_PHASES.md` §8dp). Not assigned to a
 phase. Neither example carries a verdict, so no recorded verdict is affected.
@@ -439,8 +440,30 @@ frequency) is well above the measurement, while the second tone is close and the
 4. **The measurement.** The ATR level is all sources at one seat from a phone app; the Q400's has the suppression on.
    No change to the model; a better measurement would be a new source.
 
+**Found (2026-12-21).**
+1. The propeller half: ruled out as the main cause. Four NACA Report 1377 blades, scaled, with XFOIL polars and the
+   pitch re-solved for the same power, give an outside level 0.6-2.2 dB above the stand-in blade (cabin first tone
+   +0.7 to +2.3 dB).
+2. The damping of a lined cabin: the main cause found. The damping the model applies to the cabin modes near the first
+   tone (the lining's alone) is 0.015 (ATR) and 0.019 (Q400); a reverberation time of 0.2-0.3 s implies 0.073-0.11,
+   4-7 times more (assumed: Plaumann et al. 2025 measured 0.15-0.2 s in a foam-lined A320 test section and call 0.2 s
+   close to, but slightly below, real A320 cabins; 0.3 s is an assumed upper value, not a published one). With it as a floor the first tone falls 7-11 dB (ATR 116.1
+   to 105.3-107.5 dB, Q400 112.5 to 103.7-105.8 dB); with at least PAIN's bare default 0.05, 5-7 dB; occupied seats
+   (alpha 0.4) added to the lining, 5-6 dB. With equal damping the lining adds only 2.4 dB over the bare wall. The
+   Merlin's cabin is as lightly damped (0.016) but has 2 modes in its first tone's band (ATR 13, Q400 8), so its tone
+   is off resonance: more damping changes it by under 1 dB, and it matches the measurement.
+3. Absorbers and synchrophasing (literature, not run): reported reductions of about 10-13 dB (absorbers, at the tone they
+   are tuned to) and a few dB of cabin average (synchrophasing on twins), the size of what remains on the ATR (8-11
+   dB(A) with the reverberation-time damping).
+4. The measurements: unchanged.
+
+**Options (the author decides).** (a) Record this and leave the examples as they are. (b) Give the examples a cabin
+loss factor per band from a published reverberation time through PAIN's existing cards 16-18 (`eta_n_band`; they replace
+the lining's damping, which near these tones is the smaller), marked as an assumption from another aircraft. (c) First find a measured reverberation time of a turboprop cabin near 100 Hz to
+use instead of the A320 value. No code change is needed for (b) or (c).
+
 **Done when.** Each cause run is recorded in a dated report with what it changes at the first tone, and the issue
-states which causes are ruled in or out. Nothing is tuned to the measured levels; any input added (for example seat
+states which causes are ruled in or out (done 2026-12-21); the author's option is carried out. Nothing is tuned to the measured levels; any input added (for example seat
 absorption) comes from a source, not from these aircraft.
 
 ---

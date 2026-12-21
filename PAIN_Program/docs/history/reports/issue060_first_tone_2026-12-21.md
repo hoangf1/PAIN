@@ -1,0 +1,538 @@
+# ISSUE-060: why the first tone of the ATR 72-500 and the Dash 8 Q400 is predicted high (2026-12-21)
+
+Diagnostic runs, no verdict, nothing adopted, nothing fitted to the measured levels. Asked by the author on 2026-12-21:
+"run those diagnostics" (the four causes of ISSUE-060). Every row below was fixed in the script before it ran. Both
+propellers; the baseline row of each example (`examples/atr72_500`, `examples/q400`) with one input changed per row.
+
+## 1. The propeller half: other blades and real airfoil data
+
+The examples use a stand-in blade (HP_1650 scaled) with PAIN's built-in polar. Here each was replaced by NACA Report
+1377's full-scale tapered and rectangular blades (Fig. 2: chord, thickness and blade angle along the radius), scaled to
+the propeller's diameter, each with the XFOIL polar sets kept for that report (NACA 16-series and 4-digit sections,
+`data/report1377/polars_*.json`). The blade pitch was solved again so each blade absorbs the same shaft power. Outside:
+the blocked level on the skin at the first tone, at the propeller plane on the line nearest the propeller.
+
+| Blade (first tone) | ATR outside | ATR cabin H1 | Q400 outside | Q400 cabin H1 |
+|---|---:|---:|---:|---:|
+| HP_1650 scaled, built-in polar (the examples) | 129.7 | 116.1 | 134.8 | 112.5 |
+| R1377 tapered, NACA 16 XFOIL | 131.1 | 118.1 | 137.0 | 114.8 |
+| R1377 tapered, NACA 4-digit XFOIL | 131.1 | 118.1 | 136.9 | 114.8 |
+| R1377 rectangular, NACA 16 XFOIL | 130.5 | 117.2 | 136.4 | 114.2 |
+| R1377 rectangular, NACA 4-digit XFOIL | 130.3 | 116.8 | 135.9 | 113.7 |
+
+**Finding.** Every blade, with real section data, gives an outside level within 0.6-2.2 dB of the stand-in, and higher,
+not lower: at a given shaft power the first tone outside is set mostly by the power, the diameter and the blade count,
+not by the blade's detail. The assumed blade is not the cause of the excess. (All rows go through the same source model,
+CCBlade and Formulation 1A; a systematic error of that model would not show here. For scale, NASA's printed field for
+the Merlin IVC reaches 140.3 dB at its first tone.)
+
+## 2. The damping of a lined cabin
+
+With a lining, PAIN takes each cabin mode's damping from the lining's absorption alone (CR-3813 Eq. 77, per mode, at
+the band centre holding the mode with a 100 Hz floor); nothing else in the cabin absorbs. What the model applies to the
+cabin modes in the 1/3-octave band of each tone (computed with the model's own `acoustic_N_per_mode`):
+
+| Cabin | First tone | Cabin volume | Modes in its band | Applied eta, median (range) | Second tone: modes, median eta |
+|---|---:|---:|---:|---|---|
+| ATR 72-500 | 98.4 Hz | 77.5 m3 | 13 | 0.015 (0.010-0.021) | 62, 0.009 |
+| Dash 8 Q400 | 85.0 Hz | 77.4 m3 | 8 | 0.019 (0.011-0.023) | 41, 0.022 |
+| Merlin IVC (run 10) | 104.5 Hz | 15.4 m3 | 2 | 0.016 (0.016-0.025) | 19, 0.059 |
+
+A furnished airliner cabin is damped by much more than its wall lining. Two values based on published sources were used (neither is a
+value for these aircraft, and neither is fitted to them):
+- **Reverberation time.** Plaumann et al., "Inverse test based estimation of equivalent acoustic excitation based on
+  aircraft cabin response measurements", HAW Hamburg (2025), p. 9: an A320 fuselage section's cabin with 150 mm of foam
+  reverberates for about 0.15-0.2 s, "close to real A320CEO cabins but still slightly too low"
+  (https://reposit.haw-hamburg.de/bitstream/20.500.12738/18300/1/U-025_Plaumann.pdf). No band is given, so applying it
+  near 100 Hz is an extrapolation. Since a real cabin is "slightly" above 0.2 s, rows at 0.2 s and at 0.3 s (an assumed
+  upper value, not a published one), eta = 2.2 / (f T60) at each mode's band centre (0.073-0.11
+  at the first tones, 4-7 times what the lining gives), applied as a floor: a mode keeps the lining's damping where it
+  is larger.
+- **Occupied seats.** Absorption coefficient 0.4 at 125 Hz for occupied upholstered seating (Hall, Basic Acoustics,
+  Table 15.1, via HyperPhysics, https://hyperphysics.gsu.edu/hbase/Acoustic/revmod.html), over the floor area, added to
+  the lining's damping: eta = c0 A / (4 omega V) (0.028 ATR, 0.033 Q400 at the first tone). Auditorium seating, not
+  aircraft seats.
+
+| Row (both propellers, dB) | ATR H1 | ATR H2 | ATR dB(A) | Q400 H1 | Q400 H2 | Q400 dB(A) | Merlin H1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Lining only (as the examples and the case run) | 116.1 | 86.5 | 96.9 | 112.5 | 89.6 | 90.0 | 100.2 |
+| At least eta 0.05 (PAIN's bare default) | 109.4 | 80.8 | 90.2 | 107.7 | 86.9 | 85.4 | 99.9 |
+| Lining + occupied seats | 110.2 | 83.4 | 91.1 | 107.9 | 87.8 | 85.6 | |
+| At least eta from T60 = 0.3 s | 107.5 | 81.9 | 88.3 | 105.8 | 87.2 | 83.6 | 99.7 |
+| At least eta from T60 = 0.2 s | 105.3 | 80.4 | 86.1 | 103.7 | 85.9 | 81.6 | 99.4 |
+| Measured | | | 77.7 / 77.8 (all sources, one seat) | about 100.3 (80 Hz band, suppression off, estimate) | | 83.2 (suppression on) | 101.2 |
+
+(A first run, earlier the same day, replaced the lining's damping by these values instead of flooring it; its first-tone
+results were within 0.1 dB of these, because the damping the model applies per mode is below these values at both
+tones. Only the floored rows are kept here.)
+
+**Finding.** The cabin damping is the largest single lever found. With the damping an assumed airliner-cabin reverberation
+time of 0.2-0.3 s implies, the first tone falls 7-11 dB (ATR 8.6-10.8, Q400 6.7-8.8); the second tone falls too. The Q400's first
+tone then lies 3.4-5.5 dB above the estimate with its noise suppression off; the ATR's level falls 8.6-10.8 dB(A) and
+stays 8-11 dB(A) above its measurement. With the same damping (at least 0.05) the lined ATR cabin is only 2.4 dB above
+the bare wall at the first tone (109.4 against 107.0 dB): the lining's resonance adds that much, the missing damping the
+rest of the 9 dB found in the lining sweep of 2026-12-20.
+
+**The Merlin.** Its lined cabin is as lightly damped at the first tone as the others (0.016), yet its prediction is
+within about 1 dB of the measurement, and more damping changes it by 0.3-0.8 dB only. The reason is the cabin: it is
+five times smaller, with 2 cabin modes in its first tone's band against 13 (ATR) and 8 (Q400), so its first tone sits
+off resonance and the damping matters little. In the two large cabins many modes lie near the tone and their response
+is set by the damping.
+
+PAIN already has the input for this: cards 16-18 give the cabin loss factor per band (`eta_n_band` in a project file).
+Note that it **replaces** the lining's Eq. 77 damping rather than adding to it; here the replacement and the floor gave
+the same first tone, because the lining's damping is the smaller everywhere near the tones.
+
+## 3. What the real aircraft have and the model does not (literature, not run)
+
+- **Tuned vibration absorbers** on the frames, tuned to the first tone: about 10 dB of cabin noise reduction estimated
+  for turboprops in structural-acoustic simulation, and up to 13 dB in an Airbus-related study; they act at the tone
+  they are tuned to (searches 2026-12-21: ScienceDirect, "A vibration absorber with variable eigenfrequency for turboprop
+  aircraft", https://www.sciencedirect.com/science/article/abs/pii/S1270963808000886; ICAS 2006 paper 763,
+  http://www.icas.org/icas_archive/ICAS2006/PAPERS/763.PDF). Not read in full; indicative.
+- **Propeller synchrophasing**: a few dB of cabin average on twins in flight (1.5 dB on a twin, 8 dB on a four-engined
+  P-3C; up to 3 dB(A) in an INTERNOISE 2019 study, https://www.sea-acustica.es/INTERNOISE_2019/Fchrs/Proceedings/1759.pdf),
+  more at single seats. Not read in full; indicative.
+- **The Q400's NVS** is already allowed for by Bombardier's quoted reductions (NIOSH).
+
+The Q400's noise and vibration suppression itself works through active tuned vibration absorbers on the frames
+(Couture et al., Canadian Acoustics 28(3), 2000), so its quoted reductions already include them. Whether the ATR 72-500
+measured by Lee et al. had absorbers is not stated. Together, absorbers and synchrophasing are of the size of the ATR's
+remaining 8-10 dB(A).
+
+## 4. The measurements
+
+No change to the model. The ATR level is all sources at one aisle seat from a calibrated phone app; the Q400's was taken
+with the suppression on, and the estimate with it off adds Bombardier's quoted reductions to bands read from a bar chart.
+
+## What this says
+
+1. Not mainly the lining's transmission (2026-12-20 sweep) and not the assumed blade (section 1).
+2. Mainly the cabin damping at the first tone: a lined cabin in this model is damped only by its lining, a quarter to a
+   seventh of what an assumed airliner-cabin reverberation time of 0.2-0.3 s implies near 100 Hz. It matters in the large cabins,
+   where many modes lie near the tone, and hardly in the Merlin's small one.
+3. The remainder on the ATR is of the size of the vibration absorbers and synchrophasing the model does not include.
+
+Options for the author (none adopted): (a) leave the examples as they are and record this; (b) give the examples a
+cabin loss factor per band from a published reverberation time through the existing cards 16-18 (which replace the
+lining's damping), marked as an assumption from another aircraft; (c) look for a measured reverberation time of a
+turboprop cabin near 100 Hz, which would replace the A320 value.
+
+## The scripts
+
+Run from `PAIN_Program/PAIN.jl` as `julia --project=. <script> examples/atr72_500/run_atr72_study.jl ATR` (the Q400's
+runner with `Q400`; the second script also with `Merlin`). Each replaces internal functions for its own run only (the
+blade-station polars; the cabin loss factor). The runners are kept here, not in the repository, as diagnostics are.
+
+The first script (the blade rows of section 1; its damping rows replaced the lining's damping and are superseded by the
+second script):
+
+```julia
+# ISSUE-060 diagnostic (2026-12-21; author: "run those diagnostics"): why the first propeller tone of the ATR 72-500
+# and the Dash 8 Q400 is predicted about 12 dB high. Diagnostic only: nothing is adopted, nothing is fitted to the
+# measured levels. Uses the example's own study functions (row_cfg, pitch_for_power, isa_air, c_weight_dB).
+#   julia --project=<PAIN.jl> diag060.jl <path to run_*_study.jl> <label>
+study, LABEL = ARGS[1], ARGS[2]
+src = read(study, String)
+include_string(Main, src[1:first(findfirst("results = Any[]", src))-1], study)
+using Printf
+
+const R1377 = normpath(joinpath(dirname(study), "..", "..", "..", "data", "report1377"))
+const BASE0 = deepcopy(BASE)
+
+# --- diagnostic hooks (this script only) ---------------------------------------------------------------------------
+# 1. blade-station polars: when PS[] holds a PolarSet, every blade station takes its polar from it by t/c
+const PS = Ref{Any}(nothing)
+@eval PAIN function _station_afs(af, p, n::Int)
+    if af === nothing && Main.PS[] !== nothing
+        tc = Float64.(collect(_get(p, :station_t_over_c, nothing)))
+        length(tc) == n || error("station_t_over_c has $(length(tc)) entries for $n stations")
+        return station_polars(Main.PS[], tc)
+    end
+    af === nothing && return fill(_default_af, n)
+    if af isa AbstractVector
+        length(af) == n || error("af vector has $(length(af)) entries for $n blade stations")
+        return collect(af)
+    end
+    if af isa PolarSet && length(af.sections) > 1
+        tc = _get(p, :station_t_over_c, nothing)
+        tc === nothing && error("multi-section polar set needs propeller.station_t_over_c (one t/c per blade station)")
+        length(tc) == n || error("station_t_over_c has $(length(tc)) entries for $n blade stations")
+        return station_polars(af, Float64.(collect(tc)))
+    end
+    af isa PolarSet && return fill(section_polar(af, 0.0), n)
+    return fill(af, n)
+end
+# 2. extra cabin damping: when ETA_ADD[] holds f -> η, it is added to every cabin mode's η_n (on top of the lining's)
+const ETA_ADD = Ref{Any}(nothing)
+@eval PAIN function acoustic_N(
+    inp::PainInputs,
+    ac,
+    q::Integer,
+    f_Hz::Real,
+    ωn::Real;
+    ξ::Real = 0.0,
+    ξ_e::Real = 0.0,
+    V::Union{Nothing,Real} = nothing,
+)
+    extra = Main.ETA_ADD[] === nothing ? 0.0 : Main.ETA_ADD[](f_Hz) * ωn^2
+    ov = loss_factor_override(inp, :η_n, f_Hz)
+    if ov !== nothing
+        return ov * ωn^2 + extra
+    end
+    if has_trim(inp)
+        Vol = V === nothing ? cabin_volume(inp) : float(V)
+        return acoustic_loss_modal(ac, q, 2π * f_Hz, ωn; a = inp.fuse.a, L = inp.L_c, V = Vol, c0 = inp.c_int, ξ, ξ_e).N +
+               extra
+    else
+        return inp.η_n_bare * ωn^2 + extra
+    end
+end
+
+# --- Report 1377 blades, scaled to this propeller's diameter --------------------------------------------------------
+function r1377_blade(form)
+    rows = [split(l, ",") for l in eachline(joinpath(R1377, "fig2_blade_form.csv")) if !startswith(l, "#")]
+    hdr = rows[1]
+    col(n) = findfirst(==(n), hdr)
+    st = [r for r in rows[2:end] if r[col("blade")] == form && r[col("b_over_D")] != "-"]
+    R = Float64(BASE0["propeller"]["tip_radius_m"])
+    D = 2R
+    rR = [parse(Float64, r[col("r_over_R")]) for r in st]
+    tc = [parse(Float64, r[col("h_over_b")]) for r in st]
+    return Dict(
+        "radii_m" => rR .* R,
+        "chord_m" => [parse(Float64, r[col("b_over_D")]) for r in st] .* D,
+        "twist_deg" => [parse(Float64, r[col("beta_deg")]) for r in st],
+        "station_t_over_c" => tc,
+        "area_over_chord2" => PAIN.naca4_area_over_chord2.(tc),   # 4-digit thickness form, also used for 16-series
+        "hub_radius_m" => (rR[1] - 0.01) * R,
+    )
+end
+
+function set_blade!(form, family)
+    for k in ("radii_m", "chord_m", "twist_deg", "area_over_chord2", "hub_radius_m", "station_t_over_c")
+        haskey(BASE0["propeller"], k) ? (BASE["propeller"][k] = deepcopy(BASE0["propeller"][k])) :
+        delete!(BASE["propeller"], k)
+    end
+    PS[] = nothing
+    form === nothing && return
+    merge!(BASE["propeller"], r1377_blade(form))
+    PS[] = first(PAIN.load_polar_set(joinpath(R1377, "polars_$(form)_$(family).json")))
+end
+
+spl(p_peak) = 20log10(p_peak / sqrt(2) / 2e-5)
+
+"""Both engines at `row`: cabin tones, dB(A), and the blocked level on the skin at the first tone."""
+function diag_run(rw; η_n_band = nothing)
+    pitch = pitch_for_power(rw; lo = -30.0, hi = 60.0)
+    band_p2 = Dict{Float64,Float64}()
+    H = Vector{Float64}[]
+    ext = Float64[]
+    local bpf, inp
+    for rot in (1, -1)
+        path, io = mktemp()
+        cfg = row_cfg(rw, pitch, rot)
+        write(io, JSON3.write(cfg))
+        close(io)
+        r = try
+            run_pain_pipeline(; source = :aircraft, aircraft_json = path, blocking = PAIN.R2, n_harmonics = 5, η_n_band)
+        finally
+            rm(path; force = true)
+        end
+        sp = r.spectrum
+        bpf = sp.bpf_Hz
+        inp = r.inputs
+        push!(H, sp.harmonic_SPL_dB)
+        kp = cfg["settings"]["grid_k_p"]
+        push!(ext, spl(r.inputs.amplitudes[kp, 1, 1]), spl(maximum(r.inputs.amplitudes[:, :, 1])))
+        for (b, l) in sp.third_octave_SPL_dB
+            isfinite(l) && (band_p2[b] = get(band_p2, b, 0.0) + 10^(l / 10))
+        end
+    end
+    both = [10log10(10^(H[1][h] / 10) + 10^(H[2][h] / 10)) for h = 1:3]
+    dBA = 10log10(sum(p2 * 10^(PAIN.a_weight_dB(b) / 10) for (b, p2) in band_p2))
+    return (; pitch, both, dBA, ext_pp = ext[1], ext_max = ext[2], bpf, inp)
+end
+
+"""Band-average acoustic loss factor of the lined cabin at `f` (Eq. 78, the lining only)."""
+function lining_eta(inp, f)
+    ω = 2π * f
+    ξ = PAIN.trim_conductance(inp.sidewall, ω, inp.m_wall; ρ0 = inp.ρ_int, c0 = inp.c_int, allow_extrapolation = true)
+    ξe = PAIN.trim_conductance(inp.endplates, ω, Inf; ρ0 = inp.ρ_int, c0 = inp.c_int, allow_extrapolation = true)
+    a, θ0, L = inp.fuse.a, deg2rad(inp.fuse.theta0_deg), inp.L_c
+    V = PAIN.cabin_volume(inp)
+    S = a * (2π - 2θ0) * L
+    Se = a^2 * (π - θ0 + cos(θ0) * sin(θ0))
+    return PAIN.acoustic_loss_average(ω; V, S, S_e = Se, ξ, ξ_e = ξe, c0 = inp.c_int)
+end
+
+say(label, r) = @printf(
+    "DIAG | %s | %-40s | pitch %6.2f | H1..H3 %6.1f %6.1f %6.1f | dB(A) %5.1f | outside H1 at plane %6.1f, max %6.1f\n",
+    LABEL,
+    label,
+    r.pitch,
+    r.both...,
+    r.dBA,
+    r.ext_pp,
+    r.ext_max
+)
+flush(stdout)
+
+ROW0 = ROWS[1]
+t0 = time()
+base = diag_run(ROW0)
+say("baseline (HP_1650 scaled, built-in polar)", base)
+inp = base.inp
+f1 = base.bpf
+V = PAIN.cabin_volume(inp)
+@printf("INFO | %s | tone 1 %.1f Hz | cabin volume %.1f m3 | lining band-average eta at tone 1 %.4f, at tone 2 %.4f\n",
+    LABEL, f1, V, lining_eta(inp, f1), lining_eta(inp, 2f1))
+if LABEL == "ATR"   # the Merlin's lined cabin, for comparison (once)
+    mi = PAIN.r172428_flight10_inputs()
+    fm = PAIN.FLIGHT10_BPF_Hz
+    @printf("INFO | Merlin | tone 1 %.1f Hz | cabin volume %.1f m3 | lining band-average eta at tone 1 %.4f, at tone 2 %.4f | NASA field max H1 %.1f dB\n",
+        fm, PAIN.cabin_volume(mi), lining_eta(mi, fm), lining_eta(mi, 2fm), spl(maximum(mi.amplitudes[:, :, 1])))
+end
+flush(stdout)
+
+# --- damping rows ----------------------------------------------------------------------------------------------------
+bands = PAIN.third_octave_centers()
+say("lining kept, cabin eta 0.05 (PAIN bare default)", diag_run(ROW0; η_n_band = Dict(b => 0.05 for b in bands)))
+for T60 in (0.2, 0.3)
+    say("cabin eta from T60 $(T60) s (2.2/(f T60))", diag_run(ROW0; η_n_band = Dict(b => 2.2 / (b * T60) for b in bands)))
+end
+# occupied upholstered seating, absorption coefficient 0.4 at 125 Hz (Hall, Table 15.1, via HyperPhysics), over the
+# floor area (2 a sin θ0 × L_c), added to the lining's damping: η = c0 A / (4 ω V)
+let a = inp.fuse.a, θ0 = deg2rad(inp.fuse.theta0_deg)
+    A = 0.4 * 2a * sin(θ0) * inp.L_c
+    ETA_ADD[] = f -> inp.c_int * A / (4 * 2π * f * V)
+    @printf("INFO | %s | seats: absorption area %.1f m2, added eta at tone 1 %.4f\n", LABEL, A, ETA_ADD[](f1))
+    say("lining + occupied seats (alpha 0.4)", diag_run(ROW0))
+    ETA_ADD[] = nothing
+end
+
+# --- blade rows ------------------------------------------------------------------------------------------------------
+for (form, family) in (("tapered", "16"), ("tapered", "4d"), ("rectangular", "16"), ("rectangular", "4d"))
+    set_blade!(form, family)
+    say("R1377 $form blade, $(family == "16" ? "NACA 16" : "NACA 4-digit") XFOIL polars", diag_run(ROW0))
+end
+set_blade!(nothing, nothing)
+@printf("DONE | %s | %.0f s\n", LABEL, time() - t0)
+```
+
+The second script (section 2: the damping rows with the lining's damping kept as a floor, the modes in each tone's
+band, and the Merlin):
+
+```julia
+# ISSUE-060 diagnostic, damping rows corrected after review (2026-12-21; author: "run those diagnostics"): why the first propeller tone of the ATR 72-500
+# and the Dash 8 Q400 is predicted about 12 dB high. Diagnostic only: nothing is adopted, nothing is fitted to the
+# measured levels. Uses the example's own study functions (row_cfg, pitch_for_power, isa_air, c_weight_dB).
+#   julia --project=<PAIN.jl> diag060.jl <path to run_*_study.jl> <label>
+study, LABEL = ARGS[1], ARGS[2]
+src = read(study, String)
+include_string(Main, src[1:first(findfirst("results = Any[]", src))-1], study)
+using Printf
+
+const R1377 = normpath(joinpath(dirname(study), "..", "..", "..", "data", "report1377"))
+const BASE0 = deepcopy(BASE)
+
+# --- diagnostic hooks (this script only) ---------------------------------------------------------------------------
+# 1. blade-station polars: when PS[] holds a PolarSet, every blade station takes its polar from it by t/c
+const PS = Ref{Any}(nothing)
+@eval PAIN function _station_afs(af, p, n::Int)
+    if af === nothing && Main.PS[] !== nothing
+        tc = Float64.(collect(_get(p, :station_t_over_c, nothing)))
+        length(tc) == n || error("station_t_over_c has $(length(tc)) entries for $n stations")
+        return station_polars(Main.PS[], tc)
+    end
+    af === nothing && return fill(_default_af, n)
+    if af isa AbstractVector
+        length(af) == n || error("af vector has $(length(af)) entries for $n blade stations")
+        return collect(af)
+    end
+    if af isa PolarSet && length(af.sections) > 1
+        tc = _get(p, :station_t_over_c, nothing)
+        tc === nothing && error("multi-section polar set needs propeller.station_t_over_c (one t/c per blade station)")
+        length(tc) == n || error("station_t_over_c has $(length(tc)) entries for $n blade stations")
+        return station_polars(af, Float64.(collect(tc)))
+    end
+    af isa PolarSet && return fill(section_polar(af, 0.0), n)
+    return fill(af, n)
+end
+# 2. cabin damping: ETA[] = (:add, f -> η) adds η to every cabin mode's η_n (on top of the lining's); (:floor, f -> η)
+#    gives every mode at least η (the lining's own damping kept where it is larger)
+const ETA = Ref{Any}(nothing)
+@eval PAIN function acoustic_N(
+    inp::PainInputs,
+    ac,
+    q::Integer,
+    f_Hz::Real,
+    ωn::Real;
+    ξ::Real = 0.0,
+    ξ_e::Real = 0.0,
+    V::Union{Nothing,Real} = nothing,
+)
+    ov = loss_factor_override(inp, :η_n, f_Hz)
+    N = if ov !== nothing
+        ov * ωn^2
+    elseif has_trim(inp)
+        Vol = V === nothing ? cabin_volume(inp) : float(V)
+        acoustic_loss_modal(ac, q, 2π * f_Hz, ωn; a = inp.fuse.a, L = inp.L_c, V = Vol, c0 = inp.c_int, ξ, ξ_e).N
+    else
+        inp.η_n_bare * ωn^2
+    end
+    Main.ETA[] === nothing && return N
+    kind, η = Main.ETA[]
+    return kind === :add ? N + η(f_Hz) * ωn^2 : max(N, η(f_Hz) * ωn^2)
+end
+
+# --- Report 1377 blades, scaled to this propeller's diameter --------------------------------------------------------
+function r1377_blade(form)
+    rows = [split(l, ",") for l in eachline(joinpath(R1377, "fig2_blade_form.csv")) if !startswith(l, "#")]
+    hdr = rows[1]
+    col(n) = findfirst(==(n), hdr)
+    st = [r for r in rows[2:end] if r[col("blade")] == form && r[col("b_over_D")] != "-"]
+    R = Float64(BASE0["propeller"]["tip_radius_m"])
+    D = 2R
+    rR = [parse(Float64, r[col("r_over_R")]) for r in st]
+    tc = [parse(Float64, r[col("h_over_b")]) for r in st]
+    return Dict(
+        "radii_m" => rR .* R,
+        "chord_m" => [parse(Float64, r[col("b_over_D")]) for r in st] .* D,
+        "twist_deg" => [parse(Float64, r[col("beta_deg")]) for r in st],
+        "station_t_over_c" => tc,
+        "area_over_chord2" => PAIN.naca4_area_over_chord2.(tc),   # 4-digit thickness form, also used for 16-series
+        "hub_radius_m" => (rR[1] - 0.01) * R,
+    )
+end
+
+function set_blade!(form, family)
+    for k in ("radii_m", "chord_m", "twist_deg", "area_over_chord2", "hub_radius_m", "station_t_over_c")
+        haskey(BASE0["propeller"], k) ? (BASE["propeller"][k] = deepcopy(BASE0["propeller"][k])) :
+        delete!(BASE["propeller"], k)
+    end
+    PS[] = nothing
+    form === nothing && return
+    merge!(BASE["propeller"], r1377_blade(form))
+    PS[] = first(PAIN.load_polar_set(joinpath(R1377, "polars_$(form)_$(family).json")))
+end
+
+spl(p_peak) = 20log10(p_peak / sqrt(2) / 2e-5)
+
+"""Both engines at `row`: cabin tones, dB(A), and the blocked level on the skin at the first tone."""
+function diag_run(rw; η_n_band = nothing)
+    pitch = pitch_for_power(rw; lo = -30.0, hi = 60.0)
+    band_p2 = Dict{Float64,Float64}()
+    H = Vector{Float64}[]
+    ext = Float64[]
+    local bpf, inp
+    for rot in (1, -1)
+        path, io = mktemp()
+        cfg = row_cfg(rw, pitch, rot)
+        write(io, JSON3.write(cfg))
+        close(io)
+        r = try
+            run_pain_pipeline(; source = :aircraft, aircraft_json = path, blocking = PAIN.R2, n_harmonics = 5, η_n_band)
+        finally
+            rm(path; force = true)
+        end
+        sp = r.spectrum
+        bpf = sp.bpf_Hz
+        inp = r.inputs
+        push!(H, sp.harmonic_SPL_dB)
+        kp = cfg["settings"]["grid_k_p"]
+        push!(ext, spl(r.inputs.amplitudes[kp, 1, 1]), spl(maximum(r.inputs.amplitudes[:, :, 1])))
+        for (b, l) in sp.third_octave_SPL_dB
+            isfinite(l) && (band_p2[b] = get(band_p2, b, 0.0) + 10^(l / 10))
+        end
+    end
+    both = [10log10(10^(H[1][h] / 10) + 10^(H[2][h] / 10)) for h = 1:3]
+    dBA = 10log10(sum(p2 * 10^(PAIN.a_weight_dB(b) / 10) for (b, p2) in band_p2))
+    return (; pitch, both, dBA, ext_pp = ext[1], ext_max = ext[2], bpf, inp)
+end
+
+"""Band-average acoustic loss factor of the lined cabin at `f` (Eq. 78, the lining only)."""
+function lining_eta(inp, f)
+    ω = 2π * f
+    ξ = PAIN.trim_conductance(inp.sidewall, ω, inp.m_wall; ρ0 = inp.ρ_int, c0 = inp.c_int, allow_extrapolation = true)
+    ξe = PAIN.trim_conductance(inp.endplates, ω, Inf; ρ0 = inp.ρ_int, c0 = inp.c_int, allow_extrapolation = true)
+    a, θ0, L = inp.fuse.a, deg2rad(inp.fuse.theta0_deg), inp.L_c
+    V = PAIN.cabin_volume(inp)
+    S = a * (2π - 2θ0) * L
+    Se = a^2 * (π - θ0 + cos(θ0) * sin(θ0))
+    return PAIN.acoustic_loss_average(ω; V, S, S_e = Se, ξ, ξ_e = ξe, c0 = inp.c_int)
+end
+
+say(label, r) = @printf(
+    "DIAG | %s | %-40s | pitch %6.2f | H1..H3 %6.1f %6.1f %6.1f | dB(A) %5.1f | outside H1 at plane %6.1f, max %6.1f\n",
+    LABEL,
+    label,
+    r.pitch,
+    r.both...,
+    r.dBA,
+    r.ext_pp,
+    r.ext_max
+)
+
+"""The cabin modes in the 1/3-octave band of `f` and the η_n the model applies to them (per mode, as in the run)."""
+function modes_in_band(inp, f; qmax = 60)
+    lo, hi = f / 2^(1 / 6), f * 2^(1 / 6)
+    η = Float64[]
+    for ac in inp.acoustic.modes, q = 0:qmax
+        fn = PAIN.cabin_frequency_3d(ac, inp.fuse.a, inp.L_c, q; c0 = inp.c_int, c2d = inp.c_cyl2d)
+        lo <= fn <= hi || continue
+        ωn = 2π * fn
+        push!(η, PAIN.acoustic_N_per_mode(inp, ac, q, ωn) / ωn^2)
+    end
+    sort!(η)
+    return (; n = length(η), med = isempty(η) ? NaN : η[cld(length(η), 2)], lo = isempty(η) ? NaN : η[1], hi = isempty(η) ? NaN : η[end])
+end
+
+info(name, inp, f) = let m1 = modes_in_band(inp, f), m2 = modes_in_band(inp, 2f)
+    @printf("INFO | %s | tone 1 %.1f Hz: %d cabin modes in its band, applied eta median %.4f (%.4f-%.4f) | tone 2: %d modes, median %.4f\n",
+        name, f, m1.n, m1.med, m1.lo, m1.hi, m2.n, m2.med)
+    flush(stdout)
+end
+
+bands_eta(T60) = f -> 2.2 / (f * T60)
+DAMP = [
+    ("at least eta 0.05 (PAIN bare default), lining kept", (:floor, f -> 0.05)),
+    ("at least eta from T60 0.3 s, lining kept", (:floor, bands_eta(0.3))),
+    ("at least eta from T60 0.2 s, lining kept", (:floor, bands_eta(0.2))),
+]
+
+if LABEL == "Merlin"
+    function merlin_run()
+        spl5(inp) = PAIN.interior_spl(inp; bpf_Hz = PAIN.FLIGHT10_BPF_Hz, n_harmonics = 3, broadband = false).harmonic_SPL_dB[1:3]
+        d = spl5(PAIN.r172428_flight10_inputs())
+        u = spl5(PAIN.r172428_flight10_inputs(; sweep = -1))
+        return [10log10(10^(d[h] / 10) + 10^(u[h] / 10)) for h = 1:3]
+    end
+    sayM(label, b) = (@printf("DIAG | Merlin | %-48s | H1..H3 %6.1f %6.1f %6.1f\n", label, b...); flush(stdout))
+    mi = PAIN.r172428_flight10_inputs()
+    info("Merlin", mi, PAIN.FLIGHT10_BPF_Hz)
+    sayM("lining only (as the case runs)", merlin_run())
+    for (lab, e) in DAMP
+        ETA[] = e
+        sayM(lab, merlin_run())
+    end
+    ETA[] = nothing
+else
+    ROW0 = ROWS[1]
+    t0 = time()
+    base = diag_run(ROW0)
+    say("baseline (lining only)", base)
+    info(LABEL, base.inp, base.bpf)
+    for (lab, e) in DAMP
+        ETA[] = e
+        say(lab, diag_run(ROW0))
+    end
+    let inp = base.inp, a = inp.fuse.a, θ0 = deg2rad(inp.fuse.theta0_deg), V = PAIN.cabin_volume(base.inp)
+        A = 0.4 * 2a * sin(θ0) * inp.L_c
+        ETA[] = (:add, f -> inp.c_int * A / (4 * 2π * f * V))
+        say("lining + occupied seats (alpha 0.4)", diag_run(ROW0))
+    end
+    ETA[] = nothing
+    @printf("DONE | %s | %.0f s\n", LABEL, time() - t0)
+end
+```

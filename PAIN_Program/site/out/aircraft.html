@@ -347,20 +347,32 @@ tones 2 and 4, as NASA's own prediction was.</p><p><a class="button" href="examp
 </section>
 
 <section class="stage" id="together">
- <header class="stage-head"><h2 class="stage-title">What they say together</h2><p class="stage-lead">The first tone is too high on both; the lining is not the main cause.</p></header>
+ <header class="stage-head"><h2 class="stage-title">What they say together</h2><p class="stage-lead">The first tone is too high on both, mainly from too little cabin damping.</p></header>
  <p>On both the ATR 72-500 and the Q400 the first propeller tone is predicted well above the measurement
 (about 12 dB above the Q400's estimate with its suppression off), the second is close, and the higher tones
-are under. Changing the ATR's assumed lining cannot close the gap with a realistic panel: only a panel about
-ten times heavier than the Q400's real one does. So the excess is not mainly in the lining. What remains open
-(for after the release): the assumed blades and their airfoil data; the damping of a lined cabin, which in
-this model comes only from the lining's absorption, small near 100 Hz, while a real cabin is also damped by
-its seats and passengers; and the real aircraft's tuned vibration absorbers and propeller synchrophasing,
-which this model does not include.</p>
-<p>The Merlin IVC is the one aircraft where the propeller's pressure on the fuselage is NASA's own, printed,
-rather than computed by this tool from an assumed blade. There the first tone is within about 1 dB of the
-measurement. That is a lead toward the propeller half and the assumed blades, not a proof: the Merlin is a
-smaller aircraft with a different propeller, cabin and lining.</p>
-<p>The record: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/history/reports/aircraft_comparisons_2026-12-20.md" class="filelink" target="_blank" rel="noopener">the aircraft comparisons report</a></p>
+are under. Diagnostic runs (no verdict, nothing adopted) looked for the cause:</p>
+<ul>
+<li><b>Not the lining's transmission.</b> No realistic ATR lining closes the gap; only a panel about ten times
+heavier than the Q400's real one does.</li>
+<li><b>Not the assumed blade.</b> Four full-scale blades from NACA Report 1377, scaled and given real XFOIL
+airfoil data, put the outside level within 0.6–2.2 dB of the stand-in blade, and higher: at a given power the
+first tone outside depends little on the blade's detail.</li>
+<li><b>Mainly the cabin's damping.</b> With a lining, this model damps the cabin only by the lining's
+absorption, a loss factor of about 0.015–0.019 for the cabin modes near the first tone. A reverberation time
+of 0.2–0.3 s implies 4–7 times more (assumed: a foam-lined A320 test section measured 0.15–0.2 s, which its
+authors call slightly below real A320 cabins; 0.3 s is an assumed upper value). With that damping the first tone falls
+7–11 dB: the Q400 then lies 3–6 dB above its estimate with the suppression off, and the ATR 8–11 dB(A) above
+its measurement, about the size of the vibration absorbers and propeller synchrophasing the model does not
+include.</li>
+<li><b>Why the Merlin matches.</b> Its lined cabin is as lightly damped, but it is five times smaller: only 2
+cabin modes lie in its first tone's band (13 in the ATR's, 8 in the Q400's), so the tone is off resonance and
+more damping changes it by under 1 dB.</li>
+</ul>
+<p>PAIN already takes a cabin loss factor per band as an input (cards 16–18, which replace the lining's
+damping), so a project can give one from a measured reverberation time. Whether the examples should do so is open; the values used here come from
+other aircraft and rooms, and none is adopted.</p>
+<p>The records: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/history/reports/aircraft_comparisons_2026-12-20.md" class="filelink" target="_blank" rel="noopener">the aircraft comparisons report</a> and
+<a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/history/reports/issue060_first_tone_2026-12-21.md" class="filelink" target="_blank" rel="noopener">the first-tone diagnostics</a></p>
 </section>
 
  <footer class="foot dim">PAIN recreation v1.0.0 · <a href="https://github.com/hoangf1/PAIN/blob/HEAD/CHANGELOG.md">release notes</a>. Built by <code>site/build_site.jl</code> from the
