@@ -1,6 +1,7 @@
 # Reference sources
 
-Every report in this folder, with its citation and where the official copy is. The core sources were catalogued here
+Every report in this folder, with its citation and where the official copy is. Since 2026-12-21 the folder's files are
+kept on the author's machine only (`references/.gitignore`): the public repository holds this list, not the copies. The core sources were catalogued here
 on 2026-12-10 (they were in the folder before this list began); the later sections are by date of download.
 
 ## Core sources (catalogued 2026-12-10)
@@ -100,9 +101,9 @@ and `issue060_first_tone_2026-12-21.md`.
 | `NIOSH_HETA_2002-0354-2931.pdf` | Tubbs: *Health hazard evaluation report HETA 2002-0354-2931, Horizon Air, Seattle, Washington*, NIOSH, February 2004 (Dash 8 Q400 cabin levels in cruise with the noise and vibration suppression working, Table 1 and Fig. 2; Bombardier's quoted reductions) | https://stacks.cdc.gov/view/cdc/170817 | `82d2d3b2ef7c66d2ee7cc30e8662379659f667c21d9ada80ecbb45cdd1ec3af1` |
 | `NASA_LCTR2_20130013992.pdf` | Grosveld, Cabell, Boyd: *Interior noise predictions in the preliminary design of the Large Civil Tiltrotor (LCTR2)*, NASA (the Q400 sidewall after ISVR TM 983: skin, frames, stringers, trim; the Q400 cruise and cabin conditions, Table 2) | https://ntrs.nasa.gov/citations/20130013992 | `385e268947ea361a3ece6cf76d737d74e4e734a30cf074aea948023fb86aee81` |
 
-Copyright with their authors or publishers. Those with a file name are kept in this folder on the author's machine only:
-`references/.gitignore` keeps them out of the public repository (added 2026-12-21). Lee et al. 2023 and Algermissen et
-al. 2014 are behind publishers' paywalls and have no copy here.
+Copyright with their authors or publishers. Those with a file name are in this folder on the author's machine (like every
+file here since 2026-12-21). Lee et al. 2023 and Algermissen et al. 2014 are behind publishers' paywalls and have no
+copy here.
 
 | File | Report | Official copy | SHA-256 |
 |------|--------|---------------|---------|
