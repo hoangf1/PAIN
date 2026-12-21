@@ -11,7 +11,7 @@ const INPUT_ROWS = [
     (
         "Propeller",
         "Airfoil sections (lift and drag)",
-        "none: PAIN's built-in polar, lift 2π·α (no camber, capped at ±20°), drag 0.01 + 0.15·α²",
+        "none: PAIN's built-in polar, lift 2π·α (no camber) and drag 0.01 + 0.15·α², both held at their ±20° values (the defaults)",
         "Assumed",
         Int[],
     ),

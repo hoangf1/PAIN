@@ -767,6 +767,12 @@ const PAGES = Page[
         "Aircraft comparisons",
         "Real aircraft (ATR 72-500, Dash 8 Q400, Merlin IVC, Commander 695A, Dornier Do728) against their cabin measurements.",
     ),
+    Page(
+        "limits",
+        "limitations.html",
+        "Limitations",
+        "What the tool does not do or has not shown, the open problems, and when airfoil data is not needed.",
+    ),
     Page("roadmap", "roadmap.html", "Roadmap", "Where the tool is headed, what was decided against, and why."),
 ]
 
@@ -1681,7 +1687,9 @@ function page_methodology(state, rec, method, flow)
         section(
             "limits",
             "What this does not claim",
-            "<div class=\"prose\">$(closing)<h3>Conditions that apply to every claim</h3>$(conditions)</div>",
+            "<div class=\"prose\"><p>The tool's current limitations, with the evidence for each, are on the " *
+            "<a href=\"limitations.html\">Limitations</a> page.</p>$(closing)" *
+            "<h3>Conditions that apply to every claim</h3>$(conditions)</div>",
             lead = "The limits that travel with every result.",
         ),
     )
@@ -1964,6 +1972,14 @@ function page_roadmap(state)
     )
 end
 
+function page_limitations(state)
+    lm = h2_sections(read(joinpath(DOCS, "LIMITATIONS.md"), String))
+    return (
+        [section(slugify(t), t, "<div class=\"prose wide\">" * render_md(state, b) * "</div>") for (t, b) in lm.sections],
+        render_md(state, lm.preamble),
+    )
+end
+
 # ---- Introduction ----------------------------------------------------------------------------------------------------
 function page_intro(state, rec, others)
     intro = read(joinpath(SITE_DIR, "content", "introduction.md"), String)
@@ -1976,8 +1992,8 @@ function page_intro(state, rec, others)
       </div>
       <p class="dim">Version $(PAIN_VERSION) · <a href="$(NOTES_HREF)">release notes</a></p>
       <p>Each case is run with the code as it ships, on inputs that are all printed or measured. The cases, their
-      figures and why each miss happens are on the <a href="validation.html">Validation</a> page; what the recreation
-      does not claim is at the end of the <a href="methodology.html#limits">Methodology</a> page.</p>"""
+      figures and why each miss happens are on the <a href="validation.html">Validation</a> page; what the tool does
+      not do or has not shown is on the <a href="limitations.html">Limitations</a> page.</p>"""
     cards = join(
         ["""<a class="pagecard" href="$(p.file)"><span class="pc-title">$(esc(p.title))</span>
 <span class="pc-blurb">$(esc(p.blurb))</span>
@@ -2805,6 +2821,7 @@ function build(opts)
 
     sc = scores(rec)
     rm_secs, rm_pre = page_roadmap(state)
+    lm_secs, lm_pre = page_limitations(state)
     built = Dict(
         "start" => (
             page_getting_started(state),
@@ -2823,9 +2840,10 @@ function build(opts)
             page_aircraft(state, rec),
             "Real aircraft against their cabin measurements: what the tool predicts, where it differs, and which carry a verdict.",
         ),
+        "limits" => (lm_secs, lm_pre),
         "roadmap" => (rm_secs, rm_pre),
     )
-    others = [(page(id), built[id][1]) for id in ("start", "guide", "method", "valid", "aircraft", "roadmap")]
+    others = [(page(id), built[id][1]) for id in ("start", "guide", "method", "valid", "aircraft", "limits", "roadmap")]
     built["intro"] = (
         page_intro(state, rec, others),
         "A Julia recreation of NASA's Propeller Aircraft Interior Noise program, checked against NASA's own printouts and against measurements.",

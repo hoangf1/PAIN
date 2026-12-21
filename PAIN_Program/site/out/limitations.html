@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limitations — PAIN recreation</title>
+<script>(function(){
+  var t=null;
+  try{t=localStorage.getItem("pain-site-theme")}catch(e){}
+  if(t!=="dark"&&t!=="light"){
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  }
+  document.documentElement.setAttribute("data-theme",t);
+  var n=null; try{n=localStorage.getItem("pain-site-nav")}catch(e){}
+  if(n==="hidden") document.documentElement.setAttribute("data-nav","hidden");
+})();
+</script>
+<style>:root{
+  --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
+  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:280px; --bar:54px;
+}
+:root[data-theme="dark"]{
+  --bg:#11161c; --fg:#e6edf3; --dim:#9fb0c0; --line:#263039; --soft:#171d24; --soft2:#1d252e;
+  --accent:#6ea8ff; --met:#49c08a; --miss:#f08a7a; --code:#1a212a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em;
+  font-family:"Cascadia Mono",Consolas,monospace}
+pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:.85em}
+
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;min-height:var(--bar);
+  padding:.4rem clamp(.8rem,2vw,1.4rem);background:var(--bg);border-bottom:1px solid var(--line)}
+#topbar .brand{font-weight:700;font-size:1.02rem;color:var(--fg);white-space:nowrap}
+#topbar .spacer{flex:1}
+#navbtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit;white-space:nowrap}
+#navbtn:hover{border-color:var(--accent);color:var(--accent)}
+:root[data-nav="hidden"] #outline{display:none}
+#shell{display:flex;min-height:calc(100vh - var(--bar))}
+#outline{width:var(--sidebar);flex:0 0 var(--sidebar);border-right:1px solid var(--line);background:var(--soft);
+  position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:1.2rem 1rem 3rem}
+.side-title{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+#content{flex:1;min-width:0;padding:2.5rem clamp(1rem,4vw,3rem) 6rem}   /* fills the window (author 2026-12-10) */
+.brand{font-weight:700;font-size:1.05rem;margin:0 0 .15rem}
+.brand small{display:block;font-weight:400;font-size:.76rem;color:var(--dim)}
+#navlist{list-style:none;margin:.5rem 0 0;padding:0;font-size:.9rem}
+#navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
+#navlist a:hover{background:var(--soft2);text-decoration:none}
+#navlist a.active{background:var(--accent);color:#fff}
+#navlist details > summary{list-style:none;display:flex;align-items:center;cursor:pointer}
+#navlist details > summary::-webkit-details-marker{display:none}
+#navlist details > summary::before{content:"\25B8";flex:0 0 1rem;font-size:.75rem;color:var(--dim);
+  transition:transform .15s;text-align:center}
+#navlist details[open] > summary::before{transform:rotate(90deg)}
+#navlist details > summary > a{flex:1}
+#navlist ul.sub{list-style:none;margin:.1rem 0 .4rem 1rem;padding:0 0 0 .4rem;border-left:1px solid var(--line);
+  font-size:.84rem}
+#navlist ul.sub a{padding:.2rem .5rem;color:var(--dim)}
+#navlist ul.sub a.active{color:#fff}
+#navlist ul.secs{list-style:none;margin:.1rem 0 .5rem .6rem;padding:0;font-size:.86rem}
+#navlist ul.secs > li > a{margin-left:1rem}
+#navlist li.pg > details > summary > a{font-weight:700}
+#navlist li.pg.here > details > summary > a{color:var(--accent)}
+#navlist li.pg{margin:.1rem 0}
+#content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
+#content img{max-width:100%;height:auto}
+.prose img{cursor:zoom-in;border-radius:6px}
+#themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
+  border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
+#themebtn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* search across the pages: the box in the top bar, its list of places, and the marks on the page opened */
+#find{position:relative;flex:1 1 16rem;max-width:30rem;min-width:10rem}
+#findbox{width:100%;padding:.4rem .7rem;font:inherit;font-size:.88rem;line-height:1.4;border:1px solid var(--line);
+  border-radius:6px;background:var(--soft);color:var(--fg)}
+#findbox:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--bg)}
+#findres{position:absolute;top:calc(100% + .35rem);left:0;width:min(40rem,calc(100vw - 2rem));max-height:70vh;
+  overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.3rem;z-index:60;
+  box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#findres[hidden]{display:none}
+.find-sum{padding:.35rem .6rem;font-size:.8rem;color:var(--dim)}
+a.find-hit{display:block;padding:.45rem .6rem;border-radius:6px;color:var(--fg)}
+a.find-hit:hover,a.find-hit.sel{background:var(--soft2);text-decoration:none}
+.find-where{display:block;font-size:.78rem;font-weight:650;color:var(--accent)}
+.find-snip{display:block;font-size:.84rem;line-height:1.5;overflow-wrap:anywhere}
+mark{background:#ffe58a;color:#1b2430;border-radius:2px;padding:0 .05em}
+mark.findhit.cur{background:#ffa94d;box-shadow:0 0 0 2px #ffa94d}
+#findbar{position:fixed;right:1rem;bottom:1rem;z-index:70;display:flex;align-items:center;gap:.4rem;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;font-size:.84rem;
+  box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:calc(100vw - 2rem)}
+#findbar[hidden]{display:none}
+#findcount{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#findbar button{padding:.2rem .55rem;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);
+  color:var(--fg);cursor:pointer}
+#findbar button:hover{border-color:var(--accent);color:var(--accent)}
+
+h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
+.page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
+.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:calc(var(--bar) + 1rem)}
+.page-sub + .stage{border-top:0;margin-top:1rem;padding-top:0}
+.stage-title{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .25rem}
+.stage-lead{color:var(--dim);margin:.1rem 0 .5rem}
+.scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
+.scoreline .ok{color:var(--met);font-weight:600} .scoreline .miss{color:var(--miss);font-weight:600}
+.prose p{margin:.75rem 0}
+.prose ul{margin:.6rem 0;padding-left:1.3rem}
+.prose h1,.prose h2,.prose h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
+.intro{}
+.note{background:var(--soft);border-left:3px solid var(--accent);padding:.75rem 1rem;border-radius:0 8px 8px 0;
+  font-size:.93rem}
+table{border-collapse:collapse;margin:1rem 0;font-size:.88rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft2);font-weight:650}
+tr:nth-child(even) td{background:var(--soft)}
+a.deadlink{color:var(--dim);text-decoration:underline dotted;cursor:help}
+a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6}
+
+.diagram{margin:1.4rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--soft);
+  overflow-x:auto}
+.diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
+.diagram pre.mermaid{background:none;padding:0;text-align:center}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
+  scroll-margin-top:calc(var(--bar) + 1rem)}
+.card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
+.grade{color:var(--dim);font-size:.73rem;margin-left:auto}
+.case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
+.chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
+.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
+a.chiplink{display:inline-block;margin:.1rem 0;font-family:"Cascadia Mono",Consolas,monospace;font-weight:600}
+a.chiplink:hover{text-decoration:none;background:var(--soft2)}
+.evidence-head{margin:0 0 .3rem;font-weight:700} .evidence{margin:.3rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0}
+.tile{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;background:var(--soft)}
+.tile .k{font-size:.8rem;color:var(--dim)} .tile .v{font-size:1.35rem;font-weight:700;line-height:1.3}
+.tile .s{font-size:.78rem;color:var(--dim)}
+.pagecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin:1rem 0}
+a.pagecard{display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--line);border-radius:12px;
+  padding:.9rem 1rem;background:var(--soft);color:var(--fg)}
+a.pagecard:hover{border-color:var(--accent);text-decoration:none}
+.pc-title{font-weight:700;font-size:1.05rem;color:var(--accent)} .pc-blurb{font-size:.92rem}
+.pc-secs{font-size:.78rem;color:var(--dim)}
+a.button{display:inline-block;padding:.5rem .9rem;border-radius:8px;border:1px solid var(--accent);font-weight:600}
+a.button:hover{background:var(--accent);color:#fff;text-decoration:none}
+.scroll{overflow-x:auto}
+table.threeway{display:table;font-size:.84rem}
+table.threeway td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.threeway td.in{color:var(--met)} table.threeway td.out{color:var(--miss);font-weight:600}
+td.where{font-size:.8rem} td.where-pain{color:var(--miss)} td.where-differs{color:var(--miss);font-weight:700}
+td.where-both{color:var(--met)}
+p.flag{border-left:3px solid var(--miss);padding:.4rem .8rem;background:var(--soft)}
+p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--soft)}
+ul.howto li{margin:.3rem 0}
+table.refs{display:table}
+.case-fig.wide img{max-width:100%}
+#content .gui-fig img{width:auto;max-width:100%}
+#content .gui-fig.small img{max-width:min(100%,420px)}
+.gui-step{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start;margin:.75rem 0 1.25rem}
+.gui-step>.gui-fig{flex:0 1 420px;margin:0}
+.gui-step>.gui-table{flex:1 1 460px;min-width:0;overflow-x:auto}
+.gui-table tr:target td{background:rgba(255,196,0,.22)}
+.gui-table tr[id]{scroll-margin-top:72px}
+.prose.wide{max-width:none}
+.foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
+.case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}
+.case-fields dt{color:var(--dim);white-space:nowrap}
+.case-fields dd{margin:0}
+.case-fig{margin:.75rem 0 0}
+.case-fig img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
+.case-fig img:hover{border-color:var(--accent)}
+
+/* claims: a callout, broken at the author's own run-ins, collapsed when long */
+.claim{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  background:var(--soft);padding:.8rem 1rem;margin:1.2rem 0}
+.claim-lead{margin:0 0 .4rem;font-weight:700;font-size:.95rem;letter-spacing:.01em}
+.claim-body{position:relative}
+.claim-body p{margin:.55rem 0}
+.claim-body p:first-child{margin-top:0}
+.claim-body.collapsed{max-height:10.5em;overflow:hidden}
+.claim-body.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.2em;
+  background:linear-gradient(to bottom,transparent,var(--soft))}
+.claim-more{margin-top:.5rem;font-size:.82rem;background:none;border:0;padding:0;color:var(--accent);
+  cursor:pointer;font-family:inherit}
+.claim-more:hover{text-decoration:underline}
+
+/* equations */
+.math{overflow-x:auto;max-width:100%}
+mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden}
+
+/* lightbox */
+.diagram svg{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;z-index:999;background:rgba(10,14,20,.92);display:flex;align-items:center;
+  justify-content:center;padding:2.5rem;cursor:zoom-out}
+#lightbox[hidden]{display:none}
+#lb-stage{max-width:96vw;max-height:88vh;display:flex;align-items:center;justify-content:center}
+#lb-stage img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:6px}
+#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:var(--bg);border-radius:6px;padding:1rem}
+#lb-cap{position:absolute;bottom:1rem;left:0;right:0;text-align:center;color:#dfe6ee;font-size:.82rem;
+  padding:0 2rem}
+#lb-close{position:absolute;top:1rem;right:1.2rem;background:none;border:0;color:#dfe6ee;font-size:2rem;
+  line-height:1;cursor:pointer;padding:.2rem .5rem}
+#lb-close:hover{color:#fff}
+.dim{color:var(--dim)}
+.sources{font-size:.9rem}
+
+@media (max-width:900px){
+  #topbar{position:static;flex-wrap:wrap}
+  #shell{display:block}
+  #outline{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  #content{padding:1.2rem 1rem 4rem}
+  #find{order:5;flex-basis:100%;max-width:none}
+}
+@media print{#outline,#topbar,#findbar{display:none}}
+</style>
+</head>
+<body>
+<header id="topbar">
+ <button id="navbtn" type="button" aria-controls="outline" aria-expanded="true" title="Hide or show the contents">☰ Contents</button>
+ <a class="brand" href="index.html">PAIN recreated</a>
+ <div id="find" role="search">
+ <input id="findbox" type="search" placeholder="Search all pages" autocomplete="off" spellcheck="false"
+           aria-label="Search all pages" aria-controls="findres" title="Search every page of the site (press / to come here)">
+ <div id="findres" role="listbox" aria-label="Places found" hidden></div>
+ </div>
+ 
+ <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+</header>
+<div id="shell">
+ <nav id="outline" aria-label="Contents">
+ <ul id="navlist">
+<li class="pg"><details><summary><a href="index.html">Introduction</a></summary><ul class="secs"><li><details><summary><a href="index.html#start">Start here</a></summary><ul class="sub"><li><a href="index.html#start-what-pain-is">What PAIN is</a></li><li><a href="index.html#start-what-this-recreation-is">What this recreation is</a></li><li><a href="index.html#start-how-it-is-checked">How it is checked</a></li><li><a href="index.html#start-where-it-stands">Where it stands</a></li></ul></details></li><li><a href="index.html#contents">Table of contents</a></li><li><a href="index.html#documents">The documents behind it</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="getting-started.html">Getting started</a></summary><ul class="secs"><li><details><summary><a href="getting-started.html#install">Installation</a></summary><ul class="sub"><li><a href="getting-started.html#install-step-0---check-that-julia-is-installed">Step 0 - Check that Julia is installed</a></li><li><a href="getting-started.html#install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</a></li><li><a href="getting-started.html#install-step-2---install-the-julia-packages-first-time-only">Step 2 - Install the Julia packages (first time only)</a></li></ul></details></li><li><details><summary><a href="getting-started.html#first-run">First run</a></summary><ul class="sub"><li><a href="getting-started.html#first-run-step-3---open-the-program-window-gui">Step 3 - Open the program window (GUI)</a></li><li><a href="getting-started.html#first-run-from-the-julia-prompt">From the Julia prompt</a></li><li><a href="getting-started.html#first-run-optional-checks">Optional checks</a></li></ul></details></li><li><details><summary><a href="getting-started.html#glossary">Glossary</a></summary><ul class="sub"><li><a href="getting-started.html#glossary-sound-and-levels">Sound and levels</a></li><li><a href="getting-started.html#glossary-the-propeller-the-source">The propeller (the source)</a></li><li><a href="getting-started.html#glossary-the-fuselage-and-cabin">The fuselage and cabin</a></li><li><a href="getting-started.html#glossary-checks-and-verdicts">Checks and verdicts</a></li><li><a href="getting-started.html#glossary-case-ids">Case IDs</a></li></ul></details></li><li><a href="getting-started.html#references">References</a></li><li><a href="getting-started.html#troubleshoot">If something fails</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="user-guide.html">User guide</a></summary><ul class="secs"><li><details><summary><a href="user-guide.html#open">Open the window</a></summary><ul class="sub"><li><a href="user-guide.html#open-step-1-open-the-program-window">Step 1 — Open the program window</a></li><li><a href="user-guide.html#open-step-2-choose-how-many-tones">Step 2 — Choose how many tones</a></li></ul></details></li><li><details><summary><a href="user-guide.html#inputs">Enter the inputs, stage by stage</a></summary><ul class="sub"><li><a href="user-guide.html#inputs-the-reports-named-in-the-source-column">The reports named in the source column</a></li><li><a href="user-guide.html#inputs-step-3-the-propeller-and-how-it-flies-the-source">Step 3 — The propeller and how it flies (the source)</a></li><li><a href="user-guide.html#inputs-step-4-where-the-sound-meets-the-skin-grid-and-blocking">Step 4 — Where the sound meets the skin (grid and blocking)</a></li><li><a href="user-guide.html#inputs-step-5-the-cabin">Step 5 — The cabin</a></li><li><a href="user-guide.html#inputs-step-6-the-structure">Step 6 — The structure</a></li><li><a href="user-guide.html#inputs-step-7-damping-and-the-lining">Step 7 — Damping and the lining</a></li><li><a href="user-guide.html#inputs-step-8-coupling-the-two-and-summing-the-tones">Step 8 — Coupling the two and summing the tones</a></li><li><a href="user-guide.html#inputs-step-9-settings-that-are-not-in-the-window">Step 9 — Settings that are not in the window</a></li></ul></details></li><li><details><summary><a href="user-guide.html#results">Run and read the results</a></summary><ul class="sub"><li><a href="user-guide.html#results-step-10-press-run-and-read-the-results">Step 10 — Press Run and read the results</a></li><li><a href="user-guide.html#results-step-11-cabin-modes-in-3d">Step 11 — Cabin modes, in 3D</a></li><li><a href="user-guide.html#results-step-12-coverage-validation-and-printed-outputs">Step 12 — Coverage, Validation and Printed outputs</a></li><li><a href="user-guide.html#results-the-run-status-box">The run-status box</a></li></ul></details></li><li><a href="user-guide.html#atr">Example: real aircraft</a></li><li><details><summary><a href="user-guide.html#reading-a-case">Reading a validation case</a></summary><ul class="sub"><li><a href="user-guide.html#reading-a-case-21-run-one">2.1 Run one</a></li><li><a href="user-guide.html#reading-a-case-22-its-table">2.2 Its table</a></li><li><a href="user-guide.html#reading-a-case-23-a-diagnostic">2.3 A diagnostic</a></li><li><a href="user-guide.html#reading-a-case-24-where-to-read-more">2.4 Where to read more</a></li></ul></details></li></ul></details></li>
+<li class="pg"><details><summary><a href="methodology.html">Methodology</a></summary><ul class="secs"><li><a href="methodology.html#pipeline">The pipeline at a glance</a></li><li><a href="methodology.html#polars">Stage 0 — Airfoil polars (XFOIL)</a></li><li><details><summary><a href="methodology.html#source">Stage 1 — The free-field source</a></summary><ul class="sub"><li><a href="methodology.html#source-on-nasas-test-article-the-run">On NASA's test article: The run</a></li><li><a href="methodology.html#source-on-nasas-test-article-the-grid-user-manual-fig-3">On NASA's test article: The grid (User Manual Fig. 3)</a></li></ul></details></li><li><details><summary><a href="methodology.html#blocking">Stage 2 — Blocking, Eq. (43)</a></summary><ul class="sub"><li><a href="methodology.html#blocking-on-nasas-test-article-blocking-eq-43">On NASA's test article: Blocking, Eq. (43)</a></li><li><a href="methodology.html#blocking-on-nasas-test-article-blocked-pressure-on-the-grid">On NASA's test article: Blocked pressure on the grid</a></li></ul></details></li><li><a href="methodology.html#cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</a></li><li><details><summary><a href="methodology.html#mrp">Stage 4 — Structural modes (MRP)</a></summary><ul class="sub"><li><a href="methodology.html#mrp-on-nasas-test-article-modes">On NASA's test article: Modes</a></li></ul></details></li><li><a href="methodology.html#trim">Stage 5 — Trim and loss</a></li><li><details><summary><a href="methodology.html#painmain">Stage 6 — PAIN main</a></summary><ul class="sub"><li><a href="methodology.html#painmain-on-nasas-test-article-tones-inside-the-cabin-eq-8">On NASA's test article: Tones inside the cabin, Eq. (8)</a></li></ul></details></li><li><a href="methodology.html#endtoend">Stage 7 — Interior SPL, end to end</a></li><li><a href="methodology.html#metrics">Stage 8 — Metrics</a></li><li><details><summary><a href="methodology.html#limits">What this does not claim</a></summary><ul class="sub"><li><a href="methodology.html#limits-conditions-that-apply-to-every-claim">Conditions that apply to every claim</a></li></ul></details></li></ul></details></li>
+<li class="pg"><details><summary><a href="validation.html">Validation</a></summary><ul class="secs"><li><details><summary><a href="validation.html#proof">What counts as proof</a></summary><ul class="sub"><li><a href="validation.html#proof-how-a-comparison-is-scored">How a comparison is scored</a></li></ul></details></li><li><a href="validation.html#status">Where it stands</a></li><li><details><summary><a href="validation.html#nasa">Against NASA's PAIN</a></summary><ul class="sub"><li><a href="validation.html#nasa-stage-3-cabin-acoustic-modes-cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</a></li><li><a href="validation.html#nasa-stage-4-structural-modes-mrp">Stage 4 — Structural modes (MRP)</a></li><li><a href="validation.html#nasa-stage-5-trim-and-loss">Stage 5 — Trim and loss</a></li><li><a href="validation.html#nasa-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</a></li></ul></details></li><li><details><summary><a href="validation.html#measured">Against measurement</a></summary><ul class="sub"><li><a href="validation.html#measured-stage-1-the-free-field-source">Stage 1 — The free-field source</a></li><li><a href="validation.html#measured-stage-2-blocking-eq-43">Stage 2 — Blocking, Eq. (43)</a></li><li><a href="validation.html#measured-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</a></li></ul></details></li><li><details><summary><a href="validation.html#three-way">Validation conclusion: the tool, NASA's PAIN and the measurement</a></summary><ul class="sub"><li><a href="validation.html#three-way-nasas-test-article-cr-172428-trim-loss-factor-013">NASA's test article, CR-172428 (trim loss factor 0.13)</a></li><li><a href="validation.html#three-way-nasas-test-article-cr-172428-trim-loss-factor-20">NASA's test article, CR-172428 (trim loss factor 2.0)</a></li></ul></details></li><li><a href="validation.html#misses">Why each case is not met</a></li><li><a href="validation.html#after-change">Verdicts reached after a change</a></li><li><a href="validation.html#aircraft">Real aircraft, without a verdict</a></li><li><a href="validation.html#more">The full record</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="aircraft.html">Aircraft comparisons</a></summary><ul class="secs"><li><a href="aircraft.html#why">Which carry a verdict</a></li><li><details><summary><a href="aircraft.html#atr">ATR 72-500 in cruise</a></summary><ul class="sub"><li><a href="aircraft.html#atr-what-lining-would-match-the-measurement">What lining would match the measurement?</a></li></ul></details></li><li><a href="aircraft.html#q400">Dash 8 Q400 in cruise</a></li><li><a href="aircraft.html#merlin">Merlin IVC in flight (NASA flight run 10)</a></li><li><a href="aircraft.html#do728">Dornier Do728 ground test (sensitivity study)</a></li><li><a href="aircraft.html#c695a">Commander 695A in flight</a></li><li><a href="aircraft.html#together">What they say together</a></li></ul></details></li>
+<li class="pg here"><details open><summary><a href="#" aria-current="page">Limitations</a></summary><ul class="secs"><li><a href="#what-it-predicts">What it predicts</a></li><li><a href="#how-far-it-has-been-shown-right">How far it has been shown right</a></li><li><a href="#the-propeller-source-at-turboprop-size">The propeller source at turboprop size</a></li><li><a href="#real-aircraft">Real aircraft</a></li><li><a href="#airfoil-data-when-xfoil-is-not-needed">Airfoil data: when XFOIL is not needed</a></li><li><a href="#open-issues">Open issues</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="roadmap.html">Roadmap</a></summary><ul class="secs"><li><a href="roadmap.html#where-it-stands">Where it stands</a></li><li><a href="roadmap.html#next-and-why">Next, and why</a></li><li><a href="roadmap.html#open-questions-for-the-author">Open questions for the author</a></li><li><a href="roadmap.html#decided-not-to-do-and-why">Decided not to do, and why</a></li><li><a href="roadmap.html#history">History</a></li></ul></details></li>
+ </ul>
+ </nav>
+ <main id="content">
+<h1 class="page-title">Limitations</h1><div class="page-sub"><p>What the tool does not do, what it has not been shown to do, and the open problems. Each entry says what the limit is, the evidence, and what it means for a run. One section says the opposite: where a check showed that something a user might expect to need is not needed (airfoil data from XFOIL). The cases and their verdicts are on the Validation page (<code>VALIDATION.md</code>); what the method claims and does not claim is in <code>METHODOLOGY.md</code> §10–11.</p>
+</div><section class="stage" id="what-it-predicts">
+ <header class="stage-head"><h2 class="stage-title">What it predicts</h2></header>
+ <div class="prose wide"><ul>
+<li><p><strong>The propeller's tones only.</strong> The tool gives the cabin level of each propeller harmonic and the dB(A) of those tones together. Engine, boundary-layer, air-conditioning and other noise are not computed, so a cabin's measured dB(A) is an upper bound on the tool's result, not something it should match.</p>
+</li>
+<li><p><strong>The airborne path through the fuselage wall.</strong> Vibration carried from the engine through the wing and the mounts is not computed.</p>
+</li>
+<li><p><strong>A cylinder with a floor.</strong> PAIN's cabin is a circular cylinder with a flat floor. Windows, a non-circular section and a rectangular cabin (the Commander 695A's) cannot be represented (<code>ROADMAP.md</code>, &quot;Decided not to do&quot;).</p>
+</li>
+<li><p><strong>No treatments that act on the tones.</strong> Tuned vibration absorbers and propeller synchrophasing, fitted on airliners such as the ATR 72 and the Dash 8 Q400, are not modelled. Reported reductions are about 10–13 dB and a few dB.</p>
+</li>
+<li><p><strong>Refraction and scattering are assumed.</strong> The sound's bending by the fuselage boundary layer and its scattering by the fuselage are not checked against data; every result depends on them (<code>METHODOLOGY.md</code> §10–11).</p>
+</li>
+</ul>
+</div>
+</section>
+
+<section class="stage" id="how-far-it-has-been-shown-right">
+ <header class="stage-head"><h2 class="stage-title">How far it has been shown right</h2></header>
+ <div class="prose wide"><ul>
+<li><p><strong>19 cases carry a verdict: 14 met, 5 not met.</strong> Against NASA's PAIN printouts 9 of 10 are met; against measurement 5 of 9 (<code>VALIDATION.md</code>). Of the 4 misses against measurement, two are made by PAIN's own printed prediction or a higher-fidelity method too; one is a property of PAIN's noise-reduction equation (Eq. 18 gives a negative noise reduction in some bands); one, the propeller's torque, comes about half from XFOIL's section drag, about 25 % below the measured drag.</p>
+</li>
+<li><p><strong>Being close to PAIN is not being right.</strong> On NASA's test article the tool reproduces PAIN's printed cabin levels (9/9 within 1.2 dB; calibrated, since the cabin loss-factor rule was read from NASA's printout), and both miss the same measured levels (5/9 within 4 dB). A faithful recreation inherits PAIN's misses.</p>
+</li>
+<li><p><strong>The structure model is not checked against measured modes.</strong> The App. D solver reproduces NASA's printed mode list for the Merlin IVC (200 of 221 within the criterion), but neither NASA's model nor this one was compared with a measured fuselage; this is accepted as PAIN's level of fidelity.</p>
+</li>
+<li><p><strong>No measured check above 2 kHz</strong> for the test article's interior (NASA's Figs. E-9 and E-10 end near 2 kHz).</p>
+</li>
+<li><p><strong>The lining model is not checked against laboratory coupons.</strong> Its masses and insulation data come from NASA's report; several properties are assumed (<code>METHODOLOGY.md</code> §10).</p>
+</li>
+<li><p><strong>The cabin-mode grid.</strong> NASA's grid (NY = 10) is kept; its mode frequencies are within 4.9 % of a converged grid.</p>
+</li>
+</ul>
+</div>
+</section>
+
+<section class="stage" id="the-propeller-source-at-turboprop-size">
+ <header class="stage-head"><h2 class="stage-title">The propeller source at turboprop size</h2></header>
+ <div class="prose wide"><ul>
+<li><p><strong>Not a validated replacement for NASA's ANOPP.</strong> The propeller source (blade loads from CCBlade, sound from Formulation 1A) meets its static checks (Report 996: 3 cases met) and the phase of Pereira's forward-flight test, but not Pereira's levels (10/14) or the thrust and torque of Report 996's propeller (27/32).</p>
+</li>
+<li><p><strong>High in flight near the blade tips.</strong> On NACA Report 1377's 3.40 m propellers in flight, the only near-field forward-flight data found with the blade printed at turboprop size, the code is a median 6 dB above the measured levels at a boom microphone 0.53 m from the tips; 43 of 179 levels are within ±3 dB. On the ground the same blades are a median 1.8 dB high (flight <code>history/reports/phase156_r1377_flight.md</code>, ground <code>history/reports/issue048_r1377_ground.md</code>). Where the outside level matters for a turboprop in flight, take it from measurement if there is one.</p>
+</li>
+<li><p><strong>The wall's effect has no case for the rule the predictions use.</strong> The rise in level as the skin reflects the sound (blocking) is predicted with R2, 0.8 times Eq. (43) (CR-172428 §5.3.2), which no measurement checks. Eq. (43) itself (R1) meets the measurement at a flat wall (Report 996 Fig. 10); at a curved wall the measured rise is 0.7–4.9 dB, shown as information with no criterion (<code>history/reports/phase144_blocking_r2.md</code>).</p>
+</li>
+</ul>
+</div>
+</section>
+
+<section class="stage" id="real-aircraft">
+ <header class="stage-head"><h2 class="stage-title">Real aircraft</h2></header>
+ <div class="prose wide"><ul>
+<li><p><strong>Only the Merlin IVC carries a verdict.</strong> NASA printed every input of its flight run. The ATR 72-500, Dash 8 Q400, Commander 695A and Dornier Do728 have unpublished inputs and carry none: they show what the tool predicts and how far it moves, not whether it is right (Aircraft comparisons page).</p>
+</li>
+<li><p><strong>Assumed inputs.</strong> The blade (another propeller's blade, scaled), the fuselage structure (the NASA test article's values unless a project gives its own: the run warns), the power flown, and the cabin damping (measured in a Dornier Do728 cabin, used for the ATR and Q400).</p>
+</li>
+<li><p><strong>The ATR 72-500's first tone is about 23 dB above a Class 1 measurement of it</strong> (open, held until after the release). Not the lining, the blade, the airfoil data or other noise sources; candidates are the power flown, the outside level at ATR scale, the assumed structure, and the coupling in a long cabin.</p>
+</li>
+<li><p><strong>The Q400 example's root blade station has a non-physical solution</strong> (open, held): no air passes through the disc at that radius, and the station carries 9.2 % of the thrust. It does not move the cabin tones (next section).</p>
+</li>
+<li><p><strong>The skin grid is a fixed patch.</strong> As in NASA's PAIN, the outside pressure is sampled on a patch around the propeller; every run reports what it covers and warns when the skin outside it may matter. Extending it is by hand.</p>
+</li>
+</ul>
+</div>
+</section>
+
+<section class="stage" id="airfoil-data-when-xfoil-is-not-needed">
+ <header class="stage-head"><h2 class="stage-title">Airfoil data: when XFOIL is not needed</h2></header>
+ <div class="prose wide"><p>Running XFOIL for every new propeller is not needed for the cabin tones in cruise. A project run uses a built-in polar for the blade's sections: lift 2π·α with no camber and drag 0.01 + 0.15·α², both held at their ±20° values (about 2.2 and 0.028) beyond that. These are the defaults of four settings (Settings › Source, &quot;Default polar&quot;); the evidence below is for the defaults only. (A project cannot give its own lift and drag tables: <code>propeller.airfoil_polar_files</code> is not read by a project run; only the validation cases and diagnostic scripts use XFOIL tables.)</p>
+<p><strong>Evidence (diagnostic, no input changed).</strong> The ATR 72-500 and Q400 examples' first rows were run with the built-in polar, with NACA Report 1377's NACA 16 XFOIL tables, and with the same tables extended past stall (Viterna). The blade pitch is solved again each time so the propeller absorbs the stated shaft power.</p>
+<table><tr><th align="right">Aircraft</th><th align="right">Polar</th><th align="right">Cabin tones H1 / H2 / H3 (dB)</th><th align="right">Propeller tones, dB(A)</th></tr><tr><td align="right">ATR 72-500</td><td align="right">built-in</td><td align="right">108.6 / 79.2 / 69.6</td><td align="right">89.3</td></tr><tr><td align="right">ATR 72-500</td><td align="right">XFOIL, with or without Viterna</td><td align="right">108.5 / 79.2 / 69.6</td><td align="right">89.3</td></tr><tr><td align="right">Dash 8 Q400</td><td align="right">built-in</td><td align="right">106.9 / 88.3 / 74.1</td><td align="right">84.7</td></tr><tr><td align="right">Dash 8 Q400</td><td align="right">XFOIL</td><td align="right">107.1 / 88.7 / 74.4</td><td align="right">85.0</td></tr><tr><td align="right">Dash 8 Q400</td><td align="right">XFOIL + Viterna</td><td align="right">106.9 / 88.5 / 74.3</td><td align="right">84.8</td></tr></table>
+<p>The cabin tones move by at most 0.4 dB and the dB(A) by at most 0.3 dB. On a different blade (Report 1377's tapered blade at the ATR's cruise) the outside first tone is 131.3 dB with the built-in polar and 131.1 dB with XFOIL. Changing the blade itself moves the outside first tone more, 0.6–2.2 dB, but still little. Details and scripts: <code>history/reports/issue060_first_tone_2026-12-21.md</code> sections 1 and 7.</p>
+<p><strong>Why.</strong> With the pitch solved for the power, the torque is fixed by the power; the polar only changes how the load spreads along the blade. In cruise the sections away from the root run at about 8° angle of attack or less, where every polar is close to straight. The exception is the Q400 example's root station (about 95°, see &quot;Real aircraft&quot;), and even there real polars with a post-stall extension leave the cabin tones within 0.2 dB.</p>
+<p><strong>When the airfoil data does matter.</strong></p>
+<ul>
+<li><p><strong>Thrust and blade loads.</strong> XFOIL with Viterna changed the Q400's thrust by 6 %, and the solved pitch is not a real blade angle with the built-in polar (it has no camber). The loads case against measurement uses XFOIL.</p>
+</li>
+<li><p><strong>Near the blade tips.</strong> On Report 1377's propellers in flight, swapping one XFOIL airfoil family for another (NACA 16 for 4-digit) moved the level at the boom microphone by a median 0.5 dB but by up to 11.5 dB at one level.</p>
+</li>
+<li><p><strong>Sections near or past stall.</strong> The built-in polar never stalls: past 20° it keeps its lift and its drag stays at about 0.028. At high power and low speed (take-off, ground running), or with a blade twisted for another speed, sections may stall, and a project run cannot take real polars with a post-stall extension; nothing in a run warns of it. Such a run is outside what this check covers.</p>
+</li>
+<li><p><strong>Two aircraft, one cruise row each.</strong> The check covers the ATR 72-500 and Q400 examples; another propeller or condition is not covered by it.</p>
+</li>
+</ul>
+</div>
+</section>
+
+<section class="stage" id="open-issues">
+ <header class="stage-head"><h2 class="stage-title">Open issues</h2></header>
+ <div class="prose wide"><p>Two problems are open, both held until after the release: the ATR 72-500's first tone about 23 dB above a Class 1 measurement of it, and the Q400 example's root blade station; both are described under &quot;Real aircraft&quot;. The full list, open and closed, is <code>history/ISSUES.md</code>.</p>
+</div>
+</section>
+
+ <footer class="foot dim">PAIN recreation v1.0.0 · <a href="https://github.com/hoangf1/PAIN/blob/HEAD/CHANGELOG.md">release notes</a>. Built by <code>site/build_site.jl</code> from the
+ documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
+ recorded snapshot, and the text is lifted from the documents.</footer>
+ </main>
+</div>
+<div id="lightbox" hidden>
+ <button id="lb-close" type="button" aria-label="close">&times;</button>
+ <div id="lb-stage"></div>
+ <div id="lb-cap"></div>
+</div>
+<div id="findbar" role="status" hidden>
+ <output id="findcount"></output> <!-- not an empty span: strip_meta drops those -->
+ <button id="findprev" type="button" aria-label="previous place on this page">↑</button>
+ <button id="findnext" type="button" aria-label="next place on this page">↓</button>
+ <button id="findclear" type="button" aria-label="clear the marks">✕</button>
+</div>
+<script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id="MathJax-script" src="assets/mathjax-tex-svg.js"></script>
+<script src="assets/mermaid.min.js"></script>
+
+<script>(function(){
+  var root=document.documentElement, btn=document.getElementById("themebtn");
+  function isDark(){return root.getAttribute("data-theme")==="dark";}
+  // The button names the mode it switches to.
+  function label(){
+    btn.textContent=isDark()?"☀ Light mode":"☾ Dark mode";
+    btn.setAttribute("aria-pressed",isDark()?"true":"false");
+  }
+  // The diagrams are drawn once per theme: keep each one's source so it can be redrawn in the other colours.
+  var diagrams=[].slice.call(document.querySelectorAll("pre.mermaid"));
+  diagrams.forEach(function(p){p.setAttribute("data-src",p.textContent);});
+  function drawDiagrams(){
+    if(!window.mermaid) return Promise.resolve();
+    diagrams.forEach(function(p){
+      p.removeAttribute("data-processed"); p.textContent=p.getAttribute("data-src");
+    });
+    window.mermaid.initialize({startOnLoad:false,theme:isDark()?"dark":"default",securityLevel:"loose",
+                               flowchart:{useMaxWidth:true}});
+    return window.mermaid.run({nodes:diagrams}).catch(function(e){console.error(e);});
+  }
+  function setTheme(t,remember){
+    root.setAttribute("data-theme",t);
+    if(remember){try{localStorage.setItem("pain-site-theme",t)}catch(e){}}
+    label(); drawDiagrams();
+  }
+  label();
+  btn.onclick=function(){setTheme(isDark()?"light":"dark",true);};
+  // Without a choice of their own, the page follows the computer when its setting changes.
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme: dark)");
+    var follow=function(e){
+      var saved=null; try{saved=localStorage.getItem("pain-site-theme")}catch(x){}
+      if(!saved) setTheme(e.matches?"dark":"light",false);
+    };
+    if(mq.addEventListener) mq.addEventListener("change",follow); else if(mq.addListener) mq.addListener(follow);
+  }
+
+  var navbtn=document.getElementById("navbtn");
+  function navLabel(){
+    var hidden=root.getAttribute("data-nav")==="hidden";
+    navbtn.textContent=hidden?"☰ Show contents":"☰ Hide contents";
+    navbtn.setAttribute("aria-expanded",hidden?"false":"true");
+  }
+  navLabel();
+  navbtn.onclick=function(){
+    var hide=root.getAttribute("data-nav")!=="hidden";
+    if(hide) root.setAttribute("data-nav","hidden"); else root.removeAttribute("data-nav");
+    try{localStorage.setItem("pain-site-nav",hide?"hidden":"shown")}catch(e){}
+    navLabel();
+  };
+
+  var links={},targets=[];
+  [].slice.call(document.querySelectorAll("#navlist li.here a")).forEach(function(a){
+    var h=a.getAttribute("href"); if(h.charAt(0)!=="#"||h.length<2) return;
+    var id=h.slice(1); links[id]=a;
+    var el=document.getElementById(id); if(el) targets.push(el);
+  });
+  var current=null;
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var a=links[en.target.id]; if(!a||a===current) return;
+      if(current) current.classList.remove("active");
+      a.classList.add("active"); current=a;
+      var d=a.closest("details"); if(d&&!d.open) d.open=true;
+    });
+  },{rootMargin:"0px 0px -75% 0px",threshold:0});
+  targets.forEach(function(t){obs.observe(t);});
+
+  // Figures load lazily and diagrams render asynchronously, so the page grows after the browser has jumped to
+  // #hash. Land on the target again once both have settled.
+  function reanchor(){
+    if(stick&&Date.now()>stickUntil) stick=false;
+    if(stick&&cur>=0){pageHits[cur].scrollIntoView({behavior:"instant",block:"center"}); return;}   // a search result
+    if(!location.hash) return;
+    var el=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(el) el.scrollIntoView({behavior:"auto",block:"start"});
+  }
+  window.addEventListener("load",function(){setTimeout(reanchor,0);});
+  window.addEventListener("hashchange",function(){stick=false; setTimeout(reanchor,0);});
+
+  // Long claims collapse; the button only appears when there is something hidden.
+  [].slice.call(document.querySelectorAll(".claim-body")).forEach(function(b){
+    if(b.scrollHeight<=b.clientHeight+8 && b.scrollHeight<190) return;
+    b.classList.add("collapsed");
+    var btn=document.createElement("button");
+    btn.className="claim-more"; btn.type="button"; btn.textContent="Show the whole claim";
+    btn.onclick=function(){
+      var open=b.classList.toggle("collapsed");
+      btn.textContent=open?"Show the whole claim":"Show less";
+    };
+    b.parentNode.appendChild(btn);
+  });
+
+  // Search across every page. The index (assets/search-index.js, written by the build) is loaded the first time the
+  // box is used. A result opens its page at its section and marks the words there; the bar at the bottom steps
+  // through them.
+  var box=document.getElementById("findbox"), res=document.getElementById("findres"),
+      bar=document.getElementById("findbar"), count=document.getElementById("findcount"),
+      index=null, loading=false, hits=[], sel=-1, pageHits=[], cur=-1, query="", stick=false, stickUntil=0, nextFrom=0;
+  function escHtml(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function terms(q){return q.toLowerCase().split(/\s+/).filter(function(w){return w.length>0;});}
+  function occurrences(low,w){var n=0,i=low.indexOf(w); while(i>=0&&n<20){n++; i=low.indexOf(w,i+w.length);} return n;}
+  // s with every occurrence of the words marked (of the whole phrase, where s holds it), cut to about n characters
+  // around the first one.
+  function snippet(s,words,n){
+    var low=s.toLowerCase(), spans=[], phrase=words.join(" ");
+    if(words.length>1&&low.indexOf(phrase)>=0) words=[phrase];
+    words.forEach(function(w){var i=low.indexOf(w); while(i>=0){spans.push([i,i+w.length]); i=low.indexOf(w,i+w.length);}});
+    spans.sort(function(a,b){return a[0]-b[0];});
+    var from=0, to=s.length;
+    if(s.length>n){
+      var c=spans.length?spans[0][0]:0;
+      from=Math.max(0,c-Math.round(n*0.3)); to=Math.min(s.length,from+n);
+      if(from>0){var a=s.indexOf(" ",from); if(a>=0&&a<c) from=a+1;}
+      if(to<s.length){var b=s.lastIndexOf(" ",to); if(b>c) to=b;}
+    }
+    var out="", at=from;
+    spans.forEach(function(sp){
+      var a=Math.max(sp[0],at), b=Math.min(sp[1],to); if(b<=a) return;
+      out+=escHtml(s.slice(at,a))+"<mark>"+escHtml(s.slice(a,b))+"</mark>"; at=b;
+    });
+    return (from>0?"… ":"")+out+escHtml(s.slice(at,to))+(to<s.length?" …":"");
+  }
+  // Every place that holds all the words, those with the words in their heading first, then the most occurrences.
+  function search(q){
+    var words=terms(q), phrase=words.join(" "), found=[];
+    index.forEach(function(e){
+      if(e.low===undefined){e.low=e.t.toLowerCase(); e.lowh=(e.h||e.s).toLowerCase();}
+      var score=0;
+      for(var k=0;k<words.length;k++){
+        var inH=e.lowh.indexOf(words[k])>=0, n=occurrences(e.low,words[k]);
+        if(!inH&&!n) return;
+        score+=(inH?25:0)+n;
+      }
+      if(words.length>1&&e.low.indexOf(phrase)>=0) score+=30;
+      found.push({e:e,score:score});
+    });
+    found.sort(function(a,b){return b.score-a.score;});
+    return found;
+  }
+  function plural(n,one,many){return n+" "+(n===1?one:many);}
+  function show(){
+    var q=box.value.trim();
+    if(q.length<2){res.hidden=true; hits=[]; return;}
+    var found=search(q), pages={};
+    found.forEach(function(f){pages[f.e.f]=1;});
+    hits=found.slice(0,60); sel=-1; box.removeAttribute("aria-activedescendant");
+    var sum=found.length?plural(found.length,"place","places")+" on "+plural(Object.keys(pages).length,"page","pages")+
+            (found.length>hits.length?", the first "+hits.length+" shown":"")
+          :"Nothing found for “"+escHtml(q)+"”.";
+    res.innerHTML='<div class="find-sum">'+sum+'</div>'+hits.map(function(f,i){
+      var e=f.e, where=[e.p,e.s,e.h].filter(function(x){return x;}).join(" › ");
+      return '<a class="find-hit" role="option" id="find-'+i+'" href="'+escHtml(e.f+(e.a?"#"+e.a:""))+'">'+
+             '<span class="find-where">'+escHtml(where)+'</span><span class="find-snip">'+snippet(e.t,terms(q),190)+'</span></a>';
+    }).join("");
+    res.hidden=false;
+  }
+  function withIndex(then){
+    if(index){then(); return;}
+    if(window.PAIN_SEARCH_INDEX){index=window.PAIN_SEARCH_INDEX; then(); return;}
+    if(loading) return;
+    loading=true;
+    var s=document.createElement("script"); s.src="assets/search-index.js"; s.charset="utf-8";
+    s.onload=function(){loading=false; index=window.PAIN_SEARCH_INDEX||[]; show();};
+    s.onerror=function(){
+      loading=false; res.hidden=false;
+      res.innerHTML='<div class="find-sum">The search could not load assets/search-index.js. Rebuild the site.</div>';
+    };
+    document.head.appendChild(s);
+  }
+  box.addEventListener("input",function(){withIndex(show);});
+  box.addEventListener("focus",function(){withIndex(show);});
+  box.addEventListener("keydown",function(e){
+    if((e.key==="ArrowDown"||e.key==="ArrowUp")&&!res.hidden&&hits.length){
+      e.preventDefault();
+      var down=e.key==="ArrowDown";
+      sel=sel<0?(down?0:hits.length-1):(sel+(down?1:hits.length-1))%hits.length;
+      [].slice.call(res.querySelectorAll("a.find-hit")).forEach(function(a,i){a.classList.toggle("sel",i===sel);});
+      document.getElementById("find-"+sel).scrollIntoView({block:"nearest"});
+      box.setAttribute("aria-activedescendant","find-"+sel);
+    } else if(e.key==="Enter"){
+      var a=!res.hidden&&document.getElementById("find-"+Math.max(sel,0));
+      if(a){e.preventDefault(); a.click();}
+    } else if(e.key==="Escape"){
+      res.hidden=true; box.blur();
+    }
+  });
+  document.addEventListener("click",function(e){if(!(e.target.closest&&e.target.closest("#find"))) res.hidden=true;});
+  document.addEventListener("keydown",function(e){
+    var t=e.target, typing=t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable;
+    if(e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault(); box.focus(); box.select();}
+    else if(e.key==="Escape"&&!typing&&!bar.hidden&&lb.hidden) clearMarks();
+  });
+
+  // The marks on the page that is open.
+  function clearMarks(){
+    pageHits.forEach(function(m){
+      var p=m.parentNode; if(!p) return;
+      p.replaceChild(document.createTextNode(m.textContent),m); p.normalize();
+    });
+    pageHits=[]; cur=-1; bar.hidden=true; stick=false;
+  }
+  function markPage(q,t){
+    clearMarks(); query=q;
+    var words=terms(q).map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");});
+    if(!words.length) return;
+    // The whole phrase where the place chosen holds it; otherwise each word.
+    if(words.length>1){markWith(new RegExp(words.join("\\s+"),"gi")); if(!inPlace(t).length) clearMarks();}
+    if(!pageHits.length) markWith(new RegExp(words.sort(function(a,b){return b.length-a.length;}).join("|"),"gi"));
+  }
+  function markWith(re){
+    var nodes=[], walk=document.createTreeWalker(document.getElementById("content"),NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      return n.parentNode.closest("script,style,svg,mjx-container,.math,pre.mermaid,.foot")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
+    }});
+    while(walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(function(n){
+      var s=n.nodeValue, m, at=0; re.lastIndex=0;
+      if(!re.test(s)) return;
+      re.lastIndex=0;
+      var frag=document.createDocumentFragment();
+      while((m=re.exec(s))){
+        frag.appendChild(document.createTextNode(s.slice(at,m.index)));
+        var mk=document.createElement("mark"); mk.className="findhit"; mk.textContent=m[0];
+        frag.appendChild(mk); pageHits.push(mk); at=m.index+m[0].length;
+      }
+      frag.appendChild(document.createTextNode(s.slice(at)));
+      n.parentNode.replaceChild(frag,n);
+    });
+  }
+  // Open what hides a mark: a collapsed claim, a closed drop-down.
+  function reveal(mk){
+    var c=mk.closest(".claim-body.collapsed");
+    if(c){c.classList.remove("collapsed"); var b=c.parentNode.querySelector(".claim-more"); if(b) b.textContent="Show less";}
+    for(var d=mk.closest("details"); d; d=d.parentNode.closest("details")) d.open=true;
+  }
+  function goTo(k,smooth){
+    if(!pageHits.length){bar.hidden=true; return;}
+    if(cur>=0) pageHits[cur].classList.remove("cur");
+    cur=(k+pageHits.length)%pageHits.length;
+    var mk=pageHits[cur]; reveal(mk); mk.classList.add("cur");
+    mk.scrollIntoView({behavior:smooth?"smooth":"instant",block:"center"});
+    count.textContent=(cur+1)+" of "+pageHits.length+" on this page for “"+query+"”";
+    bar.hidden=false;
+  }
+  // The marks in the place a result names: from its anchor to the next place's (the index cuts the text the same way).
+  function inPlace(t){
+    if(!t) return pageHits.slice();
+    var F=Node.DOCUMENT_POSITION_FOLLOWING, next=null,
+        places=document.querySelectorAll("section.stage[id], #content h3[id], article.card[id]");
+    for(var i=0;i<places.length;i++) if(places[i]!==t&&(t.compareDocumentPosition(places[i])&F)){next=places[i]; break;}
+    return pageHits.filter(function(m){return (t.compareDocumentPosition(m)&F)&&(!next||(m.compareDocumentPosition(next)&F));});
+  }
+  // The first mark at or after a place on the page.
+  function firstFrom(el){
+    for(var i=0;i<pageHits.length;i++)
+      if(el.compareDocumentPosition(pageHits[i])&Node.DOCUMENT_POSITION_FOLLOWING) return i;
+    return 0;
+  }
+  function land(q,hash){
+    var t=(hash&&document.getElementById(hash))||null;
+    markPage(q,t);
+    stick=true; stickUntil=Date.now()+4000;
+    var here=inPlace(t);
+    if(here.length){goTo(pageHits.indexOf(here[0])); return;}
+    // The words are on the page but not marked in the place itself (split by a tag, say): open the place, and let the
+    // bar step from there.
+    if(t) t.scrollIntoView({behavior:"instant",block:"start"});
+    if(pageHits.length){
+      nextFrom=t?firstFrom(t):0;
+      count.textContent=pageHits.length+" on this page for “"+q+"”"; bar.hidden=false;
+    }
+  }
+  // Pictures load lazily and move the text under them: land again as each one arrives, for a few seconds and only
+  // until the reader moves the page.
+  [].slice.call(document.querySelectorAll("#content img")).forEach(function(im){
+    im.addEventListener("load",function(){if(stick) reanchor();});
+  });
+  ["wheel","touchstart","mousedown"].forEach(function(t){
+    window.addEventListener(t,function(e){if(!(e.target.closest&&e.target.closest("#find,#findbar"))) stick=false;},{passive:true});
+  });
+  window.addEventListener("keydown",function(e){if(e.target!==box) stick=false;});
+  document.getElementById("findnext").onclick=function(){stick=false; goTo(cur<0?nextFrom:cur+1,true);};
+  document.getElementById("findprev").onclick=function(){stick=false; goTo(cur<0?nextFrom-1:cur-1,true);};
+  document.getElementById("findclear").onclick=clearMarks;
+  var herePage=location.pathname.split("/").pop()||"index.html";
+  res.addEventListener("click",function(e){
+    var a=e.target.closest("a.find-hit"); if(!a) return;
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;   // a new tab or window: leave this one
+    var q=box.value.trim(), href=a.getAttribute("href"), at=href.indexOf("#"),
+        file=at<0?href:href.slice(0,at), hash=at<0?"":href.slice(at+1);
+    res.hidden=true;
+    if(file===herePage){
+      e.preventDefault(); box.blur();
+      if(hash&&location.hash!=="#"+hash) history.pushState(null,"","#"+hash);
+      land(q,hash);
+    } else {
+      try{sessionStorage.setItem("pain-site-find",q)}catch(x){}
+    }
+  });
+  var pending=null;
+  try{pending=sessionStorage.getItem("pain-site-find"); sessionStorage.removeItem("pain-site-find");}catch(x){}
+  if(pending){box.value=pending; land(pending,decodeURIComponent(location.hash.slice(1)));}
+
+  // Click a figure or a diagram to fill the window with it.
+  var lb=document.getElementById("lightbox"),
+      stage=document.getElementById("lb-stage"),
+      cap=document.getElementById("lb-cap");
+  function openLb(node,caption){
+    stage.innerHTML=""; stage.appendChild(node);
+    cap.textContent=caption||"";
+    lb.hidden=false; document.body.style.overflow="hidden";
+  }
+  function closeLb(){lb.hidden=true; stage.innerHTML=""; document.body.style.overflow="";}
+  lb.addEventListener("click",closeLb);
+  document.getElementById("lb-close").addEventListener("click",closeLb);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
+  document.addEventListener("click",function(e){
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    if(img){
+      var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
+      var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";
+      openLb(big, t?t.textContent:img.alt);
+      return;
+    }
+    var fig=e.target.closest&&e.target.closest(".diagram");
+    if(fig&&fig.querySelector("svg")){
+      var clone=fig.querySelector("svg").cloneNode(true);
+      clone.removeAttribute("style"); clone.setAttribute("width","100%");
+      var fc=fig.querySelector("figcaption");
+      openLb(clone, fc?fc.textContent:"");
+    }
+  });
+
+  // Equations change the page's height as they are drawn: land on a search result again once they are.
+  if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise)
+    window.MathJax.startup.promise.then(function(){if(stick) reanchor();});
+  if(window.mermaid){
+    drawDiagrams().then(reanchor);
+  } else {
+    [].slice.call(document.querySelectorAll("pre.mermaid")).forEach(function(p){
+      p.insertAdjacentHTML("beforebegin",
+        '<p class="dim">Diagram not rendered: assets/mermaid.min.js is missing. Its source follows.</p>');
+    });
+  }
+})();
+</script>
+</body>
+</html>

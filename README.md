@@ -51,6 +51,7 @@ The current documents in `PAIN_Program/docs/`:
 | [WALKTHROUGH.md](PAIN_Program/docs/WALKTHROUGH.md) | A guided run through the program and through one validation case |
 | [flowchart.md](PAIN_Program/docs/flowchart.md) | The program's flowcharts |
 | [GLOSSARY.md](PAIN_Program/docs/GLOSSARY.md), [CASE_ID_GLOSSARY.md](PAIN_Program/docs/CASE_ID_GLOSSARY.md) | Terms, and how a case ID is built |
+| [LIMITATIONS.md](PAIN_Program/docs/LIMITATIONS.md) | What the tool does not do or has not shown, the open problems, and when airfoil data (XFOIL) is not needed |
 | [ROADMAP.md](PAIN_Program/docs/ROADMAP.md) | Where the tool is going, and what was decided not to do |
 
 ## Running it (Windows PowerShell)

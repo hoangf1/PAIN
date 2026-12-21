@@ -38,6 +38,7 @@ as committed and builds nothing, so the online page is always the last committed
 | Methodology | The pipeline at a glance; stages 1–8, each with its flowchart, what it does, its key equation, its chain, its claim, its step-by-step equations with their sources, the run on NASA's test article where it shows that stage (grid, blocking, modes, Eq. 8), and the cases with a verdict on it (each a link to its card); what this does not claim | `docs/METHODOLOGY.md`, `docs/flowchart.md`, `docs/WALKTHROUGH.md` part 1, `CASE_RECORDS.md` chain spans |
 | Validation | What counts as proof; where it stands (with the coverage chart of every case with a verdict); against NASA's PAIN and against measurement, each opening with the coverage chart of its own cases only (drawn by the build from the recorded snapshot); validation conclusion: the tool, NASA's PAIN and the measurement side by side; why each case is not met; verdicts reached after a change; a pointer to the Aircraft comparisons page | the case snapshot and figures; `docs/validation_reports/three_way_comparison.csv`; `docs/VALIDATION.md` |
 | Aircraft comparisons (author 2026-12-20: "it should have its own separate page") | Which carry a verdict; the ATR 72-500 (and what lining would match the measurement); the Dash 8 Q400 (prediction against NIOSH's cabin measurement and an estimate with its noise suppression off); the Merlin IVC's flight run 10 (met against NASA's PAIN; the measurement as information); the Dornier Do728 ground test (a sensitivity study, no verdict); each with a button to its full example page; the Commander 695A (its two cards, a link to its page); what they say together | `PAIN.jl/examples/{atr72_500,q400,merlin_ivc,do728}/results.json`; `docs/history/reports/aircraft_comparisons_2026-12-20.md` section 1; the case snapshot |
+| Limitations (author 2026-12-21: "maybe limitations somewhere that includes other limitations that the tool currently has") | What it predicts; how far it has been shown right; the propeller source at turboprop size; real aircraft; airfoil data: when XFOIL is not needed (the study of 2026-12-21); open issues | `docs/LIMITATIONS.md` |
 | Roadmap | Where it stands; next, and why; open questions; decided not to do, and why; history | `docs/ROADMAP.md` |
 
 The example pages (`PAIN.jl/examples/{atr72_500,q400,merlin_ivc,do728}/index.html`, each written by its folder's runner
@@ -149,7 +150,7 @@ site/
     mathjax-tex-svg.js     vendored so the equations render offline
   out/                 generated; kept in git
     index.html, getting-started.html, user-guide.html, methodology.html, validation.html, aircraft.html,
-    roadmap.html, commander-695a.html
+    limitations.html, roadmap.html, commander-695a.html
                        the pages: all text, CSS and JS inline
     examples/atr72_500.html, q400.html, merlin_ivc.html, do728.html
     assets/
