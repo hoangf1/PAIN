@@ -583,3 +583,179 @@ propeller tone at 100 Hz (the authors: about 1000 rpm, 6 blades) at about 86 dB,
 about 25 dB above the broadband around it. Against it the example's first tone (108.6 dB with the cabin damping) is
 about 23 dB high (22.6): more than vibration absorbers and synchrophasing are reported to remove. Recorded as ISSUE-061; the
 ATR example and the Aircraft comparisons page now lead with this measurement and keep Lee et al. as context.
+
+## 7. Do the examples need real airfoil data? (2026-12-21)
+
+Asked by the author: whether the built-in polar (lift 2π·α capped at ±20°, drag 0.01 + 0.15·α²) is good enough, or
+whether XFOIL tables with Viterna post-stall data are needed, and how much they change the noise. A diagnostic; no input
+of the examples changed. Each example's first row was run three ways on its own blade (HP_1650 scaled): the built-in
+polar, Report 1377's NACA 16 XFOIL set (`polars_tapered_16.json`) with the end values held, and the same set with the
+Viterna extension (c/R at 0.75 R = 0.2045). Station t/c is read back from the case's `area_over_chord2` (0.059-0.098; the
+set covers 0.068-0.142, and a thinner station takes the thinnest section). The pitch is solved again for the stated power
+each time. The root station's share of the thrust is weighted as `CCBlade.thrusttorque` integrates (trapezoid over hub,
+stations and tip, zero load at both ends); the check of the sum against `thrusttorque` is exact.
+
+| Aircraft | Polar | Pitch (deg) | Largest angle of attack | Thrust (N) | Cabin H1 / H2 / H3 (dB, both engines) | dB(A) |
+|---|---|---|---|---|---|---|
+| ATR 72-500 | built-in (example) | 14.06 | 4.0 deg | 9,612 | 108.6 / 79.2 / 69.6 | 89.3 |
+| ATR 72-500 | NACA 16, ends held | 9.79 | 3.1 deg | 9,929 | 108.5 / 79.2 / 69.6 | 89.3 |
+| ATR 72-500 | NACA 16 + Viterna | 9.79 | 3.1 deg | 9,929 | 108.5 / 79.2 / 69.6 | 89.3 |
+| Q400 | built-in (example) | 27.56 | 94.8 deg at r/R 0.19 (9.2 % of thrust) | 13,985 | 106.9 / 88.3 / 74.1 | 84.7 |
+| Q400 | NACA 16, ends held | 22.76 | 92.4 deg at r/R 0.19 (7.6 %) | 14,153 | 107.1 / 88.7 / 74.4 | 85.0 |
+| Q400 | NACA 16 + Viterna | 22.62 | 114.9 deg at r/R 0.19 (1.4 %) | 13,088 | 106.9 / 88.5 / 74.3 | 84.8 |
+
+The Q400's root station (r/R 0.191, hub at 0.186), from `root_check.jl`:
+
+| Polar | Blade angle (deg) | Inflow angle φ (deg) | Angle of attack (deg) | Axial induction a | Hub-loss F |
+|---|---|---|---|---|---|
+| built-in | 94.60 | -0.17 | 94.76 | -0.996 | 1.000 |
+| NACA 16, ends held | 89.79 | -2.59 | 92.38 | -0.932 | 0.917 |
+| NACA 16 + Viterna | 89.65 | -25.24 | 114.89 | -0.218 | 0.403 |
+
+The R1377 tapered blade at the ATR's cruise, from `polar_check.jl`: with the built-in polar its outside first tone at
+the propeller plane (the measure of section 1) is 131.3 dB (H2 120.9, H3 111.2; pitch 26.45 deg, angle of attack
+1.9-5.0 deg), against 131.1 dB with the NACA 16 XFOIL set in section 1 (pitch 21.59 deg, -2.9 to 0.2 deg).
+
+- **The airfoil data moves the cabin tones by at most 0.4 dB and the dB(A) total by at most 0.3 dB** in both examples, and
+  the R1377 blade's outside first tone by 0.2 dB. The pitch absorbs the difference: it is solved for the stated power, so
+  the torque is fixed and only the spread of the load along the blade changes. Cruise sections away from the root run at
+  about 8 deg angle of attack or less, far from stall.
+- **The Q400's root station has a non-physical solution.** There the blade-element solution has an axial induction of
+  about -1, so no flow passes through the disc at that radius and the inflow angle is about 0; the angle of attack comes
+  out at about 95 deg, where the blade angle less the geometric inflow angle (atan(V / Ωr) = 79.3 deg) would give about
+  15 deg. The hub-loss factor is 1.0 there, but that follows from φ near 0 (the Prandtl factor tends to 1 as sin φ
+  tends to 0), so it does not rule out the hub loss, which sits 0.005 R inboard of the station. The built-in polar holds its lift at
+  the cap, so that station carries 9.2 % of the thrust; with Viterna data 1.4 %, and the thrust falls 6 %, but the first
+  tone is unchanged (106.9 dB). Why the solver lands there is not established (ISSUE-062, held). The ATR's blade, at
+  half the Q400's pitch, has no such station.
+- **Report 1377's 11.5 dB** was the largest of 179 moves at a boom microphone 0.53 m from the tip; the median was 0.53 dB.
+  The ATR page now gives both.
+
+So the built-in polar is adequate for these examples' cabin tones; real airfoil data changes the thrust and the root
+station, not the cabin's first tones here.
+
+`polar_viterna.jl` (run from `PAIN.jl` with the study script and a label as arguments). As run it also printed a root
+share weighted by each station's forward step (13.6 %, 11.4 %, 2.1 %), which is wrong (/code-review); that output is
+removed here, and the table's shares are from `root_check.jl`:
+
+```julia
+# For the author's question (2026-12-21): how much does the airfoil data change the example's cabin tones?
+# Runs the study's first row three ways on the example blade (HP_1650 scaled): the built-in polar, the Report 1377
+# NACA 16 XFOIL set with the end values held, and the same set with the Viterna post-stall extension.
+# Station t/c is read back from the case's area_over_chord2 (NACA 4-digit area rule, linear in t/c).
+study, LABEL = ARGS[1], ARGS[2]
+src = read(study, String)
+include_string(Main, src[1:first(findfirst("results = Any[]", src))-1], study)
+using Printf
+const R1377 = normpath(joinpath(dirname(study), "..", "..", "..", "data", "report1377"))
+const PS = Ref{Any}(nothing)
+@eval PAIN function _station_afs(af, p, n::Int)
+    if af === nothing && Main.PS[] !== nothing
+        return station_polars(Main.PS[], Float64.(collect(_get(p, :station_t_over_c, nothing))))
+    end
+    return fill(_default_af, n)
+end
+pr = BASE["propeller"]
+tc = Float64.(pr["area_over_chord2"]) ./ PAIN.naca4_area_over_chord2(1.0)
+pr["station_t_over_c"] = tc
+r = Float64.(pr["radii_m"]); c = Float64.(pr["chord_m"]); R = Float64(pr["tip_radius_m"])
+i = searchsortedfirst(r, 0.75R); w = (0.75R - r[i-1]) / (r[i] - r[i-1])
+cr75 = ((1 - w) * c[i-1] + w * c[i]) / R
+@printf("INFO | %s | t/c %.3f to %.3f, c/R at 0.75R %.4f\n", LABEL, minimum(tc), maximum(tc), cr75)
+row0 = ROWS[1]
+function one(label)
+    pitch = pitch_for_power(row0)
+    s = PAIN._ccblade_setup(as_cfg(row_cfg(row0, pitch, 1)))
+    a = rad2deg.([o.alpha for o in s.outs])
+    j = argmax(abs.(a))
+    res = run_row(row0)
+    h = res["both_engines_harmonic_SPL_dB"]
+    @printf("RUN | %s | %-28s | pitch %6.2f | max |alpha| %5.1f deg at r/R %.2f | thrust %6.0f N | H1 %5.1f H2 %5.1f H3 %5.1f dB | %5.1f dB(A)\n",
+        LABEL, label, pitch, abs(a[j]), s.r[j] / s.Rtip, res["propeller"]["thrust_N_per_engine"],
+        h[1], h[2], h[3], res["tones_dBA"])
+    flush(stdout)
+end
+one("built-in polar")
+PS[] = first(PAIN.load_polar_set(joinpath(R1377, "polars_tapered_16.json")))
+one("NACA 16 XFOIL, ends held")
+PS[] = first(PAIN.load_polar_set(joinpath(R1377, "polars_tapered_16.json"); cr75 = cr75))
+one("NACA 16 XFOIL + Viterna")
+```
+
+`root_check.jl`: the same first 23 lines as `polar_viterna.jl` (to `@printf("INFO ...")`), then:
+
+```julia
+row0 = ROWS[1]
+function one(label)
+    pitch = pitch_for_power(row0)
+    s = PAIN._ccblade_setup(as_cfg(row_cfg(row0, pitch, 1)))
+    T, Q = PAIN.CCBlade.thrusttorque(s.rotor, s.sections, s.outs)
+    rf = [s.rotor.Rhub; s.r; s.rotor.Rtip]; Np = [0.0; [o.Np for o in s.outs]; 0.0]
+    tot = sum((rf[k+1]-rf[k])*(Np[k]+Np[k+1])/2 for k in 1:length(rf)-1)
+    o = s.outs[1]
+    @printf("ROOT | %s | %-26s | pitch %6.2f | r/R %.3f (hub %.3f) | beta %6.2f | phi %7.2f | alpha %7.2f | a %8.3f | ap %8.3f | F %.3f | share (trapz) %4.1f %% | T*B check %.0f vs %.0f\n",
+        LABEL, label, pitch, s.r[1]/s.Rtip, s.rotor.Rhub/s.Rtip, rad2deg(o.alpha+o.phi), rad2deg(o.phi), rad2deg(o.alpha), o.a, o.ap, o.F,
+        100*Np[2]*(rf[3]-rf[1])/2/tot, T, tot*s.rotor.B)
+    # stations with alpha > 12 deg
+    for (k, ok) in enumerate(s.outs)
+        abs(rad2deg(ok.alpha)) > 12 && @printf("  stalled r/R %.3f alpha %.1f\n", s.r[k]/s.Rtip, rad2deg(ok.alpha))
+    end
+    flush(stdout)
+end
+one("built-in polar")
+PS[] = first(PAIN.load_polar_set(joinpath(R1377, "polars_tapered_16.json")))
+one("NACA 16 XFOIL, ends held")
+PS[] = first(PAIN.load_polar_set(joinpath(R1377, "polars_tapered_16.json"); cr75 = cr75))
+one("NACA 16 XFOIL + Viterna")
+```
+
+`polar_check.jl` (third argument 1 runs the level):
+
+```julia
+# For the author's question (2026-12-21): does the airfoil data (built-in polar vs XFOIL, Viterna post-stall) matter
+# for the ATR 72-500 and Q400 in cruise? Prints each section's angle of attack, and the outside first-tone level of the
+# R1377 tapered blade with the built-in polar (to set beside the NACA 16 XFOIL run of the ISSUE-060 diagnostic).
+study, LABEL, RUNLEVEL = ARGS[1], ARGS[2], ARGS[3] == "1"
+src = read(study, String)
+include_string(Main, src[1:first(findfirst("results = Any[]", src))-1], study)
+using Printf
+const R1377 = normpath(joinpath(dirname(study), "..", "..", "..", "data", "report1377"))
+const PS = Ref{Any}(nothing)
+@eval PAIN function _station_afs(af, p, n::Int)
+    if af === nothing && Main.PS[] !== nothing
+        return station_polars(Main.PS[], Float64.(collect(_get(p, :station_t_over_c, nothing))))
+    end
+    return fill(_default_af, n)
+end
+row0 = ROWS[1]
+function alphas(label)
+    pitch = pitch_for_power(row0; lo = -30.0, hi = 60.0)
+    s = PAIN._ccblade_setup(as_cfg(row_cfg(row0, pitch, 1)))
+    a = rad2deg.([o.alpha for o in s.outs]); rR = s.r ./ s.Rtip
+    @printf("ALPHA | %s | %-34s | pitch %6.2f | alpha %5.1f to %5.1f deg (r/R %.2f-%.2f); at 0.75R %5.1f | inboard r/R<0.5 max %5.1f\n",
+        LABEL, label, pitch, minimum(a), maximum(a), rR[1], rR[end], a[argmin(abs.(rR .- 0.75))], maximum(a[rR .< 0.5]))
+    return pitch
+end
+alphas("HP_1650, built-in polar (example)")
+# R1377 tapered blade
+rows = [split(l, ",") for l in eachline(joinpath(R1377, "fig2_blade_form.csv")) if !startswith(l, "#")]
+hdr = rows[1]; col(n) = findfirst(==(n), hdr)
+st = [r for r in rows[2:end] if r[col("blade")] == "tapered" && r[col("b_over_D")] != "-"]
+R = Float64(BASE["propeller"]["tip_radius_m"]); rR = [parse(Float64, r[col("r_over_R")]) for r in st]
+tc = [parse(Float64, r[col("h_over_b")]) for r in st]
+merge!(BASE["propeller"], Dict("radii_m" => rR .* R, "chord_m" => [parse(Float64, r[col("b_over_D")]) for r in st] .* 2R,
+    "twist_deg" => [parse(Float64, r[col("beta_deg")]) for r in st], "station_t_over_c" => tc,
+    "area_over_chord2" => PAIN.naca4_area_over_chord2.(tc), "hub_radius_m" => (rR[1] - 0.01) * R))
+alphas("R1377 tapered, built-in polar")
+PS[] = first(PAIN.load_polar_set(joinpath(R1377, "polars_tapered_16.json")))
+alphas("R1377 tapered, NACA 16 XFOIL")
+if RUNLEVEL
+    PS[] = nothing
+    pitch = pitch_for_power(row0; lo = -30.0, hi = 60.0)
+    path, io = mktemp(); cfg = row_cfg(row0, pitch, 1); write(io, JSON3.write(cfg)); close(io)
+    r = run_pain_pipeline(; source = :aircraft, aircraft_json = path, blocking = PAIN.R2, n_harmonics = 3); rm(path)
+    kp = cfg["settings"]["grid_k_p"]
+    @printf("LEVEL | %s | R1377 tapered, built-in polar | outside H1 at plane %.1f dB, H2 %.1f, H3 %.1f\n", LABEL,
+        [20log10(r.inputs.amplitudes[kp, 1, h] / sqrt(2) / 2e-5) for h = 1:3]...)
+end
+```

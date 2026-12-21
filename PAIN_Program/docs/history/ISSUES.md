@@ -10,6 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 062 | Q400 example: the blade-element solution at the stand-in blade's root station is not physical (no through-flow, angle of attack about 95 deg) | Code, diagnostic | open; held until after the release |
 | 061 | ATR 72-500: the first tone is about 23 dB above a Class 1 measurement of it, after the cabin damping | Code, diagnostic | open; held until after the release |
 | 060 | ATR 72-500 and Dash 8 Q400: the first propeller tone is predicted about 12 dB above the measurement | Code, diagnostic | closed 2026-12-21: mainly the cabin damping; the examples take a measured cabin's damping (option b) |
 | 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | closed 2026-12-20: option 1, each points at its real record (`COMPLETED_PHASES.md` §8dn) |
@@ -394,6 +395,32 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 - PEREIRA_FIG8_DIRECTIVITY_VS_MEAS: the CFD misses are taken from the case text; the rule of step 3 needs them computed from the digitized file and set against the same ±1.7 dB and ±3 dB gates.
 
 **Not done yet.** Nothing changed.
+
+---
+
+## ISSUE-062: the Q400 example's root station has a non-physical blade-element solution
+
+**Status:** open, held until after the release (author 2026-12-19: "if any major changes hold for after release").
+Raised 2026-12-21 by the airfoil-data check the author asked for ("is this fine to have looks like we dont need viterna
+post stall xfoil data or should we have that how much does it really change prop noise levels"). Not assigned to a phase.
+
+**What is wrong.** In the Q400 example's cruise row (HP_1650 blade scaled, pitch 27.56 deg solved for 3,947 hp), CCBlade's
+solution at the innermost station (r/R 0.191, hub 0.186) has an axial induction of -0.996 and an inflow angle of -0.17 deg:
+no flow passes through the disc there. Its angle of attack is 94.8 deg, where the blade angle (94.6 deg) less the
+geometric inflow angle (79.3 deg) would give about 15 deg. The built-in polar holds its lift at the cap, so the station
+carries 9.2 % of the thrust. The hub-loss factor there is 1.0, but that follows from the inflow angle near 0.
+
+**What it changes.** Little for the noise: with XFOIL tables and the Viterna extension the station's share is 1.4 %, the
+thrust 6 % lower, and the cabin tones within 0.2 dB (report `issue060_first_tone_2026-12-21.md` section 7). The ATR
+example has no such station.
+
+**Possible causes (not run).** CCBlade's residual has more than one root at a station whose blade angle is near or past
+90 deg, and its bracketing picks the one with no through-flow; the hub loss, whose hub lies 0.005 R inboard of the station and
+which enters the solution through 1/sin φ; or the stand-in blade's root twist (67 deg) is not meant
+for the Q400's advance ratio (J about 3.2).
+
+**Done when.** The solver's root choice at that station is diagnosed, and either the solver is fixed, the blade is
+trimmed, or a run warns when a station's induction is near -1.
 
 ---
 
