@@ -1,20 +1,6 @@
 # Changelog
 
-## Unreleased
-
-- **Aircraft comparisons page** on the website (author 2026-12-20: "it should have its own separate page"): the ATR
-  72-500, the Dash 8 Q400 and the Commander 695A against their cabin measurements, no verdict. The Validation page and
-  the user guide point to it.
-- **Dash 8 Q400 example** (`PAIN.jl/examples/q400`): the published propeller size, cruise power, altitude, speed,
-  skin and trim; the blade assumed. Set beside NIOSH's cabin measurement, taken with the noise suppression on.
-- **Full example pages** for the Dash 8 Q400 and the Merlin IVC (NASA flight run 10, `PAIN.jl/examples/merlin_ivc`),
-  like the ATR 72-500's: every input with its source, the outputs and the comparisons. Linked from the Aircraft
-  comparisons page; the three pages share `examples/example_page_common.jl`.
-- **ATR 72-500 lining sweep** (diagnostic, nothing adopted): no realistic lining brings the prediction to the
-  measurement. The ATR study's stored results re-run with the current code.
-- The test suite runs in 13 min instead of 94; ISSUE-059 (every case's report link opens a real record).
-
-## v1.0.0 (2026-12-19)
+## v1.0.0 (on `main` since 2026-12-19; not tagged)
 
 The first release. A Julia reimplementation of NASA's Propeller Aircraft Interior Noise (PAIN) program, from the
 propeller to the sound level in the cabin, with its validation record.
@@ -34,7 +20,8 @@ propeller to the sound level in the cabin, with its validation record.
   Nastran shows results; a separate viewer that can be turned, zoomed and panned with the mouse, with menus and ◀ ▶
   buttons to pick or step through every cabin mode (with its axial order q) and wall mode.
 - **A website** ([hoangf1.github.io/PAIN](https://hoangf1.github.io/PAIN/)): the method stage by stage with each
-  equation's source, the validation, a user guide to the window, the roadmap.
+  equation's source, the validation, a user guide to the window, real aircraft against their cabin measurements, the
+  roadmap.
 
 ### Validation
 
@@ -56,8 +43,15 @@ The 42 cases without a verdict (hand checks, identities, diagnostics, displays) 
 
 ### Example aircraft
 
-The Commander 695A (against its flight measurements, NASA CR-178004) and the ATR 72-500 run end to end. Neither
-carries a verdict: their blade shape and fuselage structure are not published, so those inputs are assumed.
+On the website's Aircraft comparisons page, each with a page of its inputs, sources and outputs:
+
+- **Merlin IVC**, NASA's flight run 10 (`PAIN.jl/examples/merlin_ivc`): every input printed by NASA, so it carries a
+  verdict against NASA's PAIN (met); the measured flight levels are information.
+- **ATR 72-500** (`PAIN.jl/examples/atr72_500`) and **Dash 8 Q400** (`PAIN.jl/examples/q400`): no verdict, because the
+  blade shape (and for the ATR the structure) is not published. Both predict the first propeller tone about 12 dB
+  above the measurement; a sweep of the ATR's lining found no realistic lining that closes the gap (diagnostic,
+  nothing adopted; `docs/history/reports/aircraft_comparisons_2026-12-20.md`).
+- **Commander 695A** (against its flight measurements, NASA CR-178004): no verdict, for the same reason.
 
 ### Known limits
 
@@ -66,8 +60,6 @@ carries a verdict: their blade shape and fuselage structure are not published, s
   when the skin outside it may matter; extending it is by hand (the grid settings).
 - The source has no experimental validation at turboprop size and tip Mach with the blade printed: no such data
   were found.
-- Three cases name a report file that was never written (ISSUE-059); their window link goes nowhere. No number or
-  verdict is affected.
 
 ### Changes in the last days before release
 
@@ -79,6 +71,9 @@ carries a verdict: their blade shape and fuselage structure are not published, s
   repository's front page, the other notes under plain names (ISSUE-058).
 - The window's tabs reordered (Run, Cabin modes, Coverage, Validation, Printed outputs); `pain.cmd` opens it without
   `cd`; the 3D viewer picks any mode; all Julia code formatted with JuliaFormatter (layout only).
+- Every case's report link opens a real record (ISSUE-059).
+- The full test suite runs in 13 min instead of 94 (the coupling integrals computed once per tone sum; same numbers).
+- The Aircraft comparisons page, the Dash 8 Q400 and Merlin IVC example pages, and the ATR lining sweep (2026-12-20).
 
 ### Requirements
 
