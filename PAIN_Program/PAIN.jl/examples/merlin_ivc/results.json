@@ -1,0 +1,251 @@
+{
+    "measured_alt": [
+        102,
+        97.1,
+        null,
+        null,
+        null
+    ],
+    "deck": [
+        {
+            "part": "general",
+            "quantity": "theta0_deg",
+            "value": "50.0",
+            "unit": "deg",
+            "card": "7"
+        },
+        {
+            "part": "general",
+            "quantity": "M_first",
+            "value": "1",
+            "unit": "-",
+            "card": "8"
+        },
+        {
+            "part": "general",
+            "quantity": "M_last",
+            "value": "10",
+            "unit": "-",
+            "card": "8"
+        },
+        {
+            "part": "general",
+            "quantity": "ns_first",
+            "value": "0",
+            "unit": "-",
+            "card": "8"
+        },
+        {
+            "part": "general",
+            "quantity": "ns_last",
+            "value": "14",
+            "unit": "-",
+            "card": "8"
+        },
+        {
+            "part": "general",
+            "quantity": "np_first",
+            "value": "0",
+            "unit": "-",
+            "card": "8"
+        },
+        {
+            "part": "general",
+            "quantity": "np_last",
+            "value": "5",
+            "unit": "-",
+            "card": "8"
+        },
+        {
+            "part": "shell",
+            "quantity": "Ex",
+            "value": "7.240E10",
+            "unit": "N/m2",
+            "card": "10"
+        },
+        {
+            "part": "shell",
+            "quantity": "Etheta",
+            "value": "7.240E10",
+            "unit": "N/m2",
+            "card": "10"
+        },
+        {
+            "part": "shell",
+            "quantity": "nu_x",
+            "value": "0.33",
+            "unit": "-",
+            "card": "10"
+        },
+        {
+            "part": "shell",
+            "quantity": "nu_theta",
+            "value": "0.33",
+            "unit": "-",
+            "card": "10"
+        },
+        {
+            "part": "shell",
+            "quantity": "t",
+            "value": "0.00164",
+            "unit": "m",
+            "card": "11"
+        },
+        {
+            "part": "shell",
+            "quantity": "mass_per_area",
+            "value": "4.54",
+            "unit": "kg/m2",
+            "card": "11"
+        },
+        {
+            "part": "shell",
+            "quantity": "radius",
+            "value": "0.84",
+            "unit": "m",
+            "card": "11"
+        },
+        {
+            "part": "shell",
+            "quantity": "length",
+            "value": "9.27",
+            "unit": "m",
+            "card": "11"
+        },
+        {
+            "part": "shell",
+            "quantity": "Dprime_stringers",
+            "value": "2.712E3",
+            "unit": "N m",
+            "card": "12"
+        },
+        {
+            "part": "shell",
+            "quantity": "Dprime_frames",
+            "value": "1.756E4",
+            "unit": "N m",
+            "card": "12"
+        },
+        {
+            "part": "plate",
+            "quantity": "Ex",
+            "value": "7.240E10",
+            "unit": "N/m2",
+            "card": "13"
+        },
+        {
+            "part": "plate",
+            "quantity": "Ey",
+            "value": "7.240E10",
+            "unit": "N/m2",
+            "card": "13"
+        },
+        {
+            "part": "plate",
+            "quantity": "nu_x",
+            "value": "0.33",
+            "unit": "-",
+            "card": "13"
+        },
+        {
+            "part": "plate",
+            "quantity": "nu_y",
+            "value": "0.33",
+            "unit": "-",
+            "card": "13"
+        },
+        {
+            "part": "plate",
+            "quantity": "t",
+            "value": "0.00151",
+            "unit": "m",
+            "card": "14"
+        },
+        {
+            "part": "plate",
+            "quantity": "mass_per_area",
+            "value": "13.66",
+            "unit": "kg/m2",
+            "card": "14"
+        },
+        {
+            "part": "plate",
+            "quantity": "Dprime_long_beams",
+            "value": "1.57E5",
+            "unit": "N m",
+            "card": "15"
+        },
+        {
+            "part": "plate",
+            "quantity": "Dprime_transverse_supports",
+            "value": "7.48E4",
+            "unit": "N m",
+            "card": "15"
+        }
+    ],
+    "pain": {
+        "upsweep": [
+            99.9,
+            95.5,
+            89.4,
+            83.5,
+            69.2
+        ],
+        "downsweep": [
+            99.9,
+            96.59,
+            88.06,
+            83.92,
+            71.02
+        ],
+        "both": [
+            102.9,
+            99.1,
+            91.8,
+            86.7,
+            73.2
+        ]
+    },
+    "within_counts": {
+        "both sides": 5,
+        "upsweep": 5,
+        "downsweep": 5
+    },
+    "written": "2026-12-20",
+    "case": "CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN",
+    "bpf_Hz": 104.53,
+    "reason": "downsweep 5/5, upsweep 5/5, both sides 5/5 within ±3 dB of PAIN's printed levels (criterion: ≥ 4 of 5 in each); downsweep H2–H4 seen before the run, the other rows held out",
+    "measured": [
+        101.2,
+        93.2,
+        89.9,
+        77.2,
+        72.2
+    ],
+    "code": {
+        "upsweep": [
+            97.24,
+            93.29,
+            87.88,
+            82.57,
+            67.01
+        ],
+        "downsweep": [
+            97.16,
+            94.52,
+            86.35,
+            82.61,
+            68.68
+        ],
+        "both": [
+            100.21,
+            96.96,
+            90.19,
+            85.6,
+            70.93
+        ]
+    },
+    "criterion_fixed": "2026-11-15",
+    "verdict": "met",
+    "criterion": "±3 dB of PAIN's printed level per row; met if ≥ 4 of 5 rows in each of downsweep, upsweep and both sides"
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env julia
 # Dash 8-400 (Q400) cruise example and input study (2026-12-20). Not a validation case: no verdict.
 # Runs q400_cruise.json for both engines at each study row, sets the blade pitch for the stated shaft power,
-# and writes results.json next to this file. The measured levels (NIOSH) were taken with the active noise and
+# and writes results.json and index.html next to this file. The measured levels (NIOSH) were taken with the active noise and
 # vibration suppression working, which this model does not include.
 #   julia --project=../.. run_q400_study.jl          (from this folder)
 using Pkg
@@ -19,7 +19,7 @@ row(id, label; rpm = 850.0, hp = 3947.0, alt_ft = 25000.0, z_p = 3.0, r_p = 4.50
     (; id, label, rpm, hp, alt_ft, z_p, r_p, phi)
 const ROWS = [
     row("baseline", "Baseline"),
-    row("rp_in", "Propellers 0.3 m closer (tip clearance 0.8 m)"; r_p = 4.2025),
+    row("rp_in", "Propellers 0.3 m closer"; r_p = 4.2025),
     row("zp2p0", "Propeller plane 2.0 m into cabin"; z_p = 2.0),
     row("zp4p5", "Propeller plane 4.5 m into cabin"; z_p = 4.5),
     row("alt20k", "Altitude 20000 ft"; alt_ft = 20000.0),
@@ -202,4 +202,6 @@ out = Dict(
 open(joinpath(HERE, "results.json"), "w") do io
     JSON3.pretty(io, out)
 end
-println("wrote results.json")
+include(joinpath(HERE, "write_page.jl"))
+write_page(joinpath(HERE, "results.json"), joinpath(HERE, "index.html"))
+println("wrote results.json and index.html")

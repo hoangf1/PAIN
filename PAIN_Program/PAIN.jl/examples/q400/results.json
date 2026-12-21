@@ -594,7 +594,7 @@
                 }
             ],
             "bpf_Hz": 85,
-            "label": "Propellers 0.3 m closer (tip clearance 0.8 m)",
+            "label": "Propellers 0.3 m closer",
             "inputs": {
                 "phi_p_deg": 106.88,
                 "outside_rho_kg_m3": 0.549,

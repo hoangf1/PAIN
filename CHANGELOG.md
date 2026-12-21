@@ -7,6 +7,9 @@
   the user guide point to it.
 - **Dash 8 Q400 example** (`PAIN.jl/examples/q400`): the published propeller size, cruise power, altitude, speed,
   skin and trim; the blade assumed. Set beside NIOSH's cabin measurement, taken with the noise suppression on.
+- **Full example pages** for the Dash 8 Q400 and the Merlin IVC (NASA flight run 10, `PAIN.jl/examples/merlin_ivc`),
+  like the ATR 72-500's: every input with its source, the outputs and the comparisons. Linked from the Aircraft
+  comparisons page; the three pages share `examples/example_page_common.jl`.
 - **ATR 72-500 lining sweep** (diagnostic, nothing adopted): no realistic lining brings the prediction to the
   measurement. The ATR study's stored results re-run with the current code.
 - The test suite runs in 13 min instead of 94; ISSUE-059 (every case's report link opens a real record).

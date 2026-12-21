@@ -750,7 +750,7 @@ const PAGES = Page[
         "aircraft",
         "aircraft.html",
         "Aircraft comparisons",
-        "Real aircraft (ATR 72-500, Dash 8 Q400, Commander 695A) against their cabin measurements, without a verdict.",
+        "Real aircraft (ATR 72-500, Dash 8 Q400, Merlin IVC, Commander 695A) against their cabin measurements.",
     ),
     Page("roadmap", "roadmap.html", "Roadmap", "Where the tool is headed, what was decided against, and why."),
 ]
@@ -930,7 +930,9 @@ function references_html(state)
     <table class="refs"><tr><th>Report</th><th>Official copy</th></tr>
     $(body)
     </table>
-    <p class="dim">The ATR 72-500 example has its own sources, listed on <a href="examples/atr72_500.html#sources">its page</a>.</p>
+    <p class="dim">The aircraft examples have their own sources, listed on their pages: the
+    <a href="examples/atr72_500.html#sources">ATR 72-500</a>, the <a href="examples/q400.html#sources">Dash 8 Q400</a> and the
+    <a href="examples/merlin_ivc.html#sources">Merlin IVC</a>.</p>
     """
 end
 
@@ -1017,12 +1019,44 @@ function q400_summary(state)
       level by at most $(f1(hi - lo)) dB. Here the trim is the Q400's published one (a 0.765 kg/m² panel), not an assumed
       one, and the first tone is over-predicted by about as much as on the ATR. In this model any realistic lining
       raises the first tone above the bare wall (the ATR sweep above), so the lining's part in the excess stays open.</p>"""
-    src = "<details><summary>Sources and assumptions</summary><ol>" * join(["<li>$(esc(x))</li>" for x in C.sources]) *
-          "</ol><ul>" * join(["<li>$(esc(x))</li>" for x in C.assumptions]) * "</ul></details>"
-    run = """<p>To run it again: in PowerShell, from <code>PAIN_Program\\PAIN.jl\\examples\\q400</code>,
-      <code>julia --project=../.. run_q400_study.jl</code>. It reads <code>q400_cruise.json</code> and writes
-      <code>results.json</code>.</p>"""
-    return lead * tiles * table * why * src * run
+    open_link = "<p><a class=\"button\" href=\"examples/q400.html\">Open the full Dash 8 Q400 example: inputs, sources, outputs and the study table</a></p>"
+    return lead * tiles * table * why * open_link
+end
+
+function merlin_summary(state)
+    R = JSON3.read(read(joinpath(REA, "PAIN.jl", "examples", "merlin_ivc", "results.json"), String))
+    f1(x) = @sprintf("%.1f", x)
+    c, p = R.code.both, R.pain.both
+    meas = collect(Float64, R.measured)
+    dp = c .- p
+    dm = c .- meas
+    verdict = R.verdict == "met" ? "Met" : R.verdict == "not_met" ? "Not met" : "No verdict"
+    counts = join(["$k $(R.within_counts[k])/5" for k in ("downsweep", "upsweep", "both sides")], ", ")
+    every = all(abs(x) <= 3 for x in vcat(R.code.downsweep .- R.pain.downsweep, R.code.upsweep .- R.pain.upsweep, dp))
+    tiles =
+        "<div class=\"tiles\">" *
+        tile("Against NASA's PAIN, same inputs", verdict, "$(counts) within ±3 dB") *
+        tile("This code − PAIN, both propellers", "$(f1(minimum(dp)))…$(f1(maximum(dp))) dB") *
+        tile("This code − measured", "$(f1(minimum(dm)))…$(f1(maximum(dm))) dB", "information only") *
+        tile("Blade passing frequency", "$(f1(R.bpf_Hz)) Hz") *
+        "</div>"
+    rows = join(
+        [
+            "<tr><td>$k ($(round(Int, k * R.bpf_Hz)) Hz)</td><td>$(f1(c[k]))</td><td>$(f1(p[k]))</td><td>$(f1(meas[k]))</td></tr>" for
+            k in eachindex(c)
+        ],
+        "\n",
+    )
+    table = "<table><tr><th>Tone</th><th>This code (dB)</th><th>NASA's PAIN (dB)</th><th>Measured in flight (dB)</th></tr>$(rows)</table>"
+    lead = """<p>NASA's flight run 10 of a Merlin IVC twin turboprop, both propellers, from NASA's own printed inputs: the
+      structure, the trim, the cabin, and the propeller's pressure on the fuselage, which NASA computed with its ANOPP
+      program. Every input is printed, so <b>this one carries a verdict</b>, against NASA's printed prediction; it checks
+      the cabin half of the tool, not the propeller half. The measured flight levels are information only.</p>"""
+    why = """<p>The tool reproduces NASA's prediction within 3 dB $(every ? "at every tone" : "at $(counts) tones"), about
+      2 dB below it throughout (the cause is not known; nothing was adjusted). Against the measurement it is within about 1 dB at tones 1, 3 and 5 and high at
+      tones 2 and 4, as NASA's own prediction was.</p>"""
+    open_link = "<p><a class=\"button\" href=\"examples/merlin_ivc.html\">Open the full Merlin IVC page: every input, NASA's structure deck and all three comparisons</a></p>"
+    return lead * tiles * table * why * open_link
 end
 
 function page_aircraft(state, rec)
@@ -1032,12 +1066,14 @@ function page_aircraft(state, rec)
         secs,
         section(
             "why",
-            "Why these carry no verdict",
-            """<p>Each aircraft is run end to end, from its propeller to the sound in its cabin, and set beside what was
-              measured in that cabin. None carries a met / not-met verdict: some inputs (the blade's shape above all) are
-              not published and are assumed, and a verdict needs every input printed or measured. They show what the tool
-              predicts for a real aircraft and where it differs, not whether it is right; the validation is on the
-              <a href="validation.html">Validation</a> page.</p>""",
+            "Which carry a verdict",
+            """<p>Each aircraft is run through the tool and set beside what was measured in its cabin. A verdict needs
+              every input printed or measured. The <b>Merlin IVC</b> has that: NASA printed every input of its flight run,
+              including the propeller's pressure on the fuselage, and what its own program predicted, so it carries a
+              verdict against NASA's program. The <b>ATR 72-500</b>, the <b>Dash 8 Q400</b> and the <b>Commander 695A</b>
+              do not: some inputs (the blade's shape above all) are not published and are assumed. They show what the
+              tool predicts for a real aircraft and where it differs, not whether it is right. Every case with a verdict
+              is on the <a href="validation.html">Validation</a> page.</p>""",
             lead = "Real aircraft against their cabin measurements.",
         ),
     )
@@ -1055,6 +1091,15 @@ function page_aircraft(state, rec)
     push!(
         secs,
         section("q400", "Dash 8 Q400 in cruise", q400_summary(state), lead = "Published structure and trim; the measured cabin had active noise suppression."),
+    )
+    push!(
+        secs,
+        section(
+            "merlin",
+            "Merlin IVC in flight (NASA flight run 10)",
+            merlin_summary(state),
+            lead = "Every input printed by NASA: a verdict against NASA's program.",
+        ),
     )
     c695 = [
         c for c in ("CR178004_C695A_CABIN_DBA_VS_MEAS", "CR178004_C695A_CABIN_TONES_VS_MEAS") if
@@ -1086,6 +1131,10 @@ function page_aircraft(state, rec)
               this model comes only from the lining's absorption, small near 100 Hz, while a real cabin is also damped by
               its seats and passengers; and the real aircraft's tuned vibration absorbers and propeller synchrophasing,
               which this model does not include.</p>
+              <p>The Merlin IVC is the one aircraft where the propeller's pressure on the fuselage is NASA's own, printed,
+              rather than computed by this tool from an assumed blade. There the first tone is within about 1 dB of the
+              measurement. That is a lead toward the propeller half and the assumed blades, not a proof: the Merlin is a
+              smaller aircraft with a different propeller, cabin and lining.</p>
               <p>The record: $(doc_link(state, "docs/history/reports/aircraft_comparisons_2026-12-20.md", "the aircraft comparisons report"))</p>""",
             lead = "The first tone is too high on both; the lining is not the main cause.",
         ),
@@ -1262,7 +1311,8 @@ function page_user_guide(state)
             "atr",
             "Example: real aircraft",
             "<p>Real aircraft run end to end, with every input's source, are on the <a href=\"aircraft.html\">Aircraft " *
-            "comparisons</a> page: the ATR 72-500, the Dash 8 Q400 and the Commander 695A.</p>",
+            "comparisons</a> page: the ATR 72-500, the Dash 8 Q400, the Merlin IVC and the Commander 695A, each with a page of its " *
+            "inputs and sources.</p>",
             lead = "On the Aircraft comparisons page.",
         ),
     )
@@ -1797,7 +1847,8 @@ $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src
             "aircraft",
             "Real aircraft, without a verdict",
             "<p>The ATR 72-500, the Dash 8 Q400 and the Commander 695A, run end to end against their cabin measurements, " *
-            "are on their own page: <a href=\"aircraft.html\">Aircraft comparisons</a>.</p>",
+            "are on their own page, <a href=\"aircraft.html\">Aircraft comparisons</a>, with the Merlin IVC's flight run " *
+            "(which carries a verdict and is also among the cases above).</p>",
             lead = "On the Aircraft comparisons page.",
         ),
     )
@@ -2611,24 +2662,32 @@ function shell(pg::Page, secs, body, scripts, tree)
     """
 end
 
-"""Copy the ATR example page next to the site, so it opens in the browser, follows the site's light/dark choice, and
-links back."""
-function copy_atr_page(outdir)
-    src = joinpath(REA, "PAIN.jl", "examples", "atr72_500", "index.html")
-    isfile(src) || (@warn "ATR example page missing" src; return)
-    html = read(src, String)
-    html = replace(
-        html,
-        "<meta charset=\"utf-8\">" => "<meta charset=\"utf-8\"><script>$(THEME_HEAD_JS)</script>";
-        count = 1,
-    )
-    html = replace(
-        html,
-        "<main>" => "<main><p><a href=\"../user-guide.html#atr\">← Back to the PAIN recreation website</a></p>";
-        count = 1,
-    )
+# The example pages (each written by its folder's runner) copied next to the site, so they open in the browser, follow
+# the site's light/dark choice, and link back to their section of the Aircraft comparisons page.
+const EXAMPLE_PAGES = [   # (folder under PAIN.jl/examples, file under out/examples, section of aircraft.html)
+    ("atr72_500", "atr72_500.html", "atr"),
+    ("q400", "q400.html", "q400"),
+    ("merlin_ivc", "merlin_ivc.html", "merlin"),
+]
+
+function copy_example_pages(outdir)
     mkpath(joinpath(outdir, "examples"))
-    write(joinpath(outdir, "examples", "atr72_500.html"), html)
+    for (folder, file, anchor) in EXAMPLE_PAGES
+        src = joinpath(REA, "PAIN.jl", "examples", folder, "index.html")
+        isfile(src) || (@warn "example page missing" src; continue)
+        html = read(src, String)
+        html = replace(
+            html,
+            "<meta charset=\"utf-8\">" => "<meta charset=\"utf-8\"><script>$(THEME_HEAD_JS)</script>";
+            count = 1,
+        )
+        html = replace(
+            html,
+            "<main>" => "<main><p><a href=\"../aircraft.html#$(anchor)\">← Back to Aircraft comparisons</a></p>";
+            count = 1,
+        )
+        write(joinpath(outdir, "examples", file), html)
+    end
 end
 
 function build(opts)
@@ -2679,7 +2738,7 @@ function build(opts)
         ),
         "aircraft" => (
             page_aircraft(state, rec),
-            "Real aircraft against their cabin measurements: what the tool predicts, where it differs, and why there is no verdict.",
+            "Real aircraft against their cabin measurements: what the tool predicts, where it differs, and which carry a verdict.",
         ),
         "roadmap" => (rm_secs, rm_pre),
     )
@@ -2710,7 +2769,7 @@ function build(opts)
     println("  ", rpad(C695_PAGE.file, 22), length(c695), " sections")
     write_search_index(outdir, found)
     println("  ", rpad("search index", 22), length(found), " places to search")
-    copy_atr_page(outdir)
+    copy_example_pages(outdir)
     index = joinpath(outdir, "index.html")
     println(
         "wrote ",
