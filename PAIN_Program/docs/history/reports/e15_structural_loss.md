@@ -21,4 +21,4 @@ Label: **V-EXP; Fig. E-15 η_r′ with η_T=1.0 and η_r_cap=0.15; no pass mark;
 | η_r′ f=2500.0 | 2500.0 | 0.025 | 0.014730726333265923 | -0.010269273666734078 | true |
 | η_r′ f=4000.0 | 4000.0 | 0.03 | 0.007845419828096034 | -0.022154580171903963 | false |
 
-inputs: (η_T = 1.0, η_r_cap = 0.15, quantity = "η_r′ (Eq. 82 with Phase III trim)", figure = "CR-3813 Fig. E-15 (total structural loss factor; trim curves + 0.15 upper limit)", n_within = 4, n_bands = 8, criterion = "none (V-EXP info; 16b)", date = "2026-10-21", csv = "D:\\code\\PAIN\\rea-work\\data\\cr3813\\e15_structural_loss_targets.csv")
+inputs: (η_T = 1.0, η_r_cap = 0.15, quantity = "η_r′ (Eq. 82 with Phase III trim)", figure = "CR-3813 Fig. E-15 (total structural loss factor; trim curves + 0.15 upper limit)", n_within = 4, n_bands = 8, criterion = "none (V-EXP info; 16b)", date = "2026-10-21", csv = "rea-work/data/cr3813/e15_structural_loss_targets.csv")

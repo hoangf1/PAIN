@@ -32,4 +32,4 @@ Label: **V-EXP; printed Eq. (19)–(23), first run 2026-10-22; T2 criterion unch
 | E-21/E-22 NR fc=4000.0 | 4000.0 | NaN | 66.07826861985897 | NaN | false |
 | E-21/E-22 NR fc=5000.0 | 5000.0 | NaN | 67.43729404025461 | NaN | false |
 
-inputs: (source = :e11, bpf_Hz = 200.0, bands = "1.25–2 kHz (targets CSV)", broadband_model = :eq19, n_ok = 0, n_bands = 3, e21_n_nasa_ok = 1, e21_n_nasa = 13, e21_n_e22_ok = 0, e21_n_e22 = 15, e21_fullband_met = false, crossover_Hz = 400.0, csv = "D:\\code\\PAIN\\rea-work\\data\\cr3813\\t2_third_octave_targets.csv")
+inputs: (source = :e11, bpf_Hz = 200.0, bands = "1.25–2 kHz (targets CSV)", broadband_model = :eq19, n_ok = 0, n_bands = 3, e21_n_nasa_ok = 1, e21_n_nasa = 13, e21_n_e22_ok = 0, e21_n_e22 = 15, e21_fullband_met = false, crossover_Hz = 400.0, csv = "rea-work/data/cr3813/t2_third_octave_targets.csv")

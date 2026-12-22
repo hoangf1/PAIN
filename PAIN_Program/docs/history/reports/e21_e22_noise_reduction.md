@@ -48,4 +48,4 @@ Label: **V-CODE (vs NASA) / V-EXP held out (vs E-22); first run 2026-10-21**
 | vs E-22 95 % limits | 3150.0 | 32.5 | 88.0757152778152 | 55.575715277815206 | false |
 | vs E-22 95 % limits | 4000.0 | 36.0 | 94.6071934511464 | 58.6071934511464 | false |
 
-inputs: (η_lining = 1.0, η_r_cap = 0.15, crossover_Hz = 400.0, crossover_n_modes = 12, n_nasa_ok = 1, n_nasa = 4, n_e22_ok = 0, n_e22 = 4, n_range_ok = 2, n_range = 4, excluded_Hz = (80, 100, 125, 160), criterion = "|Δ|≤3 dB vs NASA ≥75%; inside E-22 ≥75%; below crossover; 80–160 excluded", date = "2026-10-21", csv_e21 = "D:\\code\\PAIN\\rea-work\\data\\cr3813\\e21_noise_reduction_range.csv", csv_e22 = "D:\\code\\PAIN\\rea-work\\data\\cr3813\\e22_noise_reduction_ci.csv")
+inputs: (η_lining = 1.0, η_r_cap = 0.15, crossover_Hz = 400.0, crossover_n_modes = 12, n_nasa_ok = 1, n_nasa = 4, n_e22_ok = 0, n_e22 = 4, n_range_ok = 2, n_range = 4, excluded_Hz = (80, 100, 125, 160), criterion = "|Δ|≤3 dB vs NASA ≥75%; inside E-22 ≥75%; below crossover; 80–160 excluded", date = "2026-10-21", csv_e21 = "rea-work/data/cr3813/e21_noise_reduction_range.csv", csv_e22 = "rea-work/data/cr3813/e22_noise_reduction_ci.csv")
