@@ -508,7 +508,8 @@ function build_aircraft_cache(aircraft_json::AbstractString; n_harmonics::Int = 
     )
     fuse, prop, ff = r0.fuse, r0.prop, r0.ff
     # ff from pipeline is already blocked; recover free field by re-running propeller
-    ff_free = propeller_freefield_grid(String(aircraft_json), fuse, prop, GridSpec(); n_harmonics = n_harmonics)
+    # the run's own grid (its JSON settings, grown or not), not the settings in scope
+    ff_free = propeller_freefield_grid(String(aircraft_json), fuse, prop, r0.grid_spec; n_harmonics = n_harmonics)
     structural0 = r0.structural
     acoustic_by_tol = Dict{Float64,Cyl2DResult}()
     # one grid for every node rule (the pipeline's: NY = 10, or the next solvable one, Q60), so the spread is the

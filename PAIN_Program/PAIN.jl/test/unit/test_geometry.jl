@@ -104,3 +104,37 @@ end
     r = run_pain_pipeline(; source = :e11, n_harmonics = 3, bpf_Hz = 200.0)
     @test !r.grid_coverage.warn && r.grid_coverage.covered_m < 1.83
 end
+@testset "grid growth, opt-in (ISSUE-053, option 1)" begin
+    # one step on NASA's test article: the aft end and the last line are open; 4 stations aft (5.2 steps of room),
+    # 3 lines (to 120°), none forward (the first cell reaches the cabin's front); the propeller keeps station 8
+    fuse = FuselageGeometry(1.83, 0.508, 56.6)
+    prop = PropellerPlacement(0.965, 90.0, 0.662)
+    s1 = grid_growth_step(PainSettings(), grid_coverage(fuse, prop, GridSpec(16, 10, 8, 10.0), ones(16, 10, 1)), fuse, prop)
+    @test (s1.grid_k_max, s1.grid_k_p, s1.grid_ell_max) == (20, 8, 13) && s1.grid_step_deg == 10.0 && !s1.grid_auto_grow
+    # nothing left to grow: the grid past both ends and at 180°
+    @test grid_growth_step(PainSettings(), grid_coverage(fuse, prop, GridSpec(30, 19, 8, 10.0), ones(30, 19, 1)), fuse, prop) === nothing
+    # forward growth keeps the propeller's station: a long cabin with the propeller 6 m from its front
+    lf = FuselageGeometry(22.7, 1.32, 56.6)
+    lp = PropellerPlacement(2.2, 90.0, 6.0)
+    s2 = grid_growth_step(PainSettings(), grid_coverage(lf, lp, GridSpec(16, 10, 8, 10.0), ones(16, 10, 1)), lf, lp)
+    @test (s2.grid_k_max, s2.grid_k_p, s2.grid_ell_max) == (24, 12, 13)
+    # the run: off (the default) is the run as before; on, the long cabin's warning is answered by extending the grid
+    # (the synthetic field's fall-off scales with k_max, so this checks the mechanism, not convergence)
+    kw = (; source = :synthetic, L = 22.7, a = 1.32, r_p = 2.2, z_p = 6.0, n_harmonics = 3)
+    r0 = run_pain_pipeline(; kw...)
+    @test r0.grid_growth === nothing && r0.grid_coverage.warn && r0.grid_spec == GridSpec(16, 10, 8, 10.0)
+    seen = Tuple{Int,Int}[]
+    r1 = run_pain_pipeline(; settings = PainSettings(grid_auto_grow = true), on_grid_step = (i, s) -> push!(seen, (i, s.grid_k_max)), kw...)
+    g = r1.grid_growth
+    @test g.steps == 3 && !r1.grid_coverage.warn && (g.settings.grid_k_max, g.settings.grid_k_p, g.settings.grid_ell_max) == (40, 20, 19)
+    @test seen == [(1, 24), (2, 32), (3, 40)]                   # each step reported before it runs
+    @test r1.grid_spec == GridSpec(40, 19, 20, 10.0) && size(r1.inputs.amplitudes)[1:2] == (40, 19)   # the run's own grid
+    @test occursin("Grid grown 3 times", g.message) && occursin("the coverage check passes", g.message) &&
+          occursin("grid_k_max = 40, grid_k_p = 20, grid_ell_max = 19", g.message)
+    # given a run the check already passes on, _grow_grid makes no step and says why
+    g0 = PAIN._grow_grid(r1, g.settings, kw).grid_growth
+    @test g0.steps == 0 && g0.settings == g.settings && occursin("not grown (the coverage check passes)", g0.message)
+    # NASA's printed field cannot be extended
+    r2 = run_pain_pipeline(; settings = PainSettings(grid_auto_grow = true), source = :e11, n_harmonics = 3, bpf_Hz = 200.0)
+    @test r2.grid_growth.steps == 0 && occursin("printed 16 × 10", r2.grid_growth.message)
+end

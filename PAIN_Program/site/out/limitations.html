@@ -308,7 +308,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 </li>
 <li><p><strong>Stations next to the hub can have no ordinary solution</strong>. On the Q400 example's stand-in blade the hub-loss correction leaves the blade-element equations no propeller-branch solution at the station next to the hub; the solver's fallback has almost no air passing through the disc there, and the station carries 9.2 % of the thrust. It does not move the cabin tones (next section). Every aircraft run now lists such stations, and stations past the built-in polar's clamp, in a warning with their share of the thrust; the run itself is unchanged.</p>
 </li>
-<li><p><strong>The skin grid is a fixed patch.</strong> As in NASA's PAIN, the outside pressure is sampled on a patch around the propeller; every run reports what it covers and warns when the skin outside it may matter. Extending it is by hand.</p>
+<li><p><strong>The skin grid is a fixed patch.</strong> As in NASA's PAIN, the outside pressure is sampled on a patch around the propeller; every run reports what it covers and warns when the skin outside it may matter. The setting &quot;Grow the grid until covered&quot; (off by default) grows it at the same spacing until that check passes. On the ATR 72-500 example a grid the check passes had converged: growing it to the cabin's end moved the tones by nothing and dB(A) by 0.1 dB; other aircraft were not checked this way.</p>
 </li>
 </ul>
 </div>

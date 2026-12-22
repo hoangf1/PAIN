@@ -143,6 +143,7 @@ per-band cards shift with the number of bands (the manual's note on p. 29), so t
 | Numerics: Grid | Circumferential lines ℓ_max | Number of grid lines around the fuselage, on the side nearest the propeller. | count | 10 | User Manual §3 and Fig. 3 |
 | Numerics: Grid | Propeller-plane station k_p | Which station along the fuselage sits in the propeller plane. | count | 8 | User Manual §3 and Fig. 3 |
 | Numerics: Grid | Grid step | Angle between grid lines; the spacing along the fuselage is the radius times the same angle. | deg | 10.0 | User Manual §3 (πa/18) |
+| Numerics: Grid | Grow the grid until covered | Off: the grid is as set. On: when the grid coverage check warns, the run is repeated with the grid larger at the same spacing (forward, aft and round toward 180°) until the check passes or the grid reaches the cabin's ends and 180°. Each step repeats the whole run. | on/off | false | This recreation (ISSUE-053 option 1, 2026-12-21); its stop is the check's 0.5 dB rule, fixed 2026-12-16 |
 | Numerics: Source | Source times per blade passage | Time points per blade passage at which the sound is computed. | count | 64 | this recreation's choice |
 | Numerics: Source | Source span | Propeller turns computed before the sound is read. | rev | 2 | this recreation's choice |
 | Numerics: Source | Static guard: V below | Flight speeds below this count as standing still and are replaced. | m/s | 1.0 | this recreation's choice (plan 25a) |

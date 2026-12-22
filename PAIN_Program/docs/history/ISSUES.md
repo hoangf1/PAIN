@@ -17,7 +17,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 | 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | closed 2026-12-20: option 1, each points at its real record (`COMPLETED_PHASES.md` §8dn) |
 | 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | closed 2026-12-17: all four decisions done (`COMPLETED_PHASES.md` §8dl) |
 | 057 | NASA's deck ends at 5000 Hz, but the 5 kHz band's exact centre is 5039.7 Hz: the lining is not defined across the top default band | Code, decision | closed 2026-12-16: read per band (option 1) |
-| 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | closed 2026-12-16: a check after each run (option 2); ATR 72-500 grid holds (2026-12-17) |
+| 053 | The skin grid's length is fixed by the user; nothing checks that it covers enough of a long cabin | Code, decision | closed 2026-12-16: a check after each run (option 2); ATR 72-500 grid holds (2026-12-17); option 1 added opt-in 2026-12-21 (`grid_auto_grow`) |
 | 054 | Case IDs do not say which report they come from or what they are compared with | Code, docs | done 2026-12-16: all 101 renamed |
 | 055 | The user guide starts with the method, not with how to use the program window | Docs, site | closed 2026-12-10 |
 | 056 | Every run scales the computed outside field to NASA's Table 8 peaks unless a project turns it off | Code, decision | closed 2026-12-16: off by default (option 1) |
@@ -857,7 +857,9 @@ closed form, CHECK or IDENTITY a property or an input check, DISPLAY no comparis
 **Status:** closed 2026-12-16 by option 2, the check only (`COMPLETED_PHASES.md` §8di); its step 3 was done on 2026-12-17:
 on the ATR 72-500 baseline the 40 × 19 grid holds (8.89 m of the 17.95 m cabin and 180°; the skin past the aft edge,
 38.8 dB below the peak, could add at most 0.004 dB to H1, against the 0.5 dB limit; both engines alike; no warning).
-Option 1, extending the grid by itself, was not chosen; it stays on the roadmap. Opened 2026-12-10 (author: "flag that in
+Option 1, extending the grid by itself, was not chosen then; it was added on 2026-12-21 as an opt-in setting, off by
+default (`grid_auto_grow`; author: "yes contiunue fixing the tool until there is nothing open"; report
+`issue053_grid_growth_2026-12-21.md`, `COMPLETED_PHASES.md` §8ea). Opened 2026-12-10 (author: "flag that in
 one of the issues that needs to be addressed").
 
 **What is wrong.** PAIN samples the outside pressure on a patch of the skin around the propeller: 16 stations along the

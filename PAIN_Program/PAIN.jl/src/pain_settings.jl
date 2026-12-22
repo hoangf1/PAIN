@@ -25,6 +25,7 @@ Base.@kwdef struct PainSettings
     grid_ell_max::Int = 10
     grid_k_p::Int = 8
     grid_step_deg::Float64 = 10.0
+    grid_auto_grow::Bool = false   # ISSUE-053 option 1 (2026-12-21), opt-in: off is the run before it
     # Propeller source (CCBlade BEMT + AcousticAnalogies F1A)
     num_src_times::Int = 64
     n_rev_src::Int = 2
@@ -177,6 +178,15 @@ const PAIN_SETTING_SPECS = [
         kind = :float,
         choices = String[],
         tip = "Angle between grid lines; the spacing along the fuselage is the radius times the same angle.",
+    ),
+    (
+        key = :grid_auto_grow,
+        group = "Grid",
+        label = "Grow the grid until covered",
+        unit = "",
+        kind = :bool,
+        choices = String[],
+        tip = "Off: the grid is as set. On: when the grid coverage check warns, the run is repeated with the grid larger at the same spacing (forward, aft and round toward 180°) until the check passes or the grid reaches the cabin's ends and 180°. Each step repeats the whole run.",
     ),
     # Source
     (

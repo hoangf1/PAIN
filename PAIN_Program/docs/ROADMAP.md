@@ -28,6 +28,9 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
   established (ISSUE-063).
   The same day every aircraft run began to flag blade stations solved off the propeller branch or past the built-in
   polar's clamp (ISSUE-062, the Q400 stand-in blade's station next to the hub).
+- Done on 2026-12-21: a run can grow its skin grid at the same spacing until the coverage check passes (setting
+  "Grow the grid until covered", off by default; ISSUE-053 option 1). On the ATR 72-500 example the grid the check
+  passes had converged (to the cabin's end: tones unchanged, dB(A) +0.1).
 - Done on 2026-12-16: the outside field is no longer scaled to NASA's Table 8 peaks unless a project asks for it;
   NASA's insulation deck is read one value per band, as PAIN reads it; every run reports what the skin grid covers and
   warns when the skin outside it may matter; every case ID names its report and what it is compared with.
@@ -36,7 +39,6 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 
 | Item | Why | State |
 |---|---|---|
-| Extend the skin grid automatically on a long cabin | PAIN samples the outside pressure on a fixed patch around the propeller, as NASA did; every run now reports what the patch covers and warns when the skin outside it may matter (2026-12-16), but the patch is still extended by hand at the same spacing | Not chosen (ISSUE-053's option 1). The check of option 2 is in place; on the ATR 72-500 it shows the 40 × 19 grid holds (2026-12-17) |
 | A three-way view of every comparison that NASA printed a prediction for | Being close to NASA's PAIN does not show the tool is right; putting the tool, NASA's PAIN and the measurement side by side shows whether a miss is the recreation's or PAIN's | On the Validation page for CR-172428's test article; other sources are added when they print all three |
 
 ## Open questions for the author

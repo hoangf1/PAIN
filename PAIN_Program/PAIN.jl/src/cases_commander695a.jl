@@ -140,7 +140,7 @@ function c695a_condition_spectrum(row; n_harmonics::Int = 10, seat::Bool = false
                 pitch_deg = round(pitch; digits = 3),
                 dBA = round(_p121_dBA(sp.third_octave_SPL_dB); digits = 2),
                 harmonics_dB = sp.harmonic_SPL_dB[1:min(3, end)],
-                exterior_dB = c695a_flush_mic_dB(run.ff, run.fuse.a),
+                exterior_dB = c695a_flush_mic_dB(run.ff, run.fuse.a; kp = run.grid_spec.k_p),
                 seat_dB = seat ? c695a_seat_dB(run.inputs, run.ff.bpf_Hz) : Float64[],
             ),
         )
@@ -449,13 +449,13 @@ _p123_measured_csv() = _data_path("cr178004", "appA_flight3_exterior_harmonics.c
 const _P123_MIC_FWD_M = 0.075   # CR-178004 Table 8 / p. 16: 7.5 cm forward of the propeller plane
 
 """
-    c695a_flush_mic_dB(grid, a; x_fwd=0.075, nH=3) -> Vector{Float64}
+    c695a_flush_mic_dB(grid, a; x_fwd=0.075, nH=3, kp=GridSpec().k_p) -> Vector{Float64}
 
 SPL (dB re 20 µPa) of the grid's harmonics 1…nH on line ℓ = 1 at `x_fwd` forward of the propeller plane: the peak
-amplitudes at k_p (x₃ = 0) and k_p − 1 (x₃ = πa/18 forward) turned to dB and interpolated linearly in x₃.
+amplitudes at k_p (x₃ = 0) and k_p − 1 (x₃ = πa/18 forward) turned to dB and interpolated linearly in x₃. After a run,
+pass the run's `kp = run.grid_spec.k_p` (a grid grown forward moves the propeller's station).
 """
-function c695a_flush_mic_dB(grid, a::Real; x_fwd::Real = _P123_MIC_FWD_M, nH::Int = 3)
-    kp = GridSpec().k_p
+function c695a_flush_mic_dB(grid, a::Real; x_fwd::Real = _P123_MIC_FWD_M, nH::Int = 3, kp::Int = GridSpec().k_p)
     w = x_fwd / (π * a / 18)
     0 ≤ w ≤ 1 || error("c695a_flush_mic_dB: $(x_fwd) m is outside the first grid step $(round(π * a / 18; digits=3)) m")
     nH = min(nH, size(grid.amplitudes, 3))

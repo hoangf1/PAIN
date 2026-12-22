@@ -23,11 +23,11 @@ end
 function _run_f1a_plane_peak()
     json = _p62_example("aircraft_scale_hartzell.json")
     r = run_pain_pipeline(; source = :aircraft, aircraft_json = json, n_harmonics = 2, trim = :bare)
-    ff = propeller_freefield_grid(json, r.fuse, r.prop, GridSpec(); n_harmonics = 2)
+    ff = propeller_freefield_grid(json, r.fuse, r.prop, r.grid_spec; n_harmonics = 2)
     A = ff.amplitudes[:, :, 1]
     idx = argmax(A)
     kmax, ℓmax = idx[1], idx[2]
-    kp = GridSpec().k_p
+    kp = r.grid_spec.k_p
     ok = ℓmax == 1 && abs(kmax - kp) ≤ 1
     table = [
         ValidationTableRow(

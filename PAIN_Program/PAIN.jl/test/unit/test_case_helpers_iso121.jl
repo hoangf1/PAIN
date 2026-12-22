@@ -144,6 +144,8 @@ end
     @test PAIN.c695a_flush_mic_dB((; amplitudes = A), a; x_fwd = dx / 2) ≈ db.([2.0, 1.0, 0.5]) .- 10    # halfway: −20 dB / 2
     @test length(PAIN.c695a_flush_mic_dB((; amplitudes = A), a; nH = 4)) == 4
     @test_throws ErrorException PAIN.c695a_flush_mic_dB((; amplitudes = A), a; x_fwd = 1.5dx)
+    # the run's own propeller station (a grid grown forward moves it): one station aft reads k_p + 1 and k_p
+    @test PAIN.c695a_flush_mic_dB((; amplitudes = A), a; x_fwd = 0.0, kp = kp + 1) ≈ db.([1e3, 1e3, 1e3])
 end
 
 # Phase 124: tonal dB(A) of the CR-172428 test article (this code, NASA's printout, the measurement)

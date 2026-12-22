@@ -116,6 +116,8 @@ export TEST_ARTICLE_L,
     grid_points,
     grid_coverage,
     GRID_EDGE_RISE_DB,
+    GRID_GROW_MAX_STEPS,
+    grid_growth_step,
     incidence_angle_deg,
     blocking_factor,
     blocked_amplitude,
@@ -530,15 +532,79 @@ current Table D-1 + absorption/`bb_j2_scale` path.
 
 **settings (Phase 127):** the run-path constants (`PainSettings`). `settings` given → used; otherwise the aircraft
 JSON's `"settings"` object (fields that differ from the defaults) over `PainSettings()`; otherwise the settings in scope.
+
+**grid_growth (ISSUE-053 option 1, 2026-12-21):** with the setting `grid_auto_grow` on, a run whose grid coverage
+check warns is repeated with the grid one `grid_growth_step` larger, until the check passes, no open edge can grow,
+or `GRID_GROW_MAX_STEPS` steps; the result is the last run, and `grid_growth` says how many steps, the grid's
+settings and the check's last message. Off (the default) it is `nothing` and the run is as before. Each step repeats
+the whole run, so a long cabin can take many runs' time: before each, `on_grid_step(step, settings)` is called (the
+window logs it) and an `@info` names the step. `grid_spec` in the result is the grid the run used.
 """
-function run_pain_pipeline(; settings::Union{Nothing,PainSettings} = nothing, kw...)
+function run_pain_pipeline(; settings::Union{Nothing,PainSettings} = nothing, on_grid_step = nothing, kw...)
     s = settings
     if s === nothing
         js = get(kw, :aircraft_json, nothing)
         cfg_s = js === nothing ? nothing : _get(_load_aircraft_json(js), :settings, nothing)
         s = cfg_s === nothing ? pain_settings() : pain_settings_from_dict(cfg_s)
     end
-    return with_pain_settings(() -> _run_pain_pipeline(; kw...), s)
+    r = with_pain_settings(() -> _run_pain_pipeline(; kw...), s)
+    s.grid_auto_grow || return merge(r, (; grid_growth = nothing))
+    return _grow_grid(r, s, kw; on_grid_step)
+end
+
+"""Most grid growth steps one run makes (ISSUE-053 option 1): a bound on the run time, not a convergence rule."""
+const GRID_GROW_MAX_STEPS = 40
+
+"""
+    grid_growth_step(s::PainSettings, cov, fuse, prop; n_k=4, n_ell=3) -> PainSettings or nothing
+
+The grid settings one step larger at the same spacing, on each open edge of the coverage check `cov` (`grid_coverage`):
+`n_k` stations forward (`grid_k_max` and `grid_k_p` both grow, so the propeller keeps its station) and aft, and `n_ell`
+lines round toward 180°. Stations stay on the cabin (0 ≤ z ≤ L), as the User Manual (p. 9) asks, and the last line at
+180° at most. `nothing` when no open edge can grow (an end less than one step beyond the grid stays open).
+"""
+function grid_growth_step(s::PainSettings, cov, fuse::FuselageGeometry, prop::PropellerPlacement; n_k::Int = 4, n_ell::Int = 3)
+    spec = GridSpec(s.grid_k_max, s.grid_ell_max, s.grid_k_p, s.grid_step_deg)
+    dz = π * fuse.a / grid_divisor(spec)
+    z1 = prop.z_p - dz * (spec.k_p - 1)               # the first station
+    zk = prop.z_p + dz * (spec.k_max - spec.k_p)      # the last
+    open_edge(p) = any(e -> startswith(e.name, p), cov.edges)
+    fwd = open_edge("forward") ? clamp(floor(Int, z1 / dz + 1e-9), 0, n_k) : 0
+    aft = open_edge("aft") ? clamp(floor(Int, (fuse.L - zk) / dz + 1e-9), 0, n_k) : 0
+    ell_cap = floor(Int, 180 / spec.step_deg + 1e-9) + 1
+    lines = open_edge("last line") ? clamp(ell_cap - spec.ell_max, 0, n_ell) : 0
+    fwd + aft + lines == 0 && return nothing
+    nt = (; (f => getfield(s, f) for f in fieldnames(PainSettings))...)
+    grown = (; grid_k_max = s.grid_k_max + fwd + aft, grid_k_p = s.grid_k_p + fwd, grid_ell_max = s.grid_ell_max + lines)
+    return PainSettings(; merge(nt, grown)...)
+end
+
+function _grow_grid(r, s::PainSettings, kw; on_grid_step = nothing)
+    steps = 0
+    if r.source === :e11
+        msg = "Grid growth is on, but this run's outside field is NASA's printed 16 × 10 field, so the grid was not grown."
+        return merge(r, (; grid_growth = (; steps, settings = s, message = msg)))
+    end
+    while r.grid_coverage.warn && steps < GRID_GROW_MAX_STEPS
+        s2 = grid_growth_step(s, r.grid_coverage, r.fuse, r.prop)
+        s2 === nothing && break
+        s = s2
+        steps += 1
+        @info "Grid growth step $steps: running again on $(s.grid_k_max) stations × $(s.grid_ell_max) lines (propeller plane at station $(s.grid_k_p))"
+        on_grid_step === nothing || on_grid_step(steps, s)
+        r = with_pain_settings(() -> _run_pain_pipeline(; kw...), s)
+    end
+    state = !r.grid_coverage.warn ? "the coverage check passes" :
+        steps == GRID_GROW_MAX_STEPS ? "the check still warns after the most steps a run makes" :
+        "the check still warns, and no open edge can grow"
+    msg =
+        steps == 0 ? "Grid growth is on; the grid was not grown ($state)." :
+        "Grid grown $steps time$(steps == 1 ? "" : "s") at the same spacing, to $(s.grid_k_max) stations × " *
+        "$(s.grid_ell_max) lines (propeller plane at station $(s.grid_k_p)); $state. To start the next run from this " *
+        "grid, set grid_k_max = $(s.grid_k_max), grid_k_p = $(s.grid_k_p), grid_ell_max = $(s.grid_ell_max). " *
+        r.grid_coverage.message
+    steps > 0 && r.grid_coverage.warn && @warn msg
+    return merge(r, (; grid_growth = (; steps, settings = s, message = msg)))
 end
 
 function _run_pain_pipeline(;
@@ -886,6 +952,7 @@ function _run_pain_pipeline(;
         provenance,
         cabin_blocks = blocks,
         grid_coverage = coverage,
+        grid_spec = spec,   # the grid this run used (its settings', grown or not): use it, not GridSpec(), after a run
         blade_check,
     )
 end

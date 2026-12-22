@@ -386,13 +386,21 @@ function run_printed_outputs_gui!(obs::AbstractDict)
             "po",
             "running the pipeline (blocking $(args.kwargs.blocking), $(args.kwargs.n_harmonics) harmonics)",
         )
+        on_step = (i, s) -> begin   # ISSUE-053 option 1: each grid growth step repeats the run
+            line = "grid growth step $i: running again on $(s.grid_k_max) × $(s.grid_ell_max) (propeller at station $(s.grid_k_p))"
+            gui_log!(obs, "po", line)
+            obs["po_status"][] = "Running printed outputs… " * line
+        end
         result = try
-            run_pain_pipeline(; args.kwargs...)
+            run_pain_pipeline(; args.kwargs..., on_grid_step = on_step)
         finally
             rm(args.path; force = true)
         end
         gui_log!(obs, "po", "collecting the printed tables")
         st = pain_settings_from_dict(get(args.project, "settings", Dict{String,Any}()))
+        # a grown grid: the tables are of the grid the run ended on, so its settings, not the project's
+        gx = get(result, :grid_growth, nothing)
+        gx !== nothing && (st = gx.settings; gui_log!(obs, "po", gx.message))
         # the run's own BPF (B·rpm/60), and the run's settings (c_ω and the rest) for the tables
         out = with_pain_settings(st) do
             printed_outputs(result.inputs; bpf_Hz = result.ff.bpf_Hz, n_harmonics = args.kwargs.n_harmonics)
@@ -408,6 +416,8 @@ function run_printed_outputs_gui!(obs::AbstractDict)
             labels = provenance_header_labels(result.provenance)
             !isempty(labels.uses_defaults) && (po_st *= " — " * labels.uses_defaults)
         end
+        gx !== nothing && gx.steps > 0 &&
+            (po_st *= " Grid grown to $(gx.settings.grid_k_max) × $(gx.settings.grid_ell_max) (propeller at station $(gx.settings.grid_k_p)).")
         obs["po_status"][] = po_st
         gui_run_end!(obs, "po", t0; note = "printed outputs built")
         return out
@@ -523,8 +533,14 @@ function run_pain_gui!(obs::AbstractDict)
         nset = count(k -> k != "broadband", keys(get(args.project, "settings", Dict())))   # broadband: forced off (Phase 130)
         nset > 0 && gui_log!(obs, "run", "$nset numerics setting(s) differ from the defaults")
         gui_log!(obs, "run", "BEMT → F1A → grid → blocking → modes → Eq. (8) — this is the slow part")
+        # ISSUE-053 option 1: each grid growth step repeats the run; say so as it happens
+        on_step = (i, s) -> begin
+            line = "grid growth step $i: running again on $(s.grid_k_max) × $(s.grid_ell_max) (propeller at station $(s.grid_k_p))"
+            gui_log!(obs, "run", line)
+            obs["status"][] = "Running… " * line
+        end
         result = try
-            run_pain_pipeline(; kw...)
+            run_pain_pipeline(; kw..., on_grid_step = on_step)
         finally
             rm(args.path; force = true)
         end
@@ -536,8 +552,14 @@ function run_pain_gui!(obs::AbstractDict)
         obs["source_out"][] = String(result.source)
         obs["tonal_text"][] = _format_tonal(spec)
         obs["third_text"][] = _format_third(spec)
-        obs["notes"][] = spec.notes * "\n" * result.grid_coverage.message
-        gui_log!(obs, "run", result.grid_coverage.message)
+        # ISSUE-053 option 1: a grown grid's message holds the check's last message; otherwise the check's, and
+        # with the setting on and no extension, that the grid was not grown
+        gx = get(result, :grid_growth, nothing)
+        grid_msg =
+            gx === nothing ? result.grid_coverage.message :
+            gx.steps > 0 ? gx.message : result.grid_coverage.message * "\n" * gx.message
+        obs["notes"][] = spec.notes * "\n" * grid_msg
+        gui_log!(obs, "run", grid_msg)
         if result.blade_check !== nothing
             obs["notes"][] = obs["notes"][] * "\n" * result.blade_check.message
             gui_log!(obs, "run", result.blade_check.message)

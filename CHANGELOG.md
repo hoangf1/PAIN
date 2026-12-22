@@ -92,6 +92,9 @@ On the website's Aircraft comparisons page, each with a page of its inputs, sour
 - **Q400 compared with what was measured:** its first tone is about 18 dB above the measured band (suppression on);
   against an estimate with the suppression off it is 7 dB, and the reduction added back already includes its vibration absorbers, so the pages no
   longer put the rest down to absorbers and synchrophasing on either aircraft (ISSUE-063, cause not established).
+- **Grow the grid until covered** (setting `grid_auto_grow`, off by default): a run whose grid coverage check warns is
+  repeated with the skin grid larger at the same spacing until the check passes (ISSUE-053 option 1). On the ATR
+  72-500 example, growing the grid to the cabin's end left the tones unchanged.
 
 ### Requirements
 

@@ -79,7 +79,10 @@ the Validation page (`VALIDATION.md`); what the method claims and does not claim
   does not move the cabin tones (next section). Every aircraft run now lists such stations, and stations past the
   built-in polar's clamp, in a warning with their share of the thrust; the run itself is unchanged.
 - **The skin grid is a fixed patch.** As in NASA's PAIN, the outside pressure is sampled on a patch around the
-  propeller; every run reports what it covers and warns when the skin outside it may matter. Extending it is by hand.
+  propeller; every run reports what it covers and warns when the skin outside it may matter. The setting "Grow the
+  grid until covered" (off by default) grows it at the same spacing until that check passes. On the ATR 72-500
+  example a grid the check passes had converged: growing it to the cabin's end moved the tones by nothing and
+  dB(A) by 0.1 dB; other aircraft were not checked this way.
 
 ## Airfoil data: when XFOIL is not needed
 

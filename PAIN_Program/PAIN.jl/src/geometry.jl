@@ -261,7 +261,8 @@ function grid_coverage(
         "; " *
         what *
         ", at least $(rise_dB) dB: pressure outside the grid may matter. Extend it at the same " *
-        "spacing (settings grid_k_max, grid_k_p, grid_ell_max) until the result stops changing (ISSUE-053)." :
+        "spacing (settings grid_k_max, grid_k_p, grid_ell_max) until the result stops changing, or turn on " *
+        "\"Grow the grid until covered\" (grid_auto_grow) (ISSUE-053)." :
         head * "; " * what * ", less than $(rise_dB) dB."
     end
     return (;
