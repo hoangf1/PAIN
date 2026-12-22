@@ -65,6 +65,14 @@ the Validation page (`VALIDATION.md`); what the method claims and does not claim
   established). Not the lining, the blade, the airfoil data, other noise sources, the power flown or the cabin's length;
   each assumed structural input moves it a few dB (twice the shell mass 4.1 dB). No single input explains it. Settling
   it needs the ATR's structure, its power in cruise, or a measurement with the vibration absorbers off.
+- **The Dash 8 Q400's first tone is about 18 dB above the measured band** (ISSUE-063, diagnosed, cause not
+  established). Every published Q400 measurement was taken with its active noise and vibration suppression working.
+  Adding back the reduction Bombardier quotes for it gives an estimate, not a measurement, about 7 dB under the
+  prediction. That reduction already includes the suppression's vibration absorbers, so the Q400 is not closer than
+  the ATR because it is better predicted, only because what its treatment removes is published. Run one at a time, the
+  study's rows (power, altitude, the propeller's place) and the assumed stiffener, floor and damping values lower it by
+  at most 2.6 dB each. Four real blades with XFOIL data raised it 1.2–2.3 dB (run before the cabin damping); only
+  the trim's foam data was not varied.
 - **Stations next to the hub can have no ordinary solution** (ISSUE-062). On the Q400 example's stand-in blade the
   hub-loss correction leaves the blade-element equations no propeller-branch solution at the station next to the hub; the
   solver's fallback has almost no air passing through the disc there, and the station carries 9.2 % of the thrust. It
@@ -120,5 +128,5 @@ there real polars with a post-stall extension leave the cabin tones within 0.2 d
 
 ## Open issues
 
-None. The last two, the ATR 72-500's first tone and the Q400 example's root blade station, were diagnosed and closed;
-the ATR's gap stays a limitation (see "Real aircraft"). The full list, open and closed, is `history/ISSUES.md`.
+None. The last three, the ATR 72-500's and the Dash 8 Q400's first tones and the Q400 example's root blade station, were diagnosed and closed;
+both aircraft's gaps stay limitations (see "Real aircraft"). The full list, open and closed, is `history/ISSUES.md`.

@@ -89,6 +89,9 @@ On the website's Aircraft comparisons page, each with a page of its inputs, sour
   window's notes (ISSUE-062). The run itself is unchanged.
 - **Airfoil data checked:** XFOIL tables with or without Viterna post-stall data move the ATR and Q400 examples' cabin
   tones by at most 0.4 dB; a Limitations page on the website states this and the tool's other limits.
+- **Q400 compared with what was measured:** its first tone is about 18 dB above the measured band (suppression on);
+  against an estimate with the suppression off it is 7 dB, and the reduction added back already includes its vibration absorbers, so the pages no
+  longer put the rest down to absorbers and synchrophasing on either aircraft (ISSUE-063, cause not established).
 
 ### Requirements
 

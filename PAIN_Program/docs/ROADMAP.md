@@ -19,10 +19,13 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
   `history/reports/issue060_first_tone_2026-12-21.md`): not the assumed blade; mainly the cabin damping, which with a
   lining comes from the lining alone (a quarter to a seventh of what an assumed airliner-cabin reverberation time of 0.2-0.3 s
   implies near 100 Hz, and it matters in large cabins with many modes near the tone); the rest of the size of the absorbers and
-  synchrophasing not modelled. Applied the same day: both examples take the cabin damping DLR measured in a Dornier
+  synchrophasing not modelled (later found not to hold on either: ISSUE-061 and 063). Applied the same day: both examples take the cabin damping DLR measured in a Dornier
   Do728 regional-airliner cabin (ATR 96.9 to 89.3 dB(A), Q400 90.0 to 84.7 dB(A)). A Class 1 measurement of an ATR 72
   then showed its first tone still about 23 dB high (ISSUE-061). Diagnosed one input at a time (2026-12-21): power,
   structure, floor angle and cabin length move it by at most 4.1 dB each; cause not established, inputs not found.
+  The Q400's remaining 7 dB, against an estimate with its suppression off, was then found to count its vibration
+  absorbers twice: the quoted reduction already includes them. It is about 18 dB above the measured band; cause not
+  established (ISSUE-063).
   The same day every aircraft run began to flag blade stations solved off the propeller branch or past the built-in
   polar's clamp (ISSUE-062, the Q400 stand-in blade's station next to the hub).
 - Done on 2026-12-16: the outside field is no longer scaled to NASA's Table 8 peaks unless a project asks for it;

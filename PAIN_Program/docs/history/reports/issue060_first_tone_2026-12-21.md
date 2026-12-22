@@ -917,3 +917,93 @@ for (id, label, f!) in VARIANTS
     flush(stdout)
 end
 ```
+
+## 10. The Q400's remainder (ISSUE-063, 2026-12-21)
+
+From the example's results (`examples/q400/results.json`) and five diagnostic runs. Section 3 says the Q400's quoted NVS reductions
+already include its vibration absorbers, so the remainder against the NVS-off estimate cannot also be put down to
+absorbers, as section 5's "what remains" and the Aircraft comparisons page did.
+
+| Q400 study row | First tone, both engines (dB) | Against the NVS-off estimate, 100.3 dB |
+|---|---|---|
+| Baseline | 106.9 | +6.6 |
+| Propellers 0.3 m closer | 107.6 | +7.3 |
+| Propeller plane 2.0 m into cabin | 106.8 | +6.5 |
+| Propeller plane 4.5 m into cabin | 106.6 | +6.3 |
+| Altitude 20,000 ft | 107.3 | +7.0 |
+| Shaft power 3,000 hp | 104.3 | +4.0 |
+| Hub level with the cabin axis | 107.8 | +7.5 |
+
+Against the measurement as taken (NVS on, 80 Hz band at the front seat, about 89 dB) the baseline is 17.9 dB high; the
+ATR's is 22.6 dB high against its Class 1 tone (section 6). Synchrophasing (a few dB, section 3), the study's spread,
+the bar-chart reading (about +/-1 dB) and one seat against the cabin average can together make up the 6.6 dB; that is a
+sum of unknowns, not a cause found.
+
+The Q400's skin, stiffener spacing and trim are printed, but its stringer, frame and floor sections are those of
+CR-172428 Table 13's smaller turboprop and its structural damping is PAIN's default. Run one at a time from the
+baseline row (`diag063.jl`, as section 9's `diag061.jl`):
+
+| Change from the baseline | Cabin first tone (dB) | Change (dB) | Against the estimate (dB) |
+|---|---|---|---|
+| Baseline | 106.9 | | +6.6 |
+| Stringer bending stiffness x4 | 106.8 | -0.1 | +6.5 |
+| Frame bending stiffness x4 | 107.0 | +0.1 | +6.7 |
+| Stringer and frame stiffness x4 | 107.0 | +0.1 | +6.7 |
+| Floor surface mass x2 | 104.5 | -2.4 | +4.2 |
+| Structural loss constant C 3 -> 6 (Eq. 80) | 106.2 | -0.7 | +5.9 |
+
+Frame stiffness moves the second and third tones (88.3 to 84.0 dB, 74.1 to 68.4 dB), not the first. The blade was varied in
+section 1, before the damping change (it raised the first tone by 1.2-2.3 dB); the trim's foam data was not. ISSUE-063 closed: diagnosed, cause not established, inputs not found.
+
+`diag063.jl` (run from `PAIN.jl` with the study script and the variant ids as arguments; two processes ran three
+variants each):
+
+```julia
+# ISSUE-063 diagnostics (2026-12-21): the Dash 8 Q400 example's first tone (106.9 dB) against the measured 80 Hz band
+# (about 89 dB, NVS on) and the NVS-off estimate (about 100.3 dB). Each variant changes one assumed structural input of
+# the study's baseline row (the stringer, frame and floor values are another aircraft's, CR-172428 Table 13; the
+# structural damping is PAIN's default). Diagnostic only; nothing adopted.
+# Run from PAIN.jl:  julia --project=. diag063.jl examples/q400/run_q400_study.jl <variant ids, comma separated>
+study = ARGS[1]
+want = split(ARGS[2], ",")
+src = read(study, String)
+include_string(Main, src[1:first(findfirst("results = Any[]", src))-1], study)
+using Printf
+row0 = ROWS[1]
+const CAB0 = deepcopy(BASE["cabin"])
+VARIANTS = [
+    ("base", "Baseline (the example)", c -> nothing),
+    ("str4", "Stringer bending stiffness x4", c -> (c["Dp_stringers_Nm"] *= 4)),
+    ("frames4", "Frame bending stiffness x4", c -> (c["Dp_frames_Nm"] *= 4)),
+    ("both4", "Stringer and frame stiffness x4", c -> (c["Dp_stringers_Nm"] *= 4; c["Dp_frames_Nm"] *= 4)),
+    ("floor2", "Floor surface mass x2", c -> (c["m_floor_kg_m2"] *= 2)),
+    ("cstruc6", "Structural loss constant C 3 -> 6 (Eq. 80)", c -> (c["C_struc"] = 6.0)),
+]
+for (id, label, f!) in VARIANTS
+    id in want || continue
+    BASE["cabin"] = deepcopy(CAB0)
+    f!(BASE["cabin"])
+    pitch = pitch_for_power(row0)
+    cfg = row_cfg(row0, pitch, 1)
+    path, io = mktemp(); write(io, JSON3.write(cfg)); close(io)
+    r = run_pain_pipeline(; source = :aircraft, aircraft_json = path, blocking = PAIN.R2, n_harmonics = 3); rm(path)
+    kp = cfg["settings"]["grid_k_p"]
+    out = 20log10(r.inputs.amplitudes[kp, 1, 1] / sqrt(2) / 2e-5)
+    res = run_row(row0)
+    h = res["both_engines_harmonic_SPL_dB"]
+    @printf("D063 | %-8s | %-52s | outside H1 %6.1f | cabin H1 %6.1f H2 %5.1f H3 %5.1f | NR(H1, one engine) %5.1f | %5.1f dB(A)\n",
+        id, label, out, h[1], h[2], h[3], out - r.spectrum.harmonic_SPL_dB[1], res["tones_dBA"])
+    flush(stdout)
+end
+```
+
+Output:
+
+```
+D063 | base     | Baseline (the example)                               | outside H1  134.8 | cabin H1  106.9 H2  88.3 H3  74.1 | NR(H1, one engine)  31.1 |  84.7 dB(A)
+D063 | str4     | Stringer bending stiffness x4                        | outside H1  134.8 | cabin H1  106.8 H2  87.8 H3  73.8 | NR(H1, one engine)  31.1 |  84.7 dB(A)
+D063 | frames4  | Frame bending stiffness x4                           | outside H1  134.8 | cabin H1  107.0 H2  84.0 H3  68.4 | NR(H1, one engine)  29.3 |  84.6 dB(A)
+D063 | both4    | Stringer and frame stiffness x4                      | outside H1  134.8 | cabin H1  107.0 H2  84.0 H3  68.3 | NR(H1, one engine)  29.3 |  84.6 dB(A)
+D063 | floor2   | Floor surface mass x2                                | outside H1  134.8 | cabin H1  104.5 H2  88.3 H3  76.2 | NR(H1, one engine)  31.3 |  82.8 dB(A)
+D063 | cstruc6  | Structural loss constant C 3 -> 6 (Eq. 80)           | outside H1  134.8 | cabin H1  106.2 H2  88.3 H3  74.1 | NR(H1, one engine)  31.6 |  84.2 dB(A)
+```

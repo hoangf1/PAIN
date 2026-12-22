@@ -1013,6 +1013,7 @@ function q400_summary(state)
         tile("Predicted propeller tones, baseline", "$(f1(base.tones_dBA)) dB(A)", "no noise suppression") *
         tile("Spread when one assumed input changes", "$(f1(lo))–$(f1(hi)) dB(A)") *
         tile("Measured, front seat, cruise", "$(f1(front.dBA)) dB(A)", "all sources, suppression working") *
+        tile("First tone: predicted / measured", "$(f1(H[1])) / $(f1(band(M.front_fig2_bands, 80))) dB", "cabin average / front seat, 80 Hz band, suppression working") *
         tile("Blade passing frequency", "$(f1(base.bpf_Hz)) Hz") *
         "</div>"
     rows = join(
@@ -1033,15 +1034,22 @@ function q400_summary(state)
       holding the tones read from its Fig. 2 (about ±1 dB). "Off": those bands plus the reductions Bombardier gives for its
       noise and vibration suppression, 11.3 dB at 80 Hz and 17.0 dB at 160 Hz (quoted by NIOSH) — an estimate.</p>"""
     lead = """<p>A Dash 8-400 (Q400) in cruise, both engines, from the published data: the R408 propeller's size and blade
-      count, the cruise power, altitude and speed, and the fuselage's skin, frames, stringers and trim as NASA prints them
-      after a study of a Q400 fuselage section. <b>It is not a validation:</b> the blade shape, the propeller's exact place
-      and the seat are not published, and every published cabin measurement was taken with the Q400's active noise and
+      count, the cruise power, altitude and speed, and the fuselage's skin, frame and stringer spacing and trim as NASA prints
+      them after a study of a Q400 fuselage section. <b>It is not a validation:</b> the blade shape, the propeller's exact
+      place, the stiffener and floor sections (another aircraft's are used) and the seat are not published, and every published cabin measurement was taken with the Q400's active noise and
       vibration suppression working, which this tool does not model.</p>"""
-    why = """<p>The first tone is predicted about $(round(Int, H[1] - band(M.nvs_off_estimate, 80))) dB above the estimate with
-      the suppression off and the second about $(round(Int, band(M.nvs_off_estimate, 160) - H[2])) dB under it; the third
-      is under the measurement. The assumed inputs move the level by at most $(f1(hi - lo)) dB. The cabin is damped as a
-      furnished regional-airliner cabin measured by DLR; with the lining's damping alone the first tone was 112.5 dB
-      (below, "What they say together").</p>"""
+    off1 = band(M.nvs_off_estimate, 80)
+    H1min = minimum(r.both_engines_harmonic_SPL_dB[1] for r in R.rows)
+    why = """<p>The first tone is predicted about $(round(Int, H[1] - band(M.front_fig2_bands, 80))) dB above the band that
+      holds it in the measurement, which was taken with the suppression working. Against the estimate with the
+      suppression off it is about $(round(Int, H[1] - off1)) dB above, but that estimate is not a measurement: it adds
+      Bombardier's quoted reductions, which already include the suppression's vibration absorbers on the frames. The
+      second tone is about $(round(Int, band(M.nvs_off_estimate, 160) - H[2])) dB under its estimate; the third is under
+      the measurement. The assumed inputs move the propeller tones by at most $(f1(hi - lo)) dB(A), and even the lowest
+      first tone in the study is $(f1(H1min - off1)) dB above the estimate. What remains is more than propeller
+      synchrophasing alone (a few dB) is reported to remove; as on the ATR, its cause is not established. The cabin is
+      damped as a furnished regional-airliner cabin measured by DLR; with the lining's damping alone the first tone was
+      112.5 dB (below, "What they say together").</p>"""
     open_link = "<p><a class=\"button\" href=\"examples/q400.html\">Open the full Dash 8 Q400 example: inputs, sources, outputs and the study table</a></p>"
     return lead * tiles * table * why * open_link
 end
@@ -1146,7 +1154,7 @@ function page_aircraft(state, rec)
     )
     push!(
         secs,
-        section("q400", "Dash 8 Q400 in cruise", q400_summary(state), lead = "Published structure and trim; the measured cabin had active noise suppression."),
+        section("q400", "Dash 8 Q400 in cruise", q400_summary(state), lead = "The first tone is predicted about 18 dB above the measured band; the measured cabin had active noise suppression, and against an estimate with it off the gap is about 7 dB."),
     )
     push!(
         secs,
@@ -1188,9 +1196,10 @@ function page_aircraft(state, rec)
         section(
             "together",
             "What they say together",
-            """<p>On both the ATR 72-500 and the Q400 the first propeller tone is predicted well above the measurement
-              (about 12 dB above the Q400's estimate with its suppression off), the second is close, and the higher tones
-              are under. Diagnostic runs (no verdict, nothing adopted) looked for the cause:</p>
+            """<p>As first run, with the cabin damped by its lining alone, the first propeller tone on both the ATR 72-500
+              and the Q400 was predicted well above the measurement (on the Q400 about 12 dB above its estimate with the
+              suppression off), the second was close, and the higher tones were under. Diagnostic runs (no verdict, nothing
+              adopted) looked for the cause:</p>
               <ul>
               <li><b>Not the lining's transmission.</b> No realistic ATR lining closes the gap; only a panel about ten times
               heavier than the Q400's real one does.</li>
@@ -1202,8 +1211,8 @@ function page_aircraft(state, rec)
               of 0.2–0.3 s implies 4–7 times more (assumed: a foam-lined A320 test section measured 0.15–0.2 s, which its
               authors call slightly below real A320 cabins; 0.3 s is an assumed upper value). With that damping the first tone falls
               7–11 dB: the Q400 then lies 3–6 dB above its estimate with the suppression off, and the ATR 8–11 dB(A) above
-              its phone-app measurement, about the size of the vibration absorbers and propeller synchrophasing the model does not
-              include.</li>
+              its phone-app measurement. At the time this was taken to be the size of the vibration absorbers and propeller
+              synchrophasing the model does not include; it is not (see "Applied", below).</li>
               <li><b>Why the Merlin matches.</b> Its lined cabin is as lightly damped, but it is five times smaller: only 2
               cabin modes lie in its first tone's band (13 in the ATR's, 8 in the Q400's), so the tone is off resonance and
               more damping changes it by under 1 dB.</li>
@@ -1223,11 +1232,20 @@ function page_aircraft(state, rec)
               another aircraft and chosen after the diagnostics. The ATR's baseline fell from 96.9 to 89.3 dB(A), its first
               tone from 116.1 to 108.6 dB; the Q400's from 90.0 to 84.7 dB(A), its first tone from 112.5 to 106.9 dB. That
               input replaces the lining's own damping, so where the lining absorbs more than the measured cabin, as near the
-              Q400's third tone, that tone rose (67.3 to 74.1 dB). On the Q400 what remains is of the size of the vibration
-              absorbers and synchrophasing the model does not include; on the ATR, against the Class 1 tone, it is more.</p>
+              Q400's third tone, that tone rose (67.3 to 74.1 dB).</p>
+              <p><b>What remains, compared the same way on both.</b> Against what was measured, the first tone is about
+              23 dB high on the ATR (its Class 1 tone) and about 18 dB high on the Q400 (the 80 Hz band at the front seat,
+              with the suppression working). The Q400 alone has a published figure for what its suppression removes; added
+              back, it leaves about 7 dB. That figure already includes the Q400's vibration absorbers on the frames, so what
+              is left is more than synchrophasing alone (a few dB) is reported to remove, though not more than
+              synchrophasing, the study's spread and the assumed structure (at most 2.6 dB down each), the reading of a bar chart (about ±1 dB) and one
+              seat against the cabin average add up to: a sum of unknowns, not a cause found. No such figure is published
+              for the ATR, nor whether the aircraft measured had absorbers; if it had, the 10–13 dB reported for tuned
+              absorbers in general and 1.5–3 dB for synchrophasing would leave about 7–11 dB. Neither aircraft's remainder has an established
+              cause; the ATR's was run one input at a time (at most 4.1 dB each).</p>
               <p>The records: $(doc_link(state, "docs/history/reports/aircraft_comparisons_2026-12-20.md", "the aircraft comparisons report")) and
               $(doc_link(state, "docs/history/reports/issue060_first_tone_2026-12-21.md", "the first-tone diagnostics"))</p>""",
-            lead = "The first tone was too high on both; too little cabin damping explains part of it (now applied), and on the ATR the rest is open.",
+            lead = "The first tone is too high on both; too little cabin damping explained part of it (now applied), and on both the cause of the rest is not established.",
         ),
     )
     return secs

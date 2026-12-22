@@ -10,6 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 063 | Dash 8 Q400: the first tone is about 18 dB above the measured band and about 7 dB above the estimate with the suppression off, whose added-back reduction already includes its vibration absorbers | Docs, diagnostic | closed 2026-12-21: diagnosed from the study rows and five structural runs (at most 2.4 dB each), cause not established; the pages no longer put the rest down to absorbers and synchrophasing |
 | 062 | Q400 example: the blade-element solution at the stand-in blade's root station is not physical (no through-flow, angle of attack about 95 deg) | Code, diagnostic | closed 2026-12-21: the Prandtl hub loss next to the hub leaves no propeller-branch root; every aircraft run now flags such stations (`blade_station_check`); results unchanged |
 | 061 | ATR 72-500: the first tone is about 23 dB above a Class 1 measurement of it, after the cabin damping | Code, diagnostic | closed 2026-12-21: diagnosed, cause not established; no single assumed input gives more than 4.1 dB; inputs not found |
 | 060 | ATR 72-500 and Dash 8 Q400: the first propeller tone is predicted about 12 dB above the measurement | Code, diagnostic | closed 2026-12-21: mainly the cabin damping; the examples take a measured cabin's damping (option b) |
@@ -395,6 +396,41 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 - PEREIRA_FIG8_DIRECTIVITY_VS_MEAS: the CFD misses are taken from the case text; the rule of step 3 needs them computed from the digitized file and set against the same ±1.7 dB and ±3 dB gates.
 
 **Not done yet.** Nothing changed.
+
+---
+
+## ISSUE-063: the Dash 8 Q400's first tone: what remains is not explained by the treatments the model lacks
+
+**Status:** closed 2026-12-21 (author: "yes contiunue fixing the tool until there is nothing open"): diagnosed from the
+example's study rows and five structural runs, cause not established, inputs not found (as ISSUE-061). No input changed.
+Raised 2026-12-21 when the author asked "if thats not closed how does that mean the q400 is close". Not assigned to a
+phase. The example carries no verdict.
+
+**What was wrong.** The Aircraft comparisons page said that on the Q400 "what remains is of the size of the vibration
+absorbers and synchrophasing the model does not include". The remainder (106.9 dB predicted against about 100.3 dB, the
+NVS-off estimate) is measured against Bombardier's quoted NVS reductions added back, and the NVS works through active
+tuned vibration absorbers on the frames (Couture et al. 2000, report `issue060_first_tone_2026-12-21.md` section 3), so
+the absorbers were counted twice. The page also gave the Q400's first tone as "about 12 dB above" its estimate without
+saying that was before the cabin damping (now about 7 dB), and compared the Q400 with an estimate and the ATR with a
+measurement.
+
+**Diagnosis.** Against the measurement as taken (80 Hz band, front seat, NVS on, about 89 dB) the first tone is about
+18 dB high (17.9); the ATR's is about 23 dB high against its Class 1 tone. Against the estimate it is 6.6 dB high. The
+study's assumed inputs move the first tone from 104.3 dB (3,000 hp, -2.6 dB) to 107.8 dB (hub level with the axis,
++0.9 dB); the lowest is still 4.0 dB above the estimate. Synchrophasing is reported at a few dB (1.5-3) on twins; the
+band is read from a bar chart (about +/-1 dB) at one seat against PAIN's cabin average. Together these can make up the
+6.6 dB, but that is a sum of unknowns, not a cause. The Q400's skin, stiffener spacing and trim are printed; its
+stringer, frame and floor sections are another aircraft's (CR-172428 Table 13) and its structural damping is PAIN's
+default, so those were run one at a time (report section 10): stringer stiffness x4 -0.1 dB, frame stiffness x4 +0.1 dB,
+both x4 +0.1 dB, floor mass x2 -2.4 dB, structural loss constant C 3 -> 6 -0.7 dB. The lowest, 104.5 dB, is still
+4.2 dB above the estimate. The blade was varied in ISSUE-060 section 1, before the damping change: four Report 1377
+blades with XFOIL data raised the cabin first tone by 1.2-2.3 dB (112.5 to 113.7-114.8 dB). Not varied: the trim's foam
+data.
+
+**Done.** The Aircraft comparisons page compares both aircraft against what was measured, labels the Q400's NVS-off
+figure an estimate that already includes the absorbers, dates the 12 dB as before the damping, and no longer puts the
+remainder down to absorbers and synchrophasing on either aircraft; the Q400 summary has a first-tone tile and the same
+wording; the Q400 example page, LIMITATIONS.md and ROADMAP.md say the same.
 
 ---
 
