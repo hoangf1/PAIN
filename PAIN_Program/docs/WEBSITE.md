@@ -61,7 +61,8 @@ and the assumed inputs), `CASE_RECORDS.md` and the recorded snapshot (the four c
 
 **Validation is split in two.** Being close to NASA's PAIN shows the tool does what PAIN does; it does not show the
 tool is right. So the cases compared with NASA's printout and the cases compared with measurement are shown apart, and
-where NASA printed both its prediction and the measurement for the same points (CR-172428's test article, two runs),
+where NASA printed both its prediction and the measurement for the same points (CR-172428's test article, two runs,
+and the Merlin IVC's flight run 10, added 2026-12-21),
 the three are put side by side with the gap between each pair. That table is recorded by
 `PAIN.jl/scripts/run/write_three_way.jl`; it gives no verdict of its own.
 

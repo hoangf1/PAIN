@@ -31,15 +31,18 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 - Done on 2026-12-21: a run can grow its skin grid at the same spacing until the coverage check passes (setting
   "Grow the grid until covered", off by default; ISSUE-053 option 1). On the ATR 72-500 example the grid the check
   passes had converged (to the cabin's end: tones unchanged, dB(A) +0.1).
+- Done on 2026-12-21: the Validation page's three-way view (this tool, NASA's PAIN, the measurement) covers every run
+  NASA printed all three for with its inputs: CR-172428's test article (two runs) and the Merlin IVC's flight run 10.
+  Other sources print no PAIN prediction, or not the inputs to run it.
 - Done on 2026-12-16: the outside field is no longer scaled to NASA's Table 8 peaks unless a project asks for it;
   NASA's insulation deck is read one value per band, as PAIN reads it; every run reports what the skin grid covers and
   warns when the skin outside it may matter; every case ID names its report and what it is compared with.
 
 ## Next, and why
 
-| Item | Why | State |
-|---|---|---|
-| A three-way view of every comparison that NASA printed a prediction for | Being close to NASA's PAIN does not show the tool is right; putting the tool, NASA's PAIN and the measurement side by side shows whether a miss is the recreation's or PAIN's | On the Validation page for CR-172428's test article; other sources are added when they print all three |
+Nothing is queued. The last two items were done on 2026-12-21 (above): growing the skin grid, and the three-way view
+of every run for which NASA printed its prediction, the measurement and the inputs to run it. A new item comes from
+a new source, a new issue or the author.
 
 ## Open questions for the author
 

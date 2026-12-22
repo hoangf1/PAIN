@@ -95,6 +95,9 @@ On the website's Aircraft comparisons page, each with a page of its inputs, sour
 - **Grow the grid until covered** (setting `grid_auto_grow`, off by default): a run whose grid coverage check warns is
   repeated with the skin grid larger at the same spacing until the check passes (ISSUE-053 option 1). On the ATR
   72-500 example, growing the grid to the cabin's end left the tones unchanged.
+- **Three-way view adds the Merlin IVC** (Validation page): this tool (in NASA's form of the program for that run), NASA's
+  PAIN and the measured level (information only) for its flight run 10, beside CR-172428's test article; the test-article rows were rewritten with the code as it ships
+  (they had moved by up to 0.6 dB since 2026-12-10; the page's counts are unchanged).
 
 ### Requirements
 

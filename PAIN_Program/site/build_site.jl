@@ -1734,6 +1734,9 @@ function three_way_html(state)
         rr = [r for r in rows if r["run"] == run]
         r1 = rr[1]
         cal = startswith(r1["note"], "calibrated")
+        # the Merlin IVC (added 2026-12-21): its case runs NASA's form of the program, and its measured levels carry no
+        # verdict (CASE_RECORDS: NASA's 95 % limits are too wide for ±4 dB), so its gaps to them are not judged here
+        merlin = startswith(String(r1["case"]), "CR172428_MERLIN")
         n_tn = n_nm = n_tm = 0
         trs = String[]
         for r in rr
@@ -1744,16 +1747,18 @@ function three_way_html(state)
             n_tm += abs(tm) <= TOL_MEAS
             where =
                 abs(tn) > TOL_NASA ? ("differs", "The tool differs from PAIN") :
+                merlin ? ("info", "Information only: the measurement carries no verdict here") :
                 (abs(nm) <= TOL_MEAS && abs(tm) <= TOL_MEAS) ? ("both", "Both match the measurement") :
                 (abs(nm) > TOL_MEAS && abs(tm) > TOL_MEAS) ? ("pain", "PAIN misses; the tool reproduces the miss") :
                 ("edge", "At the edge: one within $(Int(TOL_MEAS)) dB, the other not")
             cls(x, tol) = abs(x) <= tol ? "in" : "out"
+            mcls(x) = merlin ? "" : cls(x, TOL_MEAS)   # no in/out against a measurement that carries no verdict
             push!(
                 trs,
                 """<tr><td>$(esc(r["point"]))</td><td class="num">$(@sprintf("%.0f", num(r["f_Hz"])))</td>
        <td class="num">$(@sprintf("%.1f", m))</td><td class="num">$(@sprintf("%.1f", n))</td><td class="num">$(@sprintf("%.1f", t))</td>
-       <td class="num $(cls(tn, TOL_NASA))">$(sg(tn))</td><td class="num $(cls(nm, TOL_MEAS))">$(sg(nm))</td>
-       <td class="num $(cls(tm, TOL_MEAS))">$(sg(tm))</td><td class="where where-$(where[1])">$(where[2])</td></tr>""",
+       <td class="num $(cls(tn, TOL_NASA))">$(sg(tn))</td><td class="num $(mcls(nm))">$(sg(nm))</td>
+       <td class="num $(mcls(tm))">$(sg(tm))</td><td class="where where-$(where[1])">$(where[2])</td></tr>""",
             )
         end
         k = length(rr)
@@ -1767,25 +1772,27 @@ function three_way_html(state)
         rpms = unique(first(split(r["point"], " rpm")) for r in rr)
         covers = """<p><b>What it covers.</b> The cabin half of the program, $(esc(PAIN.CHAIN_STAGES[info.span_from])) →
           $(esc(PAIN.CHAIN_STAGES[info.span_to])): it starts from the outside pressure on the skin that NASA gave its
-          program and ends at the level of each tone in the cabin, for NASA's test article (a 1.83 m aluminium cylinder of
-          radius 0.508 m with a floor, CR-3813 App. E) at $(join(rpms, ", ")) rpm, $(k) points. The two runs differ only in
-          the trim panel's loss factor NASA gave PAIN.</p>
+          program and ends at the level of each tone in the cabin, $(merlin ?
+          "for NASA's flight run 10 of a Merlin IVC twin turboprop (CR-172428 App. D; 4-blade propellers at 1568 rpm), both propellers, $(k) tones. The measured level is NASA's, from the cabin in flight; the comparison with it carries no verdict." :
+          "for NASA's test article (a 1.83 m aluminium cylinder of radius 0.508 m with a floor, CR-3813 App. E) at $(join(rpms, ", ")) rpm, $(k) points. The two test-article runs differ only in the trim panel's loss factor NASA gave PAIN.")</p>
           <figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_$(esc(cid)).png" alt="part of the program $(esc(cid)) covers"><figcaption>The part of the program this run covers.</figcaption></figure>
-          $(isempty(fig) ? "" : "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"the measured level, NASA's PAIN and this tool at each point\"><figcaption>The measured level, NASA's PAIN and this tool at each point (the case's recorded figure; its lower panel is the gap the case's own criterion judges).</figcaption></figure>")"""
+          $(isempty(fig) ? "" : merlin ?
+          "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"this tool against NASA's PAIN, both sides, downsweep and upsweep\"><figcaption>This tool against NASA's PAIN for both sides, the downsweep side and the upsweep side (the case's recorded figure; it has no measured series).</figcaption></figure>" :
+          "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"the measured level, NASA's PAIN and this tool at each point\"><figcaption>The measured level, NASA's PAIN and this tool at each point (the case's recorded figure; its lower panel is the gap the case's own criterion judges).</figcaption></figure>")"""
         print(
             io,
             """
   <h3>$(esc(r1["title"]))</h3>
   $(covers)
-  <p class="dim">Data: $(esc(r1["source"])). Tool run: case $(case_chip_plain(r1["case"])), the code as it ships.</p>
+  <p class="dim">Data: $(esc(r1["source"])). Tool run: case $(case_chip_plain(r1["case"])), $(merlin ? "NASA's form of the program for this run (the pre-correction floor sign and NASA's printed CYL2D grid), not the code as it ships" : "the code as it ships").</p>
   <p class="$(cal ? "flag" : "held")"><b>$(cal ? "Calibrated" : "Held out")</b> — $(esc(replace(r1["note"], r"^(calibrated|held out): " => "")))</p>
   <div class="scroll"><table class="threeway">
   <tr><th>Point</th><th>Hz</th><th>Measured</th><th>NASA's PAIN</th><th>This tool</th><th>Tool − NASA</th><th>NASA − measured</th><th>Tool − measured</th><th>Where the gap lies</th></tr>
   $(join(trs, "\n"))
   </table></div>
-  <p class="scoreline">Tool within $(Int(TOL_NASA)) dB of NASA's PAIN at <b>$(n_tn)/$(k)</b> ·
-    NASA's PAIN within $(Int(TOL_MEAS)) dB of the measurement at <b>$(n_nm)/$(k)</b> ·
-    the tool within $(Int(TOL_MEAS)) dB of the measurement at <b>$(n_tm)/$(k)</b></p>
+  <p class="scoreline">Tool within $(Int(TOL_NASA)) dB of NASA's PAIN at <b>$(n_tn)/$(k)</b> · $(merlin ?
+    "the gaps to the measurement are information only" :
+    "NASA's PAIN within $(Int(TOL_MEAS)) dB of the measurement at <b>$(n_nm)/$(k)</b> · the tool within $(Int(TOL_MEAS)) dB of the measurement at <b>$(n_tm)/$(k)</b>")</p>
   """,
         )
     end
@@ -1803,8 +1810,9 @@ function three_way_html(state)
     </ul>
     <p class="dim">"Close" uses the tolerances the cases already fixed: ±$(Int(TOL_NASA)) dB to NASA's printout
     (CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN, 2026-10-29) and ±$(Int(TOL_MEAS)) dB to the measurement (CR172428_LEVELS_VS_MEAS, 2026-10-23). This view
-    gives no verdict of its own. Both runs below compare with the same measured levels: only NASA's input, the trim
-    panel's loss factor, changes. NASA's own reports print all three for these runs only; where a source prints no
+    gives no verdict of its own. The two test-article runs compare with the same measured levels: only NASA's input,
+    the trim panel's loss factor, changes; the third is the Merlin IVC in flight. NASA's reports print all three, with
+    the inputs to run them, for these runs only; where a source prints no
     PAIN prediction, as for the propeller and aircraft data, the source of a miss cannot be separated this way.
     Recorded by <code>scripts/run/write_three_way.jl</code>.</p>
     $(String(take!(io)))
@@ -2187,7 +2195,7 @@ table.threeway{display:table;font-size:.84rem}
 table.threeway td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.threeway td.in{color:var(--met)} table.threeway td.out{color:var(--miss);font-weight:600}
 td.where{font-size:.8rem} td.where-pain{color:var(--miss)} td.where-differs{color:var(--miss);font-weight:700}
-td.where-both{color:var(--met)}
+td.where-both{color:var(--met)} td.where-info{color:var(--dim)}
 p.flag{border-left:3px solid var(--miss);padding:.4rem .8rem;background:var(--soft)}
 p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--soft)}
 ul.howto li{margin:.3rem 0}
