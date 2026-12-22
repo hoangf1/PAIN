@@ -161,8 +161,10 @@ point_volume_average(p2::AbstractMatrix, pts) =
 
 Overall dB(A) at every interior point: each tone at its point level (Eq. (8) at the point when the
 tone used Eq. (8); its space-average value when it used Eqs. (15)–(16)); broadband bands at their
-space-average level (diffuse). Returns the space-average dB(A) (`overall_dBA`), the loudest-point
-dB(A), its position and the tone levels there.
+space-average level (diffuse). A tone in no reported band level (above or below the band list, or in a band
+`interior_spl` left without a value) is in neither dB(A), as `overall_dBA` sums the band levels; its point levels are
+still returned. Returns the space-average dB(A) (`overall_dBA`), the loudest-point dB(A), its position and the tone
+levels there.
 """
 function loudest_point(
     inp::PainInputs;
@@ -177,18 +179,22 @@ function loudest_point(
     pref2 = (20e-6)^2
     nH = length(sp.harmonic_SPL_dB)
     bands = sp.third_octave_SPL_dB
-    # broadband (bands minus the tones folded into them), A-weighted, same at every point
-    tone_band = Dict{Float64,Float64}()
-    # the band list `interior_spl` folded the tones into: the band is picked from it, not from the spectrum's keys,
-    # since `interior_spl` deletes a band beyond the insulation table after folding (its tone must not move next door)
+    # each tone's band as `interior_spl` folded it: picked from the band list it folded into (`resolve_bands`), not from
+    # the spectrum's keys, since `interior_spl` deletes a band beyond the insulation table after folding; `nothing` for a
+    # tone outside every band or in a deleted band, which no band level and so no dB(A) holds (`overall_dBA`)
     rb = resolve_bands(inp)
     lo_all, hi_all = third_octave_band_edges(first(rb)).lo, third_octave_band_edges(last(rb)).hi
-    in_bands(f) = lo_all ≤ f ≤ hi_all
-    for H = 1:nH
+    band_of = map(1:nH) do H
         f = H * bpf_Hz
-        in_bands(f) || continue   # `interior_spl` put no such tone in any band, so nothing to subtract
+        lo_all ≤ f ≤ hi_all || return nothing
         b = nearest_third_octave(f, rb)
-        haskey(bands, b) || continue   # its band was deleted, so it holds no tone to subtract
+        return haskey(bands, b) ? b : nothing
+    end
+    # broadband (bands minus the tones folded into them), A-weighted, same at every point
+    tone_band = Dict{Float64,Float64}()
+    for H = 1:nH
+        b = band_of[H]
+        b === nothing && continue
         tone_band[b] = get(tone_band, b, 0.0) + pref2 * 10^(sp.harmonic_SPL_dB[H] / 10)
     end
     bb_A = 0.0
@@ -202,12 +208,13 @@ function loudest_point(
     xover = sp.crossover_Hz
     for H = 1:nH
         f = H * bpf_Hz
-        b = nearest_third_octave(f, rb)
+        b = band_of[H]
         p2avg = pref2 * 10^(sp.harmonic_SPL_dB[H] / 10)
         use_eq8 = sp.tone_model === :eq8 || (sp.tone_model === :auto && !(isfinite(xover) && f ≥ xover))
         p2 = use_eq8 ? point_tone_p2(inp, H, 2π * f; pts) : fill(p2avg, length(pts.nodes), length(pts.z))
         push!(tone_pts, p2)
-        total .+= p2 .* 10^(a_weight_dB(in_bands(f) ? b : f) / 10)
+        # a tone in no band level is reported at its points but left out of the dB(A), as the space average leaves it out
+        b === nothing || (total .+= p2 .* 10^(a_weight_dB(b) / 10))
     end
     idx = argmax(total)
     i, k = Tuple(idx)

@@ -201,6 +201,37 @@ end
     @test_throws ErrorException PAIN.gui_build_project(base, vals)
 end
 
+# Code review: a grey (unused) trim or mechanical field with text that does not parse stopped every run, unmarked; its
+# text now stands for nothing, and is checked again once the choices above use the field
+@testset "unused trim and mechanical fields do not stop a run" begin
+    obs = PAIN.make_gui_observables(; default_project = _HZ)
+    base, vals = PAIN.gui_base(obs), PAIN.gui_values(obs)
+    @test vals["trim"] != "stack"
+    ref = PAIN.gui_build_project(base, vals)
+    v = copy(vals)
+    v["trim_sidewall"] = "not an element"
+    v["mech_m_t"] = "abc"
+    @test vals["eta_r_measured"] != "true" && vals["eta_n_measured"] != "true"
+    v["eta_r_band"] = "abc"                                                  # grey while its switch is off
+    v["eta_n_band"] = "1000: x"
+    st = PAIN.gui_input_state(base, v)["fields"]
+    @test st["trim_sidewall"]["mode"] == "unused" && st["mech_m_t"]["mode"] == "unused"
+    @test PAIN.gui_build_project(base, v) == ref                             # the grey text changes nothing
+    w = copy(v)
+    w["eta_r_measured"] = "true"                                             # η_r per band in use: checked
+    @test_throws ErrorException PAIN.gui_build_project(base, w)
+    v["eta_r_band"] = v["eta_n_band"] = ""
+    v["trim"] = "stack"                                                      # the stack fields in use: checked
+    @test_throws ErrorException PAIN.gui_build_project(base, v)
+    v["trim_sidewall"] = "insulation 0.05"
+    v["trim_mech"] = "false"                                                 # the mechanical fields still grey
+    @test PAIN.gui_input_state(base, v)["fields"]["mech_m_t"]["mode"] == "unused"
+    p = PAIN.gui_build_project(base, v)
+    @test !haskey(p["cabin"]["trim_stack"], "mechanical")
+    v["trim_mech"] = "true"                                                  # in use: checked
+    @test_throws ErrorException PAIN.gui_build_project(base, v)
+end
+
 # 2026-12-16 (author): the field state the window draws from, kept up to date as fields change
 @testset "field state follows the fields" begin
     obs = PAIN.make_gui_observables(; default_project = _HZ)

@@ -73,6 +73,14 @@ end
     @test PAIN._error_chip_text(; text = "no criterion", n_within = 0, n_rows = 0, max_abs = NaN, unit = "") ==
           "no criterion"
     @test PAIN._error_chip_text(; text = "x", n_within = 2, n_rows = 3, max_abs = NaN, unit = "") == "2/3"
+    # a count-only case rebuilt from the snapshot: the chip drops the snapshot's " · count only" (as the live chip has it)
+    @test PAIN._error_chip_text(;
+        text = "3/4 within criterion (needs ≥ 3 of 4) · count only",
+        n_within = 3,
+        n_rows = 4,
+        max_abs = NaN,
+        unit = "",
+    ) == "3/4 within criterion (needs ≥ 3 of 4)"
     @test PAIN._is_info_row(PAIN.ValidationTableRow("x (info)", 1, 1, 1, 0, true)) && !PAIN._is_info_row(rows[1])
     # Phase 79a: a failing information row stays out of the count and the error statistics
     info = vcat(

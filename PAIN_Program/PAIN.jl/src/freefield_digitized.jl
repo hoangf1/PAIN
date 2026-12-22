@@ -150,6 +150,7 @@ function freefield_from_e11_csv(
         f1a_pattern_amps === nothing && error("grid_fill=:f1a_relative requires f1a_pattern_amps")
         f1a_pattern_phases === nothing && error("grid_fill=:f1a_relative requires f1a_pattern_phases")
         size(f1a_pattern_amps, 1) ≥ k_max || error("f1a_pattern_amps k dim too small")
+        size(f1a_pattern_amps, 2) ≥ spec.ell_max || error("f1a_pattern_amps ℓ dim too small for ell_max = $(spec.ell_max)")
         size(f1a_pattern_amps, 3) ≥ nH || error("f1a_pattern_amps H dim too small")
         amps = zeros(k_max, spec.ell_max, nH)
         phases = zeros(k_max, spec.ell_max, nH)

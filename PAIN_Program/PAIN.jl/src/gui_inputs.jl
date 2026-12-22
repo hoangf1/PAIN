@@ -1072,13 +1072,20 @@ function gui_build_project(base::AbstractDict, values::AbstractDict)
     parsed = Dict{String,Any}()
     stack = get(values, "trim", "") == "stack"
     mech = stack && get(values, "trim_mech", "false") == "true"
+    # grey fields whose text the run does not read: set to `nothing` below while their switch is off
+    measured_off(k) =
+        k in ("eta_r_band", "eta_n_band") &&
+        get(values, k == "eta_r_band" ? "eta_r_measured" : "eta_n_measured", "false") != "true"
     for spec in specs
         try
             parsed[spec.key] = _parse_field(spec, get(values, spec.key, spec.default))
         catch e
-            # a grey field the choices above do not use (`gui_input_state` mode "unused") holds no value of its own
-            # and is not checked there, so its text must not stop a run: the code default stands in for it
-            if (startswith(spec.key, "trim_") && !stack) || (startswith(spec.key, "mech_") && !mech)
+            # a grey field the run does not read (`gui_input_state`: mode "unused", or a per-band η while its
+            # measured switch is off) is not checked there, so its text must not stop a run: nothing stands in for the
+            # η (set to `nothing` below anyway), the code default for a trim or mechanical field (not written unused)
+            if measured_off(spec.key)
+                parsed[spec.key] = nothing
+            elseif (startswith(spec.key, "trim_") && !stack) || (startswith(spec.key, "mech_") && !mech)
                 parsed[spec.key] = isempty(spec.default) ? nothing : _parse_field(spec, spec.default)
             else
                 push!(errs, sprint(showerror, e))

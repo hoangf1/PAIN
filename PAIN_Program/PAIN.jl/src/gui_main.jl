@@ -2,6 +2,11 @@
 
 const _GUI_OBS = Ref{Any}(nothing)
 const _GUI_CLOSED = Ref(false)
+# the window's running tasks (Run, Validation, Printed outputs, Cabin modes): the window may be closed while one runs,
+# so `_exec_until_gui_closed` lets each finish before it tears QML down (the task still writes to the observables)
+const _GUI_TASKS = Task[]
+
+_gui_track!(t::Task) = (filter!(!istaskdone, _GUI_TASKS); push!(_GUI_TASKS, t); t)
 
 """QML window Closing / smoke quit → unblock `_exec_until_gui_closed`."""
 function mark_gui_closed_from_qml()
@@ -9,12 +14,16 @@ function mark_gui_closed_from_qml()
     return nothing
 end
 
-"""QML Run button → Julia pipeline (registered with `@qmlfunction`; cooperative `@async`, same as Validation, so the
-window repaints while the run is going)."""
+"""QML Run button → Julia pipeline (registered with `@qmlfunction`; cooperative `@async`, same as Validation). The
+callback returns at once, so the window paints "Running…"; during the run it repaints only where the task yields, at
+each log line (`gui_log!`), not inside the long solve. `busy` is set before the task starts, so a second click queued
+in the same event batch finds the Run button already off."""
 function run_pain_from_qml()
     obs = _GUI_OBS[]
     obs === nothing && return nothing
-    @async begin
+    obs["busy"][] && return nothing
+    obs["busy"][] = true
+    _gui_track!(@async begin
         try
             yield()
             run_pain_gui!(obs)
@@ -22,7 +31,7 @@ function run_pain_from_qml()
             obs["status"][] = "Error: $(sprint(showerror, e))"
             obs["busy"][] = false
         end
-    end
+    end)
     return nothing
 end
 
@@ -79,7 +88,7 @@ function run_validation_from_qml(id::AbstractString)
     end
     # Prefer @async on the Julia thread that services QML; yield so the UI can paint "Running…".
     # Requires a cooperative Qt loop (`_exec_until_gui_closed`); blocking `exec()` never runs these tasks.
-    @async begin
+    _gui_track!(@async begin
         try
             yield()
             run_validation_gui!(obs, sid)
@@ -87,14 +96,14 @@ function run_validation_from_qml(id::AbstractString)
             obs["val_status"][] = "Error: $(sprint(showerror, e))"
             obs["busy"][] = false
         end
-    end
+    end)
     return nothing
 end
 
 function run_all_validation_from_qml()
     obs = _GUI_OBS[]
     obs === nothing && return nothing
-    @async begin
+    _gui_track!(@async begin
         try
             yield()
             run_all_validation_gui!(obs)
@@ -102,7 +111,7 @@ function run_all_validation_from_qml()
             obs["val_status"][] = "Error: $(sprint(showerror, e))"
             obs["busy"][] = false
         end
-    end
+    end)
     return nothing
 end
 
@@ -166,7 +175,7 @@ end
 function run_printed_outputs_from_qml()
     obs = _GUI_OBS[]
     obs === nothing && return nothing
-    @async begin
+    _gui_track!(@async begin
         try
             yield()
             run_printed_outputs_gui!(obs)
@@ -174,7 +183,7 @@ function run_printed_outputs_from_qml()
             obs["po_status"][] = "Error: $(sprint(showerror, e))"
             obs["busy"][] = false
         end
-    end
+    end)
     return nothing
 end
 
@@ -182,7 +191,7 @@ end
 function run_cabin_modes_from_qml()
     obs = _GUI_OBS[]
     obs === nothing && return nothing
-    @async begin
+    _gui_track!(@async begin
         try
             yield()
             fill_cabin_modes_gui!(obs)
@@ -190,7 +199,7 @@ function run_cabin_modes_from_qml()
             obs["cm_status"][] = "Error: $(sprint(showerror, e))"
             obs["busy"][] = false
         end
-    end
+    end)
     return nothing
 end
 
@@ -271,6 +280,18 @@ function _exec_until_gui_closed()
         QML.process_events()
         sleep(0.015)
     end
+    # a run still going when the window closed finishes first: QML is torn down below, and the run's own clean-up
+    # (its temporary project file) has to happen
+    filter!(!istaskdone, _GUI_TASKS)
+    isempty(_GUI_TASKS) || @info "Window closed during a run: waiting for it to finish before quitting"
+    for t in _GUI_TASKS
+        try
+            wait(t)
+        catch
+        end
+    end
+    empty!(_GUI_TASKS)
+    _GUI_CLOSED[] = false   # a later call without a window (`run_all_validation_gui!` reads it) runs in full
     QML.quit(QML.get_qmlengine())
     QML.quit()
     QML.cleanup()

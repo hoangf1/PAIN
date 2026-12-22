@@ -565,6 +565,12 @@ end
     @test PAIN.appd_modes_to_cutoff(gl, 472.0) === c          # cached
     @test [m.f_Hz for m in PAIN._appd_modes_to_cutoff(gl, 472.0, 32, 10, 12, 640).modes.modes] == f   # uncached build, same set
     @test_throws ErrorException PAIN.appd_modes_to_cutoff(gl, 472.0; max_terms = 10, n_axial = 11)
+    # a cutoff above appd_modes' default 5 kHz ceiling (2 × 10 harmonics × BPF > 250 Hz): every mode counted below it
+    # is kept (the final set was built with that ceiling, so the modes between 5 kHz and the cutoff were dropped)
+    gs = PAIN.AppDGeometry(FuselageGeometry(0.3, 0.12, 56.6))
+    cs = PAIN._appd_modes_to_cutoff(gs, 6000.0, 4, 10, 12, 640)
+    fs = [m.f_Hz for m in cs.modes.modes]
+    @test length(fs) == cs.n_below && maximum(fs) ≤ 6000.0 && count(>(5000.0), fs) ≥ 1
     # build_structural_modes passes the cutoff on; without one it keeps the n_keep lowest
     g2 = PAIN.build_structural_modes(
         FuselageGeometry(5.33, 0.725, 50.0);
