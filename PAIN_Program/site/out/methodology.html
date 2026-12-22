@@ -350,7 +350,9 @@ stage is in the cases that run through it to a later stage.</p>
 </li>
 <li><p>The blade loads come from blade-element momentum theory (BEMT), computed by the CCBlade.jl package from the airfoil polars of Stage 0; the sound comes from Farassat's Formulation 1A (F1A), computed by the AcousticAnalogies.jl package, which reads CCBlade.jl's solution directly.</p>
 </li>
-<li><p>A run from the window does not use XFOIL: it has no airfoil data for an arbitrary blade, so it uses Stage 0's built-in model. XFOIL polars, extended past stall by Viterna, are used only by the validation cases whose blade sections are known (Report 996, Pereira); Stage 0 says how they are made, §2.4 holds their record.</p>
+<li><p>A run from the window does not use XFOIL: it has no airfoil data for an arbitrary blade, so it uses Stage 0's built-in model. XFOIL polars, extended past stall by Viterna, are used only by the validation cases whose blade sections are known (Report 996, Pereira); Stage 0 says how they are made, §2.4 holds their record. On the ATR 72-500 and Q400 examples the built-in model and XFOIL (with or without Viterna) give cabin tones within 0.4 dB (<code>LIMITATIONS.md</code>, &quot;Airfoil data&quot;).</p>
+</li>
+<li><p><strong>Blade-station check.</strong> After every aircraft run <code>blade_station_check</code> (<code>propeller_ccblade.jl</code>) lists the stations whose loads should not be trusted: those solved off the propeller branch (inflow angle outside (0°, 90°&#93; with the air from ahead; CCBlade falls back to another quadrant when the momentum balance has no root there, as next to the hub where the Prandtl hub loss makes F small) and, with the built-in model, those past its ±20° clamp. Each is given with its share of the thrust, weighted as <code>CCBlade.thrusttorque</code> integrates. A warning and the result's <code>blade_check</code>; no result changes.</p>
 </li>
 </ul>
 <p><strong>Knowns and unknowns.</strong> What goes in, what each step solves for, and what is handed to Stage 2.</p>

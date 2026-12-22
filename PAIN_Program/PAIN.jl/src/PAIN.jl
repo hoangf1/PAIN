@@ -198,6 +198,7 @@ export TEST_ARTICLE_L,
     propeller_freefield_grid,
     synthetic_freefield_grid,
     evaluate_propeller_source,
+    blade_station_check,
     grid_observers,
     hub_observers,
     R996_X_SIGN,
@@ -865,6 +866,13 @@ function _run_pain_pipeline(;
     # GRID_EDGE_RISE_DB or more; the run itself is unchanged
     coverage = grid_coverage(fuse, prop, spec, inp.amplitudes)
     coverage.warn && @warn coverage.message
+    # ISSUE-062 (2026-12-21): blade stations solved off the propeller branch or past the built-in polar's clamp;
+    # information only, the run is unchanged
+    blade_check = nothing
+    if src === :aircraft
+        blade_check = blade_station_check(_ccblade_setup(_load_aircraft_json(aircraft_json)))
+        blade_check.warn && @warn blade_check.message
+    end
     return (;
         fuse,
         prop,
@@ -878,6 +886,7 @@ function _run_pain_pipeline(;
         provenance,
         cabin_blocks = blocks,
         grid_coverage = coverage,
+        blade_check,
     )
 end
 

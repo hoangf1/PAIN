@@ -504,6 +504,7 @@ Each row is a hard-coded NASA test-article constant that can reach an aircraft r
 | `trim_loss.jl` | end-plate 1.3 cm aluminium mass path | as coded | App. E | yes — with Phase III path |
 | `pain_core.jl` | η_n_bare default, C_struc default | 0.05, 3.0 | register g | yes |
 | `geometry.jl` / pipeline | grid coverage warning (`grid_coverage`, ISSUE-053) | warns when the skin outside the grid could add ≥ 0.5 dB to a tone, held at each open edge's mean level (`GRID_EDGE_RISE_DB`) | Phase 131's 0.5 dB step; this recreation's rule, fixed 2026-12-16 before any run of the check | a report and a warning only; no result changes |
+| `propeller_ccblade.jl` / pipeline | blade-station check (`blade_station_check`, ISSUE-062) | flags a station whose inflow angle is outside (0°, 90°] with Vx, Vy > 0, or, with the built-in polar, whose angle of attack is past `polar_alpha_max_rad` | the propeller branch CCBlade searches first, and the built-in polar's own clamp; fixed 2026-12-21 after the Q400 station was found | a report and a warning only; no result changes |
 
 ### 2.11 Cabin pre-registration (plan phase 13; dated 2026-10-20, before any run of phases 14–18)
 

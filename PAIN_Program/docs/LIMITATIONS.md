@@ -61,11 +61,15 @@ the Validation page (`VALIDATION.md`); what the method claims and does not claim
 - **Assumed inputs.** The blade (another propeller's blade, scaled), the fuselage structure (the NASA test article's
   values unless a project gives its own: the run warns), the power flown, and the cabin damping (measured in a Dornier
   Do728 cabin, used for the ATR and Q400).
-- **The ATR 72-500's first tone is about 23 dB above a Class 1 measurement of it** (ISSUE-061, open, held until after
-  the release). Not the lining, the blade, the airfoil data or other noise sources; candidates are the power flown, the
-  outside level at ATR scale, the assumed structure, and the coupling in a long cabin.
-- **The Q400 example's root blade station has a non-physical solution** (ISSUE-062, open, held): no air passes through
-  the disc at that radius, and the station carries 9.2 % of the thrust. It does not move the cabin tones (next section).
+- **The ATR 72-500's first tone is about 23 dB above a Class 1 measurement of it** (ISSUE-061, diagnosed, cause not
+  established). Not the lining, the blade, the airfoil data, other noise sources, the power flown or the cabin's length;
+  each assumed structural input moves it a few dB (twice the shell mass 4.1 dB). No single input explains it. Settling
+  it needs the ATR's structure, its power in cruise, or a measurement with the vibration absorbers off.
+- **Stations next to the hub can have no ordinary solution** (ISSUE-062). On the Q400 example's stand-in blade the
+  hub-loss correction leaves the blade-element equations no propeller-branch solution at the station next to the hub; the
+  solver's fallback has almost no air passing through the disc there, and the station carries 9.2 % of the thrust. It
+  does not move the cabin tones (next section). Every aircraft run now lists such stations, and stations past the
+  built-in polar's clamp, in a warning with their share of the thrust; the run itself is unchanged.
 - **The skin grid is a fixed patch.** As in NASA's PAIN, the outside pressure is sampled on a patch around the
   propeller; every run reports what it covers and warns when the skin outside it may matter. Extending it is by hand.
 
@@ -106,15 +110,15 @@ there real polars with a post-stall extension leave the cabin tones within 0.2 d
   blade angle with the built-in polar (it has no camber). The loads case against measurement uses XFOIL.
 - **Near the blade tips.** On Report 1377's propellers in flight, swapping one XFOIL airfoil family for another (NACA 16
   for 4-digit) moved the level at the boom microphone by a median 0.5 dB but by up to 11.5 dB at one level.
-- **Sections near or past stall.** The built-in polar never stalls: past 20° it keeps its lift and its drag stays at about 0.028. At high power and low
-  speed (take-off, ground running), or with a blade twisted for another speed, sections may stall, and a project run
-  cannot take real polars with a post-stall extension; nothing in a run warns of it. Such a run is outside what this check
-  covers.
+- **Sections near or past stall.** The built-in polar never stalls: past 20° it keeps its lift and its drag stays at
+  about 0.028. At high power and low speed (take-off, ground running), or with a blade twisted for another speed,
+  sections may stall, and a project run cannot take real polars with a post-stall extension. The run warns when a
+  station is past the 20° clamp (a real section usually stalls before that), but cannot correct it; such a run is
+  outside what this check covers.
 - **Two aircraft, one cruise row each.** The check covers the ATR 72-500 and Q400 examples; another propeller or
   condition is not covered by it.
 
 ## Open issues
 
-Two problems are open, both held until after the release: the ATR 72-500's first tone about 23 dB above a Class 1
-measurement of it (ISSUE-061), and the Q400 example's root blade station (ISSUE-062); both are described under "Real
-aircraft". The full list, open and closed, is `history/ISSUES.md`.
+None. The last two, the ATR 72-500's first tone and the Q400 example's root blade station, were diagnosed and closed;
+the ATR's gap stays a limitation (see "Real aircraft"). The full list, open and closed, is `history/ISSUES.md`.

@@ -215,3 +215,29 @@ end
     @test report996_area_over_chord2([0.12])[1] ≈ airfoil_area_over_chord2(joinpath(d, "n16_312.dat"))
     @test all(a -> 0.72 < a < 0.84, report996_area_over_chord2([0.05, 0.09, 0.12]) ./ [0.05, 0.09, 0.12])
 end
+@testset "blade_station_check: stations off the propeller branch or past the polar's clamp (ISSUE-062)" begin
+    # a light-loaded blade: every station on the propeller branch and inside the clamp
+    ok = PAIN.blade_station_check(PAIN._ccblade_setup(PAIN._load_aircraft_json(_HARTZELL)))
+    @test !ok.warn && isempty(ok.stations) && occursin("all on the propeller branch", ok.message)
+    # the Q400 example at its solved cruise pitch (27.56 deg, 3,947 hp; run_q400_study.jl): the station next to the hub
+    # has no propeller-branch root (hub loss F about 0.27, solidity 0.61) and is past the 20 deg clamp
+    d = PAIN.JSON3.read(read(joinpath(@__DIR__, "..", "..", "examples", "q400", "q400_cruise.json"), String), Dict{String,Any})
+    d["propeller"]["pitch_offset_deg"] = 27.56
+    path = joinpath(UNIT_OUT, "blade_check_q400.json")
+    write(path, PAIN.JSON3.write(d))
+    q = PAIN.blade_station_check(PAIN._ccblade_setup(PAIN._load_aircraft_json(path)))
+    @test q.warn && length(q.stations) == 1
+    s = only(q.stations)
+    @test s.r_over_R ≈ 0.3938 / 2.0575 atol = 1e-4
+    @test s.kinds == [:off_branch, :past_clamp]
+    @test s.phi_deg < 0 && s.axial_induction < -0.9 && 5 < s.thrust_share_pct < 15
+    @test occursin("r/R 0.191", q.message) && occursin("no propeller-branch solution", q.message)
+    # a blade whose stations start at the hub and end at the tip: CCBlade's zero loads there are not flagged
+    c695 = PAIN._load_aircraft_json(joinpath(@__DIR__, "..", "..", "examples", "commander695a_cr178004.json"))
+    sc = PAIN._ccblade_setup(c695)
+    @test sc.r[1] ≈ sc.Rhub && sc.r[end] ≈ sc.Rtip
+    @test all(st -> !(st.r_over_R ≈ sc.Rhub / sc.Rtip || st.r_over_R ≈ 1.0), PAIN.blade_station_check(sc).stations)
+    # the same station with a polar that is not the built-in one is not flagged for the clamp
+    su = PAIN._ccblade_setup(PAIN._load_aircraft_json(path); af = (α, Re, M) -> PAIN._default_af(α, Re, M))
+    @test all(st -> !(:past_clamp in st.kinds), PAIN.blade_station_check(su).stations)
+end

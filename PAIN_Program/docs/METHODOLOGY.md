@@ -299,7 +299,15 @@ one piece and the cases are grouped by the map check block they belong to.
   which reads CCBlade.jl's solution directly.
 - A run from the window does not use XFOIL: it has no airfoil data for an arbitrary blade, so it uses Stage 0's
   built-in model. XFOIL polars, extended past stall by Viterna, are used only by the validation cases whose blade
-  sections are known (Report 996, Pereira); Stage 0 says how they are made, §2.4 holds their record.
+  sections are known (Report 996, Pereira); Stage 0 says how they are made, §2.4 holds their record. On the ATR 72-500
+  and Q400 examples the built-in model and XFOIL (with or without Viterna) give cabin tones within 0.4 dB
+  (`LIMITATIONS.md`, "Airfoil data").
+- **Blade-station check (ISSUE-062, 2026-12-21).** After every aircraft run `blade_station_check`
+  (`propeller_ccblade.jl`) lists the stations whose loads should not be trusted: those solved off the propeller branch
+  (inflow angle outside (0°, 90°] with the air from ahead; CCBlade falls back to another quadrant when the momentum
+  balance has no root there, as next to the hub where the Prandtl hub loss makes F small) and, with the built-in model,
+  those past its ±20° clamp. Each is given with its share of the thrust, weighted as `CCBlade.thrusttorque` integrates.
+  A warning and the result's `blade_check`; no result changes.
 
 **Knowns and unknowns.** What goes in, what each step solves for, and what is handed to Stage 2.
 

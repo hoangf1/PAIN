@@ -538,6 +538,10 @@ function run_pain_gui!(obs::AbstractDict)
         obs["third_text"][] = _format_third(spec)
         obs["notes"][] = spec.notes * "\n" * result.grid_coverage.message
         gui_log!(obs, "run", result.grid_coverage.message)
+        if result.blade_check !== nothing
+            obs["notes"][] = obs["notes"][] * "\n" * result.blade_check.message
+            gui_log!(obs, "run", result.blade_check.message)
+        end
 
         dBA, lo, hi = overall_dBA(spec)
         obs["dBA_text"][] = "dB(A)=$(round(dBA; digits=1))  [$(round(lo; digits=1)), $(round(hi; digits=1))] (±3.5 dB)"

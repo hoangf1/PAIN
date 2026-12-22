@@ -759,3 +759,161 @@ if RUNLEVEL
         [20log10(r.inputs.amplitudes[kp, 1, h] / sqrt(2) / 2e-5) for h = 1:3]...)
 end
 ```
+
+## 8. ISSUE-062 diagnosed: the hub loss at the station next to the hub (2026-12-21)
+
+Asked by the author: "can you close these open items or diagnose". CCBlade 1.0.0 (`solve`) looks for the inflow angle
+φ first in (0°, 90°], the propeller branch when the air comes from ahead and the blade turns, on a 10-point grid, and
+moves to the other quadrants when that grid finds no sign change. At the Q400 example's root station (r/R 0.191, 1.2 cm
+outside the hub at 0.186) a 20,001-point scan of the residual over (0°, 90°] finds **no root at all**, with the
+built-in polar and with XFOIL + Viterna alike: it is not a coarse grid missing a root. CCBlade then returns a root in
+(−90°, 0°), the one with almost no through-flow.
+
+Why there is no root: across the bracket the Prandtl hub-loss factor F is 0.27-0.33 (the station is 0.005 R from the
+hub), and the station's local solidity B c / (2π r) is 0.61. The swirl term kp = c_t σ' / (4 F sin φ cos φ) is then
+1.3-20 across the bracket (built-in polar) and the momentum balance has no solution. With the hub loss removed (tip loss
+only, or none) the same station has one root on the propeller branch: φ 86.8°, angle of attack 7.8°, axial induction
+0.006, normal load 86 N/m against 7,736 N/m in the fallback (XFOIL + Viterna: φ 86.3°, α 3.4°, 105 N/m against
+1,068 N/m). The F = 1.0 of the fallback root follows from its φ near 0, as /code-review noted; it said nothing about the
+hub loss.
+
+What is done: no change to the hub-loss model, which every validation case uses, and none to the Q400 example (section
+7: the station's loads move the cabin tones by at most 0.2 dB). Every aircraft run now checks its blade stations
+(`blade_station_check`, `src/propeller_ccblade.jl`): a station solved off the propeller branch, or past the built-in
+polar's ±20° clamp, is listed with its share of the thrust in a warning, in the run's result (`blade_check`) and in the
+window's notes and log. The run is unchanged. On the Q400 example it flags the one station (r/R 0.191, both kinds,
+9.2 % of the thrust); on the Hartzell example blade it flags none (unit test). ISSUE-062 closed.
+
+`root_scan.jl`: the same first 23 lines as `polar_viterna.jl`, then:
+
+```julia
+row0 = ROWS[1]
+using CCBlade
+function scan(label)
+    pitch = pitch_for_power(row0)
+    s = PAIN._ccblade_setup(as_cfg(row_cfg(row0, pitch, 1)))
+    sec, op, rot = s.sections[1], s.ops[1], s.rotor
+    xv = [sec.r, sec.chord, sec.theta, rot.Rhub, rot.Rtip, op.Vx, op.Vy, op.rho, op.pitch, op.mu, op.asound]
+    pv = (sec.af, rot.B, rot.turbine, rot.re, rot.mach, rot.rotation, rot.tip)
+    res(φ) = CCBlade.residual_and_outputs(φ, xv, pv)[1]
+    σ = rot.B * sec.chord / (2π * sec.r)
+    @printf("SOLIDITY | sigma' %.3f (B c / 2 pi r), c %.4f m, r %.4f m\n", σ, sec.chord, sec.r)
+    for φd in (40.0, 60.0, 70.0, 75.0, 79.29, 85.0, 89.0)
+        φ = deg2rad(φd); α = sec.theta - φ
+        cl, cd = sec.af(α, 1e6, 0.3)
+        cn = cl * cos(φ) - cd * sin(φ); ct = cl * sin(φ) + cd * cos(φ)
+        F = CCBlade.tip_correction(rot.tip, sec.r, rot.Rhub, rot.Rtip, φ, rot.B)
+        k = cn * σ / (4F * sin(φ)^2); kp = ct * σ / (4F * sin(φ) * cos(φ))
+        @printf("   phi %6.2f alpha %6.2f cl %5.2f F %.3f k %8.3f kp %8.3f residual %9.4f\n", φd, rad2deg(α), cl, F, k, kp, res(φ))
+    end
+    φs = range(1e-6, pi/2; length = 20001)
+    R = res.(φs)
+    roots = Float64[]
+    for k in 1:length(φs)-1
+        (isfinite(R[k]) && isfinite(R[k+1]) && R[k] * R[k+1] < 0) && push!(roots, (φs[k] + φs[k+1]) / 2)
+    end
+    coarse = range(1e-6, pi/2; length = 10); Rc = res.(coarse)
+    @printf("SCAN | %s | %s | theta %.2f deg | Vx %.1f Vy %.1f | geometric phi %.2f | coarse residual signs %s\n", LABEL, label, rad2deg(sec.theta),
+        op.Vx, op.Vy, rad2deg(atan(op.Vx, op.Vy)), join(sign.(Rc) .|> Int, " "))
+    for φ0 in roots
+        φr, _ = CCBlade.FLOWMath.brent(res, φ0 - 1e-4, φ0 + 1e-4)
+        o = CCBlade.residual_and_outputs(φr, xv, pv)[2]
+        @printf("   root in q1: phi %7.3f deg alpha %7.3f a %8.4f ap %8.4f F %.3f Np %9.1f Tp %8.1f\n", rad2deg(φr), rad2deg(o.alpha), o.a, o.ap, o.F, o.Np, o.Tp)
+    end
+    for (nm, tc) in (("tip loss only", CCBlade.PrandtlTip()), ("no tip or hub loss", nothing))
+        rot2 = CCBlade.Rotor(rot.Rhub, rot.Rtip, rot.B; tip = tc)
+        pv2 = (sec.af, rot2.B, rot2.turbine, rot2.re, rot2.mach, rot2.rotation, rot2.tip)
+        r2(φ) = CCBlade.residual_and_outputs(φ, xv, pv2)[1]
+        R2 = r2.(φs); n = count(k -> isfinite(R2[k]) && isfinite(R2[k+1]) && R2[k] * R2[k+1] < 0, 1:length(φs)-1)
+        o2 = CCBlade.solve(rot2, sec, op)
+        @printf("   %-18s: q1 roots %d; CCBlade solution phi %7.3f alpha %7.3f a %7.4f ap %7.4f Np %8.1f Tp %8.1f\n", nm, n, rad2deg(o2.phi), rad2deg(o2.alpha), o2.a, o2.ap, o2.Np, o2.Tp)
+    end
+    o = s.outs[1]
+    @printf("   CCBlade chose: phi %7.3f deg alpha %7.3f a %8.4f Np %9.1f Tp %8.1f\n", rad2deg(o.phi), rad2deg(o.alpha), o.a, o.Np, o.Tp)
+    flush(stdout)
+end
+scan("built-in polar")
+PS[] = first(PAIN.load_polar_set(joinpath(R1377, "polars_tapered_16.json"); cr75 = cr75))
+scan("NACA 16 XFOIL + Viterna")
+```
+
+## 9. ISSUE-061 diagnostics: the ATR 72-500's first tone against the Class 1 measurement (2026-12-21)
+
+Asked by the author as for section 8. ISSUE-061 named four possible causes: the power flown, the outside level, the
+assumed structure, and the coupling in a long cabin. The power was already run (the study's rows); the others were run
+now, one change from the study's baseline row each, with the cabin damping of section 5. Diagnostic: none of these is
+adopted, and none was chosen to approach the measurement.
+
+| Change from the baseline | Cabin H1 (dB, both engines) | Change | dB(A) |
+|---|---|---|---|
+| Baseline (the example) | 108.6 | | 89.3 |
+| Shaft power 1,800 hp (study row) | 107.2 | -1.4 | 88.0 |
+| Shaft power 1,500 hp (study row) | 105.7 | -2.9 | 86.5 |
+| Shell surface mass x2 (10.68 kg/m²) | 104.5 | -4.1 | 85.3 |
+| Frame bending stiffness x4 | 105.9 | -2.7 | 86.7 |
+| Structural loss constant C 3 to 6 (Eq. 80) | 108.5 | -0.1 | 89.3 |
+| Floor angle 60.9° (from the ATR's 1.91 m cabin height) | 109.9 | +1.3 | 90.7 |
+| Cabin length halved (8.975 m) | 106.6 | -2.0 | 87.5 |
+
+The outside first tone at the propeller plane is 129.7 dB in every row (the structure does not change the field), so the
+noise reduction from that point to the cabin average is 24.5 dB for one engine at baseline and 22.8-27.5 dB across the
+rows.
+
+- **Not the power flown.** 30 % less power lowers the tone by 2.9 dB.
+- **Not the outside level alone.** It would have to be about 23 dB too high. Other blades with real airfoil data put it
+  within 0.6-2.2 dB of the stand-in (section 1), and it is lower than the Q400's (134.8 dB). But the source model itself
+  is a median 6 dB above the measured near-field levels of NACA Report 1377's propellers in flight (ISSUE-048); if that
+  held here, it would be about a quarter of the gap. A measured ATR fuselage pressure would settle it; none was found.
+- **The assumed structure moves it by a few dB per change.** Twice the shell mass gives 4.1 dB, four times the frame
+  stiffness 2.7 dB; its damping does not matter. The ATR's own structure is not published.
+- **Not the length of the cabin.** Halving it lowers the tone by 2.0 dB.
+- **What is left is not one input.** No single change in this table gives more than 4.1 dB; of the earlier ones the
+  largest was the cabin damping, 7.5 dB (already applied), and no realistic lining closes the gap (2026-12-20 sweep). The gap can be made up only by stacking several assumptions with the
+  treatments the model does not include (vibration absorbers on the frames, reported 10-13 dB, and synchrophasing, a few
+  dB) and the one-seat measurement against a cabin average (a few dB). That is a sum of unknowns, not a cause found, and
+  it cannot be settled without the ATR's structure, its power in cruise, or a measurement with the absorbers off.
+
+ISSUE-061 closed: diagnosed, cause not established, inputs not found (as ISSUE-048 and 049). The ATR example keeps its
+inputs; the gap is stated on its page, on the Aircraft comparisons page and on the Limitations page.
+
+`diag061.jl` (run from `PAIN.jl` with the study script and the variant ids as arguments; two processes ran three
+variants each):
+
+```julia
+# ISSUE-061 diagnostics (2026-12-21): the ATR 72-500 example's first tone (108.6 dB) against Müller et al.'s Class 1
+# measurement (about 86 dB). Each variant changes one input of the study's baseline row; the cabin tones are for both
+# engines (the study's run_row). Also prints the outside first tone on the skin at the propeller plane (one engine,
+# line l = 1, as in report section 1) and the noise reduction NR = outside - cabin. Diagnostic only; nothing adopted.
+# Run from PAIN.jl:  julia --project=. diag061.jl examples/atr72_500/run_atr72_study.jl <variant ids, comma separated>
+study = ARGS[1]
+want = split(ARGS[2], ",")
+src = read(study, String)
+include_string(Main, src[1:first(findfirst("results = Any[]", src))-1], study)
+using Printf
+row0 = ROWS[1]
+const CAB0 = deepcopy(BASE["cabin"])
+VARIANTS = [
+    ("base", "Baseline (the example)", c -> nothing),
+    ("mshell2", "Shell surface mass x2 (10.68 kg/m2)", c -> (c["m_shell_kg_m2"] *= 2)),
+    ("frames4", "Frame bending stiffness x4", c -> (c["Dp_frames_Nm"] *= 4)),
+    ("cstruc6", "Structural loss constant C 3 -> 6 (Eq. 80)", c -> (c["C_struc"] = 6.0)),
+    ("theta61", "Floor angle 60.9 deg (ATR cabin height 1.91 m [2])", c -> (c["theta0_deg"] = 60.9)),
+    ("halfL", "Cabin length halved (8.975 m)", c -> (c["L_m"] = 8.975; c["L_c_m"] = 8.975)),
+]
+for (id, label, f!) in VARIANTS
+    id in want || continue
+    BASE["cabin"] = deepcopy(CAB0)
+    f!(BASE["cabin"])
+    pitch = pitch_for_power(row0)
+    cfg = row_cfg(row0, pitch, 1)
+    path, io = mktemp(); write(io, JSON3.write(cfg)); close(io)
+    r = run_pain_pipeline(; source = :aircraft, aircraft_json = path, blocking = PAIN.R2, n_harmonics = 3); rm(path)
+    kp = cfg["settings"]["grid_k_p"]
+    out = 20log10(r.inputs.amplitudes[kp, 1, 1] / sqrt(2) / 2e-5)
+    res = run_row(row0)
+    h = res["both_engines_harmonic_SPL_dB"]
+    @printf("D061 | %-8s | %-52s | outside H1 %6.1f | cabin H1 %6.1f H2 %5.1f H3 %5.1f | NR(H1, one engine) %5.1f | %5.1f dB(A)\n",
+        id, label, out, h[1], h[2], h[3], out - r.spectrum.harmonic_SPL_dB[1], res["tones_dBA"])
+    flush(stdout)
+end
+```

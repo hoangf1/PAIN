@@ -445,6 +445,77 @@ function _station_area_over_chord2(p, t_over_c::Real, n::Int)
 end
 
 """
+    blade_station_check(su) -> NamedTuple
+
+Flags blade stations whose solved loads should not be trusted, for a run's warning (ISSUE-062, 2026-12-21). `su` is
+the result of `_ccblade_setup`. Two kinds:
+
+- `:off_branch`: with the air coming from ahead and the blade turning (Vx > 0, Vy > 0), the station's inflow angle is
+  not in (0°, 90°], the propeller branch. CCBlade searches that branch first and falls back to the others when the
+  momentum equations have no root there; at a heavily loaded station next to the hub, where the Prandtl hub loss makes F
+  small, that happens, and the fallback root has the air barely passing through the disc.
+- `:past_clamp`: the station uses the built-in polar (`_default_af`) and its angle of attack is past the polar's clamp
+  (`polar_alpha_max_rad`, default 20°), where the built-in polar keeps its lift and a real section would stall.
+
+Each flagged station carries its share of the thrust, weighted as `CCBlade.thrusttorque` integrates (trapezoid over hub,
+stations and tip). Nothing in the run changes; the result is information.
+"""
+function blade_station_check(su)
+    clamp_rad = pain_settings().polar_alpha_max_rad
+    r, outs, ops, afs = su.r, su.outs, su.ops, su.afs
+    rf = [su.Rhub; r; su.Rtip]
+    Np = [0.0; [o.Np for o in outs]; 0.0]
+    tot = sum((rf[k+1] - rf[k]) * (Np[k] + Np[k+1]) / 2 for k = 1:(length(rf)-1))
+    stations = NamedTuple[]
+    for i in eachindex(outs)
+        o, op = outs[i], ops[i]
+        # CCBlade gives a station at the hub or tip radius zero loads on purpose (`solve`: "no loads at hub/tip")
+        (isapprox(r[i], su.Rhub; atol = 1e-6) || isapprox(r[i], su.Rtip; atol = 1e-6)) && continue
+        kinds = Symbol[]
+        if op.Vx > 0 && op.Vy > 0 && !(0 < o.phi <= π / 2 + 1e-9)
+            push!(kinds, :off_branch)
+        end
+        if afs[i] === _default_af && abs(o.alpha) > clamp_rad + 1e-9
+            push!(kinds, :past_clamp)
+        end
+        isempty(kinds) && continue
+        share = tot == 0 ? NaN : 100 * Np[i+1] * (rf[i+2] - rf[i]) / 2 / tot
+        push!(
+            stations,
+            (
+                r_over_R = r[i] / su.Rtip,
+                alpha_deg = rad2deg(o.alpha),
+                phi_deg = rad2deg(o.phi),
+                axial_induction = o.a,
+                thrust_share_pct = share,
+                kinds = kinds,
+            ),
+        )
+    end
+    warn = !isempty(stations)
+    message = if !warn
+        "Blade stations: all on the propeller branch and inside the polar's range."
+    else
+        parts = String[]
+        for s in stations
+            why = join(
+                [
+                    k === :off_branch ? "no propeller-branch solution (inflow angle $(round(s.phi_deg; digits = 1))°, axial induction $(round(s.axial_induction; digits = 2)))" :
+                    "angle of attack $(round(s.alpha_deg; digits = 1))°, past the built-in polar's ±$(round(rad2deg(clamp_rad); digits = 1))° clamp (it keeps its lift; a real section would stall)"
+                    for k in s.kinds
+                ],
+                "; ",
+            )
+            push!(parts, "r/R $(round(s.r_over_R; digits = 3)): $(why); $(round(s.thrust_share_pct; digits = 1)) % of the thrust")
+        end
+        "Blade stations whose loads should not be trusted: " * join(parts, " | ") *
+        ". The run is unchanged: such a station is outside what the blade-element method and the built-in polar handle " *
+        "(docs/LIMITATIONS.md, \"Airfoil data\")."
+    end
+    return (; warn, message, stations)
+end
+
+"""
 One polar function per blade station. `af` may be `nothing` (the default clamped linear polar), one
 function used at every station, a vector with one function per station, or a `PolarSet`. A multi-section
 `PolarSet` needs `propeller.station_t_over_c` (one t/c per station) and gives each station its own

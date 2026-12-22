@@ -10,8 +10,8 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
-| 062 | Q400 example: the blade-element solution at the stand-in blade's root station is not physical (no through-flow, angle of attack about 95 deg) | Code, diagnostic | open; held until after the release |
-| 061 | ATR 72-500: the first tone is about 23 dB above a Class 1 measurement of it, after the cabin damping | Code, diagnostic | open; held until after the release |
+| 062 | Q400 example: the blade-element solution at the stand-in blade's root station is not physical (no through-flow, angle of attack about 95 deg) | Code, diagnostic | closed 2026-12-21: the Prandtl hub loss next to the hub leaves no propeller-branch root; every aircraft run now flags such stations (`blade_station_check`); results unchanged |
+| 061 | ATR 72-500: the first tone is about 23 dB above a Class 1 measurement of it, after the cabin damping | Code, diagnostic | closed 2026-12-21: diagnosed, cause not established; no single assumed input gives more than 4.1 dB; inputs not found |
 | 060 | ATR 72-500 and Dash 8 Q400: the first propeller tone is predicted about 12 dB above the measurement | Code, diagnostic | closed 2026-12-21: mainly the cabin damping; the examples take a measured cabin's damping (option b) |
 | 059 | Three cases cite a report that was never written (`README.md`, `polar_display_r996.md`, `polar_display_pereira.md`) | Docs | closed 2026-12-20: option 1, each points at its real record (`COMPLETED_PHASES.md` §8dn) |
 | 058 | The repository is hard to find one's way in: stale README, current and historical documents mixed, one-off scripts and logs kept | Organisation, docs | closed 2026-12-17: all four decisions done (`COMPLETED_PHASES.md` §8dl) |
@@ -400,7 +400,13 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 
 ## ISSUE-062: the Q400 example's root station has a non-physical blade-element solution
 
-**Status:** open, held until after the release (author 2026-12-19: "if any major changes hold for after release").
+**Status:** closed 2026-12-21 (author: "can you close these open items or diagnose"). Cause: the Prandtl hub loss. The
+station is 0.005 R outside the hub, so F is 0.27-0.33 across the propeller branch, and with a local solidity of 0.61 the
+momentum balance has no root there (a 20,001-point scan finds none; without the hub loss there is one, at 7.8 deg angle
+of attack). CCBlade then returns its fallback root with no through-flow. The hub-loss model is kept (every validation
+case uses it) and the Q400 example is unchanged (its cabin tones move by at most 0.2 dB); every aircraft run now flags a
+station solved off the propeller branch or past the built-in polar's clamp, with its share of the thrust
+(`blade_station_check`; report `issue060_first_tone_2026-12-21.md` section 8). The text below is the issue as raised.
 Raised 2026-12-21 by the airfoil-data check the author asked for ("is this fine to have looks like we dont need viterna
 post stall xfoil data or should we have that how much does it really change prop noise levels"). Not assigned to a phase.
 
@@ -426,7 +432,13 @@ trimmed, or a run warns when a station's induction is near -1.
 
 ## ISSUE-061: the ATR 72-500's first tone is about 23 dB above a Class 1 measurement of it
 
-**Status:** open, held until after the release (author 2026-12-19: "if any major changes hold for after release").
+**Status:** closed 2026-12-21 (author: "can you close these open items or diagnose"): diagnosed, cause not established,
+inputs not found (as ISSUE-048 and 049). Run one change at a time (report `issue060_first_tone_2026-12-21.md` section 9):
+power 1,500 hp -2.9 dB, shell mass x2 -4.1 dB, frame stiffness x4 -2.7 dB, structural damping x2 -0.1 dB, the ATR's floor
+angle +1.3 dB, cabin length halved -2.0 dB; the outside level would have to be 23 dB too high, while the source model is
+a median 6 dB high in flight near the tips (ISSUE-048). No single input explains the gap; only a stack of assumptions
+with the absorbers and synchrophasing the model lacks would. It needs the ATR's structure, its cruise power, or a
+measurement with the absorbers off. The example is unchanged. The text below is the issue as raised.
 Raised 2026-12-21 when the author asked how the ATR comparison separates the propeller from other sources ("so nothing is
 differentiating it from other noise sources", "sounds like a major assumption") and a better measurement was found. Not
 assigned to a phase. The example carries no verdict.

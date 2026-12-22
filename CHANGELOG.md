@@ -82,7 +82,13 @@ On the website's Aircraft comparisons page, each with a page of its inputs, sour
   in place of a propeller; the published values (tones, outside level, the cabin's reverberation time and width) and
   assumed ones, one changed per row. The measurement near the lining falls inside the spread at 2 of 5 tones.
 - **ATR 72 against a Class 1 measurement** (Müller et al., ICAS 2022): the first tone is predicted about 23 dB above the
-  measured tone; the phone-app comparison is kept as context only (ISSUE-061, open).
+  measured tone; the phone-app comparison is kept as context only (ISSUE-061). Diagnosed one input at a time: no
+  single input explains it (at most 4.1 dB each); cause not established, inputs not found.
+- **Blade-station check:** every aircraft run lists the blade stations solved off the propeller branch or past the
+  built-in polar's ±20° clamp, with their share of the thrust, in a warning, in the result (`blade_check`) and in the
+  window's notes (ISSUE-062). The run itself is unchanged.
+- **Airfoil data checked:** XFOIL tables with or without Viterna post-stall data move the ATR and Q400 examples' cabin
+  tones by at most 0.4 dB; a Limitations page on the website states this and the tool's other limits.
 
 ### Requirements
 
