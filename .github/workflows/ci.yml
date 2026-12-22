@@ -73,7 +73,8 @@ jobs:
       - name: Instantiate from the Manifest
         run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
       - name: Precompile and load
-        run: xvfb-run -a julia --project=. -e 'using Pkg; Pkg.precompile(); using PAIN; println("PAIN loaded: ", pkgversion(PAIN))'
+        run: |
+          xvfb-run -a julia --project=. -e 'using Pkg; Pkg.precompile(); using PAIN; println("PAIN loaded: ", pkgversion(PAIN))'
       - name: Install the CI tools (.github/ci/Project.toml)
         run: julia --project=../../.github/ci -e 'using Pkg; Pkg.instantiate()'
       - name: Aqua.jl
