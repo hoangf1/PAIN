@@ -1070,11 +1070,19 @@ function gui_build_project(base::AbstractDict, values::AbstractDict)
     specs = gui_input_specs()
     errs = String[]
     parsed = Dict{String,Any}()
+    stack = get(values, "trim", "") == "stack"
+    mech = stack && get(values, "trim_mech", "false") == "true"
     for spec in specs
         try
             parsed[spec.key] = _parse_field(spec, get(values, spec.key, spec.default))
         catch e
-            push!(errs, sprint(showerror, e))
+            # a grey field the choices above do not use (`gui_input_state` mode "unused") holds no value of its own
+            # and is not checked there, so its text must not stop a run: the code default stands in for it
+            if (startswith(spec.key, "trim_") && !stack) || (startswith(spec.key, "mech_") && !mech)
+                parsed[spec.key] = isempty(spec.default) ? nothing : _parse_field(spec, spec.default)
+            else
+                push!(errs, sprint(showerror, e))
+            end
         end
     end
     isempty(errs) || error("Input errors:\n" * join(errs, "\n"))

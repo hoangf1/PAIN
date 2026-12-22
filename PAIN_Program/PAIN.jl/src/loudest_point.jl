@@ -109,10 +109,11 @@ function point_tone_p2(
     qtop = something(q_max, inp.q_max, axial_truncation(ωH, L_c, c_int))
     trimmed = has_trim(inp)
     τ_t = sidewall_tau(inp, ωH)
+    ω_tr = _trim_ω(inp, ωH)   # as `tone_mean_square_pressure` (trim_band_centre option)
     ξ =
-        trimmed ? trim_conductance(inp.sidewall, ωH, inp.m_wall; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) :
+        trimmed ? trim_conductance(inp.sidewall, ω_tr, inp.m_wall; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) :
         0.0
-    ξe = trimmed ? trim_conductance(inp.endplates, ωH, Inf; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) : 0.0
+    ξe = trimmed ? trim_conductance(inp.endplates, ω_tr, Inf; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) : 0.0
     pref = (c_int / V)^2 * (inp.ρ_ext * inp.c_ext * A)^2 * ωH^4
     fH = ωH / 2π
     nst = length(inp.structural.modes)
@@ -179,8 +180,13 @@ function loudest_point(
     # broadband (bands minus the tones folded into them), A-weighted, same at every point
     tone_band = Dict{Float64,Float64}()
     bkeys = collect(keys(bands))
+    rb = resolve_bands(inp)   # the band list `interior_spl` folded the tones into
+    lo_all, hi_all = third_octave_band_edges(first(rb)).lo, third_octave_band_edges(last(rb)).hi
+    in_bands(f) = lo_all ≤ f ≤ hi_all
     for H = 1:nH
-        b = nearest_third_octave(H * bpf_Hz, bkeys)
+        f = H * bpf_Hz
+        in_bands(f) || continue   # `interior_spl` put no such tone in any band, so nothing to subtract
+        b = nearest_third_octave(f, bkeys)
         tone_band[b] = get(tone_band, b, 0.0) + pref2 * 10^(sp.harmonic_SPL_dB[H] / 10)
     end
     bb_A = 0.0
@@ -199,7 +205,7 @@ function loudest_point(
         use_eq8 = sp.tone_model === :eq8 || (sp.tone_model === :auto && !(isfinite(xover) && f ≥ xover))
         p2 = use_eq8 ? point_tone_p2(inp, H, 2π * f; pts) : fill(p2avg, length(pts.nodes), length(pts.z))
         push!(tone_pts, p2)
-        total .+= p2 .* 10^(a_weight_dB(b) / 10)
+        total .+= p2 .* 10^(a_weight_dB(in_bands(f) ? b : f) / 10)
     end
     idx = argmax(total)
     i, k = Tuple(idx)

@@ -151,8 +151,8 @@ function freefield_from_e11_csv(
         f1a_pattern_phases === nothing && error("grid_fill=:f1a_relative requires f1a_pattern_phases")
         size(f1a_pattern_amps, 1) ≥ k_max || error("f1a_pattern_amps k dim too small")
         size(f1a_pattern_amps, 3) ≥ nH || error("f1a_pattern_amps H dim too small")
-        amps = zeros(k_max, 10, nH)
-        phases = zeros(k_max, 10, nH)
+        amps = zeros(k_max, spec.ell_max, nH)
+        phases = zeros(k_max, spec.ell_max, nH)
         for p in pts
             for H = 1:nH
                 A1 = line_amps[p.k, H]

@@ -2895,7 +2895,7 @@ function shell(pg::Page, secs, body, scripts, tree)
                aria-label="Search all pages" aria-controls="findres" title="Search every page of the site (press / to come here)">
         <div id="findres" role="listbox" aria-label="Places found" hidden></div>
       </div>
-      <span class="spacer"></span>
+      <div class="spacer"></div>
       <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
     </header>
     <div id="shell">

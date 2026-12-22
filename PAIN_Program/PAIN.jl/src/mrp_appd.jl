@@ -1017,7 +1017,7 @@ function _appd_modes_to_cutoff(geometry, f_cut_Hz, n_min, n_axial, n_circ, max_t
             error("appd_modes_to_cutoff: mode count below $(f_cut_Hz) Hz not converged by $max_terms series terms")
         nb = grow_a && grow_c ? below(na, nc) : grow_a ? nb_a : nb_c   # one limit doubled: that count is already known
     end
-    sm = appd_modes(geometry; n_modes = max(n_min, nb), n_axial = na, n_circ = nc)
+    sm = appd_modes(geometry; n_modes = max(n_min, nb), n_axial = na, n_circ = nc, f_max_Hz = max(f_cut_Hz, 5000.0))
     return (; modes = sm, n_axial = na, n_circ = nc, n_below = nb)
 end
 

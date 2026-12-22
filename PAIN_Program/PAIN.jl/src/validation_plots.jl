@@ -137,7 +137,8 @@ _case_count_rule(id::AbstractString) =
 """Short chip label from a full error summary (fits ~130 px with a date line below)."""
 function _error_chip_text(; text::AbstractString, n_within::Int, n_rows::Int, max_abs::Float64, unit::AbstractString)
     t = String(text)
-    (t == "no criterion" || occursin("within criterion", t)) && return t
+    t == "no criterion" && return t
+    occursin("within criterion", t) && return replace(t, " · count only" => "")   # the snapshot's suffix, not the chip's
     if startswith(t, "no verdict")
         isfinite(max_abs) || return "no verdict"
         u = isempty(unit) ? "" : " $(unit)"

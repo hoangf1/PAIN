@@ -9,11 +9,20 @@ function mark_gui_closed_from_qml()
     return nothing
 end
 
-"""QML Run button → Julia pipeline (registered with `@qmlfunction`)."""
+"""QML Run button → Julia pipeline (registered with `@qmlfunction`; cooperative `@async`, same as Validation, so the
+window repaints while the run is going)."""
 function run_pain_from_qml()
     obs = _GUI_OBS[]
     obs === nothing && return nothing
-    run_pain_gui!(obs)
+    @async begin
+        try
+            yield()
+            run_pain_gui!(obs)
+        catch e
+            obs["status"][] = "Error: $(sprint(showerror, e))"
+            obs["busy"][] = false
+        end
+    end
     return nothing
 end
 
