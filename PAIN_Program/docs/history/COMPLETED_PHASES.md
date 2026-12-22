@@ -4129,3 +4129,34 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   "criteria set after results" label and five downstream numbers used energy as 1/η where the tone sum goes as 1/η² at
   resonance (fixed: 0.8 dB for 10 %, 1.9 dB for 25 %, about 7 dB for a 2 % detuning at η = 0.02).
 - [x] **Documents.** CHANGELOG, ROADMAP, WEBSITE.md, README (the Coverage row), the user guide's Step 12, ISSUE-064.
+
+## 8ed. Continuous integration; the unit runner reports every file; GitHub issue #4 fixed (2026-12-22; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-22).** CI/CD with linters to catch errors and inconsistencies across the repository, after
+  the unit suite stopped at `test_cyl2d.jl` while PR #3 was tested (GitHub issue #4).
+- [x] **Issue #4, cause.** `cyl2d_modes_search(56.6; n_modes = 10, max_change = 0.05)` raised "NY=10 and next valid
+  NY=11 differ by 7.38 %". The 7.38 % is the rigid-body mode: its eigenvalue is round-off (λ = 1.04e-13 at NY 10,
+  1.21e-13 at NY 11; f = 1.744e-5 and 1.883e-5 Hz on Julia 1.13.0, Windows), and the search's "non-zero frequencies"
+  filter (`f > 0`) let it in. Among the real modes the largest change is 2.64 % (mode 4, 187.38 against 182.56 Hz). The
+  round-off depends on the BLAS, so the check passed when it was written (Phase 79b, 2026-10-28). A code defect, found
+  in the run: no label.
+- [x] **Fix.** The search compares only modes with λ above 1e-8, the tolerance `cyl2d_modes` already uses for zero. The
+  criterion (`max_change = 0.05` in the unit test, 1 % by default) is unchanged; `cyl2d_modes_search` is used only by
+  tests, so no case or recorded result moves. Unit tests: cyl2d 45/45; NY 8 against 9 is still rejected at 1 % (2.77 %).
+- [x] **Unit runner.** `test/unit/runtests_unit.jl` run alone now holds every file in one outer testset, so a failing
+  file is recorded and the next still runs, with a progress line per file; run from `runtests.jl` it is unchanged
+  (`_run_if`). The first full run this way found one more error, hidden behind cyl2d: `test_pain_settings.jl` uses
+  JSON3, which `runtests.jl` loads and the runner did not; the runner now loads JSON3 and Statistics as `runtests.jl`
+  does. Full unit run: 4199 tests, about 8 min.
+- [x] **CI** (`.github/workflows/ci.yml`; tools in `.github/ci/`). Job PAIN.jl: instantiate from the Manifest,
+  precompile and load (xvfb, Qt offscreen), Aqua.jl, the unit tests. Job Lint: JuliaFormatter 2 with
+  `.JuliaFormatter.toml` (fails only on changed `.jl` files; 18 files edited since the 2026-12-17 format are listed, not
+  reformatted here), actionlint, lychee offline on the documents' relative links (one dated report excluded: a formula
+  that reads as a link). The full `Pkg.test()` is not run on CI (CLAUDE.md). JET was not added: it would need its own
+  pass over a codebase this size to tell real reports from noise.
+- [x] **Aqua found** no compat entry for LinearAlgebra (a dependency) or Test (test extra): both set to "1" in
+  `Project.toml`, and the Manifest's `project_hash` (and its stale PAIN version line, 0.1.0 for 1.0.0) updated to match,
+  with no package version changed. CairoMakie and GLMakie are not counted as stale dependencies (loaded on the first
+  plot and in the 3-D viewer's own process); ambiguities, unbound type parameters, undefined exports and piracy pass.
+- [x] **Documents.** README (Step 4), `docs/TESTS.md` (unit tests alone; Continuous integration), `docs/flowchart.md`,
+  `IMPLEMENTATION_PLAN.md` §3, CHANGELOG. No case, criterion, tolerance or verdict changed.

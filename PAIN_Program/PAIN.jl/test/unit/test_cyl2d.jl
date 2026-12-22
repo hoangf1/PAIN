@@ -40,6 +40,8 @@ end
         abs.(sqrt.([m.lambda_unit for m in c40.modes[2:6]]) ./ [1.84118, 1.84118, 3.05424, 3.05424, 3.83171] .- 1),
     ) < 0.01
     r1, ch, NY2 = PAIN.cyl2d_modes_search(56.6; n_modes = 10, max_change = 0.05)
+    # issue #4 (2026-12-22): this failed at 7.38 % on Julia 1.13, the ratio of the rigid-body mode's round-off frequencies
+    # (~1e-5 Hz); the search now leaves that mode out, and the largest change among the real modes is 2.64 %
     @test ch ≤ 0.05 && NY2 > r1.NY
     @test_throws ErrorException PAIN.cyl2d_modes_search(56.6; n_modes = 10, max_change = 1e-9)
     # Q60 and ISSUE-033 (2026-11-12): θ0 = 56.6° keeps NK = 10. At 45.3° NASA's grid is NK = 11; its kept eigenvalues are

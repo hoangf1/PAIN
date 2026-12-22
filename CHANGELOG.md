@@ -123,6 +123,12 @@ the answer moves with the inputs that are not published.
   user guide are new. On the website each case with a verdict has its own page: what is compared, the criterion and
   why that bound (and what an error that size does further down the chain), the equations of the stages it runs, the
   report's own pages, the references. Six CR-172428 page links opened the wrong page (ISSUE-064, fixed).
+- **Continuous integration** (`.github/workflows/ci.yml`, 2026-12-22): every pull request and push to `main` loads and
+  precompiles PAIN.jl, runs Aqua.jl and the unit tests, checks the layout of changed Julia files (JuliaFormatter),
+  lints the workflows and checks the documents' relative links. The unit tests now run every file and list each
+  failure, where they stopped at the first failing file; the one failure there, the CYL2D grid search comparing the
+  rigid-body mode's round-off frequencies (GitHub issue #4), is fixed, and the runner loads JSON3 as `runtests.jl`
+  does. No case, criterion or result changed.
 
 ### Requirements
 

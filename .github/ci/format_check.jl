@@ -1,0 +1,39 @@
+# JuliaFormatter check (.JuliaFormatter.toml at the repository root), run by .github/workflows/ci.yml from the root:
+#   julia --project=.github/ci .github/ci/format_check.jl [BASE_SHA]
+# Fails if a .jl file changed since BASE_SHA is not formatted. Other files that are not formatted are listed only, so
+# layout drift from before this check does not block a change that did not touch them. Nothing is written.
+using JuliaFormatter
+
+function changed_jl(base::AbstractString)
+    (isempty(base) || all(==('0'), base)) && return nothing    # no base (new branch, manual run): report only
+    out = try
+        readchomp(`git diff --name-only --diff-filter=ACMR $base HEAD -- '*.jl'`)
+    catch e
+        @warn "git diff against $base failed; reporting only" exception = e
+        return nothing
+    end
+    return Set(normpath.(filter(!isempty, split(out, '\n'))))
+end
+
+all_jl = String[]
+for (root, dirs, files) in walkdir(".")
+    filter!(d -> d != ".git", dirs)
+    append!(all_jl, normpath.(joinpath.(root, filter(endswith(".jl"), files))))
+end
+unformatted = sort!(filter(f -> !format_file(f; overwrite = false), all_jl))
+changed = changed_jl(isempty(ARGS) ? "" : ARGS[1])
+
+blocking = changed === nothing ? String[] : filter(in(changed), unformatted)
+others = setdiff(unformatted, blocking)
+println("JuliaFormatter $(pkgversion(JuliaFormatter)): $(length(all_jl)) files, $(length(unformatted)) not formatted")
+if !isempty(others)
+    println("\nNot formatted, not changed here (reported only):")
+    foreach(f -> println("  ", f), others)
+end
+if !isempty(blocking)
+    println("\nChanged and not formatted (fix: julia -e 'using JuliaFormatter; format(\"<file>\")'):")
+    foreach(f -> println("  ", f), blocking)
+    foreach(f -> println("::error file=$(replace(f, '\\' => '/'))::not formatted with .JuliaFormatter.toml"), blocking)
+    exit(1)
+end
+println(changed === nothing ? "\nNo base commit: report only." : "\nEvery changed .jl file is formatted.")

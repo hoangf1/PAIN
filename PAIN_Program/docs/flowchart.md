@@ -152,7 +152,7 @@ flowchart LR
 | BBN phase | Common time base; I-19 pair φ_b−φ_a (post-hoc) | CR158919_PHASE_KINEMATICS_VS_HAND, CR158919_CIRC_PHASE_VS_MEAS, BBN_LONG |
 | Report 996 | Amplitude matrix; A_rms convention | R996_FIG*; CODE_F1A_VS_GUTIN |
 | Pereira | Forward flight | PER_FIG6–9 |
-| Unit tests | V-CODE | CODE_F1A_VS_GUTIN, CR158919_PHASE_KINEMATICS_VS_HAND |
+| Unit tests | V-CODE; run with a load check, Aqua.jl and lint on every pull request and push to `main` (`.github/workflows/ci.yml`, 2026-12-22) | CODE_F1A_VS_GUTIN, CR158919_PHASE_KINEMATICS_VS_HAND; `docs/TESTS.md` |
 | Shared cabin / dB(A) | X-EXTRAP | A_CABIN; Run tab |
 | Open author | I-17 amplitude | `VALIDATION_GUIDELINE.md` |
 | Aircraft cabin guard / tags | 29b/29c done 2026-10-22 | `aircraft_provenance.jl`; §2.10 guard column |
