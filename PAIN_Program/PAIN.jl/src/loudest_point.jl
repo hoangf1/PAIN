@@ -179,14 +179,16 @@ function loudest_point(
     bands = sp.third_octave_SPL_dB
     # broadband (bands minus the tones folded into them), A-weighted, same at every point
     tone_band = Dict{Float64,Float64}()
-    bkeys = collect(keys(bands))
-    rb = resolve_bands(inp)   # the band list `interior_spl` folded the tones into
+    # the band list `interior_spl` folded the tones into: the band is picked from it, not from the spectrum's keys,
+    # since `interior_spl` deletes a band beyond the insulation table after folding (its tone must not move next door)
+    rb = resolve_bands(inp)
     lo_all, hi_all = third_octave_band_edges(first(rb)).lo, third_octave_band_edges(last(rb)).hi
     in_bands(f) = lo_all ≤ f ≤ hi_all
     for H = 1:nH
         f = H * bpf_Hz
         in_bands(f) || continue   # `interior_spl` put no such tone in any band, so nothing to subtract
-        b = nearest_third_octave(f, bkeys)
+        b = nearest_third_octave(f, rb)
+        haskey(bands, b) || continue   # its band was deleted, so it holds no tone to subtract
         tone_band[b] = get(tone_band, b, 0.0) + pref2 * 10^(sp.harmonic_SPL_dB[H] / 10)
     end
     bb_A = 0.0
@@ -200,7 +202,7 @@ function loudest_point(
     xover = sp.crossover_Hz
     for H = 1:nH
         f = H * bpf_Hz
-        b = nearest_third_octave(f, bkeys)
+        b = nearest_third_octave(f, rb)
         p2avg = pref2 * 10^(sp.harmonic_SPL_dB[H] / 10)
         use_eq8 = sp.tone_model === :eq8 || (sp.tone_model === :auto && !(isfinite(xover) && f ≥ xover))
         p2 = use_eq8 ? point_tone_p2(inp, H, 2π * f; pts) : fill(p2avg, length(pts.nodes), length(pts.z))
