@@ -10,7 +10,7 @@ function _eta_n_default(inp::PainInputs, ac, q::Integer; V::Real = cabin_volume(
     return ωn > 0 ? acoustic_N_per_mode(inp, ac, q, ωn; V) / ωn^2 : NaN
 end
 
-"""η_n by the same rule with NASA's printed admittance (App. B p. 197) at the nominal centre, for the echo."""
+"""η_n by the same rule with NASA's printed admittance (App. B p. 187) at the nominal centre, for the echo."""
 function _eta_n_nasa_admittance(inp::PainInputs, ac, q::Integer, tr; V::Real = cabin_volume(inp))
     ωn = 2π * cabin_frequency_3d(ac, inp.fuse.a, inp.L_c, q; c0 = inp.c_int, c2d = inp.c_cyl2d)
     fc = max(100.0, nominal_band_centre(ωn / 2π))
@@ -30,7 +30,7 @@ function _eta_n_nasa_admittance(inp::PainInputs, ac, q::Integer, tr; V::Real = c
     return N / ωn^2
 end
 
-"""96a (diagnostic, calibrated): η_n of the App. B cabin modes ≥ 100 Hz by the default rule against p. 195."""
+"""96a (diagnostic, calibrated): η_n of the App. B cabin modes ≥ 100 Hz by the default rule against p. 185."""
 function _run_appb_eta_n_band()
     inp = r172428_inputs(4000)
     V = cabin_volume(inp)
@@ -62,7 +62,7 @@ function _run_appb_eta_n_band()
     end
     n = length(xs)
     series = [
-        PlotSeries("NASA App. B p. 195", :reference_points, xs, ref; panel = 1),
+        PlotSeries("NASA App. B p. 185", :reference_points, xs, ref; panel = 1),
         PlotSeries("this code, default rule (nominal band centre)", :computed_points, xs, got; panel = 1),
     ]
     return ValidationCaseResult(
@@ -80,7 +80,7 @@ function _run_appb_eta_n_band()
         series,
         :no_verdict,
         "diagnostic, calibrated (no criterion): $n10/$n modes within ±10 % and $n2/$n within ±2 % with this code's trim " *
-        "admittance; $nn/$n within ±2 % with NASA's printed admittance (App. B p. 197)",
+        "admittance; $nn/$n within ±2 % with NASA's printed admittance (App. B p. 187)",
         "V-CODE (diagnostic)",
         joinpath(_VAL_REPORT_DIR, _P96_REPORT),
     )
@@ -190,7 +190,7 @@ function _iso96_validation_cases()
             "CR172428_APPB_CABIN_ETA_BAND_RULE_VS_PAIN",
             "Cabin-mode η_n by the band-centre rule vs App. B (96a)",
             [ac, _r172428_csv("appB_trim.csv")],
-            FigureRef("NASA CR-172428", "App. B pp. 195, 197", 195),
+            FigureRef("NASA CR-172428", "App. B pp. 185, 187", 195),
             "None (diagnostic, calibrated).",
             _run_appb_eta_n_band,
             "App. B cabin mode number",
@@ -202,7 +202,7 @@ function _iso96_validation_cases()
             "CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN",
             "Cabin-mode η_n at η_T = 2.0 by the band-centre rule vs CR-172428 p. 85 (96b)",
             [t12, ac],
-            FigureRef("NASA CR-172428", "p. 85", 85),
+            FigureRef("NASA CR-172428", "p. 85", 95),
             "|η_n/NASA − 1| ≤ 10 % at App. B modes 6, 7 and 8 (fixed 2026-10-30, before the run).",
             _run_appb_eta_n_t2_band,
             "App. B cabin mode number",
@@ -214,7 +214,7 @@ function _iso96_validation_cases()
             "CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN",
             "CR-172428 reproduction with the code as it ships (96d)",
             [_r172428_csv("appB_predictions.csv"), ac],
-            FigureRef("NASA CR-172428", "App. B pp. 196–212 / Table 10", 206),
+            FigureRef("NASA CR-172428", "App. B pp. 186–202 / Table 10", 206),
             "None (diagnostic, calibrated).",
             _run_r172428_code_default,
             "tone frequency (Hz)",

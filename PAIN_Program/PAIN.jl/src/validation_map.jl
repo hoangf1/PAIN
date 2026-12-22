@@ -387,6 +387,7 @@ function case_info_json(
     err = _case_error_json_fields(id; session = session_errors, recorded = recorded)
     d = Dict{String,Any}(
         "id" => info.id,
+        "short" => case_short_name(info.id),   # 2026-12-22: the short display name
         "title" => info.title,
         "category" => String(info.category),
         "kind" => String(info.kind),

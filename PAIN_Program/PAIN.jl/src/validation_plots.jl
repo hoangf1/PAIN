@@ -742,6 +742,7 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
     while length(titles) < n_panels
         push!(titles, "panel $(length(titles)+1)")
     end
+    titles = case_short_name.(titles)   # 2026-12-22: a panel titled with a case ID shows its short name
 
     show_error = spec.error_mode !== :none && !isempty(result.table)
     # A no-verdict case has no criterion: draw no tolerance band (2026-10-28 label fix)

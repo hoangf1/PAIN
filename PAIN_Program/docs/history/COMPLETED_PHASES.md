@@ -4084,3 +4084,48 @@ The author asked how to make the GUI start faster. With warm caches, the time to
 - [x] **Done.** `scripts/run/write_three_way.jl` adds the Merlin IVC's flight run 10 (CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN, both propellers, H1-H5): this code as the case runs it (NASA's form of the program for this run: the pre-correction floor sign and NASA's printed CYL2D grid, node rule 0.45h; not the code as it ships), NASA's PAIN and the measured level from CR-172428 Table 23, as on the Merlin example page. Labelled held out (the criterion was fixed 2026-11-15 before any H1, H5 or upsweep run; every both-sides level includes the upsweep side); the measured column carries no verdict. On the Validation page: tool within 3 dB of PAIN 5/5; the gaps to the measurement are shown without in/out colour or a score, as information only. /code-review found the first draft judging them at ±4 dB, captioning the Merlin figure as having a measured series and a gap panel (it has neither), and calling the tool column "the code as it ships"; all three fixed. The page's text no longer says every run is the test article or that only the test article prints all three.
 - [x] **Found.** The CSV had not been rewritten since 2026-12-10: the test-article rows' tool column had moved by up to 0.6 dB since (3000-5000 rpm; for example 4000 rpm H1 91.78 to 91.17 dB at trim loss factor 0.13), with the changes of 2026-12-16. Rewritten; the page's counts are unchanged (9/9, 5/9, 5/9 and 9/9, 6/9, 5/9).
 - [x] **Documents.** ROADMAP (both items done; nothing queued), WEBSITE.md, CHANGELOG.md. No case, criterion or verdict changed.
+
+## 8ec. Readiness pass: short case names, the Coverage filter, a page per case (2026-12-22; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-22).** "how should i go through the html and do readiness check for the tool for release",
+  then a mechanical pass first; then "would like functionality in the coverage chart gui to select only measurement or
+  select only nasa's printed prediction names on the gui are too long too you need a schema for naming ... coverage font
+  size should also be increased"; "i dont think images from gui are updated"; "for each validation case to link to its
+  own html keep the short overview but breakout the html into detailed variables and equations and references";
+  "CR3813_CABIN_MODES_VS_TABLEC1 (name is not right, should be updated to CR3813_CABIN_MODES_PAIN do this for all the
+  names in the html)"; "link to the source"; "Criterion ... way too long list what variables and the criterion";
+  "instead of the word recorded i would like results"; "Coverage: Skin Field -> Interior Tones"; "why its acceptable
+  bound that wont affect other stuff downstream"; "the picture of the sources"; the grades table: "why there are so
+  many grades when the main thing we're worrying about is how close it is to PAIN or a measurement". Display names
+  chosen over renaming the IDs (author's answer).
+- [x] **Mechanical pass.** The site rebuilt byte for byte as committed; every internal link, anchor and image resolves
+  but one (Getting started linked `user-guide.html#window`, now `#open`); every external link answers; a fresh clone
+  installs and loads; the four example studies rerun to the numbers published (only the date moved). The release notes'
+  example section still gave both airliners' first tone as about 12 dB above the measurement (before the cabin
+  damping) and left out the Do728 study: rewritten, one entry per aircraft. The case glossary still listed the IDs from
+  before ISSUE-054, and the stored coverage charts (`docs/validation_reports/figures/coverage/`) the names from before
+  that: both redone.
+- [x] **Short names** (`src/case_short_names.jl`): SOURCE_VARIABLE[_QUALIFIER]_REFERENCE, the source the report, each part
+  from a list; a qualifier only where two cases would share a name. All 104 cases; the case ID stays the key of every
+  record, test and stored result. Shown in the window (Coverage and Validation tabs), on the coverage charts and the
+  website; listed in `CASE_ID_GLOSSARY.md`, which a unit test keeps equal to the code
+  (`test/unit/test_case_short_names.jl`).
+- [x] **The window.** The Coverage tab gains **Compared with** (all, measurement, NASA's printed prediction,
+  verification), 13 px text, taller rows, the short names, and the case ID in the tooltip; the Validation tab lists
+  short name and title. The pictures in `docs/figures/gui` taken again (`capture_gui_guide.jl`).
+- [x] **The website.** The Validation page says in words what is measured (how close to NASA's PAIN, or to a
+  measurement) in place of the grades table; its cards are in the coverage chart's order with no stage numbers, each
+  with a plain overview, its coverage, its source linked to the official copy, a short criterion list, its results and a
+  link to its own page. Nineteen case pages (`case_<short name>.html`): what is compared, the criterion with where its
+  bound comes from and what an error that size does downstream, the equations of the stages it runs, the source pages,
+  the references. The words are in `site/content/validation_cases.toml`; the pictures of NASA's and NACA's pages in
+  `docs/figures/sources/` (public-domain reports; Pereira's figures as the digitizing overlays already in `data/`).
+- [x] **Found and fixed: CR-172428 page numbers (ISSUE-064).** The PDF runs 10 pages ahead of the printed numbers. Six
+  case figure references pointed at the wrong PDF page, and several labels gave a PDF page as the printed one. All
+  checked against the pages and made consistent (labels printed, links PDF), in the code, the plot legends and
+  `CASE_RECORDS.md`. No number, criterion or verdict changed.
+- [x] **Review.** A second session reviewed the batch read-only: the Coverage toolbar overflowed the default window and
+  the verdict column was 6 px narrow (both fixed); more page labels (fixed); in the case texts, one origin missed the
+  "criteria set after results" label and five downstream numbers used energy as 1/η where the tone sum goes as 1/η² at
+  resonance (fixed: 0.8 dB for 10 %, 1.9 dB for 25 %, about 7 dB for a 2 % detuning at η = 0.02).
+- [x] **Documents.** CHANGELOG, ROADMAP, WEBSITE.md, README (the Coverage row), the user guide's Step 12, ISSUE-064.

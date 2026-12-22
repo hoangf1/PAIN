@@ -1,5 +1,5 @@
 # Phase 100 — NASA's per-band PF-105 input table (CR-172428 App. D deck, cards 22–33) against the trim admittances App. B
-# p. 197 prints (COMPLETED_PHASES.md §8ap; predictions fixed 2026-10-30 before the run). Diagnostic: it decides which
+# p. 187 prints (COMPLETED_PHASES.md §8ap; predictions fixed 2026-10-30 before the run). Diagnostic: it decides which
 # insulation table `r172428_inputs` takes; the held-out verdicts are CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN and CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN.
 
 const _P100_REPORT = "phase100_pf105_deck.md"
@@ -28,7 +28,7 @@ function _appb_admittance_rows(insulation::Symbol)
     return rows
 end
 
-"""100a (diagnostic): the deck table against App. B p. 197, with the two predictions fixed before the run."""
+"""100a (diagnostic): the deck table against App. B p. 187, with the two predictions fixed before the run."""
 function _run_r172428_trim_deck()
     deck = _appb_admittance_rows(:deck)
     fig = _appb_admittance_rows(:fig_a2)
@@ -52,7 +52,7 @@ function _run_r172428_trim_deck()
     side(rows) = [r for r in rows if r.q == "sidewall Re β"]
     series = [
         PlotSeries(
-            "NASA App. B p. 197, sidewall Re β",
+            "NASA App. B p. 187, sidewall Re β",
             :reference_points,
             [r.f for r in side(deck)],
             [r.nasa for r in side(deck)];
@@ -105,7 +105,7 @@ function _iso100_validation_cases()
             "NASA's per-band PF-105 table (App. D deck) vs App. B trim admittances (100a)",
             "100",
             [_r172428_csv("appD_pf105_deck.csv"), _r172428_csv("appB_trim.csv")],
-            FigureRef("NASA CR-172428", "App. D p. 229 deck; App. B p. 197", 197),
+            FigureRef("NASA CR-172428", "App. D p. 229 deck; App. B p. 187", 197),
             "Predictions (fixed 2026-10-30, before the run): sidewall Re β at 200 Hz within 10 % and end-cap Im β at 1600 Hz within 15 % of App. B. Diagnostic, no verdict.",
             "2026-10-30",
             "V-CODE",

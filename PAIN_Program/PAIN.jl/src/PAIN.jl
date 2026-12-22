@@ -95,6 +95,7 @@ include("cases_core.jl")                         # the original cases and the re
 include("validation_map.jl")
 include("validation_plots.jl")
 include("validation_coverage.jl")     # phase 134 chain coverage chart
+include("case_short_names.jl")       # 2026-12-22 short display names of the cases
 include("validation_causes.jl")       # phase 145e why each not-met case is not met
 include("gui_inputs.jl")            # phase 127 every input as a GUI field
 include("gui_model.jl")
@@ -453,6 +454,10 @@ export TEST_ARTICLE_L,
     load_validation_docs!,
     reload_validation_docs!,
     coverage_rows,
+    case_short_name,
+    short_name_parts,
+    short_name_markdown,
+    CASE_SHORT_NAMES,
     coverage_json,
     plot_coverage_chart,
     write_coverage_figures,

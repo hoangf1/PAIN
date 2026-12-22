@@ -714,7 +714,7 @@ Outputs: η_r′ [-] vs measured; info counts within CSV tol_frac; verdict `:no_
 **Kind:** runnable
 **Chain span:** Wall modes → Damping and trim
 **Compared with:** NASA's printed prediction
-**Source:** NASA CR-172428 App. B p. 194 (η_r′ of the first 32 structural modes); sub-criterion of 44d dated 2026-10-23
+**Source:** NASA CR-172428 App. B p. 184 (η_r′ of the first 32 structural modes); sub-criterion of 44d dated 2026-10-23
 **What it tests:** η_r′ of Eq. (82) with the App. A trimmed-area modal mass (m̄_r = m M_r / M_r^X, M_r^X = shell bending generalized mass, ETASTR GMASS(IR,2)) and Table 6 inputs, mode by mode, against NASA's printed list.
 **Why it is here:** The η_r′ correction is the documented change between CR-3813 and CR-172428; this checks that it is implemented as NASA programmed it.
 **A pass means:** η_r′ of each listed mode within ±25 % of App. B. Diagnostic hypothesis of Phase 139b (fixed by the author 2026-11-09, before any run; entered here 2026-11-10 before the run): Eq. (82) with ω and the trim conductance at the nominal 1/3-octave centre holding each mode is supported if at least 24 of the 32 modes are then within ±25 %. The criterion above does not change.
@@ -732,14 +732,14 @@ Outputs: η_r′ per mode, relative difference.
 **Kind:** runnable
 **Chain span:** Damping and trim → Damping and trim
 **Compared with:** NASA's printed prediction
-**Source:** NASA CR-172428 App. B p. 197; no criterion (the comparison was first made 2026-10-23 without one fixed beforehand)
+**Source:** NASA CR-172428 App. B p. 187; no criterion (the comparison was first made 2026-10-23 without one fixed beforehand)
 **What it tests:** The trim transfer-matrix model (`trim_tau`, `trim_admittance`) with NASA's printed trim inputs, against NASA's printed trim factor and admittances, 100–5000 Hz.
 **Why it is here:** An independent code check of the trim block on a different stack than CR-3813's Phase III trim.
 **A pass means:** No criterion (always `:no_verdict`).
 **Not covered:** Bands below 50 Hz (since Phase 100 the deck table runs from 50 Hz; Fig. A-2 starts at 100 Hz).
 **Recorded outcome:** diagnostic: trim factor within 0.15 dB of NASA at 250–1000 Hz, 1.65 dB at the 200 Hz trim resonance, up to 2.1 dB at 1.25–5 kHz; sidewall admittance within a few percent away from the resonance (first run 2026-10-23). With NASA's per-band deck table (Phase 100, 2026-10-30): trim factor within 0.001 dB at all 18 bands 100–5000 Hz, 200 Hz included.
 **Explanation:** Sidewall stack `[InsulationLayer(0.0508, PF105), LimpMass(1.456, 0.13)]`, end cap `[InsulationLayer(0.0127, PF105), LimpMass(0, 1)]`, m_wall = 3.113 kg/m².
-Inputs: App. B p. 197.
+Inputs: App. B p. 187.
 Equations: App. A trim matrices.
 Outputs: trim factor [dB] and admittance per band.
 
@@ -812,14 +812,14 @@ Outputs: NR [dB].
 **Kind:** runnable
 **Chain span:** Skin field → Interior tones
 **Compared with:** NASA's printed prediction
-**Source:** NASA CR-172428 App. B (blocked field pp. 198–210, predictions p. 206) and Table 10; criterion dated 2026-10-23 before any transcription or run
+**Source:** NASA CR-172428 App. B (blocked field pp. 188–200, predictions p. 196) and Table 10; criterion dated 2026-10-23 before any transcription or run
 **What it tests:** This code's cabin chain run on NASA's own inputs, compared with what NASA's program printed for the same inputs. Inputs: the printed App. B blocked pressure field on the 16 × 19 grid PAIN used (as input, so no GEXT and no blocking model), Table 6 and the App. B trim page, the App. A η_r′ correction.
 **Why it is here:** It is the cleanest code-on-code test of the cabin chain on the test article. CR-3813's own E-17/E-18 runs came from the program before NASA's App. A corrections.
 **A pass means:** Within ±3 dB of NASA's printed prediction at ≥ 7 of the 9 points (3000/4000/5000 rpm, H1–H3).
 **Not covered:** NASA used 300 structural and 400 acoustic modes; this run uses the 32 Table D-1 modes (the same first 32 as App. B) and 20 CYL2D cross-section modes. Phases of rows at the page edge are missing (p. 198 L = 1–2 and L = 3 k = 16, p. 200 L = 1, p. 204 L = 1, p. 208 L = 1); those cells are left out (amplitudes 30–40 dB below the peak).
 **Recorded outcome:** **not_met**, 3/9 within ±3 dB (first run 2026-10-23). Ours − NASA: 3000 rpm +5.0 / +2.8 / +1.1 dB; 4000 rpm +8.6 / −3.5 / +2.6 dB; 5000 rpm +3.1 / +7.6 / +3.5 dB. **Phase 44f knock-on (2026-10-23, Eq. (52) floor-term sign of NASA's corrected program, CR-172428 App. A item 2):** 4/9 within ±3 dB (3000: 71.07 / 69.02 / 62.66; 4000: 102.45 / 80.05 / 71.69; 5000: 90.35 / 94.40 / 78.40 dB). The 4000 rpm H2 and H3 now agree with NASA (+1.9, +0.4 dB); H1 is dominated by the (0,1) × mode 8 pair (open item Q22). **After Phase 106 (2026-10-30; 2-D cabin-mode part at 341 m/s):** not met, 5/9 (was 4/9).
 **Explanation:** `r172428_inputs(rpm)`: L = 1.803 m, L_c = 1.829 m, shell mass 3.113 kg/m², r_p = 0.9652 m, z_p = 0.662 m, rotation +1; bare η_r = 2/f per band; sidewall trim of PF105 0.0508 m with a 1.456 kg/m² panel and η = 0.13, end caps of PF105 0.0127 m with no panel; no mechanical path; c₀ = 343 m/s (from the printed axial mode 93.78 Hz = c₀/2L_c); `η_r_trimmed_area = true`. The field is `data/cr172428/appB_<rpm>rpm_H<H>.csv`.
-Inputs: App. B blocked field; Table 6; App. B p. 197 trim.
+Inputs: App. B blocked field; Table 6; App. B p. 187 trim.
 Equations: Eq. (8) on the 16 × 19 grid; App. A Eq. (82) with m̄_r; Eq. (83) with the bare f′.
 Outputs: 9 interior tone levels [dB] next to NASA's printed values; verdict vs ±3 dB at ≥ 7/9.
 
@@ -830,7 +830,7 @@ Outputs: 9 interior tone levels [dB] next to NASA's printed values; verdict vs �
 **Kind:** runnable
 **Chain span:** Skin field → Bands and dB(A)
 **Compared with:** NASA's printed prediction
-**Source:** NASA CR-172428 App. B p. 206 and Table 10 (NASA's printed predictions, H1–H3 at 3000/4000/5000 rpm); criterion fixed 2026-11-04 before the first run (Phase 124)
+**Source:** NASA CR-172428 App. B p. 196 and Table 10 (NASA's printed predictions, H1–H3 at 3000/4000/5000 rpm); criterion fixed 2026-11-04 before the first run (Phase 124)
 **What it tests:** The tonal dB(A), the A-weighted energy sum of H1–H3 (A-weight at each tone's frequency), of CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN's run (NASA's inputs, CR-3813 tone sum) against the same sum of NASA's printed prediction. Author 2026-11-04: "i just need a dba comparison against pains own output and an experimental".
 **Why it is here:** It is the only dB(A) that can be compared with what NASA's PAIN printed: CR-172428 prints PAIN's predicted interior tones for the test article; for the Commander 695A no PAIN output exists.
 **A pass means:** Within ±3 dB(A) of NASA's printed sum at each of the 3 rpm (±3 dB copied unchanged from CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN). Disclosure: the H1–H3 levels were seen in CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN (2026-10-23 onward); the dB(A) sums were not computed before this case.
@@ -1118,14 +1118,14 @@ Outputs: cabin tone level at the mic seat per condition, mic, engine and harmoni
 **Kind:** runnable
 **Chain span:** Cabin modes → Cabin modes
 **Compared with:** NASA's printed prediction
-**Source:** NASA CR-172428 App. B p. 195 (ε of the first 48 of the 400 cabin modes PAIN used); criterion fixed 2026-10-29 before the run (plan §8ae)
+**Source:** NASA CR-172428 App. B p. 185 (ε of the first 48 of the 400 cabin modes PAIN used); criterion fixed 2026-10-29 before the run (plan §8ae)
 **What it tests:** The normalization ε_n of Eq. (C.11) with ε_q (2 for q = 0, 1 for q > 0), from `cabin_eps_3d`, for each printed (Q, I) mode.
 **Why it is here:** ε_n scales every term of Eq. (8); App. B prints NASA's value, so this reproduces a PAIN output (P). The q = 0 modes are a third of the list.
 **A pass means:** |ε_n/NASA − 1| ≤ 1 % at every printed mode.
 **Not covered:** Modes above the 48th (597 Hz).
 **Recorded outcome:** **met**, 48/48 (first run 2026-10-29); every ratio is 1.0000 to the printed 5 digits, q = 0 modes included. The normalization is not the cause of the q = 0 difference.
 **Explanation:** P case. `cabin_eps_3d(ac, q)` on `r172428_inputs(4000)`.
-Inputs: App. B p. 195; CYL2D modes of CR-172428's cabin.
+Inputs: App. B p. 185; CYL2D modes of CR-172428's cabin.
 Equations: Eq. (C.11).
 Outputs: ε_n per mode, ratio to NASA.
 
@@ -1136,14 +1136,14 @@ Outputs: ε_n per mode, ratio to NASA.
 **Kind:** runnable
 **Chain span:** Cabin modes → Damping and trim
 **Compared with:** NASA's printed prediction
-**Source:** NASA CR-172428 App. B p. 195 (η of the first 48 cabin modes, with the Table 6 trim); criterion fixed 2026-10-29 before the run (plan §8ae)
+**Source:** NASA CR-172428 App. B p. 185 (η of the first 48 cabin modes, with the Table 6 trim); criterion fixed 2026-10-29 before the run (plan §8ae)
 **What it tests:** The cabin-mode loss factor η_n of Eq. (77) with the sidewall and end-plate trim conductance at the mode's own frequency, against NASA's printed value.
 **Why it is here:** η_n sets the cabin-mode damping N of Eq. (8) and Eq. (83); App. B prints NASA's (P).
 **A pass means:** |η_n/NASA − 1| ≤ 2 % at every printed mode at or above 100 Hz.
 **Not covered:** Modes 1 (0 Hz) and 2 (93.8 Hz): the Fig. A-2 insulation table starts at 100 Hz.
 **Recorded outcome:** **not_met**, 11/46 (first run 2026-10-29). Above about 470 Hz within 5 %; below, 0.56–3.1× NASA's, with no q = 0 pattern (q = 0 modes 0.62–1.20×). Not the 0.5 % frequency difference (at NASA's printed frequencies the ratios are the same within a few %). **Diagnostic, calibrated (2026-10-29, formed from this table, so not a test):** with the trim conductance taken at the centre of the 1/3-octave band holding the mode the ratios are 0.86–1.39, smooth within each band and stepping at the band edges (355, 447, 562 Hz). This is the lead of Phase 89 (plan §8af), to be tested on printouts that played no part in it. With NASA's per-band PF-105 deck table (Phase 100, 2026-10-30): not met, 16/46. **After Phase 106 (2026-10-30; 2-D cabin-mode part at 341 m/s):** not met, 12/46 (was 16/46).
 **Explanation:** P case. `_eta_n_at_mode` = `acoustic_N` at the mode frequency with ξ, ξ_e at that frequency.
-Inputs: App. B p. 195; Table 6 trim (PF105 lining); CR-172428 cabin.
+Inputs: App. B p. 185; Table 6 trim (PF105 lining); CR-172428 cabin.
 Equations: Eq. (77).
 Outputs: η_n per mode, ratio to NASA.
 
@@ -1161,7 +1161,7 @@ Outputs: η_n per mode, ratio to NASA.
 **Not covered:** Pairs printed below 1e-4 (one significant digit).
 **Recorded outcome:** **not_met**, 8/19 (first run 2026-10-29). The pair cabin mode 19 × structural mode 6 is printed 0.00053 at both 4000 and 5000 rpm (H2 and H1, 400 and 250 Hz), so NASA's η_r″ does not depend on the tone; ours does (1.01× at 400 Hz, 9.5× at 250 Hz), because N is taken at the tone frequency. With the deck table (Phase 100, 2026-10-30): not met, 12/19. With N at the mode frequency (tried after the result, information) 8/19 as well; the misses then follow the η_n misses of CR172428_APPB_CABIN_ETA_VS_PAIN (44f reproduced NASA's η_r″ within 5 % with NASA's own η_n). **After Phase 106 (2026-10-30; 2-D cabin-mode part at 341 m/s):** met, 16/19 (was not met, 12/19).
 **Explanation:** P case. `_eta_r_pp_pair` on `r172428_inputs(rpm)`.
-Inputs: App. B pp. 195, 197, 202; CR-172428 inputs.
+Inputs: App. B pp. 185, 197, 202; CR-172428 inputs.
 Equations: Eq. (83).
 Outputs: η_r″ per pair, ratio to NASA.
 
@@ -1244,7 +1244,7 @@ Outputs: η_n.
 **Kind:** runnable
 **Chain span:** Cabin modes → Damping and trim
 **Compared with:** NASA's printed prediction
-**Source:** CR-172428 App. B pp. 195, 197; plan §8am, 2026-10-30
+**Source:** CR-172428 App. B pp. 185, 187; plan §8am, 2026-10-30
 **What it tests:** η_n of the 46 App. B cabin modes ≥ 100 Hz by the default rule (Eq. (77) at the nominal 1/3-octave centre holding the mode, for ω and ξ), with this code's trim admittance; the count with NASA's printed admittance is echoed.
 **Why it is here:** Shows how far the rule read in Phase 95 carries with this code's own trim model.
 **A pass means:** No criterion (diagnostic, calibrated: the rule was read from these values).
@@ -1280,7 +1280,7 @@ Outputs: η_n.
 **Kind:** runnable
 **Chain span:** Skin field → Interior tones
 **Compared with:** NASA's printed prediction
-**Source:** CR-172428 Table 10 / App. B p. 206; plan §8am
+**Source:** CR-172428 Table 10 / App. B p. 196; plan §8am
 **What it tests:** CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN's nine points with the defaults of Phase 96 (App. A corrections, q = 0 uncoupled, band-centre η_n).
 **Why it is here:** How close the code as it ships comes to the run its defaults were inferred from.
 **A pass means:** No criterion (diagnostic, calibrated).

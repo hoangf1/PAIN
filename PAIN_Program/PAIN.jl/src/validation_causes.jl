@@ -88,7 +88,7 @@ const NASA_GATE_CASES = (
     nasa_printout_on_gate(id) -> (; n_ok, n, met, rule) or `nothing`
 
 NASA's printed prediction against the same measured points, tolerance and rule as case `id` (Phase 136f). `nothing`
-for a case NASA printed no prediction for. R172428: App. B p. 206 / Table 10 (`appB_predictions.csv`), ±4 dB at every
+for a case NASA printed no prediction for. R172428: App. B p. 196 / Table 10 (`appB_predictions.csv`), ±4 dB at every
 point (the tones, or the H1–H3 sums per rpm for the dB and dB(A) cases); TP-1964: Fig. 8's ref. 2 curve, ±5 dB in at
 least 75 % of the bands 100–5000 Hz.
 """

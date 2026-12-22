@@ -144,7 +144,7 @@ function _iso105_validation_cases()
                 _r172428_csv("appC_narrowbody_acoustic_modes.csv"),
                 _r172428_csv("appC_merlin_acoustic_modes.csv"),
             ],
-            FigureRef("NASA CR-172428", "App. C pp. 212, 221, 225 (acoustic modes), 210 (decks)", 221),
+            FigureRef("NASA CR-172428", "App. C pp. 212, 221, 225 (acoustic modes), 210 (decks)", 222),
             "Per held-out aircraft (62.6°, 73.7°): ε(0,0) within 0.02 %, every printed 2-D frequency within 0.1 % of CYL2D at " *
             "341 m/s / a, every mode type equal; met if both pass (fixed 2026-10-30 before the lists were transcribed).",
             "2026-10-30",

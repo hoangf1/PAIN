@@ -93,7 +93,7 @@ case_family(id::AbstractString) = get(CASE_FAMILIES, String(id), (family = "", d
 """
     coverage_rows(; rec=recorded_case_errors(), verdict_only=false) -> Vector{NamedTuple}
 
-One row per documented case: `id, title, from, to` (indices into `CHAIN_STAGES`), `reference` (`:measurement`, `:nasa`,
+One row per documented case: `id, short` (`case_short_name`), `title, from, to` (indices into `CHAIN_STAGES`), `reference` (`:measurement`, `:nasa`,
 `:verification`), `verdict` (`"met"`, `"not met"` or `"no verdict"`, by `has_verdict`) and `points`
 (`"n/N"` rows within the criterion, `""` when the snapshot has none). Sorted by first stage, last stage, reference, id.
 `verdict_only` keeps the cases with a verdict. `figure` (Phase 146a, 2026-11-10) is the case's source figure from its
@@ -110,6 +110,7 @@ function coverage_rows(; rec::AbstractDict = recorded_case_errors(), verdict_onl
             rows,
             (;
                 id,
+                short = case_short_name(id),   # 2026-12-22: the short display name
                 title = case_plain_title(id),
                 from = info.span_from,
                 to = info.span_to,
@@ -139,6 +140,7 @@ function coverage_json(; verdict_only::Bool = false, rec::AbstractDict = recorde
     rows = [
         Dict(
             "id" => r.id,
+            "short" => r.short,
             "title" => r.title,
             "from" => r.from - 1,
             "to" => r.to - 1,
@@ -188,7 +190,7 @@ function _plot_coverage_chart_makie(
         xticks = (1:ns, collect(CHAIN_STAGES)),
         xticklabelrotation = 0.0,
         xticklabelsize = 11,
-        yticks = (1:n, [r.id for r in rows]),
+        yticks = (1:n, [r.short for r in rows]),   # 2026-12-22: the short display name
         yticklabelsize = 10,
         xgridvisible = false,
         ygridvisible = false,

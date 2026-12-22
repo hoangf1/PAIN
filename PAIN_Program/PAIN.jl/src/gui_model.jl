@@ -278,13 +278,14 @@ function gui_save_project!(obs::AbstractDict, path::AbstractString)
 end
 
 function _format_val_case_list()
-    # §2.13 block order, then the cases on no block; last column says where the case is listed (caseIdFromRow uses col 0).
+    # §2.13 block order, then the cases on no block; last column says where the case is listed (caseIdFromRow uses col 0;
+    # the list shows col 1, the short name, and col 2, the title: 2026-12-22).
     lines = String[]
     for id in validation_map_case_order()
         c = VALIDATION_CASES[id]
         grey = isempty(c.unavailable_reason) ? "" : " [unavailable]"
         place = has_verdict(id) ? "has a verdict (coverage chart)" : "no verdict (NO_VERDICT_CASES.md)"
-        push!(lines, "$(c.id)\t$(c.title)\tphase $(c.phase)\t$(c.label)$(grey)\t$(place)")
+        push!(lines, "$(c.id)\t$(case_short_name(c.id))\t$(c.title)\tphase $(c.phase)\t$(c.label)$(grey)\t$(place)")
     end
     return join(lines, "\n")
 end

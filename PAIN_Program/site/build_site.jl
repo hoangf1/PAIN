@@ -10,6 +10,8 @@
 #                         WALKTHROUGH.md part 1's run on NASA's test article under the stages it shows
 #   validation.html       the cases with a verdict, split into against NASA's PAIN and against measurement; the
 #                         three-way view (docs/validation_reports/three_way_comparison.csv); docs/VALIDATION.md
+#   case_<short>.html     one page per case with a verdict (2026-12-22): site/content/validation_cases.toml (the
+#                         words), the Methodology's equations, docs/figures/sources (the report's pages), the record
 #   roadmap.html          docs/ROADMAP.md
 # and a copy of PAIN.jl/examples/atr72_500/index.html under examples/, and assets/search-index.js: the text of every page,
 # for the search box in the top bar (the browser's own find sees only the page that is open).
@@ -24,7 +26,7 @@ ENV["QT_QPA_PLATFORM"] = get(ENV, "QT_QPA_PLATFORM", "offscreen")
 
 using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", "PAIN.jl"); io = devnull)
-using PAIN, Markdown, Dates, JSON3, Printf
+using PAIN, Markdown, Dates, JSON3, Printf, TOML
 
 const SITE_DIR = @__DIR__
 const REA = normpath(joinpath(SITE_DIR, ".."))
@@ -698,34 +700,69 @@ function stage_cases(st, rec)
     return out
 end
 
-function case_card(state, cid, tag, rec)
-    c = PAIN.VALIDATION_CASES[cid]
+# ---- the cases with a verdict: a card on the Validation page and a page of their own (2026-12-22) -------------------
+# Author 2026-12-22: each case links to its own page with its variables, equations and references; the card keeps a
+# short overview in plain words, its coverage, a short list of what is compared and the bound, and its results. The
+# words are in site/content/validation_cases.toml; the numbers, criteria and verdicts come from the record as before.
+const CASE_TEXT = TOML.parsefile(joinpath(SITE_DIR, "content", "validation_cases.toml"))
+const SOURCE_FIGS = joinpath(DOCS, "figures", "sources")
+
+case_page_file(cid) = "case_" * PAIN.case_short_name(cid) * ".html"
+case_span(cid) = (i = PAIN.CASE_INFO[cid]; PAIN.CHAIN_STAGES[i.span_from] * " → " * PAIN.CHAIN_STAGES[i.span_to])
+case_fig_ref(cid) = (
+    f = PAIN.VALIDATION_CASES[cid].figure_ref;
+    f.document * ", " * f.figure * (f.pdf_page === nothing ? "" : " (PDF p. $(f.pdf_page))")
+)
+
+"""The case's source, linked to the report's official copy when its page text names one."""
+function case_source_html(cid)
+    ct = get(CASE_TEXT, cid, nothing)
+    txt = esc(case_fig_ref(cid))
+    ct === nothing && return txt
+    return "<a href=\"$(esc(ct["report"][2]))\" target=\"_blank\" rel=\"noopener\">$(txt)</a>"
+end
+
+"""The case's short criterion list (quantity: bound) and its pass rule, or the record's text for a case without one."""
+function case_criterion_html(cid)
+    ct = get(CASE_TEXT, cid, nothing)
+    ct === nothing && return esc(PAIN.VALIDATION_CASES[cid].criterion_text)
+    return "<ul class=\"crit\">" * join(["<li>$(esc(q)): <b>$(esc(b))</b></li>" for (q, b) in ct["criterion"]]) *
+           "</ul><span class=\"dim\">$(esc(ct["pass"]))</span>"
+end
+
+"""A case's card; a case with a page of its own (a verdict and text in validation_cases.toml) links to it, another
+shows `tag` in its place."""
+function case_card(state, cid, rec; tag = "")
     v = String(rec[cid].verdict)
     fig = asset!(state, PAIN.validation_figure_path(cid))
     chip = v == "no_verdict" ? "no verdict" : replace(v, "_" => " ")
+    ct = get(CASE_TEXT, cid, nothing)
+    short = PAIN.case_short_name(cid)
     return """
     <article class="card" id="case-$(esc(cid))">
       <div class="card-head">
-        <code class="case-id">$(esc(cid))</code>
+        <code class="case-id">$(esc(short))</code>
         <span class="chip chip-$(esc(v))">$(esc(chip))</span>
-        <span class="grade">$(esc(tag))</span>
+        $(ct === nothing ? "<span class=\"grade\">$(esc(tag))</span>" : "<a class=\"details\" href=\"$(esc(case_page_file(cid)))\">Details →</a>")
       </div>
       <h4 class="case-title">$(esc(PAIN.case_plain_title(cid)))</h4>
+      $(ct === nothing ? "" : "<p class=\"case-overview\">$(esc(ct["overview"]))</p>")
       <dl class="case-fields">
-        <dt>Source</dt><dd>$(md_inline(PAIN.CASE_INFO[cid].source))</dd>
-        <dt>Criterion</dt><dd>$(esc(c.criterion_text))</dd>
-        <dt>Recorded</dt><dd>$(esc(rec[cid].text))</dd>
+        <dt>Coverage</dt><dd>$(esc(case_span(cid)))</dd>
+        <dt>Source</dt><dd>$(case_source_html(cid))</dd>
+        <dt>Criterion</dt><dd>$(case_criterion_html(cid))</dd>
+        <dt>Results</dt><dd>$(esc(rec[cid].text))</dd>
       </dl>
-      $(isempty(fig) ? "" : "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"figure recorded for $(esc(cid))\"></figure>")
+      $(isempty(fig) ? "" : "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"results of $(esc(short))\"></figure>")
+      <p class="case-id-long">Case ID <code>$(esc(cid))</code></p>
     </article>
     """
 end
 
-"""A link to a case's card on the Validation page, coloured by its verdict."""
-case_chip(
-    cid,
-    rec,
-) = "<a class=\"chip chip-$(esc(String(rec[cid].verdict))) chiplink\" href=\"validation.html#case-$(esc(cid))\">$(esc(cid))</a>"
+"""A link to a case's own page, coloured by its verdict, with its short name."""
+case_chip(cid, rec) =
+    "<a class=\"chip chip-$(esc(String(rec[cid].verdict))) chiplink\" href=\"$(esc(case_page_file(cid)))\" " *
+    "title=\"$(esc(PAIN.case_plain_title(cid)))\">$(esc(PAIN.case_short_name(cid)))</a>"
 
 # ---- the pages -----------------------------------------------------------------------------------------------------
 struct Page
@@ -875,7 +912,7 @@ function page_getting_started(state)
             "first-run",
             "First run",
             render_md(state, step("Step 3 - Open the program window (GUI)"); base = REPO_ROOT) *
-            "<p>What each tab of the window does is in <a href=\"user-guide.html#window\">the user guide</a>.</p>" *
+            "<p>What each tab of the window does is in <a href=\"user-guide.html#open\">the user guide</a>.</p>" *
             render_md(
                 state,
                 "### From the Julia prompt\n\n" * md_block(readme, "Using PAIN from the Julia prompt (optional)");
@@ -1186,7 +1223,7 @@ function page_aircraft(state, rec)
             "<p>The tool run end to end against NASA's flight measurements of a Commander 695A (CR-178004). No verdict: the " *
             "blade, the cabin cross-section and the stiffener sections are not printed, so they are assumed, and the cabin is " *
             "rectangular, which PAIN's cylinder with a floor cannot represent.</p>" *
-            (isempty(c695) ? "" : "<div class=\"cards\">" * join([case_card(state, c, "aircraft · no verdict", rec) for c in c695], "\n") * "</div>") *
+            (isempty(c695) ? "" : "<div class=\"cards\">" * join([case_card(state, c, rec; tag = "aircraft · no verdict") for c in c695], "\n") * "</div>") *
             "<p><a class=\"button\" href=\"commander-695a.html\">Open the full Commander 695A page: inputs, sources, what was assumed, and all four comparisons</a></p>",
             lead = "NASA's flight measurements of a twin turboprop.",
         ),
@@ -1826,21 +1863,19 @@ function page_validation(state, rec, method)
     sc = scores(rec)
     vmd = read(joinpath(DOCS, "VALIDATION.md"), String)
 
-    # what counts as proof: the verdict rule and the grades table of METHODOLOGY "Grades used for every claim"
+    # what counts as proof: the verdict rule of METHODOLOGY "Grades used for every claim" (its grades table is no longer
+    # shown here, author 2026-12-22: the question is how close the tool is to NASA's PAIN or to a measurement)
     grades_body = get(method, "Grades used for every claim", "")
-    table_lines = String[]
     rule = ""
     for line in split(grades_body, '\n')
-        if startswith(line, "**")
-            if isempty(rule) && startswith(line, "**Which checks carry a verdict")
-                cut = findfirst("information cases or unit tests.", line)
-                rule = cut === nothing ? String(line) : String(line[1:cut[end]])
-            end
-        elseif isempty(rule)
-            push!(table_lines, String(line))
+        if isempty(rule) && startswith(line, "**Which checks carry a verdict")
+            cut = findfirst("information cases or unit tests.", line)
+            rule = cut === nothing ? String(line) : String(line[1:cut[end]])
         end
     end
     isempty(rule) && @warn "verdict rule not found in METHODOLOGY.md"
+    # the grade codes stay in the Methodology; this page says it in words (author 2026-12-22)
+    rule = replace(rule, r"\s*\(V-[A-Z]+(?:[^()]*)\)" => "")
     push!(
         secs,
         section(
@@ -1851,10 +1886,13 @@ function page_validation(state, rec, method)
 <p>Only those cases carry a verdict. The identities, hand checks, independent re-implementations, diagnostics
 and displays verify that the code does what it says; they cannot show that the method matches reality, so they
 are listed apart, in $(doc_link(state, "docs/NO_VERDICT_CASES.md")).</p></div>
-<p>The labels a result can carry: <b>calibrated</b> (a value fitted to or chosen by the compared data; never a
-pass), <b>fixed using its own data</b> (no verdict; a held-out case carries it) and <b>criteria set after
+<p>Every case with a verdict asks one of two questions: <b>how close is the tool to what NASA's PAIN printed</b>,
+given the same inputs, or <b>how close is it to what was measured</b>. Each states before its run what it compares and
+how close counts as met, except where it is labelled criteria set after results; its own page says where that bound comes from and what an error of that size does further
+down the chain.</p>
+<p>A result is labelled when it is weaker than that: <b>calibrated</b> (a value fitted to or chosen by the compared
+data; never a pass), <b>fixed using its own data</b> (no verdict; a held-out case carries it) or <b>criteria set after
 results</b>. Definitions are in the <a href="getting-started.html#glossary">glossary</a>.</p>
-$(fix_refs(state, md2html(join(table_lines, "\n"))))
 <h3>How a comparison is scored</h3>
 <div class="prose">$(fix_refs(state, md2html(extract_parts(get(method, "6.3 Stage 7: end-to-end comparisons", ""), ["Step"]))))</div>
 """,
@@ -1893,7 +1931,8 @@ $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src
             "Does the tool match what was measured? This tests the method and the recreation together.",
         ),
     )
-        cs = [c for c in verdict_cases(rec) if compared_with(c) == group]
+        # 2026-12-22 (author): the cards in the coverage chart's order, top to bottom, with no stage numbers
+        cs = [r.id for r in PAIN.coverage_rows(; rec, verdict_only = true) if PAIN.reference_label(r.reference) == group]
         met = count(c -> rec[c].verdict == "met", cs)
         io = IOBuffer()
         # 2026-12-10 (author): each section opens with the coverage chart of its own cases only, drawn from the
@@ -1907,24 +1946,10 @@ $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src
             "alt=\"coverage of the cases compared with $(esc(group))\"><figcaption>Coverage of the $(length(cs)) cases compared ",
             "with $(esc(group)) only.</figcaption></figure>",
         )
-        for st in STAGES
-            sub = [c for c in cs if site_stage_of(c) == st.id]
-            isempty(sub) && continue
-            print(io, "<h3>$(esc(st.title))</h3><div class=\"cards\">")
-            for c in sub
-                info = PAIN.CASE_INFO[c]
-                print(
-                    io,
-                    case_card(
-                        state,
-                        c,
-                        PAIN.CHAIN_STAGES[info.span_from] * " → " * PAIN.CHAIN_STAGES[info.span_to],
-                        rec,
-                    ),
-                )
-            end
-            print(io, "</div>")
-        end
+        print(io, "<p class=\"dim\">The cards below are in the chart's order, top to bottom; each opens its own page ",
+              "with its variables, equations, sources and why its bound was chosen.</p><div class=\"cards\">")
+        foreach(c -> print(io, case_card(state, c, rec)), cs)
+        print(io, "</div>")
         push!(
             secs,
             section(
@@ -1985,6 +2010,116 @@ $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src
   <tr><td>The status page these numbers come from</td><td>$(doc_link(state, "docs/VALIDATION.md"))</td></tr>
   <tr><td>The criteria, and the rules for setting them</td><td>$(doc_link(state, "docs/VALIDATION_GUIDELINE.md"))</td></tr>
   <tr><td>How each check was planned, with its criteria dated before the run</td><td>$(doc_link(state, "docs/history/COMPLETED_PHASES.md"))</td></tr>
+</table>""",
+        ),
+    )
+    return secs
+end
+
+# ---- A case's own page (2026-12-22) ------------------------------------------------------------------------------
+case_page(cid) = Page("case-" * PAIN.case_short_name(cid), case_page_file(cid), PAIN.case_short_name(cid), "")
+
+"""A source picture: a file in docs/figures/sources, or a path under PAIN_Program (an existing digitizing overlay)."""
+source_asset!(state, rel) = asset!(state, isfile(joinpath(SOURCE_FIGS, rel)) ? joinpath(SOURCE_FIGS, rel) : joinpath(REA, rel))
+
+"""The Methodology's key equation and step-by-step equations of each stage the case runs through, headed by the chain
+stages it covers."""
+function case_equations_html(state, cid, method)
+    i = PAIN.CASE_INFO[cid]
+    span = i.span_from:i.span_to
+    io = IOBuffer()
+    for st in STAGES
+        st.id == "endtoend" && continue
+        any(in(span), st.chain) || continue
+        for (heading, _) in st.prose
+            part = extract_parts(get(method, heading, ""), ["Key equation", "Step"])
+            isempty(strip(part)) && continue
+            names = join([PAIN.CHAIN_STAGES[k] for k in st.chain if k in span], ", ")
+            print(io, "<h3>", esc(names), "</h3><div class=\"prose\">", fix_refs(state, md2html(part)), "</div>")
+        end
+    end
+    s = String(take!(io))
+    return isempty(s) ? "<p>No key equation is written for these stages in the Methodology.</p>" : s
+end
+
+function case_page_sections(state, cid, rec, method)
+    ct = CASE_TEXT[cid]
+    c = PAIN.VALIDATION_CASES[cid]
+    i = PAIN.CASE_INFO[cid]
+    v = String(rec[cid].verdict)
+    fig = asset!(state, PAIN.validation_figure_path(cid))
+    secs = []
+    push!(
+        secs,
+        section(
+            "overview",
+            "Overview",
+            """
+<div class="tiles">
+  $(tile("Verdict", "<span class=\"chip chip-$(esc(v))\">$(esc(replace(v, "_" => " ")))</span>"))
+  $(tile("Compared with", esc(compared_with(cid) == VS_NASA ? "NASA's PAIN (its printed prediction)" : "measurement")))
+  $(tile("Coverage", esc(case_span(cid))))
+</div>
+<p><b>Results:</b> $(esc(rec[cid].text))</p>
+<p>$(esc(ct["overview"]))</p>
+$(diagram_html(stage_diagram(collect(i.span_from:i.span_to), Tuple{String,String}[], rec), "the part of the program chain this case runs, from the stage its given input enters at to the stage it compares"))
+$(isempty(fig) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"results\"><figcaption>The recorded results.</figcaption></figure>")
+<p class="dim">Case ID <code>$(esc(cid))</code> · its card on the <a href="validation.html#case-$(esc(cid))">Validation page</a>.</p>""",
+        ),
+    )
+    push!(
+        secs,
+        section(
+            "variables",
+            "What is compared",
+            "<table><tr><th>Quantity</th><th>Meaning</th></tr>" *
+            join(["<tr><td><code>$(esc(s))</code></td><td>$(esc(m))</td></tr>" for (s, m) in ct["variables"]]) *
+            "</table>",
+        ),
+    )
+    push!(
+        secs,
+        section(
+            "criterion",
+            "Criterion, and why this bound",
+            """
+<table><tr><th>Quantity</th><th>Bound</th></tr>
+$(join(["<tr><td>$(esc(q))</td><td><b>$(esc(b))</b></td></tr>" for (q, b) in ct["criterion"]]))
+</table>
+<p>$(esc(ct["pass"]))</p>
+<h3>Where the bound comes from</h3>
+<p>$(esc(ct["origin"]))</p>
+<h3>What an error this size does further down the chain</h3>
+<p>$(esc(ct["downstream"]))</p>
+<p class="dim">An explanation added after the results: it changes no criterion and no verdict.</p>
+<h3>The criterion as recorded</h3>
+<p>$(esc(c.criterion_text))</p>""",
+        ),
+    )
+    push!(secs, section("equations", "Equations", case_equations_html(state, cid, method);
+                        lead = "The equations of each stage this case runs through, step by step, from the Methodology."))
+    pics = join(
+        [
+            (a = source_asset!(state, f);
+            isempty(a) ? "" :
+            "<figure class=\"case-fig src-fig\"><img loading=\"lazy\" src=\"$(esc(a))\" alt=\"$(esc(cap))\"><figcaption>$(esc(cap))</figcaption></figure>")
+            for (f, cap) in ct["sources"]
+        ],
+    )
+    push!(secs, section("sources", "The source", pics))
+    rep = ct["report"]
+    push!(
+        secs,
+        section(
+            "references",
+            "References",
+            """
+<table>
+  <tr><td>Source</td><td>$(esc(case_fig_ref(cid)))</td></tr>
+  <tr><td>Report</td><td>$(esc(rep[1])): <a href="$(esc(rep[2]))" target="_blank" rel="noopener">official copy</a></td></tr>
+  <tr><td>As the record states it</td><td>$(md_inline(i.source))</td></tr>
+  <tr><td>Case record</td><td>$(doc_link(state, "docs/CASE_RECORDS.md", "CASE_RECORDS.md")), case <code>$(esc(cid))</code></td></tr>
+  <tr><td>Names</td><td>$(doc_link(state, "docs/CASE_ID_GLOSSARY.md", "how a case is named"))</td></tr>
 </table>""",
         ),
     )
@@ -2172,6 +2307,11 @@ a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6
 .card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
 .grade{color:var(--dim);font-size:.73rem;margin-left:auto}
+a.details{margin-left:auto;font-size:.8rem;font-weight:600}
+.case-overview{margin:.2rem 0 .6rem;font-size:.9rem}
+ul.crit{margin:.1rem 0 .25rem 1.1rem;padding:0} ul.crit li{margin:0}
+.case-id-long{color:var(--dim);font-size:.72rem;margin:.4rem 0 0}
+.src-fig{text-align:center} .src-fig img{max-width:min(100%,720px)}
 .case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
 .chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
 .chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
@@ -2233,7 +2373,7 @@ table.refs{display:table}
 
 /* equations */
 .math{overflow-x:auto;max-width:100%}
-mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden}
+mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0 !important}
 
 /* lightbox */
 .diagram svg{cursor:zoom-in}
@@ -2897,6 +3037,17 @@ function build(opts)
     write(joinpath(outdir, C695_PAGE.file), html)
     append!(found, search_entries(C695_PAGE.file, C695_PAGE.title, html))
     println("  ", rpad(C695_PAGE.file, 22), length(c695), " sections")
+    for cid in verdict_cases(rec)   # 2026-12-22: each case with a verdict on its own page
+        haskey(CASE_TEXT, cid) || error("site/content/validation_cases.toml has no text for $(cid)")
+        cpg = case_page(cid)
+        csecs = case_page_sections(state, cid, rec, method)
+        body = page_head(cpg.title, esc(PAIN.case_plain_title(cid))) * join([s.html for s in csecs], "\n")
+        body = resolve_internal(body, Set{String}(m.captures[1] for m in eachmatch(r"id=\"([^\"]+)\"", body)))
+        html = strip_meta(shell(cpg, csecs, body, scripts, vcat(tree, [(cpg, csecs)])))
+        write(joinpath(outdir, cpg.file), html)
+        append!(found, search_entries(cpg.file, cpg.title, html))
+    end
+    println("  ", rpad("case pages", 22), length(verdict_cases(rec)))
     write_search_index(outdir, found)
     println("  ", rpad("search index", 22), length(found), " places to search")
     copy_example_pages(outdir)

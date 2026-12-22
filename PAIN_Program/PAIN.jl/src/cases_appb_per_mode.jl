@@ -1,5 +1,5 @@
 # Phases 87–88 — the differences from NASA's corrected program (COMPLETED_PHASES.md §8ae; criteria fixed 2026-10-29
-# before any run). 87: NASA's printed per-mode values of CR-172428 App. B (cabin-mode ε_n and η_n, p. 195; per-pair η_r″,
+# before any run). 87: NASA's printed per-mode values of CR-172428 App. B (cabin-mode ε_n and η_n, p. 185; per-pair η_r″,
 # pp. 197/202) against this code's on CR-172428's inputs (P cases). 88: the q = 0 hypothesis (NASA's program left the
 # q = 0 cabin modes uncoupled) on CR-3813's printed runs, which played no part in forming it (diagnostics).
 
@@ -54,7 +54,7 @@ function _run_appb_acmode(which::Symbol)
     name = which === :eps ? "ε_n" : "η_n"
     id = which === :eps ? "CR172428_APPB_CABIN_EPS_VS_PAIN" : "CR172428_APPB_CABIN_ETA_VS_PAIN"
     series = [
-        PlotSeries("NASA, App. B p. 195", :reference_points, xs, ref; panel = 1),
+        PlotSeries("NASA, App. B p. 185", :reference_points, xs, ref; panel = 1),
         PlotSeries("this code", :computed_points, xs, got; panel = 1),
     ]
     return ValidationCaseResult(
@@ -183,7 +183,7 @@ function _iso87_validation_cases()
             "Cabin-mode ε_n vs NASA's App. B printout (87a)",
             "87",
             [ac],
-            FigureRef("NASA CR-172428", "App. B p. 195", 195),
+            FigureRef("NASA CR-172428", "App. B p. 185", 195),
             "|ε_n/NASA − 1| ≤ 1 % at every printed cabin mode (fixed 2026-10-29, before the run).",
             _run_appb_eps_n,
             "App. B cabin mode number",
@@ -195,7 +195,7 @@ function _iso87_validation_cases()
             "Cabin-mode η_n vs NASA's App. B printout (87b; CR-3813 printed damping form)",
             "87",
             [ac],
-            FigureRef("NASA CR-172428", "App. B p. 195", 195),
+            FigureRef("NASA CR-172428", "App. B p. 185", 195),
             "|η_n/NASA − 1| ≤ 2 % at every printed cabin mode at or above 100 Hz (fixed 2026-10-29, before the run).",
             _run_appb_eta_n,
             "App. B cabin mode number",

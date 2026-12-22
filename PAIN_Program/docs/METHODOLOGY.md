@@ -1497,7 +1497,8 @@ $$n_{\mathrm{in}} \;=\; \#\{k : |\Delta_k| \le t\}, \qquad \text{met} \iff n_{\m
 *Source:* this recreation's verdict rule (`VALIDATION_GUIDELINE.md`); $t$ and $n_{needed}$ are each case's own, in `CASE_RECORDS.md`.
 
 *Out:* met or not met. *Why:* the tolerance and the count were fixed and dated before the first run, so the result
-cannot be fitted to pass; a case compared with anything but a measurement or NASA's printout for NASA's inputs carries
+cannot be fitted to pass (a case whose criterion was set or restated after its result is labelled criteria set after
+results); a case compared with anything but a measurement or NASA's printout for NASA's inputs carries
 no verdict.
 
 **References.**

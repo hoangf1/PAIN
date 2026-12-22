@@ -123,7 +123,7 @@ function _iso106_validation_cases()
                 _r172428_csv("appC_merlin_acoustic_modes.csv"),
                 _r172428_csv("appD_run10_pairs.csv"),
             ],
-            FigureRef("NASA CR-172428", "App. B p. 185 (held out); App. C p. 212, App. D pp. 235–236 (seen)", 185),
+            FigureRef("NASA CR-172428", "App. B p. 185 (held out); App. C p. 212, App. D pp. 235–236 (seen)", 195),
             "|ours − printed| ≤ 0.02 Hz or 0.02 % (the larger) at every printed App. B cabin mode with f > 0 (fixed 2026-10-30).",
             "2026-10-30",
             "V-CODE",

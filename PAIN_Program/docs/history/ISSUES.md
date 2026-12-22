@@ -10,6 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 064 | CR-172428 page numbers: some figure references point at the wrong PDF page, and some labels give the PDF page as the printed one | Docs, code | closed 2026-12-22: all made consistent (labels printed, links PDF) |
 | 063 | Dash 8 Q400: the first tone is about 18 dB above the measured band and about 7 dB above the estimate with the suppression off, whose added-back reduction already includes its vibration absorbers | Docs, diagnostic | closed 2026-12-21: diagnosed from the study rows and five structural runs (at most 2.4 dB each), cause not established; the pages no longer put the rest down to absorbers and synchrophasing |
 | 062 | Q400 example: the blade-element solution at the stand-in blade's root station is not physical (no through-flow, angle of attack about 95 deg) | Code, diagnostic | closed 2026-12-21: the Prandtl hub loss next to the hub leaves no propeller-branch root; every aircraft run now flags such stations (`blade_station_check`); results unchanged |
 | 061 | ATR 72-500: the first tone is about 23 dB above a Class 1 measurement of it, after the cabin damping | Code, diagnostic | closed 2026-12-21: diagnosed, cause not established; no single assumed input gives more than 4.1 dB; inputs not found |
@@ -398,6 +399,28 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 **Not done yet.** Nothing changed.
 
 ---
+
+## ISSUE-064: CR-172428 page numbers in two numberings
+
+**Status:** closed 2026-12-22, found in the readiness pass (author: "how should i go through the html and do readiness
+check"); record in `COMPLETED_PHASES.md` §8ec. Not assigned to a phase.
+
+**What was wrong.** NASA CR-172428's PDF runs 10 pages ahead of its printed page numbers. A case's figure reference holds
+a label (the report's page) and a PDF page (where the window and the website point). Six PDF pages were the printed
+number, so they opened the wrong page: CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN (85, now 95),
+CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN (86, now 96), CR172428_CABIN_FREQ_341MPS_VS_PAIN (185, now 195),
+CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN (221, now 222), CR172428_MERLIN_STRUCT_MODES_VS_PAIN (213, now 223),
+CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN (237, now 247). Elsewhere the label gave the PDF page as if printed: App. B
+"p. 195" (printed 185), "p. 194" (184), "p. 197" (187 for the trim, 197 for the pairs), "p. 206" (196), "p. 207" (197),
+"p. 212" (202), "pp. 196–212" (186–202), "pp. 198–210" (188–200).
+
+**Evidence.** Every page was opened in the PDF and its printed number read (for example PDF 89 prints 79, Table 10;
+PDF 96 prints 86, Table 12; PDF 223 prints 213, the business aircraft's structural modes); a second session checked 16
+pages the same way.
+
+**Done.** Labels give the printed page, PDF pages the PDF page, in the figure references, the plot legends, the
+docstrings and comments, and `CASE_RECORDS.md`. The App. C "p. 212" references were already printed and are unchanged.
+No number, criterion or verdict changed. Plots drawn before this keep the old legend text until the case is run again.
 
 ## ISSUE-063: the Dash 8 Q400's first tone: what remains is not explained by the treatments the model lacks
 

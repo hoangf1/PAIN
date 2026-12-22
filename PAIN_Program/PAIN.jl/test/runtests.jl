@@ -3755,7 +3755,7 @@ _run_if("NASA's per-band PF-105 table (phase 100)") do
     @test t.verdict === :no_verdict
     @test abs(t.inputs_echo.p200) ≤ 10 && abs(t.inputs_echo.p1600) ≤ 15               # both predictions hold
     @test t.inputs_echo.n_deck == 84 && t.inputs_echo.of_deck == 84 && t.inputs_echo.n_fig == 49
-    # the deck table reproduces NASA's printed trim factor (App. B p. 197) where Fig. A-2 did not, 200 Hz included
+    # the deck table reproduces NASA's printed trim factor (App. B p. 187) where Fig. A-2 did not, 200 Hz included
     tr = run_validation_case("CR172428_APPB_TRIM_FACTOR_VS_PAIN")
     @test maximum(abs(r.residual) for r in tr.table if startswith(r.quantity, "trim factor")) < 0.01
     inp_f = r172428_inputs(4000; insulation = :fig_a2)

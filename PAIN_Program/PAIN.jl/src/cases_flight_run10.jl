@@ -283,7 +283,7 @@ function _iso102_validation_cases()
             "CR-172428 flight run 10, H2–H4: as shipped and trim per band vs PAIN (102)",
             "102",
             [_r172428_csv("appD_run10_H$(H).csv") for H = 2:4],
-            FigureRef("NASA CR-172428", "App. D pp. 229–237", 237),
+            FigureRef("NASA CR-172428", "App. D pp. 229–237", 247),
             "None (diagnostic; fixed 2026-10-30 before the run: per tone, which form is closer to PAIN's printed level).",
             "2026-10-30",
             "V-CODE",

@@ -189,6 +189,12 @@ ApplicationWindow {
         return parts.length > 0 ? parts[0] : ""
     }
 
+    function caseLabelFromRow(rowText) {
+        var parts = String(rowText).split("\t")
+        if (parts.length < 3) return String(rowText)
+        return parts[1] + "  —  " + parts[2] + (String(rowText).indexOf("[unavailable]") >= 0 ? "  [unavailable]" : "")
+    }
+
     function caseUnavailable(rowText) {
         return String(rowText).indexOf("[unavailable]") >= 0
     }
@@ -1155,8 +1161,12 @@ ApplicationWindow {
                 property var stages: cov.stages || []
                 property var refs: cov.references || []
                 property var rows: {
+                    // 2026-12-22 (author): show only the cases compared with one thing (measurement, NASA's printed
+                    // prediction, or verification), or all of them
+                    var key = coverageRefFilter.currentIndex > 0 ? refs[coverageRefFilter.currentIndex - 1].key : ""
                     var rs = (cov.rows || []).filter(function (r) {
-                        return coverageShowAll.checked || r.verdict !== "no verdict"
+                        return (coverageShowAll.checked || r.verdict !== "no verdict")
+                               && (key.length === 0 || r.reference === key)
                     })
                     // Phase 146b: by source figure, then measurement / NASA's printed prediction / verification;
                     // a family (Phase 145d) stays together, its parent before the cases derived from it
@@ -1173,8 +1183,9 @@ ApplicationWindow {
                     }
                     return rs
                 }
-                property real labelW: 190
-                property real verdictW: 130
+                // 2026-12-22 (author: larger text): sized for the short names at 13 px
+                property real labelW: 270
+                property real verdictW: 240
                 property real colW: Math.max(40, (width - labelW - verdictW - 16) / Math.max(1, stages.length))
                 function refColour(key) {
                     for (var i = 0; i < refs.length; i++)
@@ -1196,7 +1207,7 @@ ApplicationWindow {
 
                     Frame {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 100
+                        Layout.preferredHeight: 176
                         ColumnLayout {
                             anchors.fill: parent
                             anchors.margins: 8
@@ -1204,13 +1215,13 @@ ApplicationWindow {
                             Text {
                                 text: "Chain coverage (display only)"
                                 font.bold: true
-                                font.pixelSize: 15
+                                font.pixelSize: 18
                                 color: root.ink
                             }
                             Text {
-                                text: "Each bar spans the stages of the program chain a case runs: from the stage its given input enters at to the stage of the quantity it compares (§2.13 Chain span). Its colour is what it is compared with; only cases compared with measurement or NASA's printed prediction carry a verdict. Verdicts are the recorded snapshot; n/N = rows within the case's own criterion (for a case without a verdict, not a pass). A thin bar is computed from another case (a sum or a variant); \"method limit\" means NASA's own printout misses the same gate. Click a row to open the case in the Validation tab."
+                                text: "Each bar spans the stages of the program chain a case runs: from the stage its given input enters at to the stage of the quantity it compares (§2.13 Chain span). Its colour is what it is compared with; only cases compared with measurement or NASA's printed prediction carry a verdict. Verdicts are the recorded snapshot; n/N = rows within the case's own criterion (for a case without a verdict, not a pass). A thin bar is computed from another case (a sum or a variant); \"prediction misses too\" means a published prediction misses the same gate. Each case is named report_quantity_comparison (CASE_ID_GLOSSARY.md); hover for its full ID and title, click to open it in the Validation tab."
                                 color: root.muted
-                                font.pixelSize: 11
+                                font.pixelSize: 13
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true
                             }
@@ -1219,29 +1230,39 @@ ApplicationWindow {
                                 CheckBox {
                                     id: coverageShowAll
                                     text: "Show cases without a verdict (pale)"
-                                    font.pixelSize: 11
+                                    font.pixelSize: 13
                                 }
                                 CheckBox {
                                     id: coverageByFigure
                                     text: "Order by source figure"
-                                    font.pixelSize: 11
+                                    font.pixelSize: 13
+                                }
+                            }
+                            RowLayout {
+                                spacing: 14
+                                Text { text: "Compared with:"; color: root.ink; font.pixelSize: 13 }
+                                ComboBox {
+                                    id: coverageRefFilter
+                                    font.pixelSize: 13
+                                    implicitWidth: 240
+                                    model: ["all"].concat(coveragePage.refs.map(function (r) { return r.label }))
                                 }
                                 Repeater {
                                     model: coveragePage.refs
                                     delegate: RowLayout {
                                         spacing: 5
                                         Rectangle {
-                                            width: 14; height: 10; radius: 2
+                                            width: 18; height: 12; radius: 2
                                             color: modelData.colour
                                         }
-                                        Text { text: modelData.label; color: root.ink; font.pixelSize: 11 }
+                                        Text { text: modelData.label; color: root.ink; font.pixelSize: 13 }
                                     }
                                 }
                                 Item { Layout.fillWidth: true }
                                 Text {
                                     text: coveragePage.rows.length + " cases shown"
                                     color: root.muted
-                                    font.pixelSize: 11
+                                    font.pixelSize: 13
                                 }
                             }
                         }
@@ -1249,7 +1270,7 @@ ApplicationWindow {
 
                     Item {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 30
+                        Layout.preferredHeight: 40
                         Repeater {
                             model: coveragePage.stages
                             delegate: Text {
@@ -1260,7 +1281,7 @@ ApplicationWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignBottom
                                 wrapMode: Text.WordWrap
-                                font.pixelSize: 11
+                                font.pixelSize: 13
                                 font.bold: true
                                 color: root.ink
                             }
@@ -1290,7 +1311,7 @@ ApplicationWindow {
                             delegate: Item {
                                 id: covRow
                                 width: coverageList.width
-                                height: 20
+                                height: 26
                                 property bool pale: modelData.verdict === "no verdict"
                                 property color base: coveragePage.refColour(modelData.reference)
                                 Rectangle {
@@ -1301,16 +1322,16 @@ ApplicationWindow {
                                     x: 0
                                     width: coveragePage.labelW - 8
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: modelData.id
+                                    text: modelData.short || modelData.id
                                     horizontalAlignment: Text.AlignRight
                                     elide: Text.ElideLeft
-                                    font.pixelSize: 10
+                                    font.pixelSize: 13
                                     color: root.ink
                                 }
                                 Rectangle {
                                     x: coveragePage.labelW + modelData.from * coveragePage.colW + 3
                                     width: (modelData.to - modelData.from + 1) * coveragePage.colW - 6
-                                    height: (modelData.derived_from || "").length > 0 ? 7 : 12   // Phase 145d: derived, thinner
+                                    height: (modelData.derived_from || "").length > 0 ? 9 : 16   // Phase 145d: derived, thinner
                                     radius: 2
                                     anchors.verticalCenter: parent.verticalCenter
                                     color: Qt.rgba(covRow.base.r, covRow.base.g, covRow.base.b, covRow.pale ? 0.25 : 0.9)
@@ -1322,7 +1343,7 @@ ApplicationWindow {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.verdict + (modelData.points.length > 0 ? " " + modelData.points : "")
                                           + (modelData.method_limit ? " · prediction misses too" : "")
-                                    font.pixelSize: 10
+                                    font.pixelSize: 13
                                     color: coveragePage.verdictColour(modelData.verdict)
                                 }
                                 MouseArea {
@@ -1332,7 +1353,7 @@ ApplicationWindow {
                                     cursorShape: Qt.PointingHandCursor
                                     ToolTip.visible: containsMouse
                                     ToolTip.delay: 400
-                                    ToolTip.text: modelData.id + ": " + modelData.title + "\n"
+                                    ToolTip.text: (modelData.short || modelData.id) + " (case ID " + modelData.id + ")\n" + modelData.title + "\n"
                                                   + coveragePage.stages[modelData.from] + " → "
                                                   + coveragePage.stages[modelData.to] + "; compared with "
                                                   + coveragePage.refLabel(modelData.reference)
@@ -1392,8 +1413,9 @@ ApplicationWindow {
                             }
                             delegate: ItemDelegate {
                                 width: caseList.width
-                                text: modelData
-                                font.pixelSize: 11
+                                // 2026-12-22: the short name, then the title (the case ID is in the row's first column)
+                                text: root.caseLabelFromRow(modelData)
+                                font.pixelSize: 12
                                 opacity: root.caseUnavailable(modelData) ? 0.45 : 1.0
                                 highlighted: root.caseIdFromRow(modelData) === pain.val_selected
                                 onClicked: {
@@ -1453,7 +1475,8 @@ ApplicationWindow {
                             }
                             Text {
                                 text: (root.valInfo && root.valInfo.title)
-                                      ? (String(root.valInfo.title) + " (" + pain.val_selected + ")")
+                                      ? ((root.valInfo.short ? String(root.valInfo.short) + ": " : "")
+                                         + String(root.valInfo.title) + " (case ID " + pain.val_selected + ")")
                                       : ("Selected: " + pain.val_selected)
                                 color: root.ink
                                 font.bold: true

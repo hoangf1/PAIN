@@ -28,6 +28,11 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
   established (ISSUE-063).
   The same day every aircraft run began to flag blade stations solved off the propeller branch or past the built-in
   polar's clamp (ISSUE-062, the Q400 stand-in blade's station next to the hub).
+- Done on 2026-12-22: every case has a short name (report, quantity, comparison, e.g. `CR3813_CABIN_MODES_PAIN`)
+  shown in the window, on the coverage charts and on the website; the window's Coverage tab can show only the cases
+  against measurement, NASA's printed prediction or verification; each case with a verdict has its own page on the
+  website (variables, equations, the source pages, why its bound was chosen and what an error that size does
+  downstream).
 - Done on 2026-12-21: a run can grow its skin grid at the same spacing until the coverage check passes (setting
   "Grow the grid until covered", off by default; ISSUE-053 option 1). On the ATR 72-500 example the grid the check
   passes had converged (to the cabin's end: tones unchanged, dB(A) +0.1).

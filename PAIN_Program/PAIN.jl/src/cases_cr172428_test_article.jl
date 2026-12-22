@@ -52,7 +52,7 @@ end
 CR-172428 Table 6 and App. B inputs: L = 1.803 m, a = 0.508 m, θ₀ = 56.6°, L_c = 1.829 m,
 shell mass 3.113 kg/m², propeller r_p = 0.9652 m, z_p = 0.662 m, rotation +1; bare structural
 loss factor 2/f per 1/3-octave band (as the App. B list shows: e.g. mode 5, 2/315 = 0.00635);
-trim of App. B p. 197 (sidewall: PF105 0.0508 m + 1.456 kg/m² panel, η = 0.13; end caps:
+trim of App. B p. 187 (sidewall: PF105 0.0508 m + 1.456 kg/m² panel, η = 0.13; end caps:
 PF105 0.0127 m, no panel, η = 1.0; no mechanical path). c₀ = 343 m/s from the printed axial
 mode (93.78 Hz = c₀/2L_c). Structural modes: Table D-1 (the first 32 of NASA's 300, same
 numbers and frequencies as App. B); acoustic modes: CYL2D, 20 two-dimensional modes.
@@ -228,7 +228,7 @@ end
 _run_r172428_code() = _run_r172428_vs(:code)
 _run_r172428_exp() = _run_r172428_vs(:exp)
 
-"""44d sub-criterion: η_r′ of the 32 listed structural modes within ±25 % of App. B p. 194."""
+"""44d sub-criterion: η_r′ of the 32 listed structural modes within ±25 % of App. B p. 184."""
 function _run_r172428_eta()
     c = _read_csv_numeric_nan(_r172428_csv("appB_structural_modes.csv"))
     inp = r172428_inputs(4000)
@@ -268,7 +268,7 @@ function _run_r172428_eta()
     )
 end
 
-"""Diagnostic (no criterion): trim factor and admittances against App. B p. 197."""
+"""Diagnostic (no criterion): trim factor and admittances against App. B p. 187."""
 function _run_r172428_trim()
     c = _read_csv_numeric_nan(_r172428_csv("appB_trim.csv"))
     inp = r172428_inputs(4000)
@@ -512,7 +512,7 @@ function _iso44_validation_cases()
             "CR-172428 reproduction: NASA's inputs vs NASA's printed predictions (44d; CR-3813 printed form)",
             "44",
             files,
-            FigureRef("NASA CR-172428", "App. B pp. 196–212 / Table 10", 206),
+            FigureRef("NASA CR-172428", "App. B pp. 186–202 / Table 10", 206),
             "Within ±3 dB of NASA's printed prediction at ≥ 7 of 9 points (3000/4000/5000 rpm, H1–H3).",
             "2026-10-23",
             "V-CODE",
@@ -552,7 +552,7 @@ function _iso44_validation_cases()
             "CR-172428 structural loss factors η_r′ vs App. B (44c/44d)",
             "44",
             [_r172428_csv("appB_structural_modes.csv")],
-            FigureRef("NASA CR-172428", "App. B p. 194", 194),
+            FigureRef("NASA CR-172428", "App. B p. 184", 194),
             "η_r′ of each listed structural mode within ±25 % of App. B.",
             "2026-10-23",
             "V-CODE",
@@ -571,7 +571,7 @@ function _iso44_validation_cases()
             "CR-172428 trim factor / admittance vs App. B (diagnostic)",
             "44",
             [_r172428_csv("appB_trim.csv")],
-            FigureRef("NASA CR-172428", "App. B p. 197", 197),
+            FigureRef("NASA CR-172428", "App. B p. 187", 197),
             "No criterion (diagnostic; compared after the fact).",
             "2026-10-23",
             "diagnostic",
@@ -590,7 +590,7 @@ function _iso44_validation_cases()
             "CR-172428 top modal contributions vs App. B (diagnostic)",
             "44",
             [_r172428_csv("appB_contributors_4000rpm.csv")],
-            FigureRef("NASA CR-172428", "App. B p. 207", 207),
+            FigureRef("NASA CR-172428", "App. B p. 197", 207),
             "No criterion (diagnostic).",
             "2026-10-23",
             "diagnostic",
@@ -603,7 +603,7 @@ function _iso44_validation_cases()
             "CR-172428 tonal dB(A): NASA's inputs vs NASA's printed predictions (124; CR-3813 printed form)",
             "124",
             [_r172428_csv("appB_predictions.csv")],
-            FigureRef("NASA CR-172428", "App. B p. 206 / Table 10", 206),
+            FigureRef("NASA CR-172428", "App. B p. 196 / Table 10", 206),
             "Tonal dB(A) (A-weighted energy sum of H1–H3) within ±3 dB of the same sum of NASA's printed prediction at " *
             "each of 3000/4000/5000 rpm. Fixed 2026-11-04 before the first run; ±3 dB copied from CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN. The H1–H3 " *
             "levels were seen in CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN; the dB(A) sums were not computed before.",
@@ -647,7 +647,7 @@ function _iso44_validation_cases()
             "CR-172428 tonal dB (unweighted): NASA's inputs vs NASA's printed predictions (124; CR-3813 printed form)",
             "124",
             [_r172428_csv("appB_predictions.csv")],
-            FigureRef("NASA CR-172428", "App. B p. 206 / Table 10", 206),
+            FigureRef("NASA CR-172428", "App. B p. 196 / Table 10", 206),
             "Tonal dB (unweighted energy sum of H1–H3) within ±3 dB of the same sum of NASA's printed prediction at each " *
             "of 3000/4000/5000 rpm. Fixed 2026-11-04 before its first run; ±3 dB copied from CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN. The H1–H3 levels " *
             "(CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN) and the dB(A) sums (CR172428_DBA_PRINTED_FORM_VS_PAIN) were seen first.",

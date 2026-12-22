@@ -130,6 +130,11 @@ a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6
 .card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
 .grade{color:var(--dim);font-size:.73rem;margin-left:auto}
+a.details{margin-left:auto;font-size:.8rem;font-weight:600}
+.case-overview{margin:.2rem 0 .6rem;font-size:.9rem}
+ul.crit{margin:.1rem 0 .25rem 1.1rem;padding:0} ul.crit li{margin:0}
+.case-id-long{color:var(--dim);font-size:.72rem;margin:.4rem 0 0}
+.src-fig{text-align:center} .src-fig img{max-width:min(100%,720px)}
 .case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
 .chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
 .chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
@@ -191,7 +196,7 @@ table.refs{display:table}
 
 /* equations */
 .math{overflow-x:auto;max-width:100%}
-mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden}
+mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0 !important}
 
 /* lightbox */
 .diagram svg{cursor:zoom-in}
@@ -235,10 +240,10 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
  <nav id="outline" aria-label="Contents">
  <ul id="navlist">
 <li class="pg"><details><summary><a href="index.html">Introduction</a></summary><ul class="secs"><li><details><summary><a href="index.html#start">Start here</a></summary><ul class="sub"><li><a href="index.html#start-what-pain-is">What PAIN is</a></li><li><a href="index.html#start-what-this-recreation-is">What this recreation is</a></li><li><a href="index.html#start-how-it-is-checked">How it is checked</a></li><li><a href="index.html#start-where-it-stands">Where it stands</a></li></ul></details></li><li><a href="index.html#contents">Table of contents</a></li><li><a href="index.html#documents">The documents behind it</a></li></ul></details></li>
-<li class="pg"><details><summary><a href="getting-started.html">Getting started</a></summary><ul class="secs"><li><details><summary><a href="getting-started.html#install">Installation</a></summary><ul class="sub"><li><a href="getting-started.html#install-step-0---check-that-julia-is-installed">Step 0 - Check that Julia is installed</a></li><li><a href="getting-started.html#install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</a></li><li><a href="getting-started.html#install-step-2---install-the-julia-packages-first-time-only">Step 2 - Install the Julia packages (first time only)</a></li></ul></details></li><li><details><summary><a href="getting-started.html#first-run">First run</a></summary><ul class="sub"><li><a href="getting-started.html#first-run-step-3---open-the-program-window-gui">Step 3 - Open the program window (GUI)</a></li><li><a href="getting-started.html#first-run-from-the-julia-prompt">From the Julia prompt</a></li><li><a href="getting-started.html#first-run-optional-checks">Optional checks</a></li></ul></details></li><li><details><summary><a href="getting-started.html#glossary">Glossary</a></summary><ul class="sub"><li><a href="getting-started.html#glossary-sound-and-levels">Sound and levels</a></li><li><a href="getting-started.html#glossary-the-propeller-the-source">The propeller (the source)</a></li><li><a href="getting-started.html#glossary-the-fuselage-and-cabin">The fuselage and cabin</a></li><li><a href="getting-started.html#glossary-checks-and-verdicts">Checks and verdicts</a></li><li><a href="getting-started.html#glossary-case-ids">Case IDs</a></li></ul></details></li><li><a href="getting-started.html#references">References</a></li><li><a href="getting-started.html#troubleshoot">If something fails</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="getting-started.html">Getting started</a></summary><ul class="secs"><li><details><summary><a href="getting-started.html#install">Installation</a></summary><ul class="sub"><li><a href="getting-started.html#install-step-0---check-that-julia-is-installed">Step 0 - Check that Julia is installed</a></li><li><a href="getting-started.html#install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</a></li><li><a href="getting-started.html#install-step-2---install-the-julia-packages-first-time-only">Step 2 - Install the Julia packages (first time only)</a></li></ul></details></li><li><details><summary><a href="getting-started.html#first-run">First run</a></summary><ul class="sub"><li><a href="getting-started.html#first-run-step-3---open-the-program-window-gui">Step 3 - Open the program window (GUI)</a></li><li><a href="getting-started.html#first-run-from-the-julia-prompt">From the Julia prompt</a></li><li><a href="getting-started.html#first-run-optional-checks">Optional checks</a></li></ul></details></li><li><details><summary><a href="getting-started.html#glossary">Glossary</a></summary><ul class="sub"><li><a href="getting-started.html#glossary-sound-and-levels">Sound and levels</a></li><li><a href="getting-started.html#glossary-the-propeller-the-source">The propeller (the source)</a></li><li><a href="getting-started.html#glossary-the-fuselage-and-cabin">The fuselage and cabin</a></li><li><a href="getting-started.html#glossary-checks-and-verdicts">Checks and verdicts</a></li><li><a href="getting-started.html#glossary-case-ids">Case IDs</a></li><li><a href="getting-started.html#glossary-source-where-the-compared-values-come-from">Source: where the compared values come from</a></li><li><a href="getting-started.html#glossary-variable-what-is-compared">Variable: what is compared</a></li><li><a href="getting-started.html#glossary-qualifier-only-where-two-cases-would-otherwise-share-a-name">Qualifier: only where two cases would otherwise share a name</a></li><li><a href="getting-started.html#glossary-reference-what-it-is-compared-with">Reference: what it is compared with</a></li><li><a href="getting-started.html#glossary-every-case">Every case</a></li></ul></details></li><li><a href="getting-started.html#references">References</a></li><li><a href="getting-started.html#troubleshoot">If something fails</a></li></ul></details></li>
 <li class="pg"><details><summary><a href="user-guide.html">User guide</a></summary><ul class="secs"><li><details><summary><a href="user-guide.html#open">Open the window</a></summary><ul class="sub"><li><a href="user-guide.html#open-step-1-open-the-program-window">Step 1 — Open the program window</a></li><li><a href="user-guide.html#open-step-2-choose-how-many-tones">Step 2 — Choose how many tones</a></li></ul></details></li><li><details><summary><a href="user-guide.html#inputs">Enter the inputs, stage by stage</a></summary><ul class="sub"><li><a href="user-guide.html#inputs-the-reports-named-in-the-source-column">The reports named in the source column</a></li><li><a href="user-guide.html#inputs-step-3-the-propeller-and-how-it-flies-the-source">Step 3 — The propeller and how it flies (the source)</a></li><li><a href="user-guide.html#inputs-step-4-where-the-sound-meets-the-skin-grid-and-blocking">Step 4 — Where the sound meets the skin (grid and blocking)</a></li><li><a href="user-guide.html#inputs-step-5-the-cabin">Step 5 — The cabin</a></li><li><a href="user-guide.html#inputs-step-6-the-structure">Step 6 — The structure</a></li><li><a href="user-guide.html#inputs-step-7-damping-and-the-lining">Step 7 — Damping and the lining</a></li><li><a href="user-guide.html#inputs-step-8-coupling-the-two-and-summing-the-tones">Step 8 — Coupling the two and summing the tones</a></li><li><a href="user-guide.html#inputs-step-9-settings-that-are-not-in-the-window">Step 9 — Settings that are not in the window</a></li></ul></details></li><li><details><summary><a href="user-guide.html#results">Run and read the results</a></summary><ul class="sub"><li><a href="user-guide.html#results-step-10-press-run-and-read-the-results">Step 10 — Press Run and read the results</a></li><li><a href="user-guide.html#results-step-11-cabin-modes-in-3d">Step 11 — Cabin modes, in 3D</a></li><li><a href="user-guide.html#results-step-12-coverage-validation-and-printed-outputs">Step 12 — Coverage, Validation and Printed outputs</a></li><li><a href="user-guide.html#results-the-run-status-box">The run-status box</a></li></ul></details></li><li><a href="user-guide.html#atr">Example: real aircraft</a></li><li><details><summary><a href="user-guide.html#reading-a-case">Reading a validation case</a></summary><ul class="sub"><li><a href="user-guide.html#reading-a-case-21-run-one">2.1 Run one</a></li><li><a href="user-guide.html#reading-a-case-22-its-table">2.2 Its table</a></li><li><a href="user-guide.html#reading-a-case-23-a-diagnostic">2.3 A diagnostic</a></li><li><a href="user-guide.html#reading-a-case-24-where-to-read-more">2.4 Where to read more</a></li></ul></details></li></ul></details></li>
 <li class="pg"><details><summary><a href="methodology.html">Methodology</a></summary><ul class="secs"><li><a href="methodology.html#pipeline">The pipeline at a glance</a></li><li><a href="methodology.html#polars">Stage 0 — Airfoil polars (XFOIL)</a></li><li><details><summary><a href="methodology.html#source">Stage 1 — The free-field source</a></summary><ul class="sub"><li><a href="methodology.html#source-on-nasas-test-article-the-run">On NASA's test article: The run</a></li><li><a href="methodology.html#source-on-nasas-test-article-the-grid-user-manual-fig-3">On NASA's test article: The grid (User Manual Fig. 3)</a></li></ul></details></li><li><details><summary><a href="methodology.html#blocking">Stage 2 — Blocking, Eq. (43)</a></summary><ul class="sub"><li><a href="methodology.html#blocking-on-nasas-test-article-blocking-eq-43">On NASA's test article: Blocking, Eq. (43)</a></li><li><a href="methodology.html#blocking-on-nasas-test-article-blocked-pressure-on-the-grid">On NASA's test article: Blocked pressure on the grid</a></li></ul></details></li><li><a href="methodology.html#cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</a></li><li><details><summary><a href="methodology.html#mrp">Stage 4 — Structural modes (MRP)</a></summary><ul class="sub"><li><a href="methodology.html#mrp-on-nasas-test-article-modes">On NASA's test article: Modes</a></li></ul></details></li><li><a href="methodology.html#trim">Stage 5 — Trim and loss</a></li><li><details><summary><a href="methodology.html#painmain">Stage 6 — PAIN main</a></summary><ul class="sub"><li><a href="methodology.html#painmain-on-nasas-test-article-tones-inside-the-cabin-eq-8">On NASA's test article: Tones inside the cabin, Eq. (8)</a></li></ul></details></li><li><a href="methodology.html#endtoend">Stage 7 — Interior SPL, end to end</a></li><li><a href="methodology.html#metrics">Stage 8 — Metrics</a></li><li><details><summary><a href="methodology.html#limits">What this does not claim</a></summary><ul class="sub"><li><a href="methodology.html#limits-conditions-that-apply-to-every-claim">Conditions that apply to every claim</a></li></ul></details></li></ul></details></li>
-<li class="pg here"><details open><summary><a href="#" aria-current="page">Validation</a></summary><ul class="secs"><li><details><summary><a href="#proof">What counts as proof</a></summary><ul class="sub"><li><a href="#proof-how-a-comparison-is-scored">How a comparison is scored</a></li></ul></details></li><li><a href="#status">Where it stands</a></li><li><details><summary><a href="#nasa">Against NASA's PAIN</a></summary><ul class="sub"><li><a href="#nasa-stage-3-cabin-acoustic-modes-cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</a></li><li><a href="#nasa-stage-4-structural-modes-mrp">Stage 4 — Structural modes (MRP)</a></li><li><a href="#nasa-stage-5-trim-and-loss">Stage 5 — Trim and loss</a></li><li><a href="#nasa-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</a></li></ul></details></li><li><details><summary><a href="#measured">Against measurement</a></summary><ul class="sub"><li><a href="#measured-stage-1-the-free-field-source">Stage 1 — The free-field source</a></li><li><a href="#measured-stage-2-blocking-eq-43">Stage 2 — Blocking, Eq. (43)</a></li><li><a href="#measured-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</a></li></ul></details></li><li><details><summary><a href="#three-way">Validation conclusion: the tool, NASA's PAIN and the measurement</a></summary><ul class="sub"><li><a href="#three-way-nasas-test-article-cr-172428-trim-loss-factor-013">NASA's test article, CR-172428 (trim loss factor 0.13)</a></li><li><a href="#three-way-nasas-test-article-cr-172428-trim-loss-factor-20">NASA's test article, CR-172428 (trim loss factor 2.0)</a></li><li><a href="#three-way-merlin-ivc-in-flight-cr-172428-flight-run-10-both-propellers">Merlin IVC in flight, CR-172428 flight run 10 (both propellers)</a></li></ul></details></li><li><a href="#misses">Why each case is not met</a></li><li><a href="#after-change">Verdicts reached after a change</a></li><li><a href="#aircraft">Real aircraft, without a verdict</a></li><li><a href="#more">The full record</a></li></ul></details></li>
+<li class="pg here"><details open><summary><a href="#" aria-current="page">Validation</a></summary><ul class="secs"><li><details><summary><a href="#proof">What counts as proof</a></summary><ul class="sub"><li><a href="#proof-how-a-comparison-is-scored">How a comparison is scored</a></li></ul></details></li><li><a href="#status">Where it stands</a></li><li><a href="#nasa">Against NASA's PAIN</a></li><li><a href="#measured">Against measurement</a></li><li><details><summary><a href="#three-way">Validation conclusion: the tool, NASA's PAIN and the measurement</a></summary><ul class="sub"><li><a href="#three-way-nasas-test-article-cr-172428-trim-loss-factor-013">NASA's test article, CR-172428 (trim loss factor 0.13)</a></li><li><a href="#three-way-nasas-test-article-cr-172428-trim-loss-factor-20">NASA's test article, CR-172428 (trim loss factor 2.0)</a></li><li><a href="#three-way-merlin-ivc-in-flight-cr-172428-flight-run-10-both-propellers">Merlin IVC in flight, CR-172428 flight run 10 (both propellers)</a></li></ul></details></li><li><a href="#misses">Why each case is not met</a></li><li><a href="#after-change">Verdicts reached after a change</a></li><li><a href="#aircraft">Real aircraft, without a verdict</a></li><li><a href="#more">The full record</a></li></ul></details></li>
 <li class="pg"><details><summary><a href="aircraft.html">Aircraft comparisons</a></summary><ul class="secs"><li><a href="aircraft.html#why">Which carry a verdict</a></li><li><details><summary><a href="aircraft.html#atr">ATR 72-500 in cruise</a></summary><ul class="sub"><li><a href="aircraft.html#atr-what-lining-would-match-the-measurement">What lining would match the measurement?</a></li></ul></details></li><li><a href="aircraft.html#q400">Dash 8 Q400 in cruise</a></li><li><a href="aircraft.html#merlin">Merlin IVC in flight (NASA flight run 10)</a></li><li><a href="aircraft.html#do728">Dornier Do728 ground test (sensitivity study)</a></li><li><a href="aircraft.html#c695a">Commander 695A in flight</a></li><li><a href="aircraft.html#together">What they say together</a></li></ul></details></li>
 <li class="pg"><details><summary><a href="limitations.html">Limitations</a></summary><ul class="secs"><li><a href="limitations.html#what-it-predicts">What it predicts</a></li><li><a href="limitations.html#how-far-it-has-been-shown-right">How far it has been shown right</a></li><li><a href="limitations.html#the-propeller-source-at-turboprop-size">The propeller source at turboprop size</a></li><li><a href="limitations.html#real-aircraft">Real aircraft</a></li><li><a href="limitations.html#airfoil-data-when-xfoil-is-not-needed">Airfoil data: when XFOIL is not needed</a></li><li><a href="limitations.html#open-issues">Open issues</a></li></ul></details></li>
 <li class="pg"><details><summary><a href="roadmap.html">Roadmap</a></summary><ul class="secs"><li><a href="roadmap.html#where-it-stands">Where it stands</a></li><li><a href="roadmap.html#next-and-why">Next, and why</a></li><li><a href="roadmap.html#open-questions-for-the-author">Open questions for the author</a></li><li><a href="roadmap.html#decided-not-to-do-and-why">Decided not to do, and why</a></li><li><a href="roadmap.html#history">History</a></li></ul></details></li>
@@ -247,16 +252,18 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
  <main id="content">
 <h1 class="page-title">Validation</h1><div class="page-sub">19 cases carry a verdict: against NASA's PAIN 9 of 10 met, against measurement 5 of 9 met.</div><section class="stage" id="proof">
  <header class="stage-head"><h2 class="stage-title">What counts as proof</h2></header>
- <div class="note"><p><strong>Which checks carry a verdict.</strong> Only a comparison with measurement (V-EXP) or a reproduction of what PAIN printed from PAIN's own inputs (V-CODE against NASA's PAIN outputs) carries a met / not-met verdict on the coverage chart. Checks against analytic limits, laws, other methods or reports, or properties of printed tables are verification (V-UNIT): information cases or unit tests.</p>
+ <div class="note"><p><strong>Which checks carry a verdict.</strong> Only a comparison with measurement or a reproduction of what PAIN printed from PAIN's own inputs carries a met / not-met verdict on the coverage chart. Checks against analytic limits, laws, other methods or reports, or properties of printed tables are verification: information cases or unit tests.</p>
 
 <p>Only those cases carry a verdict. The identities, hand checks, independent re-implementations, diagnostics
 and displays verify that the code does what it says; they cannot show that the method matches reality, so they
 are listed apart, in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/NO_VERDICT_CASES.md" class="filelink" target="_blank" rel="noopener">docs/NO_VERDICT_CASES.md</a>.</p></div>
-<p>The labels a result can carry: <b>calibrated</b> (a value fitted to or chosen by the compared data; never a
-pass), <b>fixed using its own data</b> (no verdict; a held-out case carries it) and <b>criteria set after
+<p>Every case with a verdict asks one of two questions: <b>how close is the tool to what NASA's PAIN printed</b>,
+given the same inputs, or <b>how close is it to what was measured</b>. Each states before its run what it compares and
+how close counts as met, except where it is labelled criteria set after results; its own page says where that bound comes from and what an error of that size does further
+down the chain.</p>
+<p>A result is labelled when it is weaker than that: <b>calibrated</b> (a value fitted to or chosen by the compared
+data; never a pass), <b>fixed using its own data</b> (no verdict; a held-out case carries it) or <b>criteria set after
 results</b>. Definitions are in the <a href="getting-started.html#glossary">glossary</a>.</p>
-<table><tr><th align="right">Grade</th><th align="right">Meaning</th><th align="right">What it allows you to say</th></tr><tr><td align="right"><strong>V-EXP</strong></td><td align="right">Compared with measurement the parameters were not fitted to</td><td align="right">&quot;Agrees with the measured data within the stated tolerance&quot;</td></tr><tr><td align="right"><strong>calibrated (in-sample)</strong></td><td align="right">Parameters were set against the same figures the result is compared to, and no held-out subset is documented</td><td align="right">&quot;Consistent with these figures.&quot; A goodness-of-fit, not a validation</td></tr><tr><td align="right"><strong>V-EXP, calibrated</strong></td><td align="right">Inputs were scaled to measurement, but the compared quantity was held out (the Report 996 scaled-load runs)</td><td align="right">&quot;Agrees within X dB given the scaled inputs&quot;</td></tr><tr><td align="right"><strong>V-CODE</strong></td><td align="right">Reproduces a NASA code table (C-1, D-1)</td><td align="right">&quot;Matches the reference table.&quot; Not experimental proof</td></tr><tr><td align="right"><strong>V-UNIT</strong></td><td align="right">Matches a written equation</td><td align="right">&quot;Implements the equation&quot;</td></tr><tr><td align="right"><strong>V-ASSUMED</strong></td><td align="right">Physics the papers do not fix</td><td align="right">Must be labelled assumed; unit tests verify code, not physics</td></tr><tr><td align="right"><strong>X-EXTRAP</strong></td><td align="right">The aircraft application, or BEMT and F1A (CCBlade.jl, AcousticAnalogies.jl) outside the cases they are checked against</td><td align="right">An extrapolation, with no NASA validation inherited</td></tr></table>
-
 <h3 id="proof-how-a-comparison-is-scored">How a comparison is scored</h3>
 <div class="prose"><p><strong>Steps.</strong> In the order a case runs them (each with what goes in, how it is computed, what comes out, and why).</p>
 <p><strong>Step 1 — run the chain.</strong> <em>In:</em> the case's printed or measured inputs. <em>Computed:</em> Stages 1 (or a printed free field) to 6 with the code as it ships, unless the case says otherwise and is then marked as not carrying a verdict. <em>Out:</em> <span class="math">\(L_k^{tool}\)</span>. <em>Why:</em> only a run of the shipped code on inputs that are printed or measured says something about the tool.</p>
@@ -267,7 +274,7 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
 <p><strong>Step 3 — the verdict.</strong> <em>In:</em> <span class="math">\(\Delta_k\)</span>, <span class="math">\(t\)</span>, <span class="math">\(n_{needed}\)</span>. <em>Computed:</em></p>
 <p><span class="math">\[n_{\mathrm{in}} \;=\; \#\{k : |\Delta_k| \le t\}, \qquad \text{met} \iff n_{\mathrm{in}} \ge n_{\mathrm{needed}} \tag{7.2}\]</span></p>
 <p><em>Source:</em> this recreation's verdict rule (<code>VALIDATION_GUIDELINE.md</code>); <span class="math">\(t\)</span> and <span class="math">\(n_{needed}\)</span> are each case's own, in <code>CASE_RECORDS.md</code>.</p>
-<p><em>Out:</em> met or not met. <em>Why:</em> the tolerance and the count were fixed and dated before the first run, so the result cannot be fitted to pass; a case compared with anything but a measurement or NASA's printout for NASA's inputs carries no verdict.</p>
+<p><em>Out:</em> met or not met. <em>Why:</em> the tolerance and the count were fixed and dated before the first run, so the result cannot be fitted to pass (a case whose criterion was set or restated after its result is labelled criteria set after results); a case compared with anything but a measurement or NASA's printout for NASA's inputs carries no verdict.</p>
 </div>
 
 </section>
@@ -286,276 +293,333 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
 
 <section class="stage" id="nasa">
  <header class="stage-head"><h2 class="stage-title">Against NASA's PAIN</h2><p class="stage-lead">Given NASA's own inputs, does the tool print what NASA's program printed? This tests the recreation, not the method.<span class="scoreline"> <b>10</b> cases · <span class="ok">9 met</span> · <span class="miss">1 not met</span></span></p></header>
- <figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_nasa.png" alt="coverage of the cases compared with NASA's printed prediction"><figcaption>Coverage of the 10 cases compared with NASA's printed prediction only.</figcaption></figure><h3 id="nasa-stage-3-cabin-acoustic-modes-cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</h3><div class="cards"><article class="card" id="case-CR3813_CABIN_MODES_VS_TABLEC1">
+ <figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_nasa.png" alt="coverage of the cases compared with NASA's printed prediction"><figcaption>Coverage of the 10 cases compared with NASA's printed prediction only.</figcaption></figure><p class="dim">The cards below are in the chart's order, top to bottom; each opens its own page with its variables, equations, sources and why its bound was chosen.</p><div class="cards"><article class="card" id="case-CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN">
  <div class="card-head">
- <code class="case-id">CR3813_CABIN_MODES_VS_TABLEC1</code>
+ <code class="case-id">CR172428_INT_SPL_FLIGHT_PAIN</code>
  <span class="chip chip-met">met</span>
- <span class="grade">Cabin modes → Cabin modes</span>
+ <a class="details" href="case_CR172428_INT_SPL_FLIGHT_PAIN.html">Details →</a>
  </div>
- <h4 class="case-title">Cabin acoustic modes of the floored cylinder against NASA's Table C-1 (CR-3813)</h4>
+ <h4 class="case-title">Cabin tone levels of a turboprop in flight, both propellers, against NASA's printed prediction (CR-172428 run 10)</h4>
+ <p class="case-overview">A twin turboprop in flight (NASA's Merlin IVC, flight run 10): the cabin tone levels from NASA's printed inputs for that flight, for each propeller and both together, against the levels NASA's program printed.</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>CR-3813 Table C-1, Fig. C-3</dd>
- <dt>Criterion</dt><dd>Frequency ratios f_i/f_1 of modes 2–19 within 0.1 % of Table C-1 (independent of sound speed c0; c0 = 341 m/s is back-solved from the table, so absolute frequencies are not a test); rigid mode &lt; 0.01 Hz; generalized mass Φ_G within 0.1 %; symmetry equal. Fig. C-3 node values are checked in Pkg.test. Ratio form re-stated after the result was known.</dd>
- <dt>Recorded</dt><dd>59/59 in tol · max |err| 0.0013 % · med 0.0001 %</dd>
+ <dt>Coverage</dt><dd>Skin field → Interior tones</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, App. D p. 237; Table 23 (PDF p. 166)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>level, computed − printed: <b>within ±3 dB</b></li></ul><span class="dim">Met if at least 4 of the 5 tones are within the bound on each side and for both.</span></dd>
+ <dt>Results</dt><dd>15/15 in tol · max |err| 2.7 dB · med 2.1 dB</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CR3813_CABIN_MODES_VS_TABLEC1.png" alt="figure recorded for CR3813_CABIN_MODES_VS_TABLEC1"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_NASA_PAIN_CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN.png" alt="results of CR172428_INT_SPL_FLIGHT_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN</code></p>
 </article>
-<article class="card" id="case-CR172428_APPB_CABIN_EPS_VS_PAIN">
+<article class="card" id="case-CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN">
  <div class="card-head">
- <code class="case-id">CR172428_APPB_CABIN_EPS_VS_PAIN</code>
+ <code class="case-id">CR172428_INT_SPL_ETAT2_PAIN</code>
  <span class="chip chip-met">met</span>
- <span class="grade">Cabin modes → Cabin modes</span>
+ <a class="details" href="case_CR172428_INT_SPL_ETAT2_PAIN.html">Details →</a>
  </div>
- <h4 class="case-title">Cabin-mode factor ε_n against NASA's printout (CR-172428, App. B)</h4>
+ <h4 class="case-title">Cabin tone levels with trim loss factor 2.0 against NASA's printed prediction (CR-172428, Table 12)</h4>
+ <p class="case-overview">The whole cabin chain, run as the tool ships with NASA's inputs for its test article, against the cabin tone levels NASA's program printed in its second run (heavily damped trim). It asks: given NASA's inputs, does the tool give NASA's answer?</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>NASA CR-172428 App. B p. 195 (ε of the first 48 of the 400 cabin modes PAIN used); criterion fixed before the run</dd>
- <dt>Criterion</dt><dd>|ε_n/NASA − 1| ≤ 1 % at every printed cabin mode (fixed before the run).</dd>
- <dt>Recorded</dt><dd>48/48 in tol · max |err| 0.0047 % · med 0.00056 %</dd>
+ <dt>Coverage</dt><dd>Skin field → Interior tones</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, Table 12, p. 86 / Fig. 35 (PDF p. 96)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>level, computed − printed: <b>within ±3 dB</b></li></ul><span class="dim">Met if at least 7 of the 9 points (3 speeds × 3 tones) are within the bound.</span></dd>
+ <dt>Results</dt><dd>9/9 in tol (needs ≥ 7 of 9) · max |err| 1.3 dB · med 0.31 dB</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CR172428_APPB_CABIN_EPS_VS_PAIN.png" alt="figure recorded for CR172428_APPB_CABIN_EPS_VS_PAIN"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_NASA_PAIN_CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN.png" alt="results of CR172428_INT_SPL_ETAT2_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN</code></p>
 </article>
-<article class="card" id="case-CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN">
+<article class="card" id="case-CR172428_MERLIN_STRUCT_MODES_VS_PAIN">
  <div class="card-head">
- <code class="case-id">CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN</code>
- <span class="chip chip-not_met">not met</span>
- <span class="grade">Cabin modes → Cabin modes</span>
- </div>
- <h4 class="case-title">Cabin acoustic modes of two more aircraft against NASA's printed lists (CR-172428, App. C)</h4>
- <dl class="case-fields">
- <dt>Source</dt><dd>CR-172428 App. C pp. 210 (decks), 212, 221, 225 (acoustic-mode lists); criterion fixed before the two held-out lists were transcribed</dd>
- <dt>Criterion</dt><dd>Per held-out aircraft (62.6°, 73.7°): ε(0,0) within 0.02 %, every printed 2-D frequency within 0.1 % of CYL2D at 341 m/s / a, every mode type equal; met if both pass (fixed before the lists were transcribed).</dd>
- <dt>Recorded</dt><dd>63/116 in tol (+ 52 shown, not judged) · max |err| 0.31 % · med 0.0088 %</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN.png" alt="figure recorded for CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN"></figure>
-</article>
-<article class="card" id="case-CR172428_CABIN_FREQ_341MPS_VS_PAIN">
- <div class="card-head">
- <code class="case-id">CR172428_CABIN_FREQ_341MPS_VS_PAIN</code>
+ <code class="case-id">CR172428_WALL_MODES_PAIN</code>
  <span class="chip chip-met">met</span>
- <span class="grade">Cabin modes → Cabin modes</span>
- </div>
- <h4 class="case-title">Cabin acoustic mode frequencies against NASA's printed list (CR-172428, App. B)</h4>
- <dl class="case-fields">
- <dt>Source</dt><dd>CR-172428 App. B p. 185 (held out), App. C p. 212 and App. D pp. 235–236 (seen); criterion fixed</dd>
- <dt>Criterion</dt><dd>|ours − printed| ≤ 0.02 Hz or 0.02 % (the larger) at every printed App. B cabin mode with f &gt; 0.</dd>
- <dt>Recorded</dt><dd>47/47 in tol (+ 81 shown, not judged) · max |err| 0.014 % · med 0.0033 %</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CR172428_CABIN_FREQ_341MPS_VS_PAIN.png" alt="figure recorded for CR172428_CABIN_FREQ_341MPS_VS_PAIN"></figure>
-</article>
-</div><h3 id="nasa-stage-4-structural-modes-mrp">Stage 4 — Structural modes (MRP)</h3><div class="cards"><article class="card" id="case-CR172428_MERLIN_STRUCT_MODES_VS_PAIN">
- <div class="card-head">
- <code class="case-id">CR172428_MERLIN_STRUCT_MODES_VS_PAIN</code>
- <span class="chip chip-met">met</span>
- <span class="grade">Wall modes → Wall modes</span>
+ <a class="details" href="case_CR172428_WALL_MODES_PAIN.html">Details →</a>
  </div>
  <h4 class="case-title">Structural modes of the flight aircraft against NASA's printed mode list (CR-172428, App. C)</h4>
+ <p class="case-overview">The fuselage wall vibrates in patterns (modes), each at its own frequency. This computes the modes of NASA's flight-test aircraft from NASA's printed description of its structure, and compares their frequencies and masses with the list NASA's program printed.</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>CR-172428 App. C pp. 204–205 (NASA's MRP deck) and pp. 213–216 (PAIN's structural-mode list); criterion fixed before the run</dd>
- <dt>Criterion</dt><dd>f_r within 2 % and generalized mass within 10 % for ≥ 90 % of the listed modes up to 1 kHz (fixed before the run).</dd>
- <dt>Recorded</dt><dd>200/221 in tol (needs ≥ 90 %) · max |err| 113.1 % · med 1.2 %</dd>
+ <dt>Coverage</dt><dd>Wall modes → Wall modes</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, App. C pp. 204–205 (deck), 213–216 (modes) (PDF p. 223)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>frequency, computed ÷ printed: <b>within 2 %</b></li><li>generalized mass, computed ÷ printed: <b>within 10 %</b></li></ul><span class="dim">Met if at least 90 % of the listed modes up to 1 kHz are within both bounds.</span></dd>
+ <dt>Results</dt><dd>200/221 in tol (needs ≥ 90 %) · max |err| 113.1 % · med 1.2 %</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Structural_modes_CR172428_MERLIN_STRUCT_MODES_VS_PAIN.png" alt="figure recorded for CR172428_MERLIN_STRUCT_MODES_VS_PAIN"></figure>
-</article>
-</div><h3 id="nasa-stage-5-trim-and-loss">Stage 5 — Trim and loss</h3><div class="cards"><article class="card" id="case-CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN">
- <div class="card-head">
- <code class="case-id">CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN</code>
- <span class="chip chip-met">met</span>
- <span class="grade">Cabin modes → Damping and trim</span>
- </div>
- <h4 class="case-title">Cabin-mode loss factors with trim loss factor 2.0 against NASA's printout (CR-172428, p. 85)</h4>
- <dl class="case-fields">
- <dt>Source</dt><dd>CR-172428 p. 85; criterion fixed before the run</dd>
- <dt>Criterion</dt><dd>|η_n/NASA − 1| ≤ 10 % at App. B modes 6, 7 and 8 (fixed before the run).</dd>
- <dt>Recorded</dt><dd>3/3 in tol · max |err| 0.0018 loss factor · med 0.0017 loss factor</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Trim_and_loss_CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN.png" alt="figure recorded for CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Structural_modes_CR172428_MERLIN_STRUCT_MODES_VS_PAIN.png" alt="results of CR172428_WALL_MODES_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_MERLIN_STRUCT_MODES_VS_PAIN</code></p>
 </article>
 <article class="card" id="case-CR172428_MERLIN_WALL_ETA_VS_PAIN">
  <div class="card-head">
- <code class="case-id">CR172428_MERLIN_WALL_ETA_VS_PAIN</code>
+ <code class="case-id">CR172428_WALL_ETA_FLIGHT_PAIN</code>
  <span class="chip chip-met">met</span>
- <span class="grade">Wall modes → Damping and trim</span>
+ <a class="details" href="case_CR172428_WALL_ETA_FLIGHT_PAIN.html">Details →</a>
  </div>
  <h4 class="case-title">Structural-mode loss factors of the flight aircraft against NASA's printout (CR-172428, App. C)</h4>
+ <p class="case-overview">How quickly each wall mode of NASA's flight-test aircraft loses its energy (its structural loss factor), from NASA's printed description of the aircraft, against the loss factors NASA's program printed.</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>CR-172428 App. C pp. 213–216 (PAIN's printed LOSS FACTOR column of the Merlin IVC's 221 modes), App. C pp. 204–205 (NASA's MRP deck) and App. D pp. 229–237 (run 10's deck); criterion fixed and committed before the column was read</dd>
- <dt>Criterion</dt><dd>η_r′ within ±25 % of PAIN's printed loss factor for ≥ 75 % of the listed modes (fixed before the column was read).</dd>
- <dt>Recorded</dt><dd>216/221 in tol (needs ≥ 75 %) · max |err| 34.8 % · med 8.6 %</dd>
+ <dt>Coverage</dt><dd>Wall modes → Damping and trim</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, App. C pp. 213–216 (PDF p. 223)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>η_r′, computed ÷ printed: <b>within ±25 %</b></li></ul><span class="dim">Met if at least 75 % of the listed modes are within the bound.</span></dd>
+ <dt>Results</dt><dd>216/221 in tol (needs ≥ 75 %) · max |err| 34.8 % · med 8.6 %</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Trim_and_loss_CR172428_MERLIN_WALL_ETA_VS_PAIN.png" alt="figure recorded for CR172428_MERLIN_WALL_ETA_VS_PAIN"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Trim_and_loss_CR172428_MERLIN_WALL_ETA_VS_PAIN.png" alt="results of CR172428_WALL_ETA_FLIGHT_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_MERLIN_WALL_ETA_VS_PAIN</code></p>
+</article>
+<article class="card" id="case-CR172428_APPB_CABIN_EPS_VS_PAIN">
+ <div class="card-head">
+ <code class="case-id">CR172428_CABIN_EPS_PAIN</code>
+ <span class="chip chip-met">met</span>
+ <a class="details" href="case_CR172428_CABIN_EPS_PAIN.html">Details →</a>
+ </div>
+ <h4 class="case-title">Cabin-mode factor ε_n against NASA's printout (CR-172428, App. B)</h4>
+ <p class="case-overview">Each cabin mode carries a normalizing factor (ε_n) that sets how strongly it responds. This compares the computed factor with the value NASA's program printed for the first 48 modes of NASA's test cabin.</p>
+ <dl class="case-fields">
+ <dt>Coverage</dt><dd>Cabin modes → Cabin modes</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, App. B p. 185 (PDF p. 195)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>ε_n, computed ÷ printed: <b>within 1 %</b></li></ul><span class="dim">Met if every printed mode is within the bound.</span></dd>
+ <dt>Results</dt><dd>48/48 in tol · max |err| 0.0047 % · med 0.00056 %</dd>
+ </dl>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CR172428_APPB_CABIN_EPS_VS_PAIN.png" alt="results of CR172428_CABIN_EPS_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_APPB_CABIN_EPS_VS_PAIN</code></p>
+</article>
+<article class="card" id="case-CR172428_CABIN_FREQ_341MPS_VS_PAIN">
+ <div class="card-head">
+ <code class="case-id">CR172428_CABIN_MODES_341_PAIN</code>
+ <span class="chip chip-met">met</span>
+ <a class="details" href="case_CR172428_CABIN_MODES_341_PAIN.html">Details →</a>
+ </div>
+ <h4 class="case-title">Cabin acoustic mode frequencies against NASA's printed list (CR-172428, App. B)</h4>
+ <p class="case-overview">The full 3-D frequency of each cabin mode of NASA's test cabin (its cross-section part plus its along-the-cabin part), against the frequencies NASA's program printed.</p>
+ <dl class="case-fields">
+ <dt>Coverage</dt><dd>Cabin modes → Cabin modes</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, App. B p. 185 (held out); App. C p. 212, App. D pp. 235–236 (seen) (PDF p. 195)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>frequency, computed − printed: <b>within 0.02 Hz or 0.02 %, whichever is larger</b></li></ul><span class="dim">Met if every printed mode above 0 Hz is within the bound.</span></dd>
+ <dt>Results</dt><dd>47/47 in tol (+ 81 shown, not judged) · max |err| 0.014 % · med 0.0033 %</dd>
+ </dl>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CR172428_CABIN_FREQ_341MPS_VS_PAIN.png" alt="results of CR172428_CABIN_MODES_341_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_CABIN_FREQ_341MPS_VS_PAIN</code></p>
+</article>
+<article class="card" id="case-CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN">
+ <div class="card-head">
+ <code class="case-id">CR172428_CABIN_MODES_3AC_PAIN</code>
+ <span class="chip chip-not_met">not met</span>
+ <a class="details" href="case_CR172428_CABIN_MODES_3AC_PAIN.html">Details →</a>
+ </div>
+ <h4 class="case-title">Cabin acoustic modes of two more aircraft against NASA's printed lists (CR-172428, App. C)</h4>
+ <p class="case-overview">The same cabin-mode calculation for two more aircraft cabins NASA printed (a small-body and a narrow-body aircraft, with their floors at other heights), held out until the criterion was fixed.</p>
+ <dl class="case-fields">
+ <dt>Coverage</dt><dd>Cabin modes → Cabin modes</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, App. C pp. 212, 221, 225 (acoustic modes), 210 (decks) (PDF p. 222)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>ε(0,0), computed ÷ printed: <b>within 0.02 %</b></li><li>each 2-D frequency, computed ÷ printed: <b>within 0.1 %</b></li><li>each mode type: <b>equal</b></li></ul><span class="dim">Met only if both aircraft meet every bound.</span></dd>
+ <dt>Results</dt><dd>63/116 in tol (+ 52 shown, not judged) · max |err| 0.31 % · med 0.0088 %</dd>
+ </dl>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN.png" alt="results of CR172428_CABIN_MODES_3AC_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN</code></p>
+</article>
+<article class="card" id="case-CR3813_CABIN_MODES_VS_TABLEC1">
+ <div class="card-head">
+ <code class="case-id">CR3813_CABIN_MODES_PAIN</code>
+ <span class="chip chip-met">met</span>
+ <a class="details" href="case_CR3813_CABIN_MODES_PAIN.html">Details →</a>
+ </div>
+ <h4 class="case-title">Cabin acoustic modes of the floored cylinder against NASA's Table C-1 (CR-3813)</h4>
+ <p class="case-overview">The air inside the cabin rings in patterns (acoustic modes), each at its own frequency. This computes the modes of a cylinder with a floor, as NASA's CYL2D program does, and compares them with the example NASA printed.</p>
+ <dl class="case-fields">
+ <dt>Coverage</dt><dd>Cabin modes → Cabin modes</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19840021618" target="_blank" rel="noopener">CR-3813, Table C-1 / Fig. C-3</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>frequency ratio, modes 2–19: <b>within 0.1 %</b></li><li>rigid mode: <b>below 0.01 Hz</b></li><li>generalized mass: <b>within 0.1 %</b></li><li>mode type: <b>equal</b></li></ul><span class="dim">Met if every mode meets every bound. Criteria set after results: the frequency test was restated as ratios after the result was known; the tolerance did not change.</span></dd>
+ <dt>Results</dt><dd>59/59 in tol · max |err| 0.0013 % · med 0.0001 %</dd>
+ </dl>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CYL2D_CR3813_CABIN_MODES_VS_TABLEC1.png" alt="results of CR3813_CABIN_MODES_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR3813_CABIN_MODES_VS_TABLEC1</code></p>
+</article>
+<article class="card" id="case-CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN">
+ <div class="card-head">
+ <code class="case-id">CR172428_CABIN_ETA_ETAT2_BAND_PAIN</code>
+ <span class="chip chip-met">met</span>
+ <a class="details" href="case_CR172428_CABIN_ETA_ETAT2_BAND_PAIN.html">Details →</a>
+ </div>
+ <h4 class="case-title">Cabin-mode loss factors with trim loss factor 2.0 against NASA's printout (CR-172428, p. 85)</h4>
+ <p class="case-overview">How quickly each cabin mode's sound dies away (its loss factor η_n), with NASA's heavily damped trim panel, against the three values NASA states in the text of its report.</p>
+ <dl class="case-fields">
+ <dt>Coverage</dt><dd>Cabin modes → Damping and trim</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, p. 85 (PDF p. 95)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>η_n, computed ÷ printed: <b>within 10 %</b></li></ul><span class="dim">Met if all three modes are within the bound.</span></dd>
+ <dt>Results</dt><dd>3/3 in tol · max |err| 0.0018 loss factor · med 0.0017 loss factor</dd>
+ </dl>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Trim_and_loss_CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN.png" alt="results of CR172428_CABIN_ETA_ETAT2_BAND_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN</code></p>
 </article>
 <article class="card" id="case-CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN">
  <div class="card-head">
- <code class="case-id">CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN</code>
+ <code class="case-id">CR172428_PAIR_ETA_PAIN</code>
  <span class="chip chip-met">met</span>
- <span class="grade">Damping and trim → Damping and trim</span>
+ <a class="details" href="case_CR172428_PAIR_ETA_PAIN.html">Details →</a>
  </div>
  <h4 class="case-title">Loss factors of structure–cabin mode pairs against NASA's printout (CR-172428, App. B)</h4>
+ <p class="case-overview">Each tone reaches the cabin through pairs of a wall mode and a cabin mode. This compares the loss factor of each pair that NASA's program printed as most important with the computed one.</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>NASA CR-172428 App. B pp. 197, 202 (ETA R# of the five largest pairs per harmonic, 4000 and 5000 rpm); criterion fixed before the run</dd>
- <dt>Criterion</dt><dd>|η_r″/NASA − 1| ≤ 10 % at ≥ 80 % of the printed pairs with η_r″ ≥ 1e-4 (fixed before the run).</dd>
- <dt>Recorded</dt><dd>16/19 in tol (needs ≥ 80 %) · max |err| 848.6 % · med 4.4 %</dd>
+ <dt>Coverage</dt><dd>Damping and trim → Damping and trim</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, App. B pp. 197, 202 (PDF p. 207)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>η_r″, computed ÷ printed: <b>within 10 %</b></li></ul><span class="dim">Met if at least 80 % of the printed pairs with η_r″ ≥ 1e-4 are within the bound.</span></dd>
+ <dt>Results</dt><dd>16/19 in tol (needs ≥ 80 %) · max |err| 848.6 % · med 4.4 %</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Coupling_Eq8_CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN.png" alt="figure recorded for CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN"></figure>
-</article>
-</div><h3 id="nasa-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</h3><div class="cards"><article class="card" id="case-CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN">
- <div class="card-head">
- <code class="case-id">CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN</code>
- <span class="chip chip-met">met</span>
- <span class="grade">Skin field → Interior tones</span>
- </div>
- <h4 class="case-title">Cabin tone levels with trim loss factor 2.0 against NASA's printed prediction (CR-172428, Table 12)</h4>
- <dl class="case-fields">
- <dt>Source</dt><dd>CR-172428 Table 12 (p. 86), Fig. 35 (<code>data/cr172428/table12_eta_T2_predictions.csv</code>); criterion fixed before any run</dd>
- <dt>Criterion</dt><dd>±3 dB of NASA's Table 12 prediction at ≥ 7 of 9 points (fixed before any run).</dd>
- <dt>Recorded</dt><dd>9/9 in tol (needs ≥ 7 of 9) · max |err| 1.3 dB · med 0.31 dB</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_NASA_PAIN_CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN.png" alt="figure recorded for CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN"></figure>
-</article>
-<article class="card" id="case-CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN">
- <div class="card-head">
- <code class="case-id">CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN</code>
- <span class="chip chip-met">met</span>
- <span class="grade">Skin field → Interior tones</span>
- </div>
- <h4 class="case-title">Cabin tone levels of a turboprop in flight, both propellers, against NASA's printed prediction (CR-172428 run 10)</h4>
- <dl class="case-fields">
- <dt>Source</dt><dd>CR-172428 App. D pp. 229–237 (deck, field, printed downsweep levels) and Table 23 (PAIN's upsweep and both-sides levels); criterion fixed before any H1, H5 or upsweep run</dd>
- <dt>Criterion</dt><dd>±3 dB of PAIN's printed space-average level per row; met if at least 4 of 5 rows are within it in each of downsweep (App. D), upsweep and both sides (Table 23). Fixed before any H1, H5 or upsweep run.</dd>
- <dt>Recorded</dt><dd>15/15 in tol · max |err| 2.7 dB · med 2.1 dB</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_NASA_PAIN_CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN.png" alt="figure recorded for CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Coupling_Eq8_CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN.png" alt="results of CR172428_PAIR_ETA_PAIN"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN</code></p>
 </article>
 </div>
 </section>
 
 <section class="stage" id="measured">
  <header class="stage-head"><h2 class="stage-title">Against measurement</h2><p class="stage-lead">Does the tool match what was measured? This tests the method and the recreation together.<span class="scoreline"> <b>9</b> cases · <span class="ok">5 met</span> · <span class="miss">4 not met</span></span></p></header>
- <figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_measured.png" alt="coverage of the cases compared with measurement"><figcaption>Coverage of the 9 cases compared with measurement only.</figcaption></figure><h3 id="measured-stage-1-the-free-field-source">Stage 1 — The free-field source</h3><div class="cards"><article class="card" id="case-NACA996_THRUST_TORQUE_VS_MEAS">
+ <figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_measured.png" alt="coverage of the cases compared with measurement"><figcaption>Coverage of the 9 cases compared with measurement only.</figcaption></figure><p class="dim">The cards below are in the chart's order, top to bottom; each opens its own page with its variables, equations, sources and why its bound was chosen.</p><div class="cards"><article class="card" id="case-NACA996_THRUST_TORQUE_VS_MEAS">
  <div class="card-head">
- <code class="case-id">NACA996_THRUST_TORQUE_VS_MEAS</code>
+ <code class="case-id">NACA996_CT_CP_MEAS</code>
  <span class="chip chip-not_met">not met</span>
- <span class="grade">Blade and polars → Blade loads</span>
+ <a class="details" href="case_NACA996_CT_CP_MEAS.html">Details →</a>
  </div>
  <h4 class="case-title">Propeller thrust and power coefficients against measurement (NACA RM L8H25a)</h4>
+ <p class="case-overview">How hard a static propeller pushes (thrust) and how much power it takes, computed by this tool's blade solver, against what NACA measured on the same propeller. The loads are what make the propeller's noise, so this is the first link of the chain.</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>RM L8H25a, Report 996 Fig. 14 table, Fig. 7 legend</dd>
- <dt>Criterion</dt><dd>|C_T, C_P (CCBlade/measured) − 1| ≤ 0.15.</dd>
- <dt>Recorded</dt><dd>27/32 in tol · max |err| 58.9 % · med 6.5 %</dd>
+ <dt>Coverage</dt><dd>Blade and polars → Blade loads</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19930092054" target="_blank" rel="noopener">RM L8H25a / Report 996, Figs. 10, 11 / scale_factors</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>C_T, computed ÷ measured: <b>within ±15 %</b></li><li>C_P, computed ÷ measured: <b>within ±15 %</b></li></ul><span class="dim">Met if every point is within the bound. Criteria set after results: the bound was registered after the loads were computed.</span></dd>
+ <dt>Results</dt><dd>27/32 in tol · max |err| 58.9 % · med 6.5 %</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CCBlade_BEMT_NACA996_THRUST_TORQUE_VS_MEAS.png" alt="figure recorded for NACA996_THRUST_TORQUE_VS_MEAS"></figure>
-</article>
-<article class="card" id="case-NACA996_FIG14_HARMONICS_VS_MEAS">
- <div class="card-head">
- <code class="case-id">NACA996_FIG14_HARMONICS_VS_MEAS</code>
- <span class="chip chip-met">met</span>
- <span class="grade">Blade loads → Free field</span>
- </div>
- <h4 class="case-title">Static propeller tone levels against tip Mach number, against measurement (Report 996, Fig. 14a)</h4>
- <dl class="case-fields">
- <dt>Source</dt><dd>NACA Report 996 Fig. 14(a), p.16</dd>
- <dt>Criterion</dt><dd>With loads scaled to measured thrust and torque: |20 log10(A_rms/measured)| ≤ 2 dB at ≥ 75 % of points. (amplitude convention fixed)</dd>
- <dt>Recorded</dt><dd>22/24 in tol (needs ≥ 75 %) · max |err| 3.4 dB · med 0.69 dB</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_NACA996_FIG14_HARMONICS_VS_MEAS.png" alt="figure recorded for NACA996_FIG14_HARMONICS_VS_MEAS"></figure>
-</article>
-<article class="card" id="case-NACA996_FIG12_HARMONICS_VS_MEAS">
- <div class="card-head">
- <code class="case-id">NACA996_FIG12_HARMONICS_VS_MEAS</code>
- <span class="chip chip-met">met</span>
- <span class="grade">Blade loads → Free field</span>
- </div>
- <h4 class="case-title">Static propeller tone levels along the axis against measurement (Report 996, Fig. 12)</h4>
- <dl class="case-fields">
- <dt>Source</dt><dd>Report 996 Fig. 12(a)(b), p.13</dd>
- <dt>Criterion</dt><dd>With loads scaled to measured thrust and torque: |20 log10(A_rms/measured)| ≤ 2 dB at ≥ 75 % of points. (amplitude convention fixed)</dd>
- <dt>Recorded</dt><dd>31/40 in tol (needs ≥ 75 %) · max |err| 4.4 dB · med 1.1 dB</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_NACA996_FIG12_HARMONICS_VS_MEAS.png" alt="figure recorded for NACA996_FIG12_HARMONICS_VS_MEAS"></figure>
-</article>
-<article class="card" id="case-NACA996_FIG13A_H1_VS_MEAS">
- <div class="card-head">
- <code class="case-id">NACA996_FIG13A_H1_VS_MEAS</code>
- <span class="chip chip-met">met</span>
- <span class="grade">Blade loads → Free field</span>
- </div>
- <h4 class="case-title">Static first propeller tone along the axis against measurement (Report 996, Fig. 13a)</h4>
- <dl class="case-fields">
- <dt>Source</dt><dd>Report 996 Fig. 13(a), p.15</dd>
- <dt>Criterion</dt><dd>With loads scaled to RM L51C27 thrust and torque: |20 log10(A_rms/measured)| ≤ 2 dB at ≥ 75 % of points. (amplitude convention fixed)</dd>
- <dt>Recorded</dt><dd>14/14 in tol (needs ≥ 75 %) · max |err| 1.6 dB · med 0.8 dB</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_NACA996_FIG13A_H1_VS_MEAS.png" alt="figure recorded for NACA996_FIG13A_H1_VS_MEAS"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_CCBlade_BEMT_NACA996_THRUST_TORQUE_VS_MEAS.png" alt="results of NACA996_CT_CP_MEAS"></figure>
+ <p class="case-id-long">Case ID <code>NACA996_THRUST_TORQUE_VS_MEAS</code></p>
 </article>
 <article class="card" id="case-PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS">
  <div class="card-head">
- <code class="case-id">PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS</code>
+ <code class="case-id">PEREIRA_EXT_PHASE_MEAS</code>
  <span class="chip chip-met">met</span>
- <span class="grade">Blade and polars → Free field</span>
+ <a class="details" href="case_PEREIRA_EXT_PHASE_MEAS.html">Details →</a>
  </div>
  <h4 class="case-title">Propeller tone phase shift in forward flight against Pereira's measurement (Fig. 7)</h4>
+ <p class="case-overview">When a propeller flies forward, its tone arrives at microphones around it at slightly different times. This compares the computed timing (phase) of the first tone with Pereira's wind-tunnel measurement.</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>Pereira et al. 2026 Fig. 7</dd>
- <dt>Criterion</dt><dd>first-harmonic phase shift ψ₁(φ) − ψ₁(0°) within ±5°.</dd>
- <dt>Recorded</dt><dd>3/3 in tol · max |err| 3.4 deg · med 1.3 deg</dd>
+ <dt>Coverage</dt><dd>Blade and polars → Free field</dd>
+ <dt>Source</dt><dd><a href="https://doi.org/10.1016/j.ast.2026.112963" target="_blank" rel="noopener">Pereira et al. (2026), Fig. 7 (PDF p. 8)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>phase shift, computed − measured: <b>within ±5°</b></li></ul><span class="dim">Met if every microphone is within the bound.</span></dd>
+ <dt>Results</dt><dd>3/3 in tol · max |err| 3.4 deg · med 1.3 deg</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Forward_flight_PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS.png" alt="figure recorded for PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Forward_flight_PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS.png" alt="results of PEREIRA_EXT_PHASE_MEAS"></figure>
+ <p class="case-id-long">Case ID <code>PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS</code></p>
 </article>
 <article class="card" id="case-PEREIRA_FIG8_DIRECTIVITY_VS_MEAS">
  <div class="card-head">
- <code class="case-id">PEREIRA_FIG8_DIRECTIVITY_VS_MEAS</code>
+ <code class="case-id">PEREIRA_EXT_SPL_MEAS</code>
  <span class="chip chip-not_met">not met</span>
- <span class="grade">Blade and polars → Free field</span>
+ <a class="details" href="case_PEREIRA_EXT_SPL_MEAS.html">Details →</a>
  </div>
  <h4 class="case-title">Propeller tone levels in forward flight against Pereira's measurement (Fig. 8)</h4>
+ <p class="case-overview">The loudness of the first two propeller tones at microphones on an arc around a propeller in forward flight, against Pereira's wind-tunnel measurement. It tests the noise model in flight, as a turboprop's propeller is in cruise.</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>Pereira et al. 2026 Fig. 8</dd>
- <dt>Criterion</dt><dd>H1 within ±1.7 dB and H2 within ±3 dB at every microphone (H1 and H2 only; above H2 the measured tones carry motor noise). (amplitude convention fixed)</dd>
- <dt>Recorded</dt><dd>10/14 in tol · max |err| 3.7 dB · med 0.81 dB</dd>
+ <dt>Coverage</dt><dd>Blade and polars → Free field</dd>
+ <dt>Source</dt><dd><a href="https://doi.org/10.1016/j.ast.2026.112963" target="_blank" rel="noopener">Pereira et al. (2026), Fig. 8 (PDF p. 9)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>first tone, computed − measured: <b>within ±1.7 dB</b></li><li>second tone, computed − measured: <b>within ±3 dB</b></li></ul><span class="dim">Met if every microphone is within the bound (above the second tone the measurement carries motor noise and is not used).</span></dd>
+ <dt>Results</dt><dd>10/14 in tol · max |err| 3.7 dB · med 0.81 dB</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Forward_flight_PEREIRA_FIG8_DIRECTIVITY_VS_MEAS.png" alt="figure recorded for PEREIRA_FIG8_DIRECTIVITY_VS_MEAS"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Forward_flight_PEREIRA_FIG8_DIRECTIVITY_VS_MEAS.png" alt="results of PEREIRA_EXT_SPL_MEAS"></figure>
+ <p class="case-id-long">Case ID <code>PEREIRA_FIG8_DIRECTIVITY_VS_MEAS</code></p>
 </article>
-</div><h3 id="measured-stage-2-blocking-eq-43">Stage 2 — Blocking, Eq. (43)</h3><div class="cards"><article class="card" id="case-NACA996_FIG10_BLOCKING_FLAT_VS_MEAS">
+<article class="card" id="case-NACA996_FIG12_HARMONICS_VS_MEAS">
  <div class="card-head">
- <code class="case-id">NACA996_FIG10_BLOCKING_FLAT_VS_MEAS</code>
+ <code class="case-id">NACA996_EXT_SPL_MEAS</code>
  <span class="chip chip-met">met</span>
- <span class="grade">Free field → Skin field</span>
+ <a class="details" href="case_NACA996_EXT_SPL_MEAS.html">Details →</a>
+ </div>
+ <h4 class="case-title">Static propeller tone levels along the axis against measurement (Report 996, Fig. 12)</h4>
+ <p class="case-overview">The loudness of each propeller tone along a line beside a static propeller, ahead of and behind its plane, against NACA's measurements. It tests how the computed noise falls off with distance along the fuselage, the direction a cabin stretches.</p>
+ <dl class="case-fields">
+ <dt>Coverage</dt><dd>Blade loads → Free field</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19930092054" target="_blank" rel="noopener">NACA Report 996, Fig. 12 (PDF p. 13)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>each harmonic's level, computed − measured: <b>within ±2 dB</b></li></ul><span class="dim">Met if at least 75 % of the points are within the bound.</span></dd>
+ <dt>Results</dt><dd>31/40 in tol (needs ≥ 75 %) · max |err| 4.4 dB · med 1.1 dB</dd>
+ </dl>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_NACA996_FIG12_HARMONICS_VS_MEAS.png" alt="results of NACA996_EXT_SPL_MEAS"></figure>
+ <p class="case-id-long">Case ID <code>NACA996_FIG12_HARMONICS_VS_MEAS</code></p>
+</article>
+<article class="card" id="case-NACA996_FIG13A_H1_VS_MEAS">
+ <div class="card-head">
+ <code class="case-id">NACA996_EXT_H1_MEAS</code>
+ <span class="chip chip-met">met</span>
+ <a class="details" href="case_NACA996_EXT_H1_MEAS.html">Details →</a>
+ </div>
+ <h4 class="case-title">Static first propeller tone along the axis against measurement (Report 996, Fig. 13a)</h4>
+ <p class="case-overview">The first propeller tone along the same line, ahead of and behind the propeller, against NACA's measurement. It tests the difference between the front and the back of the propeller, which decides how much louder the cabin is behind the plane than ahead of it.</p>
+ <dl class="case-fields">
+ <dt>Coverage</dt><dd>Blade loads → Free field</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19930092054" target="_blank" rel="noopener">NACA Report 996, Fig. 13(a) (PDF p. 15)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>first-tone level, computed − measured: <b>within ±2 dB</b></li></ul><span class="dim">Met if at least 75 % of the points are within the bound.</span></dd>
+ <dt>Results</dt><dd>14/14 in tol (needs ≥ 75 %) · max |err| 1.6 dB · med 0.8 dB</dd>
+ </dl>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_NACA996_FIG13A_H1_VS_MEAS.png" alt="results of NACA996_EXT_H1_MEAS"></figure>
+ <p class="case-id-long">Case ID <code>NACA996_FIG13A_H1_VS_MEAS</code></p>
+</article>
+<article class="card" id="case-NACA996_FIG14_HARMONICS_VS_MEAS">
+ <div class="card-head">
+ <code class="case-id">NACA996_EXT_SPL_MTIP_MEAS</code>
+ <span class="chip chip-met">met</span>
+ <a class="details" href="case_NACA996_EXT_SPL_MTIP_MEAS.html">Details →</a>
+ </div>
+ <h4 class="case-title">Static propeller tone levels against tip Mach number, against measurement (Report 996, Fig. 14a)</h4>
+ <p class="case-overview">The loudness of each propeller tone near a static propeller as the tip speed rises, computed from the blade loads, against NACA's microphone measurements. It tests the noise model (Farassat's Formulation 1A) on its own: the loads are scaled to the measured thrust and torque first.</p>
+ <dl class="case-fields">
+ <dt>Coverage</dt><dd>Blade loads → Free field</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19930092054" target="_blank" rel="noopener">NACA Report 996, Fig. 14(a) (PDF p. 16)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>each harmonic's level, computed − measured: <b>within ±2 dB</b></li></ul><span class="dim">Met if at least 75 % of the points are within the bound.</span></dd>
+ <dt>Results</dt><dd>22/24 in tol (needs ≥ 75 %) · max |err| 3.4 dB · med 0.69 dB</dd>
+ </dl>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_NACA996_FIG14_HARMONICS_VS_MEAS.png" alt="results of NACA996_EXT_SPL_MTIP_MEAS"></figure>
+ <p class="case-id-long">Case ID <code>NACA996_FIG14_HARMONICS_VS_MEAS</code></p>
+</article>
+<article class="card" id="case-NACA996_FIG10_BLOCKING_FLAT_VS_MEAS">
+ <div class="card-head">
+ <code class="case-id">NACA996_BLOCK_MEAS</code>
+ <span class="chip chip-met">met</span>
+ <a class="details" href="case_NACA996_BLOCK_MEAS.html">Details →</a>
  </div>
  <h4 class="case-title">Level increase at a flat wall beside a propeller against measurement (Report 996, Fig. 10)</h4>
+ <p class="case-overview">Sound striking a wall is louder at the wall than in open air. PAIN adds this rise (its blocking factor, Eq. 43) to the outside sound before it reaches the fuselage. This compares that rise with what NACA measured at a flat wall beside a propeller.</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>NACA Report 996 Fig. 10 (PDF p. 12), digitized by <code>data/digitizers/dig_r996_fig10.py</code> (<code>data/report996/tr996_fig10_reflecting_walls.csv</code>); criterion fixed before digitizing</dd>
- <dt>Criterion</dt><dd>|Eq. (43) R1 − measured flat-wall increase| ≤ 1.5 dB at ≥ 4 of the 5 points (fixed before digitizing).</dd>
- <dt>Recorded</dt><dd>5/5 in tol (needs ≥ 4 of 5) (+ 5 shown, not judged) · max |err| 1.4 dB · med 0.28 dB</dd>
+ <dt>Coverage</dt><dd>Free field → Skin field</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19930092054" target="_blank" rel="noopener">NACA Report 996, Fig. 10 (PDF p. 12)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>rise, Eq. (43) − measured: <b>within ±1.5 dB</b></li></ul><span class="dim">Met if at least 4 of the 5 points are within the bound.</span></dd>
+ <dt>Results</dt><dd>5/5 in tol (needs ≥ 4 of 5) (+ 5 shown, not judged) · max |err| 1.4 dB · med 0.28 dB</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Blocking_Eq43_NACA996_FIG10_BLOCKING_FLAT_VS_MEAS.png" alt="figure recorded for NACA996_FIG10_BLOCKING_FLAT_VS_MEAS"></figure>
-</article>
-</div><h3 id="measured-stage-7-interior-spl-end-to-end">Stage 7 — Interior SPL, end to end</h3><div class="cards"><article class="card" id="case-TP1964_NR_CHANGEOVER_VS_MEAS">
- <div class="card-head">
- <code class="case-id">TP1964_NR_CHANGEOVER_VS_MEAS</code>
- <span class="chip chip-not_met">not met</span>
- <span class="grade">Skin field → Bands and dB(A)</span>
- </div>
- <h4 class="case-title">Noise reduction of a bare cylinder against measurement (TP-1964, Fig. 8)</h4>
- <dl class="case-fields">
- <dt>Source</dt><dd>NASA TP-1964 Fig. 8 (measured NR) and Fig. 17 (reverberation → η); criterion pre-registered before any run</dd>
- <dt>Criterion</dt><dd>Within ±5 dB in ≥ 75 % of 1/3-octave bands 100–5000 Hz vs measured.</dd>
- <dt>Recorded</dt><dd>9/18 in tol (needs ≥ 75 %) · max |err| 16.5 dB · med 5.2 dB</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_measurement_TP1964_NR_CHANGEOVER_VS_MEAS.png" alt="figure recorded for TP1964_NR_CHANGEOVER_VS_MEAS"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Blocking_Eq43_NACA996_FIG10_BLOCKING_FLAT_VS_MEAS.png" alt="results of NACA996_BLOCK_MEAS"></figure>
+ <p class="case-id-long">Case ID <code>NACA996_FIG10_BLOCKING_FLAT_VS_MEAS</code></p>
 </article>
 <article class="card" id="case-CR172428_LEVELS_VS_MEAS">
  <div class="card-head">
- <code class="case-id">CR172428_LEVELS_VS_MEAS</code>
+ <code class="case-id">CR172428_INT_SPL_MEAS</code>
  <span class="chip chip-not_met">not met</span>
- <span class="grade">Skin field → Interior tones</span>
+ <a class="details" href="case_CR172428_INT_SPL_MEAS.html">Details →</a>
  </div>
  <h4 class="case-title">Cabin tone levels of the test article against the measured space averages (CR-172428)</h4>
+ <p class="case-overview">The whole cabin chain on NASA's test article, with NASA's printed inputs, against the cabin levels NASA measured with 196 microphones. It asks whether the method is right, not only whether it is implemented right.</p>
  <dl class="case-fields">
- <dt>Source</dt><dd>NASA CR-172428 Table 5 (via Table 10)</dd>
- <dt>Criterion</dt><dd>Within ±4 dB of the measured space average at each of the 9 points.</dd>
- <dt>Recorded</dt><dd>5/9 in tol · max |err| 17.4 dB · med 2.3 dB</dd>
+ <dt>Coverage</dt><dd>Skin field → Interior tones</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">NASA CR-172428, Table 5 / Table 10 (PDF p. 89)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>level, computed − measured: <b>within ±4 dB</b></li></ul><span class="dim">Met if all 9 points are within the bound.</span></dd>
+ <dt>Results</dt><dd>5/9 in tol · max |err| 17.4 dB · med 2.3 dB</dd>
  </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_measurement_CR172428_LEVELS_VS_MEAS.png" alt="figure recorded for CR172428_LEVELS_VS_MEAS"></figure>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_measurement_CR172428_LEVELS_VS_MEAS.png" alt="results of CR172428_INT_SPL_MEAS"></figure>
+ <p class="case-id-long">Case ID <code>CR172428_LEVELS_VS_MEAS</code></p>
+</article>
+<article class="card" id="case-TP1964_NR_CHANGEOVER_VS_MEAS">
+ <div class="card-head">
+ <code class="case-id">TP1964_NR_MEAS</code>
+ <span class="chip chip-not_met">not met</span>
+ <a class="details" href="case_TP1964_NR_MEAS.html">Details →</a>
+ </div>
+ <h4 class="case-title">Noise reduction of a bare cylinder against measurement (TP-1964, Fig. 8)</h4>
+ <p class="case-overview">How much quieter it is inside a bare test cylinder than outside it, band by band, as PAIN computes it, against NASA's measurement in a reverberant room. It tests the part of PAIN that carries broadband noise and the higher tones into the cabin.</p>
+ <dl class="case-fields">
+ <dt>Coverage</dt><dd>Skin field → Bands and dB(A)</dd>
+ <dt>Source</dt><dd><a href="https://ntrs.nasa.gov/citations/19820007006" target="_blank" rel="noopener">NASA TP-1964, Fig. 8 measured (PDF p. 22)</a></dd>
+ <dt>Criterion</dt><dd><ul class="crit"><li>NR, computed − measured: <b>within ±5 dB</b></li></ul><span class="dim">Met if at least 75 % of the bands from 100 to 5000 Hz are within the bound.</span></dd>
+ <dt>Results</dt><dd>9/18 in tol (needs ≥ 75 %) · max |err| 16.5 dB · med 5.2 dB</dd>
+ </dl>
+ <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_measurement_TP1964_NR_CHANGEOVER_VS_MEAS.png" alt="results of TP1964_NR_MEAS"></figure>
+ <p class="case-id-long">Case ID <code>TP1964_NR_CHANGEOVER_VS_MEAS</code></p>
 </article>
 </div>
 </section>

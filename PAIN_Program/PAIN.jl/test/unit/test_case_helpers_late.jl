@@ -156,7 +156,7 @@ end
     dk = PAIN._appb_admittance_rows(:deck)
     fg = PAIN._appb_admittance_rows(:fig_a2)
     @test length(dk) == 4 * 21 && first(dk).f == 50 && length(fg) == 4 * 18 && first(fg).f == 100   # Fig. A-2 starts at 100 Hz
-    @test dk[1].q == "sidewall Re β" && dk[1].nasa == 0.073537 && dk[4].q == "end-cap Im β" && dk[4].nasa == -0.017163  # p. 197
+    @test dk[1].q == "sidewall Re β" && dk[1].nasa == 0.073537 && dk[4].q == "end-cap Im β" && dk[4].nasa == -0.017163  # p. 187
     inp = PAIN.r172428_inputs(4000; insulation = :deck)
     @test dk[1].ours ≈ real(PAIN.trim_admittance(inp.sidewall, 2π * 50, inp.m_wall; ρ0 = inp.ρ_int, c0 = inp.c_int))
     @test dk[1].rel ≈ dk[1].ours / dk[1].nasa - 1

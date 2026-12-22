@@ -95,7 +95,10 @@ or pick a mode marked "shell and floor" (6, 8, 9, 12).
 
 ### Step 12 — Coverage, Validation and Printed outputs
 
-**Coverage** shows each check over the stages of the program it runs, coloured by what it is compared with; click a
-row to open the case. **Validation** runs one registered check, or all of them, and shows the comparison, its fixed
-criterion and the verdict; the picture shows `CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN`, NASA's test article against
-NASA's printed prediction. **Printed outputs**, the last tab, puts NASA's printed tables beside this code's numbers.
+**Coverage** shows each check over the stages of the program it runs, coloured by what it is compared with; **Compared
+with** shows only the checks against measurement, only those against NASA's printed prediction, or only the
+verification ones. Each check is named report, then what it compares, then what it is compared with, for example
+`CR3813_CABIN_MODES_PAIN` (the names are listed in `CASE_ID_GLOSSARY.md`); hover over a row for its case ID and title,
+click it to open the case. **Validation** runs one registered check, or all of them, and shows the comparison, its fixed
+criterion and the verdict; the picture shows `CR172428_INT_SPL_ETAT2_PAIN`, NASA's test article against NASA's printed
+prediction. **Printed outputs**, the last tab, puts NASA's printed tables beside this code's numbers.

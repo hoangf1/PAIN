@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CR172428_INT_SPL_FLIGHT_PAIN — PAIN recreation</title>
+<script>(function(){
+  var t=null;
+  try{t=localStorage.getItem("pain-site-theme")}catch(e){}
+  if(t!=="dark"&&t!=="light"){
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  }
+  document.documentElement.setAttribute("data-theme",t);
+  var n=null; try{n=localStorage.getItem("pain-site-nav")}catch(e){}
+  if(n==="hidden") document.documentElement.setAttribute("data-nav","hidden");
+})();
+</script>
+<style>:root{
+  --bg:#ffffff; --fg:#1b2430; --dim:#5e6c7c; --line:#e1e7ed; --soft:#f6f9fb; --soft2:#edf2f7;
+  --accent:#1f6feb; --met:#1a7f52; --miss:#b4301f; --code:#f2f5f8; --sidebar:280px; --bar:54px;
+}
+:root[data-theme="dark"]{
+  --bg:#11161c; --fg:#e6edf3; --dim:#9fb0c0; --line:#263039; --soft:#171d24; --soft2:#1d252e;
+  --accent:#6ea8ff; --met:#49c08a; --miss:#f08a7a; --code:#1a212a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em;
+  font-family:"Cascadia Mono",Consolas,monospace}
+pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:.85em}
+
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1rem;min-height:var(--bar);
+  padding:.4rem clamp(.8rem,2vw,1.4rem);background:var(--bg);border-bottom:1px solid var(--line)}
+#topbar .brand{font-weight:700;font-size:1.02rem;color:var(--fg);white-space:nowrap}
+#topbar .spacer{flex:1}
+#navbtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit;white-space:nowrap}
+#navbtn:hover{border-color:var(--accent);color:var(--accent)}
+:root[data-nav="hidden"] #outline{display:none}
+#shell{display:flex;min-height:calc(100vh - var(--bar))}
+#outline{width:var(--sidebar);flex:0 0 var(--sidebar);border-right:1px solid var(--line);background:var(--soft);
+  position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:1.2rem 1rem 3rem}
+.side-title{margin:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+#content{flex:1;min-width:0;padding:2.5rem clamp(1rem,4vw,3rem) 6rem}   /* fills the window (author 2026-12-10) */
+.brand{font-weight:700;font-size:1.05rem;margin:0 0 .15rem}
+.brand small{display:block;font-weight:400;font-size:.76rem;color:var(--dim)}
+#navlist{list-style:none;margin:.5rem 0 0;padding:0;font-size:.9rem}
+#navlist a{display:block;padding:.3rem .55rem;border-radius:6px;color:var(--fg)}
+#navlist a:hover{background:var(--soft2);text-decoration:none}
+#navlist a.active{background:var(--accent);color:#fff}
+#navlist details > summary{list-style:none;display:flex;align-items:center;cursor:pointer}
+#navlist details > summary::-webkit-details-marker{display:none}
+#navlist details > summary::before{content:"\25B8";flex:0 0 1rem;font-size:.75rem;color:var(--dim);
+  transition:transform .15s;text-align:center}
+#navlist details[open] > summary::before{transform:rotate(90deg)}
+#navlist details > summary > a{flex:1}
+#navlist ul.sub{list-style:none;margin:.1rem 0 .4rem 1rem;padding:0 0 0 .4rem;border-left:1px solid var(--line);
+  font-size:.84rem}
+#navlist ul.sub a{padding:.2rem .5rem;color:var(--dim)}
+#navlist ul.sub a.active{color:#fff}
+#navlist ul.secs{list-style:none;margin:.1rem 0 .5rem .6rem;padding:0;font-size:.86rem}
+#navlist ul.secs > li > a{margin-left:1rem}
+#navlist li.pg > details > summary > a{font-weight:700}
+#navlist li.pg.here > details > summary > a{color:var(--accent)}
+#navlist li.pg{margin:.1rem 0}
+#content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
+#content img{max-width:100%;height:auto}
+.prose img{cursor:zoom-in;border-radius:6px}
+#themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
+  border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
+#themebtn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* search across the pages: the box in the top bar, its list of places, and the marks on the page opened */
+#find{position:relative;flex:1 1 16rem;max-width:30rem;min-width:10rem}
+#findbox{width:100%;padding:.4rem .7rem;font:inherit;font-size:.88rem;line-height:1.4;border:1px solid var(--line);
+  border-radius:6px;background:var(--soft);color:var(--fg)}
+#findbox:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--bg)}
+#findres{position:absolute;top:calc(100% + .35rem);left:0;width:min(40rem,calc(100vw - 2rem));max-height:70vh;
+  overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.3rem;z-index:60;
+  box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#findres[hidden]{display:none}
+.find-sum{padding:.35rem .6rem;font-size:.8rem;color:var(--dim)}
+a.find-hit{display:block;padding:.45rem .6rem;border-radius:6px;color:var(--fg)}
+a.find-hit:hover,a.find-hit.sel{background:var(--soft2);text-decoration:none}
+.find-where{display:block;font-size:.78rem;font-weight:650;color:var(--accent)}
+.find-snip{display:block;font-size:.84rem;line-height:1.5;overflow-wrap:anywhere}
+mark{background:#ffe58a;color:#1b2430;border-radius:2px;padding:0 .05em}
+mark.findhit.cur{background:#ffa94d;box-shadow:0 0 0 2px #ffa94d}
+#findbar{position:fixed;right:1rem;bottom:1rem;z-index:70;display:flex;align-items:center;gap:.4rem;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;font-size:.84rem;
+  box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:calc(100vw - 2rem)}
+#findbar[hidden]{display:none}
+#findcount{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#findbar button{padding:.2rem .55rem;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);
+  color:var(--fg);cursor:pointer}
+#findbar button:hover{border-color:var(--accent);color:var(--accent)}
+
+h1.page-title{font-size:2.1rem;letter-spacing:-.02em;margin:0 0 .3rem}
+.page-sub{color:var(--dim);margin:0 0 2rem;font-size:1.02rem}
+.stage{border-top:1px solid var(--line);padding-top:2.2rem;margin-top:3rem;scroll-margin-top:calc(var(--bar) + 1rem)}
+.page-sub + .stage{border-top:0;margin-top:1rem;padding-top:0}
+.stage-title{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .25rem}
+.stage-lead{color:var(--dim);margin:.1rem 0 .5rem}
+.scoreline{font-size:.86rem;color:var(--dim);margin:.3rem 0 0}
+.scoreline .ok{color:var(--met);font-weight:600} .scoreline .miss{color:var(--miss);font-weight:600}
+.prose p{margin:.75rem 0}
+.prose ul{margin:.6rem 0;padding-left:1.3rem}
+.prose h1,.prose h2,.prose h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
+.intro{}
+.note{background:var(--soft);border-left:3px solid var(--accent);padding:.75rem 1rem;border-radius:0 8px 8px 0;
+  font-size:.93rem}
+table{border-collapse:collapse;margin:1rem 0;font-size:.88rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft2);font-weight:650}
+tr:nth-child(even) td{background:var(--soft)}
+a.deadlink{color:var(--dim);text-decoration:underline dotted;cursor:help}
+a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6}
+
+.diagram{margin:1.4rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--soft);
+  overflow-x:auto}
+.diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
+.diagram pre.mermaid{background:none;padding:0;text-align:center}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
+  scroll-margin-top:calc(var(--bar) + 1rem)}
+.card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.case-id{background:var(--bg);border:1px solid var(--line);font-size:.8rem}
+.grade{color:var(--dim);font-size:.73rem;margin-left:auto}
+a.details{margin-left:auto;font-size:.8rem;font-weight:600}
+.case-overview{margin:.2rem 0 .6rem;font-size:.9rem}
+ul.crit{margin:.1rem 0 .25rem 1.1rem;padding:0} ul.crit li{margin:0}
+.case-id-long{color:var(--dim);font-size:.72rem;margin:.4rem 0 0}
+.src-fig{text-align:center} .src-fig img{max-width:min(100%,720px)}
+.case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
+.chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
+.chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
+a.chiplink{display:inline-block;margin:.1rem 0;font-family:"Cascadia Mono",Consolas,monospace;font-weight:600}
+a.chiplink:hover{text-decoration:none;background:var(--soft2)}
+.evidence-head{margin:0 0 .3rem;font-weight:700} .evidence{margin:.3rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0}
+.tile{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;background:var(--soft)}
+.tile .k{font-size:.8rem;color:var(--dim)} .tile .v{font-size:1.35rem;font-weight:700;line-height:1.3}
+.tile .s{font-size:.78rem;color:var(--dim)}
+.pagecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin:1rem 0}
+a.pagecard{display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--line);border-radius:12px;
+  padding:.9rem 1rem;background:var(--soft);color:var(--fg)}
+a.pagecard:hover{border-color:var(--accent);text-decoration:none}
+.pc-title{font-weight:700;font-size:1.05rem;color:var(--accent)} .pc-blurb{font-size:.92rem}
+.pc-secs{font-size:.78rem;color:var(--dim)}
+a.button{display:inline-block;padding:.5rem .9rem;border-radius:8px;border:1px solid var(--accent);font-weight:600}
+a.button:hover{background:var(--accent);color:#fff;text-decoration:none}
+.scroll{overflow-x:auto}
+table.threeway{display:table;font-size:.84rem}
+table.threeway td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.threeway td.in{color:var(--met)} table.threeway td.out{color:var(--miss);font-weight:600}
+td.where{font-size:.8rem} td.where-pain{color:var(--miss)} td.where-differs{color:var(--miss);font-weight:700}
+td.where-both{color:var(--met)} td.where-info{color:var(--dim)}
+p.flag{border-left:3px solid var(--miss);padding:.4rem .8rem;background:var(--soft)}
+p.held{border-left:3px solid var(--met);padding:.4rem .8rem;background:var(--soft)}
+ul.howto li{margin:.3rem 0}
+table.refs{display:table}
+.case-fig.wide img{max-width:100%}
+#content .gui-fig img{width:auto;max-width:100%}
+#content .gui-fig.small img{max-width:min(100%,420px)}
+.gui-step{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start;margin:.75rem 0 1.25rem}
+.gui-step>.gui-fig{flex:0 1 420px;margin:0}
+.gui-step>.gui-table{flex:1 1 460px;min-width:0;overflow-x:auto}
+.gui-table tr:target td{background:rgba(255,196,0,.22)}
+.gui-table tr[id]{scroll-margin-top:72px}
+.prose.wide{max-width:none}
+.foot{margin-top:4rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem}
+.case-fields{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem}
+.case-fields dt{color:var(--dim);white-space:nowrap}
+.case-fields dd{margin:0}
+.case-fig{margin:.75rem 0 0}
+.case-fig img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
+.case-fig img:hover{border-color:var(--accent)}
+
+/* claims: a callout, broken at the author's own run-ins, collapsed when long */
+.claim{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  background:var(--soft);padding:.8rem 1rem;margin:1.2rem 0}
+.claim-lead{margin:0 0 .4rem;font-weight:700;font-size:.95rem;letter-spacing:.01em}
+.claim-body{position:relative}
+.claim-body p{margin:.55rem 0}
+.claim-body p:first-child{margin-top:0}
+.claim-body.collapsed{max-height:10.5em;overflow:hidden}
+.claim-body.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.2em;
+  background:linear-gradient(to bottom,transparent,var(--soft))}
+.claim-more{margin-top:.5rem;font-size:.82rem;background:none;border:0;padding:0;color:var(--accent);
+  cursor:pointer;font-family:inherit}
+.claim-more:hover{text-decoration:underline}
+
+/* equations */
+.math{overflow-x:auto;max-width:100%}
+mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0 !important}
+
+/* lightbox */
+.diagram svg{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;z-index:999;background:rgba(10,14,20,.92);display:flex;align-items:center;
+  justify-content:center;padding:2.5rem;cursor:zoom-out}
+#lightbox[hidden]{display:none}
+#lb-stage{max-width:96vw;max-height:88vh;display:flex;align-items:center;justify-content:center}
+#lb-stage img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:6px}
+#lb-stage svg{max-width:96vw;max-height:88vh;height:auto;background:var(--bg);border-radius:6px;padding:1rem}
+#lb-cap{position:absolute;bottom:1rem;left:0;right:0;text-align:center;color:#dfe6ee;font-size:.82rem;
+  padding:0 2rem}
+#lb-close{position:absolute;top:1rem;right:1.2rem;background:none;border:0;color:#dfe6ee;font-size:2rem;
+  line-height:1;cursor:pointer;padding:.2rem .5rem}
+#lb-close:hover{color:#fff}
+.dim{color:var(--dim)}
+.sources{font-size:.9rem}
+
+@media (max-width:900px){
+  #topbar{position:static;flex-wrap:wrap}
+  #shell{display:block}
+  #outline{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  #content{padding:1.2rem 1rem 4rem}
+  #find{order:5;flex-basis:100%;max-width:none}
+}
+@media print{#outline,#topbar,#findbar{display:none}}
+</style>
+</head>
+<body>
+<header id="topbar">
+ <button id="navbtn" type="button" aria-controls="outline" aria-expanded="true" title="Hide or show the contents">☰ Contents</button>
+ <a class="brand" href="index.html">PAIN recreated</a>
+ <div id="find" role="search">
+ <input id="findbox" type="search" placeholder="Search all pages" autocomplete="off" spellcheck="false"
+           aria-label="Search all pages" aria-controls="findres" title="Search every page of the site (press / to come here)">
+ <div id="findres" role="listbox" aria-label="Places found" hidden></div>
+ </div>
+ 
+ <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+</header>
+<div id="shell">
+ <nav id="outline" aria-label="Contents">
+ <ul id="navlist">
+<li class="pg"><details><summary><a href="index.html">Introduction</a></summary><ul class="secs"><li><details><summary><a href="index.html#start">Start here</a></summary><ul class="sub"><li><a href="index.html#start-what-pain-is">What PAIN is</a></li><li><a href="index.html#start-what-this-recreation-is">What this recreation is</a></li><li><a href="index.html#start-how-it-is-checked">How it is checked</a></li><li><a href="index.html#start-where-it-stands">Where it stands</a></li></ul></details></li><li><a href="index.html#contents">Table of contents</a></li><li><a href="index.html#documents">The documents behind it</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="getting-started.html">Getting started</a></summary><ul class="secs"><li><details><summary><a href="getting-started.html#install">Installation</a></summary><ul class="sub"><li><a href="getting-started.html#install-step-0---check-that-julia-is-installed">Step 0 - Check that Julia is installed</a></li><li><a href="getting-started.html#install-step-1---go-to-the-project-folder">Step 1 - Go to the project folder</a></li><li><a href="getting-started.html#install-step-2---install-the-julia-packages-first-time-only">Step 2 - Install the Julia packages (first time only)</a></li></ul></details></li><li><details><summary><a href="getting-started.html#first-run">First run</a></summary><ul class="sub"><li><a href="getting-started.html#first-run-step-3---open-the-program-window-gui">Step 3 - Open the program window (GUI)</a></li><li><a href="getting-started.html#first-run-from-the-julia-prompt">From the Julia prompt</a></li><li><a href="getting-started.html#first-run-optional-checks">Optional checks</a></li></ul></details></li><li><details><summary><a href="getting-started.html#glossary">Glossary</a></summary><ul class="sub"><li><a href="getting-started.html#glossary-sound-and-levels">Sound and levels</a></li><li><a href="getting-started.html#glossary-the-propeller-the-source">The propeller (the source)</a></li><li><a href="getting-started.html#glossary-the-fuselage-and-cabin">The fuselage and cabin</a></li><li><a href="getting-started.html#glossary-checks-and-verdicts">Checks and verdicts</a></li><li><a href="getting-started.html#glossary-case-ids">Case IDs</a></li><li><a href="getting-started.html#glossary-source-where-the-compared-values-come-from">Source: where the compared values come from</a></li><li><a href="getting-started.html#glossary-variable-what-is-compared">Variable: what is compared</a></li><li><a href="getting-started.html#glossary-qualifier-only-where-two-cases-would-otherwise-share-a-name">Qualifier: only where two cases would otherwise share a name</a></li><li><a href="getting-started.html#glossary-reference-what-it-is-compared-with">Reference: what it is compared with</a></li><li><a href="getting-started.html#glossary-every-case">Every case</a></li></ul></details></li><li><a href="getting-started.html#references">References</a></li><li><a href="getting-started.html#troubleshoot">If something fails</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="user-guide.html">User guide</a></summary><ul class="secs"><li><details><summary><a href="user-guide.html#open">Open the window</a></summary><ul class="sub"><li><a href="user-guide.html#open-step-1-open-the-program-window">Step 1 — Open the program window</a></li><li><a href="user-guide.html#open-step-2-choose-how-many-tones">Step 2 — Choose how many tones</a></li></ul></details></li><li><details><summary><a href="user-guide.html#inputs">Enter the inputs, stage by stage</a></summary><ul class="sub"><li><a href="user-guide.html#inputs-the-reports-named-in-the-source-column">The reports named in the source column</a></li><li><a href="user-guide.html#inputs-step-3-the-propeller-and-how-it-flies-the-source">Step 3 — The propeller and how it flies (the source)</a></li><li><a href="user-guide.html#inputs-step-4-where-the-sound-meets-the-skin-grid-and-blocking">Step 4 — Where the sound meets the skin (grid and blocking)</a></li><li><a href="user-guide.html#inputs-step-5-the-cabin">Step 5 — The cabin</a></li><li><a href="user-guide.html#inputs-step-6-the-structure">Step 6 — The structure</a></li><li><a href="user-guide.html#inputs-step-7-damping-and-the-lining">Step 7 — Damping and the lining</a></li><li><a href="user-guide.html#inputs-step-8-coupling-the-two-and-summing-the-tones">Step 8 — Coupling the two and summing the tones</a></li><li><a href="user-guide.html#inputs-step-9-settings-that-are-not-in-the-window">Step 9 — Settings that are not in the window</a></li></ul></details></li><li><details><summary><a href="user-guide.html#results">Run and read the results</a></summary><ul class="sub"><li><a href="user-guide.html#results-step-10-press-run-and-read-the-results">Step 10 — Press Run and read the results</a></li><li><a href="user-guide.html#results-step-11-cabin-modes-in-3d">Step 11 — Cabin modes, in 3D</a></li><li><a href="user-guide.html#results-step-12-coverage-validation-and-printed-outputs">Step 12 — Coverage, Validation and Printed outputs</a></li><li><a href="user-guide.html#results-the-run-status-box">The run-status box</a></li></ul></details></li><li><a href="user-guide.html#atr">Example: real aircraft</a></li><li><details><summary><a href="user-guide.html#reading-a-case">Reading a validation case</a></summary><ul class="sub"><li><a href="user-guide.html#reading-a-case-21-run-one">2.1 Run one</a></li><li><a href="user-guide.html#reading-a-case-22-its-table">2.2 Its table</a></li><li><a href="user-guide.html#reading-a-case-23-a-diagnostic">2.3 A diagnostic</a></li><li><a href="user-guide.html#reading-a-case-24-where-to-read-more">2.4 Where to read more</a></li></ul></details></li></ul></details></li>
+<li class="pg"><details><summary><a href="methodology.html">Methodology</a></summary><ul class="secs"><li><a href="methodology.html#pipeline">The pipeline at a glance</a></li><li><a href="methodology.html#polars">Stage 0 — Airfoil polars (XFOIL)</a></li><li><details><summary><a href="methodology.html#source">Stage 1 — The free-field source</a></summary><ul class="sub"><li><a href="methodology.html#source-on-nasas-test-article-the-run">On NASA's test article: The run</a></li><li><a href="methodology.html#source-on-nasas-test-article-the-grid-user-manual-fig-3">On NASA's test article: The grid (User Manual Fig. 3)</a></li></ul></details></li><li><details><summary><a href="methodology.html#blocking">Stage 2 — Blocking, Eq. (43)</a></summary><ul class="sub"><li><a href="methodology.html#blocking-on-nasas-test-article-blocking-eq-43">On NASA's test article: Blocking, Eq. (43)</a></li><li><a href="methodology.html#blocking-on-nasas-test-article-blocked-pressure-on-the-grid">On NASA's test article: Blocked pressure on the grid</a></li></ul></details></li><li><a href="methodology.html#cyl2d">Stage 3 — Cabin acoustic modes (CYL2D)</a></li><li><details><summary><a href="methodology.html#mrp">Stage 4 — Structural modes (MRP)</a></summary><ul class="sub"><li><a href="methodology.html#mrp-on-nasas-test-article-modes">On NASA's test article: Modes</a></li></ul></details></li><li><a href="methodology.html#trim">Stage 5 — Trim and loss</a></li><li><details><summary><a href="methodology.html#painmain">Stage 6 — PAIN main</a></summary><ul class="sub"><li><a href="methodology.html#painmain-on-nasas-test-article-tones-inside-the-cabin-eq-8">On NASA's test article: Tones inside the cabin, Eq. (8)</a></li></ul></details></li><li><a href="methodology.html#endtoend">Stage 7 — Interior SPL, end to end</a></li><li><a href="methodology.html#metrics">Stage 8 — Metrics</a></li><li><details><summary><a href="methodology.html#limits">What this does not claim</a></summary><ul class="sub"><li><a href="methodology.html#limits-conditions-that-apply-to-every-claim">Conditions that apply to every claim</a></li></ul></details></li></ul></details></li>
+<li class="pg"><details><summary><a href="validation.html">Validation</a></summary><ul class="secs"><li><details><summary><a href="validation.html#proof">What counts as proof</a></summary><ul class="sub"><li><a href="validation.html#proof-how-a-comparison-is-scored">How a comparison is scored</a></li></ul></details></li><li><a href="validation.html#status">Where it stands</a></li><li><a href="validation.html#nasa">Against NASA's PAIN</a></li><li><a href="validation.html#measured">Against measurement</a></li><li><details><summary><a href="validation.html#three-way">Validation conclusion: the tool, NASA's PAIN and the measurement</a></summary><ul class="sub"><li><a href="validation.html#three-way-nasas-test-article-cr-172428-trim-loss-factor-013">NASA's test article, CR-172428 (trim loss factor 0.13)</a></li><li><a href="validation.html#three-way-nasas-test-article-cr-172428-trim-loss-factor-20">NASA's test article, CR-172428 (trim loss factor 2.0)</a></li><li><a href="validation.html#three-way-merlin-ivc-in-flight-cr-172428-flight-run-10-both-propellers">Merlin IVC in flight, CR-172428 flight run 10 (both propellers)</a></li></ul></details></li><li><a href="validation.html#misses">Why each case is not met</a></li><li><a href="validation.html#after-change">Verdicts reached after a change</a></li><li><a href="validation.html#aircraft">Real aircraft, without a verdict</a></li><li><a href="validation.html#more">The full record</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="aircraft.html">Aircraft comparisons</a></summary><ul class="secs"><li><a href="aircraft.html#why">Which carry a verdict</a></li><li><details><summary><a href="aircraft.html#atr">ATR 72-500 in cruise</a></summary><ul class="sub"><li><a href="aircraft.html#atr-what-lining-would-match-the-measurement">What lining would match the measurement?</a></li></ul></details></li><li><a href="aircraft.html#q400">Dash 8 Q400 in cruise</a></li><li><a href="aircraft.html#merlin">Merlin IVC in flight (NASA flight run 10)</a></li><li><a href="aircraft.html#do728">Dornier Do728 ground test (sensitivity study)</a></li><li><a href="aircraft.html#c695a">Commander 695A in flight</a></li><li><a href="aircraft.html#together">What they say together</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="limitations.html">Limitations</a></summary><ul class="secs"><li><a href="limitations.html#what-it-predicts">What it predicts</a></li><li><a href="limitations.html#how-far-it-has-been-shown-right">How far it has been shown right</a></li><li><a href="limitations.html#the-propeller-source-at-turboprop-size">The propeller source at turboprop size</a></li><li><a href="limitations.html#real-aircraft">Real aircraft</a></li><li><a href="limitations.html#airfoil-data-when-xfoil-is-not-needed">Airfoil data: when XFOIL is not needed</a></li><li><a href="limitations.html#open-issues">Open issues</a></li></ul></details></li>
+<li class="pg"><details><summary><a href="roadmap.html">Roadmap</a></summary><ul class="secs"><li><a href="roadmap.html#where-it-stands">Where it stands</a></li><li><a href="roadmap.html#next-and-why">Next, and why</a></li><li><a href="roadmap.html#open-questions-for-the-author">Open questions for the author</a></li><li><a href="roadmap.html#decided-not-to-do-and-why">Decided not to do, and why</a></li><li><a href="roadmap.html#history">History</a></li></ul></details></li>
+<li class="pg here"><details open><summary><a href="#" aria-current="page">CR172428_INT_SPL_FLIGHT_PAIN</a></summary><ul class="secs"><li><a href="#overview">Overview</a></li><li><a href="#variables">What is compared</a></li><li><details><summary><a href="#criterion">Criterion, and why this bound</a></summary><ul class="sub"><li><a href="#criterion-where-the-bound-comes-from">Where the bound comes from</a></li><li><a href="#criterion-what-an-error-this-size-does-further-down-the-chain">What an error this size does further down the chain</a></li><li><a href="#criterion-the-criterion-as-recorded">The criterion as recorded</a></li></ul></details></li><li><details><summary><a href="#equations">Equations</a></summary><ul class="sub"><li><a href="#equations-skin-field">Skin field</a></li><li><a href="#equations-cabin-modes">Cabin modes</a></li><li><a href="#equations-wall-modes">Wall modes</a></li><li><a href="#equations-damping-and-trim">Damping and trim</a></li><li><a href="#equations-interior-tones">Interior tones</a></li></ul></details></li><li><a href="#sources">The source</a></li><li><a href="#references">References</a></li></ul></details></li>
+ </ul>
+ </nav>
+ <main id="content">
+<h1 class="page-title">CR172428_INT_SPL_FLIGHT_PAIN</h1><div class="page-sub">Cabin tone levels of a turboprop in flight, both propellers, against NASA's printed prediction (CR-172428 run 10)</div><section class="stage" id="overview">
+ <header class="stage-head"><h2 class="stage-title">Overview</h2></header>
+ <div class="tiles">
+ <div class="tile"><div class="k">Verdict</div><div class="v"><span class="chip chip-met">met</span></div></div>
+ <div class="tile"><div class="k">Compared with</div><div class="v">NASA's PAIN (its printed prediction)</div></div>
+ <div class="tile"><div class="k">Coverage</div><div class="v">Skin field → Interior tones</div></div>
+</div>
+<p><b>Results:</b> 15/15 in tol · max |err| 2.7 dB · med 2.1 dB</p>
+<p>A twin turboprop in flight (NASA's Merlin IVC, flight run 10): the cabin tone levels from NASA's printed inputs for that flight, for each propeller and both together, against the levels NASA's program printed.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  S1[&quot;Blade and polars&quot;]
+  S2[&quot;Blade loads&quot;]
+  S3[&quot;Free field&quot;]
+  S4[&quot;Skin field&quot;]
+  S5[&quot;Wall modes&quot;]
+  S6[&quot;Cabin modes&quot;]
+  S7[&quot;Damping and trim&quot;]
+  S8[&quot;Interior tones&quot;]
+  S9[&quot;Bands and dB(A)&quot;]
+  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5 --&gt; S6 --&gt; S7 --&gt; S8 --&gt; S9
+  class S1 ext
+  class S2 ext
+  class S3 ext
+  class S4 here
+  class S5 here
+  class S6 here
+  class S7 here
+  class S8 here
+  class S9 ext
+  classDef here fill:#eef4fd,stroke:#5b8fd6,color:#1b2430
+  classDef ext fill:#f2f4f7,stroke:#aab3bf,color:#5b6b7c,stroke-dasharray:3 3
+</pre><figcaption>the part of the program chain this case runs, from the stage its given input enters at to the stage it compares</figcaption></figure>
+<figure class="case-fig wide"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_NASA_PAIN_CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN.png" alt="results"><figcaption>The recorded results.</figcaption></figure>
+<p class="dim">Case ID <code>CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN</code> · its card on the <a href="validation.html#case-CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN">Validation page</a>.</p>
+</section>
+
+<section class="stage" id="variables">
+ <header class="stage-head"><h2 class="stage-title">What is compared</h2></header>
+ <table><tr><th>Quantity</th><th>Meaning</th></tr><tr><td><code>SPL_H</code></td><td>space-average cabin level of harmonic H = 1–5, dB</td></tr><tr><td><code>side</code></td><td>the propeller turning down at the fuselage, the one turning up, and both</td></tr></table>
+</section>
+
+<section class="stage" id="criterion">
+ <header class="stage-head"><h2 class="stage-title">Criterion, and why this bound</h2></header>
+ <table><tr><th>Quantity</th><th>Bound</th></tr>
+<tr><td>level, computed − printed</td><td><b>within ±3 dB</b></td></tr>
+</table>
+<p>Met if at least 4 of the 5 tones are within the bound on each side and for both.</p>
+<h3 id="criterion-where-the-bound-comes-from">Where the bound comes from</h3>
+<p>Fixed before any first-tone, fifth-tone or upsweep run, with the tolerance of an earlier check on this flight run. The record gives no reason for 3 dB.</p>
+<h3 id="criterion-what-an-error-this-size-does-further-down-the-chain">What an error this size does further down the chain</h3>
+<p>This is the end of the chain: nothing comes after the cabin level but its sum into dB(A). 3 dB is a doubling of sound energy.</p>
+<p class="dim">An explanation added after the results: it changes no criterion and no verdict.</p>
+<h3 id="criterion-the-criterion-as-recorded">The criterion as recorded</h3>
+<p>±3 dB of PAIN's printed space-average level per row; met if at least 4 of 5 rows are within it in each of downsweep (App. D), upsweep and both sides (Table 23). Fixed before any H1, H5 or upsweep run.</p>
+</section>
+
+<section class="stage" id="equations">
+ <header class="stage-head"><h2 class="stage-title">Equations</h2><p class="stage-lead">The equations of each stage this case runs through, step by step, from the Methodology.</p></header>
+ <h3 id="equations-skin-field">Skin field</h3><div class="prose"><p><strong>Steps.</strong> The calculation in the order the code runs it.</p>
+<p><strong>Step 1 — the skin points.</strong> <em>In:</em> <span class="math">\(a\)</span>, <span class="math">\(r_p\)</span>, <span class="math">\(\varphi_p\)</span>, <span class="math">\(z_p\)</span>, <span class="math">\(s\)</span> and the grid settings. <em>Computed</em> for station <span class="math">\(k = 1\ldots k_{max}\)</span> and line <span class="math">\(\ell = 1\ldots\ell_{max}\)</span>, with the step <span class="math">\(\Delta\)</span> in radians (π/18 for 10°; User Manual pp. 8–9; <code>grid_points</code>, <code>geometry.jl</code>):</p>
+<p><span class="math">\[\alpha_\ell = (\ell - 1)\Delta, \qquad x_1 = (r_p - a) + a(1 - \cos\alpha_\ell), \qquad x_2 = -s\,a\sin\alpha_\ell, \qquad x_3 = a\Delta\,(k_p - k) \tag{2.1}\]</span></p>
+<p><span class="math">\[\theta_\ell = \varphi_p + s\,\alpha_\ell, \qquad z_k = z_p - x_3, \qquad \Delta A = (a\Delta)^2 \tag{2.2}\]</span></p>
+<p><em>Source:</em> User Manual (CR-172425) pp. 8–9 and Fig. 3: the grid and its spacing; <code>grid_points</code>, <code>geometry.jl</code>.</p>
+<p>Here <span class="math">\(x_3\)</span> is along the fuselage, positive ahead of the propeller plane; <span class="math">\(x_1\)</span>, <span class="math">\(x_2\)</span> in the plane, from the hub; <span class="math">\(\theta\)</span> from the bottom centreline; <span class="math">\(z\)</span> from the front of the cabin. Line <span class="math">\(\ell = 1\)</span> faces the hub; the lines run around the side nearest the propeller in the direction of rotation. A run warns when stations fall off the cylinder (<span class="math">\(z < 0\)</span> or <span class="math">\(z > L\)</span>). <em>Out:</em> the points and <span class="math">\(\Delta A\)</span>. <em>Why:</em> PAIN samples the outside pressure on a patch of skin near the propeller, where it is strongest; the spacing is the same along and around (<span class="math">\(a\Delta\)</span>), so every point stands for an equal square of skin and the force on a mode is a plain sum (Stage 6). The patch does not grow with the cabin.</p>
+<p><strong>Step 2 — the incidence angle.</strong> <em>In:</em> each point's <span class="math">\(\theta_\ell\)</span>, <span class="math">\(z_k\)</span> and the hub position. <em>Computed</em> with the fuselage axis along <span class="math">\(z\)</span>, the hub at <span class="math">\((r_p\cos\varphi_p,\ r_p\sin\varphi_p,\ z_p)\)</span> and the point at <span class="math">\((a\cos\theta,\ a\sin\theta,\ z)\)</span>, whose outward normal is <span class="math">\(\hat{\mathbf n} = (\cos\theta, \sin\theta, 0)\)</span> (CR-3813 §3.4, Fig. 2; <code>incidence_angle_deg</code>):</p>
+<p><span class="math">\[\cos\gamma \;=\; \hat{\mathbf n}\cdot\frac{\mathbf x_{hub} - \mathbf x_{point}}{|\mathbf x_{hub} - \mathbf x_{point}|}, \qquad \gamma = 0 \text{ when the sound meets the skin head-on} \tag{2.3}\]</span></p>
+<p><em>Source:</em> CR-3813 §3.4 and Fig. 2 (the incidence angle); <code>incidence_angle_deg</code>.</p>
+<p><em>Out:</em> <span class="math">\(\gamma_{k\ell}\)</span> in degrees. <em>Why:</em> how much a wall raises the pressure depends on the angle the sound arrives at: head-on it doubles, grazing it does nothing.</p>
+<p><strong>Step 3 — the blocking factor.</strong> <em>In:</em> <span class="math">\(\gamma\)</span>, the form and the constants. <em>Computed</em> (CR-3813 Eq. 43 p. 31; CR-172428 §5.3.2; <code>blocking_factor</code>, <code>blocking.jl</code>):</p>
+<p><span class="math">\[F(\gamma) \;=\; 10^{\,c_1 - c_2\,e^{c_3\gamma}} = 10^{\,0.3 - 0.000224\,e^{0.08\gamma}}, \qquad
+F_{R1} = \max(F_{min},\, F), \qquad F_{R2} = \max(F_{min},\, 0.8\,F), \qquad F_{min} = 1 \tag{2.4}\]</span></p>
+<p><em>Source:</em> CR-3813 Eq. 43, p. 31 (R1); CR-172428 §5.3.2 (R2, the factor 0.8). The floor <span class="math">\(F_{min} = 1\)</span> is this recreation's reading of CR-3813 p. 31 and CR-172428 p. 68, which describe the curve as a rise that falls to nothing at 90°; <code>blocking_factor</code>, <code>blocking.jl</code>.</p>
+<p><em>Out:</em> <span class="math">\(F_{k\ell}\)</span> (<span class="math">\(F = 2\)</span>, +6 dB, head-on for R1; 1.6, +4.1 dB, for R2). <em>Why:</em> Eq. (43) is NASA's fit to the measured rise on a rigid surface beside a propeller (CR-159668 Fig. 21); R2 lowers it because a fuselage scatters less than a flat wall (CR-172428 §5.3.2); the floor keeps the skin from lowering the pressure, which the fit would do past 90°.</p>
+<p><strong>Step 4 — the blocked field.</strong> <em>In:</em> <span class="math">\(A_H\)</span>, <span class="math">\(\varphi_H\)</span> from Stage 1 and <span class="math">\(F\)</span>. <em>Computed</em> (<code>apply_blocking</code>, <code>blocked_amplitude</code>):</p>
+<p><span class="math">\[A^{bl}_H(k,\ell) \;=\; F_{k\ell}\,A_H(k,\ell), \qquad \varphi^{bl}_H(k,\ell) = \varphi_H(k,\ell) \tag{2.5}\]</span></p>
+<p><em>Source:</em> CR-3813 p. 31: Eq. 43 is a ratio of amplitudes, so it multiplies the free-field amplitude; leaving the phase as it is follows from that (CR-3813 gives no phase change); <code>apply_blocking</code>.</p>
+<p><em>Out:</em> the pressure on the skin, tone by tone. <em>Why:</em> this, not the free field, is what pushes on the wall; the phase is kept because blocking changes the size of the pressure, not its timing.</p>
+</div><h3 id="equations-cabin-modes">Cabin modes</h3><div class="prose"><p><strong>Steps.</strong> The calculation in the order the code runs it.</p>
+<p><strong>Step 1 — the cross-section grid.</strong> <em>In:</em> <span class="math">\(\theta_0\)</span>, <span class="math">\(NY\)</span> and the grid rule. <em>Computed</em> on a cabin of unit radius, centre at the origin, the floor on the line <span class="math">\(y = -\cos\theta_0\)</span> (<code>_build_grid</code>, <code>cyl2d.jl</code>):</p>
+<p><span class="math">\[h = \frac{1 + \cos\theta_0}{NY}, \qquad \text{node }(m, n) \text{ at } (x, y) = (m h,\ -\cos\theta_0 + n h), \quad m \ge 0 \tag{3.1}\]</span></p>
+<p><em>Source:</em> CR-165869 pp. 60–62: the grid, its rule for <span class="math">\(NY\)</span> and its boundary points; <code>_build_grid</code>, <code>cyl2d.jl</code>.</p>
+<p>With <span class="math">\(NY = 0\)</span> the printed rule gives <span class="math">\(NY = \lfloor 7(1 + \cos\theta_0)\rfloor\)</span> (10 at 56.6°). A node is in the cabin when it lies inside the circle, and on each row and column the nearer to the wall of the last point inside and the first point outside is a cabin point too (CR-165869 pp. 60–62). Only the half <span class="math">\(x \ge 0\)</span> is kept: a mode is either symmetric or antisymmetric about the vertical centre line. <em>Out:</em> the cabin nodes and which are on the boundary. <em>Why:</em> the cross-section is a circle cut by the floor, which has no closed-form modes; a square grid scaled to the radius gives them for any cabin by scaling the frequencies with <span class="math">\(1/a\)</span>.</p>
+<p><strong>Step 2 — the eigenproblem.</strong> <em>In:</em> the nodes. <em>Computed</em> for each symmetry separately (CR-3813 App. C; <code>_solve_parity</code>): at every cabin node the five-point form of the Helmholtz equation,</p>
+<p><span class="math">\[\frac{P_E + P_W + P_N + P_S - 4P_C}{h^2} + k^2 P_C = 0 \tag{3.2}\]</span></p>
+<p><em>Source:</em> CR-3813 App. C, Eq. C.1 (the Helmholtz equation in five-point form); the wall condition and the elimination are Eqs. C.2–C.6.</p>
+<p>At every boundary node the program sets a zero pressure gradient along the wall's normal (rigid wall, Eq. C.2), written with the points just outside; two more equations set the gradient along the wall to zero at the boundary points nearest <span class="math">\(\theta = \pi/4\)</span> and <span class="math">\(3\pi/4\)</span>, so there are as many equations as unknowns. The outside points are eliminated, <span class="math">\(P_E = -B_E^{-1}B_I\,P_I\)</span> (Eqs. C.3–C.6), leaving an eigenproblem for the inside pressures <span class="math">\(P_I\)</span> with eigenvalue <span class="math">\(\lambda = (kh)^2\)</span>. A grid that does not give exactly two more outside points than boundary points has no solution; the next finer grid is tried, up to 10 more (Numerics: Cabin modes). <em>Out:</em> <span class="math">\(\lambda_i\)</span> and <span class="math">\(P_i\)</span> at the nodes. <em>Why:</em> a mode is a pressure pattern that satisfies the wave equation in the air and pushes nothing through a rigid wall.</p>
+<p><strong>Step 3 — the cross-section modes.</strong> <em>In:</em> <span class="math">\(\lambda_i\)</span>, <span class="math">\(P_i\)</span>. <em>Computed:</em> the two symmetries are merged, sorted by frequency and the lowest <span class="math">\(n_{modes}\)</span> kept; each shape is scaled so its largest value is +1 (<code>cyl2d_modes</code>):</p>
+<p><span class="math">\[f_i = \frac{c_{2D}}{2\pi}\,\frac{\sqrt{\lambda_i}}{h}\ \ (\text{unit radius}), \qquad \Phi_{G,i} = h^2\sum_j C_j\,P_{i,j}^2, \qquad
+\varepsilon_i = \frac{\pi - \theta_0 + \cos\theta_0\sin\theta_0}{\Phi_{G,i}} \tag{3.3}\]</span></p>
+<p><em>Source:</em> CR-3813 App. C: the frequency from the eigenvalue <span class="math">\(\lambda = (kh)^2\)</span>, <span class="math">\(\Phi_G\)</span> by Eq. C.10 and <span class="math">\(\varepsilon\)</span> by Eq. C.11; <code>cyl2d_modes</code>.</p>
+<p>Here <span class="math">\(C_j = 1\)</span> on boundary and centre-line nodes and 2 inside (the half grid counts twice), and <span class="math">\(\varepsilon_i\)</span> is the cross-section area over the mean square of the shape. The shape's values on the wall (by angle <span class="math">\(\theta\)</span>, mirrored to the other side by symmetry) and on the floor (by position <span class="math">\(x\)</span>) are kept for the coupling. <em>Out:</em> <span class="math">\(f_i\)</span>, <span class="math">\(\varepsilon_i\)</span>, <span class="math">\(\phi_i(\theta)\)</span>, <span class="math">\(\phi_i(x)\)</span>. <em>Why:</em> the coupling (Stage 6) needs each mode's values where it touches the wall and the floor, and <span class="math">\(\varepsilon\)</span> makes modes of different shapes comparable.</p>
+<p><strong>Step 4 — the three-dimensional modes and the volume.</strong> <em>In:</em> the cross-section modes, <span class="math">\(a\)</span>, <span class="math">\(L_c\)</span>, <span class="math">\(c_0\)</span>, <span class="math">\(\omega_{max}\)</span>. <em>Computed</em> for <span class="math">\(q = 0, 1, \ldots, q_{max}\)</span> half-waves along the cabin (Eqs. C.7, C.9, C.12; <code>cabin_modes_3d</code>, <code>cabin_frequency_3d</code>, <code>cabin_eps_3d</code>):</p>
+<p><span class="math">\[\phi_n = \phi_i\cos\frac{q\pi z}{L_c}, \qquad f_n \;=\; \sqrt{\Big(\frac{c_{2D}}{2\pi}\Big)^{2}\frac{\lambda_i}{h^2 a^{2}} \;+\; \Big(\frac{q\,c_0}{2L_c}\Big)^{2}}, \qquad
+\varepsilon_n = \begin{cases}\varepsilon_i & q = 0\\ 2\varepsilon_i & q > 0\end{cases} \tag{3.4}\]</span></p>
+<p><em>Source:</em> CR-3813 App. C, Eqs. C.7, C.9 and C.12; <code>cabin_modes_3d</code>, <code>cabin_frequency_3d</code>, <code>cabin_eps_3d</code>.</p>
+<p><span class="math">\[q_{max} = \Big\lceil \frac{2\,\omega_{max} L_c}{\pi c_0} \Big\rceil \ (\text{unless set on the Cabin tab}), \qquad V = a^2 L_c\big(\pi - \theta_0 + \cos\theta_0\sin\theta_0\big) \tag{3.5}\]</span></p>
+<p><em>Source:</em> this recreation's choice for <span class="math">\(q_{max}\)</span> (CR-3813 states none); <span class="math">\(V\)</span> is the volume of the cylinder above the floor.</p>
+<p><em>Out:</em> every cabin mode <span class="math">\(n = (q, i)\)</span> with <span class="math">\(f_n\)</span>, <span class="math">\(\varepsilon_n\)</span> and its shape; <span class="math">\(V\)</span>. <em>Why:</em> a real cabin also resonates along its length; the cross-section part keeps CYL2D's 341 m/s because NASA's program printed it that way whatever the cabin's speed of sound; the cut-off keeps modes up to an axial frequency twice the highest tone, an assumption of this recreation (CR-3813 does not state one).</p>
+</div><h3 id="equations-wall-modes">Wall modes</h3><div class="prose"><p><strong>Steps.</strong> The calculation in the order the code runs it.</p>
+<p><strong>Step 1 — smeared properties.</strong> <em>In:</em> the Structure tab. <em>Computed</em> (CR-3813 Eqs. D.24–D.26, p. D-10; <code>_appd_shell_props</code>, <code>_appd_floor_props</code>):</p>
+<p><span class="math">\[t_{eq} = t_s + \frac{A_s}{d_s} + \frac{A_r}{\ell_r}, \qquad k = \frac{E\,t_{eq}}{1-\nu^2}, \qquad D(t) = \frac{E\,t^3}{12(1-\nu^2)}, \qquad m_s = \rho\,t_{eq} \tag{4.1}\]</span></p>
+<p><span class="math">\[D_{xs} = D(t_s) + \frac{E I_s}{d_s}, \qquad D_{\theta R} = D(t_s) + \frac{E I_r}{\ell_r} \tag{4.2}\]</span></p>
+<p><span class="math">\[L_p = 2a\sin\theta_0, \qquad t_{eq,f} = t_f + \frac{A_b}{\ell_r}, \qquad D_x = D(t_{eq,f}) + \frac{2 E I_b}{L_p}, \qquad
+D_y = D(t_{eq,f}) + \frac{E I_b}{\ell_r}, \qquad H = D(t_{eq,f}), \qquad m_f = \rho\,t_{eq,f} \tag{4.3}\]</span></p>
+<p><em>Source:</em> CR-3813 App. D, Eqs. D.24–D.26, p. D-10; <code>_appd_shell_props</code>, <code>_appd_floor_props</code>.</p>
+<p>With NASA's eight card values the thickness and mass are given and the cards' <span class="math">\(D'\)</span> are added to the sheet's own <span class="math">\(D\)</span>. <em>Out:</em> the stiffness and mass per unit area of the shell and the floor. <em>Why:</em> stringers and frames are many and closely spaced, so spreading them over the skin as an equivalent sheet, stiffer along and around, keeps their effect in a few numbers; App. D does the same.</p>
+<p><strong>Step 2 — trial shapes.</strong> <em>In:</em> <span class="math">\(L\)</span>, <span class="math">\(a\)</span>, <span class="math">\(\theta_0\)</span>, the series limits (Numerics: Structural modes: <span class="math">\(M\)</span> up to 10, <span class="math">\(n\)</span> up to 12, floor terms up to 5). <em>Computed</em> for each number of half-waves <span class="math">\(M\)</span> along the barrel and each symmetry (Eqs. D.3, 46–49; <code>_appd_basis</code>): the shell's three displacements as Fourier series around it and the floor's as a series across it, all times <span class="math">\(\sin(M\pi x/L)\)</span> or its cosine,</p>
+<p><span class="math">\[w_s = \sin\frac{M\pi x}{L}\sum_{n} W_n\cos n\theta\ (\text{or }\sin n\theta), \qquad w_f = \sin\frac{M\pi x}{L}\sum_{p} W_p\cos\frac{p\pi y}{L_p}\ (\text{or }\sin) \tag{4.4}\]</span></p>
+<p><em>Source:</em> CR-3813 Eq. D.3 and Eqs. 46–49; <code>_appd_basis</code>.</p>
+<p><em>Out:</em> one set of unknown coefficients per <span class="math">\((M,\text{symmetry})\)</span>. <em>Why:</em> a barrel supported at its ends vibrates in whole half-waves along its length, so each <span class="math">\(M\)</span> can be solved on its own; the series around and across describe any shape of the section.</p>
+<p><strong>Step 3 — stiffness and mass matrices.</strong> <em>In:</em> Steps 1–2. <em>Computed:</em> the strain and kinetic energy of the shell (Eq. D.23 with the smeared properties, without the eccentricity terms, which vanish for stiffeners on the skin's middle surface, p. D-8) and of the floor plate are integrated term by term (the floor by Gauss–Legendre quadrature), giving <span class="math">\(\mathbf K\)</span> and <span class="math">\(\mathbf M\)</span> (<code>_appd_assemble_KM</code>). The floor's cross terms between its symmetric and antisymmetric parts are left out by default (NASA's program; Numerics: Structural modes). <em>Out:</em> <span class="math">\(\mathbf K\)</span>, <span class="math">\(\mathbf M\)</span> for each family. <em>Why:</em> the Rayleigh–Ritz method: the frequencies and shapes that make the energy stationary.</p>
+<p><strong>Step 4 — joining the shell and the floor.</strong> <em>In:</em> <span class="math">\(\mathbf K\)</span>, <span class="math">\(\mathbf M\)</span>. <em>Computed:</em> at the floor edges <span class="math">\(\theta = \pm\theta_0\)</span> the floor is bolted to the skin (rigid, App. E p. E-3), giving four constraint rows <span class="math">\(\mathbf C\)</span>: the same axial displacement, the same displacement in both directions of the section, and the same slope (Eq. D.4, D.17). The coefficients are confined to the null space of <span class="math">\(\mathbf C\)</span>, <span class="math">\(\mathbf c = \mathbf E\,\mathbf c^{ind}\)</span> (Eqs. D.18–D.21; <code>_appd_constraint_matrix</code>, <code>_appd_reduce</code>):</p>
+<p><span class="math">\[\mathbf K_r = \mathbf E^{\mathsf T}\mathbf K\,\mathbf E, \qquad \mathbf M_r = \mathbf E^{\mathsf T}\mathbf M\,\mathbf E \tag{4.5}\]</span></p>
+<p><em>Source:</em> CR-3813 App. D, Eqs. D.18–D.21; <code>_appd_constraint_matrix</code>, <code>_appd_reduce</code>.</p>
+<p><em>Out:</em> the reduced matrices. <em>Why:</em> the shell and floor move together where they meet.</p>
+<p><strong>Step 5 — the eigenproblem.</strong> <em>In:</em> <span class="math">\(\mathbf K_r\)</span>, <span class="math">\(\mathbf M_r\)</span>. <em>Computed</em> (Eqs. D.20–D.26; <code>_appd_family</code>):</p>
+<p><span class="math">\[\big(\mathbf K_r - \omega_r^{2}\,\mathbf M_r\big)\,\mathbf c_r^{ind} = 0, \qquad f_r = \frac{\omega_r}{2\pi}, \qquad \mathbf c_r = \mathbf E\,\mathbf c_r^{ind} \tag{4.6}\]</span></p>
+<p><em>Source:</em> CR-3813 App. D, Eqs. D.20–D.26; <code>_appd_family</code>.</p>
+<p>The families are merged and sorted by frequency. <em>Out:</em> <span class="math">\(f_r\)</span> and the full coefficient vector of each mode. <em>Why:</em> the modes are the free vibrations of the joined structure.</p>
+<p><strong>Step 6 — how many modes.</strong> <em>In:</em> <span class="math">\(f_{max}\)</span>, the cutoff settings. <em>Computed</em> (<code>appd_cut_frequency</code>, <code>appd_modes_to_cutoff</code>):</p>
+<p><span class="math">\[f_{cut} = 100\ \mathrm{Hz}\times\Big\lceil \frac{2\,f_{max}}{100\ \mathrm{Hz}} \Big\rceil \tag{4.7}\]</span></p>
+<p><em>Source:</em> this recreation's choice: CR-3813 keeps a fixed 32 modes and states no cutoff.</p>
+<p>The series limits along and around are doubled until doubling adds no more than 1 % (at least 2) to the number of modes below <span class="math">\(f_{cut}\)</span>; every mode below it is kept, and at least the 32 lowest. <em>Out:</em> the mode set. <em>Why:</em> a tone is driven by modes near and below it, so modes up to twice the highest tone are kept; a long cabin has many more of them than NASA's fixed 32 (on the Commander 695A the 32 lowest end at 105 Hz).</p>
+<p><strong>Step 7 — the shapes handed on.</strong> <em>In:</em> each mode's coefficients. <em>Computed</em> (<code>_appd_extract_shapes</code>): the shape is scaled so its largest normal displacement, over the whole shell and the floor, is 1 (p. D-10), and the generalized mass is the kinetic-energy integral of the scaled shape,</p>
+<p><span class="math">\[M_r = \frac{\mathbf c_r^{\mathsf T}\mathbf M\,\mathbf c_r}{\max|w|^2} \tag{4.8}\]</span></p>
+<p><em>Source:</em> CR-3813 App. D, p. D-10 (the scaling to a largest displacement of 1); the generalized mass of a Rayleigh–Ritz mode; <code>_appd_extract_shapes</code>.</p>
+<p>Then only the 5 largest shell and 3 largest floor coefficients are kept (NASA's MRPMOD does the same; Numerics: Structural modes), <span class="math">\(C_n\)</span> around the shell and <span class="math">\(D_p\)</span> across the floor, in App. D's sign convention (θ from the top). <em>Out:</em> <span class="math">\(f_r\)</span>, <span class="math">\(M_r\)</span>, <span class="math">\(M\)</span>, <span class="math">\(C_n\)</span>, <span class="math">\(D_p\)</span> for every mode. <em>Why:</em> the coupling (Stage 6) needs each mode's shape on the wall and the floor, and its mass to turn a force into a response; keeping NASA's term budget reproduces what NASA's program handed on.</p>
+</div><h3 id="equations-damping-and-trim">Damping and trim</h3><div class="prose"><p><strong>Steps.</strong> The calculation in the order the code runs it.</p>
+<p><strong>Step 1 — insulation properties.</strong> <em>In:</em> the insulation table and a frequency <span class="math">\(f\)</span>. <em>Computed:</em> for a table given per band (NASA's deck, and any table typed in the window or a project's rows, PAIN's cards 22–33), the row of the 1/3-octave band holding <span class="math">\(f\)</span>, with the band edges <span class="math">\(f_c(1 \pm c_\omega/2)\)</span> the per-band loss factors use: the User Manual gives these cards one value &quot;for first frequency band&quot; … &quot;for (NI)th frequency band&quot; (pp. 31–32), as it gives the loss factors of cards 12–18 (p. 30), so the deck covers 44 Hz–5.6 kHz (until then the deck's rows were interpolated as a curve and stopped at 5000 Hz). For a curve (CR-3813 Fig. A-2's marked points): <span class="math">\(\lambda\)</span>, <span class="math">\(\alpha\)</span>, <span class="math">\(\lvert W\rvert\)</span> interpolated linearly in <span class="math">\(\log f\)</span> on log scales, <span class="math">\(\phi_W\)</span> linearly. (<code>insulation_properties</code>, <code>insulation_range</code>, <code>trim_loss.jl</code>.) Outside the table's range an error, unless &quot;Extrapolate the insulation table&quot; is on (then the end segment is continued and the result is marked extrapolated). <em>Out:</em> the blanket's properties at <span class="math">\(f\)</span>. <em>Why:</em> the blanket's acoustics are measured data that change with frequency; NASA's model takes them as given.</p>
+<p><strong>Step 2 — layer matrices.</strong> <em>In:</em> the layers and Step 1. <em>Computed</em> for each layer and the whole lining, skin side first (Eqs. A.10–A.12; <code>element_matrix</code>, <code>stack_matrix</code>):</p>
+<p><span class="math">\[\text{insulation of thickness } d: \begin{bmatrix}\cosh\gamma d & i\omega W\sinh\gamma d\\ -\dfrac{i\sinh\gamma d}{\omega W} & \cosh\gamma d\end{bmatrix},\ \ \gamma = \alpha - \frac{2\pi i}{\lambda},\ W = \lvert W\rvert e^{i\phi_W}; \qquad
+\text{limp mass: } \begin{bmatrix}1 & \omega^2 m_l(1 + i\eta_l)\\ 0 & 1\end{bmatrix} \tag{5.1}\]</span></p>
+<p><span class="math">\[\begin{bmatrix}a_{11} & a_{12}\\ a_{21} & a_{22}\end{bmatrix} = \mathbf T_N\cdots\mathbf T_2\,\mathbf T_1 \tag{5.2}\]</span></p>
+<p><em>Source:</em> CR-3813 App. A, Eqs. A.10–A.12; <code>element_matrix</code>, <code>stack_matrix</code>.</p>
+<p><em>Out:</em> the lining's transfer matrix. <em>Why:</em> each layer relates the pressure and velocity on one face to those on the other, so the lining is the product of its layers.</p>
+<p><strong>Step 3 — what the lining passes and absorbs.</strong> <em>In:</em> the matrix, <span class="math">\(m\)</span>, <span class="math">\(\rho_0\)</span>, <span class="math">\(c_0\)</span>, the mechanical path when it is on. <em>Computed</em> (Eqs. A.6, A.8, A.14–A.17, A.19–A.22; <code>trim_tau</code>, <code>trim_Cw</code>, <code>trim_admittance</code>):</p>
+<p><span class="math">\[\tau_t = \lvert a_{11}\rvert^{-2} + \tau_t^{m}, \qquad C_w = -\frac{a_{12}\,a_{22}}{1 + a_{12}\,a_{21}}, \qquad
+\beta = \rho_0 c_0\,\frac{-\omega^2 a_{21}Z_1 + i\omega a_{22}}{i\omega a_{11}Z_1 + a_{12}},\ \ Z_1 = \rho_0 c_0 - i\omega m, \qquad \xi = \mathrm{Re}\,\beta \tag{5.3}\]</span></p>
+<p><em>Source:</em> CR-3813 App. A, Eqs. A.6, A.8, A.14–A.17 and A.19–A.22; <code>trim_tau</code>, <code>trim_Cw</code>, <code>trim_admittance</code>.</p>
+<p><span class="math">\(\tau_t^m\)</span> is the path through the frames into the trim panel (Eqs. A.19–A.21, only when switched on); the end plates use the rigid-backing limit <span class="math">\(\beta_e = i\omega\rho_0 c_0\,a_{21}/a_{11}\)</span>, <span class="math">\(\xi_e = \mathrm{Re}\,\beta_e\)</span>. <em>Out:</em> <span class="math">\(\tau_t\)</span>, <span class="math">\(C_w\)</span>, <span class="math">\(\xi\)</span>, <span class="math">\(\xi_e\)</span>. <em>Why:</em> <span class="math">\(\tau_t\)</span> is the sound the lining lets through, <span class="math">\(C_w\)</span> how it loads and damps the wall, <span class="math">\(\xi\)</span> how much sound it absorbs from the cabin.</p>
+<p><strong>Step 4 — cabin-mode loss.</strong> <em>In:</em> <span class="math">\(\xi\)</span>, <span class="math">\(\xi_e\)</span>, the cabin mode, <span class="math">\(V\)</span>, <span class="math">\(L_c\)</span>, <span class="math">\(a\)</span>, <span class="math">\(c_0\)</span>. <em>Computed</em> (Eq. 77; <code>acoustic_loss_modal</code>), with <span class="math">\(\varepsilon_q = 2\)</span> for <span class="math">\(q = 0\)</span> and 1 otherwise and the sum over the mode's wall segments:</p>
+<p><span class="math">\[\eta_n \;=\; \frac{\omega\,c_0\,\varepsilon_n}{\omega_n^{2}\,V}\left\{\xi\,\frac{L_c}{2}\,\varepsilon_q\,a\sum_j \phi_i^{2}(j)\,(\theta_{2j} - \theta_{1j}) \;+\; 2\,\xi_e\,a^{2}\,\Phi_G(i)\right\} \tag{5.4}\]</span></p>
+<p><em>Source:</em> CR-3813 Eq. 77; <code>acoustic_loss_modal</code>.</p>
+<p>It is kept as <span class="math">\(N = \eta_n\omega_n^2\)</span>, which stays finite for the uniform mode. By default each mode gets one value, with <span class="math">\(\omega\)</span> and <span class="math">\(\xi\)</span>, <span class="math">\(\xi_e\)</span> at the centre of the 1/3-octave band holding the mode, and no lower than the 100 Hz band (read from NASA's printed run, CR-172428 App. B; Numerics: Coupling). Bare: <span class="math">\(\eta_n = \eta_{n,bare}\)</span>. A measured value per band (Bands tab) replaces it. <em>Out:</em> <span class="math">\(\eta_n\)</span> of every cabin mode. <em>Why:</em> a cabin mode loses energy where its pressure meets the absorbing wall, so the loss is the wall's conductance weighted by the mode's pressure there.</p>
+<p><strong>Step 5 — wall-mode loss.</strong> <em>In:</em> the wall mode, <span class="math">\(m\)</span>, <span class="math">\(C\)</span>, <span class="math">\(C_w\)</span>, the air outside. <em>Computed</em> (Eqs. 79–82; <code>structural_loss_total</code>, <code>structural_loss_with_trim</code>):</p>
+<p><span class="math">\[\eta_r = \frac{C}{f_r} + \frac{2\rho_0\,\omega\,\bar A}{\pi\,m\,c_0}\,j_r^{2}(\omega), \qquad
+\eta_r' = \left\{\frac{\lvert C_w\rvert^{2}}{\bar m^{2}\omega_r^{4}} - \frac{2\,\mathrm{Im}\,C_w\,\eta_r}{\bar m\,\omega_r^{2}} + \eta_r^{2}\right\}^{1/2} \tag{5.5}\]</span></p>
+<p><em>Source:</em> CR-3813 Eqs. 79–82; <code>structural_loss_total</code>, <code>structural_loss_with_trim</code>.</p>
+<p>Here <span class="math">\(\bar A = 2\pi a L\)</span>, <span class="math">\(j_r^2\)</span> the mode's joint acceptance in its own radiated field, and <span class="math">\(\bar m = m M_r/M_r^X\)</span> (the lining's damping spread over the part of the mode on the sidewall, CR-172428 App. A; <span class="math">\(\bar m = m\)</span> when that rule is off, Numerics: Coupling). Bare: <span class="math">\(\eta_r' = \eta_r\)</span>. A measured value per band replaces <span class="math">\(\eta_r\)</span>. <em>Out:</em> <span class="math">\(\eta_r'\)</span> of every wall mode. <em>Why:</em> the wall loses energy in its own material, by radiating outside, and into the lining.</p>
+<p><strong>Step 6 — loss into the cabin.</strong> <em>In:</em> each pair of a wall mode <span class="math">\(r\)</span> and a cabin mode <span class="math">\(n\)</span>, and their coupling <span class="math">\(f'\)</span> (Stage 6, Step 2). <em>Computed</em> (Eq. 83; <code>structural_loss_coupled</code>):</p>
+<p><span class="math">\[\eta_r'' \;=\; \frac{\rho_0\,c_0^{2}\,A^{2}\,\varepsilon_n\,f'^{\,2}}{M_r\,V}\;\frac{N}{(\omega_n^{2} - \omega_r^{2})^{2} + N^{2}} \tag{5.6}\]</span></p>
+<p><em>Source:</em> CR-3813 Eq. 83; <code>structural_loss_coupled</code>.</p>
+<p><em>Out:</em> <span class="math">\(\eta_r''\)</span> for each pair, added to <span class="math">\(\eta_r'\)</span> in Stage 6. <em>Why:</em> a wall mode that drives a cabin mode near its own frequency also loses energy into it.</p>
+</div><h3 id="equations-interior-tones">Interior tones</h3><div class="prose"><p><strong>Steps.</strong> The calculation in the order the code runs it, for one tone <span class="math">\(H\)</span> at <span class="math">\(\omega_H\)</span>. The code is <code>tone_mean_square_pressure</code>, <code>pain_core.jl</code>.</p>
+<p><strong>Step 1 — the force on each wall mode.</strong> <em>In:</em> the blocked pressure at every skin point and the mode's shell shape there, <span class="math">\(\psi_r(\theta, z) = \sin(M\pi z/L)\sum_n C_n(-1)^n\cos n\theta\)</span> (sine for an antisymmetric mode; Eqs. 46–47). <em>Computed</em> (Eq. 42; <code>generalized_force</code>):</p>
+<p><span class="math">\[\Psi_G(r, H) \;=\; \frac{\Delta A^{2}}{2}\left[\Big(\sum_{k,\ell} A^{bl}_H\,\psi_r\cos\varphi_H\Big)^{2} + \Big(\sum_{k,\ell} A^{bl}_H\,\psi_r\sin\varphi_H\Big)^{2}\right] \tag{6.1}\]</span></p>
+<p><em>Source:</em> CR-3813 Eq. 42, with the shell shape of Eqs. 46–47; <code>generalized_force</code>.</p>
+<p><em>Out:</em> <span class="math">\(\Psi_G\)</span> for every wall mode. <em>Why:</em> a mode is driven by the part of the pressure pattern that matches its own shape; the cosine and sine sums keep the timing (phase) of the pattern, so parts pushing out of step cancel.</p>
+<p><strong>Step 2 — how each pair couples.</strong> <em>In:</em> a cabin mode <span class="math">\(n = (q, i)\)</span>, a wall mode <span class="math">\(r\)</span>, <span class="math">\(\tau_t\)</span>. <em>Computed:</em> the match of their shapes along the cabin (Eq. 57; for a cabin that does not span the barrel exactly, the overlap integral of CR-159363 Eq. 25; <code>axial_coupling</code>),</p>
+<p><span class="math">\[f_{qM} \;=\; \frac{1}{L}\int_0^{L}\cos\frac{q\pi x}{L}\,\sin\frac{M\pi x}{L}\,dx \tag{6.2}\]</span></p>
+<p><em>Source:</em> CR-3813 Eq. 57; for a cabin that does not span the barrel exactly, CR-159363 Eq. 25; <code>axial_coupling</code>.</p>
+<p>The match around the section, on the wall and on the floor (Eq. 52 with Eqs. 53–56, as NASA's corrected program forms it, CR-172428 App. A item 2: plus sign on the floor term; <code>coupling_factor</code>), is</p>
+<p><span class="math">\[\bar f'(n,r) \;=\; \frac{f_{qM}}{L_p + 2a(\pi - \theta_0)}\left[\sqrt{\tau_t}\int_{\theta_0}^{2\pi-\theta_0} a\,\psi_s\,\phi_i\,d\theta \;+\; \int_{-L_p/2}^{L_p/2}\psi_p\,\phi_i\,dy\right] \tag{6.3}\]</span></p>
+<p><em>Source:</em> CR-3813 Eq. 52 with Eqs. 53–56, with the floor term's sign of CR-172428 App. A item 2.</p>
+<p><span class="math">\(\tau_t\)</span> is taken at the tone. A pair with <span class="math">\(q = 0\)</span> is skipped by default (NASA's CR-172428 program; Numerics: Coupling). The code stops if the bare factor (<span class="math">\(\tau_t = 1\)</span>) exceeds 1, which only a shape error could cause. <em>Out:</em> <span class="math">\(\bar f'\)</span>, and the bare <span class="math">\(f'\)</span> for Step 3. <em>Why:</em> a wall mode feeds a cabin mode only as far as their shapes overlap where they touch; the shell part goes through the lining, so it is weighted by what the lining lets through. In the code the two integrals are computed once for each pair in a tone sum (<code>_coupling_integrals</code>), since they depend on neither <span class="math">\(q\)</span>, <span class="math">\(\tau_t\)</span> nor the tone; <span class="math">\(f_{qM}\)</span> and <span class="math">\(\sqrt{\tau_t}\)</span> are applied per term, with the same arithmetic, so every result is unchanged to the last digit.</p>
+<p><strong>Step 3 — the losses of the pair.</strong> <em>In:</em> <span class="math">\(N\)</span> of the cabin mode at the tone, <span class="math">\(\eta_r'\)</span> (Stage 5), the bare <span class="math">\(f'\)</span>. <em>Computed:</em> <span class="math">\(\eta_r''\)</span> of Eq. (83) (Stage 5, Step 6), then the two resonance denominators</p>
+<p><span class="math">\[D_n = (\omega_n^{2} - \omega_H^{2})^{2} + N^{2}, \qquad D_r = (\omega_r^{2} - \omega_H^{2})^{2} + \big((\eta_r' + \eta_r'')\,\omega_r^{2}\big)^{2} \tag{6.4}\]</span></p>
+<p><em>Source:</em> the two resonance factors of CR-3813 Eq. 8.</p>
+<p><em>Out:</em> <span class="math">\(D_n\)</span>, <span class="math">\(D_r\)</span>. <em>Why:</em> each mode answers strongly near its own frequency, and its loss sets how high it peaks.</p>
+<p><strong>Step 4 — the tone in the cabin.</strong> <em>In:</em> Steps 1–3, the transmitting area <span class="math">\(A = L\,(L_p + 2a(\pi - \theta_0))\)</span>, <span class="math">\(V\)</span>. <em>Computed:</em> Eq. (8) summed over the cabin modes by Eq. (3), in the form the code evaluates:</p>
+<p><span class="math">\[\langle p^{2}\rangle_H \;=\; \Big(\frac{c_{int}}{V}\Big)^{2}\big(\rho_{ext}\,c_{ext}\,A\big)^{2}\,\omega_H^{4}\sum_{n}\ \sum_{r} \frac{\varepsilon_n\,\bar f'(n,r)^{2}\,\Psi_G(r,H)}{M_r^{2}\,D_n\,D_r} \tag{6.5}\]</span></p>
+<p><span class="math">\[L_H \;=\; 10\log_{10}\frac{\langle p^{2}\rangle_H}{p_{\mathrm{ref}}^{2}}, \qquad p_{\mathrm{ref}} = 20\ \mu\mathrm{Pa} \tag{6.6}\]</span></p>
+<p><em>Source:</em> CR-3813 Eq. 8, summed over the cabin modes by Eq. 3 (6.5), in the form the code evaluates (<code>tone_mean_square_pressure</code>); the level is re 20 µPa (6.6).</p>
+<p>The sums run over <span class="math">\(q = 0 \ldots q_{max}\)</span>, every cross-section mode and every wall mode. <em>Out:</em> the level of each tone averaged over the cabin. <em>Why:</em> the skin pressure drives each wall mode, each wall mode drives each cabin mode it overlaps, and the cabin's mean-square pressure is the sum of every such path; Eq. (8) adds the paths' mean squares, without cross terms between pairs.</p>
+<p>Above the crossover band (at least 10 cabin modes in the band, Eq. 24) the expected-value forms of Eqs. (11)–(16) and the broadband of Eqs. (19)–(23) can replace Eq. (8); the shipped default keeps Eq. (8) for the tones.</p>
+</div>
+</section>
+
+<section class="stage" id="sources">
+ <header class="stage-head"><h2 class="stage-title">The source</h2></header>
+ <figure class="case-fig src-fig"><img loading="lazy" src="assets/img/docs_figures_sources_cr172428_p166_table23.png" alt="NASA CR-172428, Table 23, printed p. 156 (PDF p. 166): PAIN's predicted and the measured levels in flight"><figcaption>NASA CR-172428, Table 23, printed p. 156 (PDF p. 166): PAIN's predicted and the measured levels in flight</figcaption></figure>
+</section>
+
+<section class="stage" id="references">
+ <header class="stage-head"><h2 class="stage-title">References</h2></header>
+ <table>
+ <tr><td>Source</td><td>NASA CR-172428, App. D p. 237; Table 23 (PDF p. 166)</td></tr>
+ <tr><td>Report</td><td>NASA CR-172428: <a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">official copy</a></td></tr>
+ <tr><td>As the record states it</td><td>CR-172428 App. D pp. 229–237 (deck, field, printed downsweep levels) and Table 23 (PAIN's upsweep and both-sides levels); criterion fixed before any H1, H5 or upsweep run</td></tr>
+ <tr><td>Case record</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener">CASE_RECORDS.md</a>, case <code>CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN</code></td></tr>
+ <tr><td>Names</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_ID_GLOSSARY.md" class="filelink" target="_blank" rel="noopener">how a case is named</a></td></tr>
+</table>
+</section>
+
+ <footer class="foot dim">PAIN recreation v1.0.0 · <a href="https://github.com/hoangf1/PAIN/blob/HEAD/CHANGELOG.md">release notes</a>. Built by <code>site/build_site.jl</code> from the
+ documents in the repository. Nothing on this page was computed by the build: the verdicts and figures are the
+ recorded snapshot, and the text is lifted from the documents.</footer>
+ </main>
+</div>
+<div id="lightbox" hidden>
+ <button id="lb-close" type="button" aria-label="close">&times;</button>
+ <div id="lb-stage"></div>
+ <div id="lb-cap"></div>
+</div>
+<div id="findbar" role="status" hidden>
+ <output id="findcount"></output> <!-- not an empty span: strip_meta drops those -->
+ <button id="findprev" type="button" aria-label="previous place on this page">↑</button>
+ <button id="findnext" type="button" aria-label="next place on this page">↓</button>
+ <button id="findclear" type="button" aria-label="clear the marks">✕</button>
+</div>
+<script>window.MathJax={options:{renderActions:{addMenu:[]}},svg:{fontCache:'global'}};</script><script id="MathJax-script" src="assets/mathjax-tex-svg.js"></script>
+<script src="assets/mermaid.min.js"></script>
+
+<script>(function(){
+  var root=document.documentElement, btn=document.getElementById("themebtn");
+  function isDark(){return root.getAttribute("data-theme")==="dark";}
+  // The button names the mode it switches to.
+  function label(){
+    btn.textContent=isDark()?"☀ Light mode":"☾ Dark mode";
+    btn.setAttribute("aria-pressed",isDark()?"true":"false");
+  }
+  // The diagrams are drawn once per theme: keep each one's source so it can be redrawn in the other colours.
+  var diagrams=[].slice.call(document.querySelectorAll("pre.mermaid"));
+  diagrams.forEach(function(p){p.setAttribute("data-src",p.textContent);});
+  function drawDiagrams(){
+    if(!window.mermaid) return Promise.resolve();
+    diagrams.forEach(function(p){
+      p.removeAttribute("data-processed"); p.textContent=p.getAttribute("data-src");
+    });
+    window.mermaid.initialize({startOnLoad:false,theme:isDark()?"dark":"default",securityLevel:"loose",
+                               flowchart:{useMaxWidth:true}});
+    return window.mermaid.run({nodes:diagrams}).catch(function(e){console.error(e);});
+  }
+  function setTheme(t,remember){
+    root.setAttribute("data-theme",t);
+    if(remember){try{localStorage.setItem("pain-site-theme",t)}catch(e){}}
+    label(); drawDiagrams();
+  }
+  label();
+  btn.onclick=function(){setTheme(isDark()?"light":"dark",true);};
+  // Without a choice of their own, the page follows the computer when its setting changes.
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme: dark)");
+    var follow=function(e){
+      var saved=null; try{saved=localStorage.getItem("pain-site-theme")}catch(x){}
+      if(!saved) setTheme(e.matches?"dark":"light",false);
+    };
+    if(mq.addEventListener) mq.addEventListener("change",follow); else if(mq.addListener) mq.addListener(follow);
+  }
+
+  var navbtn=document.getElementById("navbtn");
+  function navLabel(){
+    var hidden=root.getAttribute("data-nav")==="hidden";
+    navbtn.textContent=hidden?"☰ Show contents":"☰ Hide contents";
+    navbtn.setAttribute("aria-expanded",hidden?"false":"true");
+  }
+  navLabel();
+  navbtn.onclick=function(){
+    var hide=root.getAttribute("data-nav")!=="hidden";
+    if(hide) root.setAttribute("data-nav","hidden"); else root.removeAttribute("data-nav");
+    try{localStorage.setItem("pain-site-nav",hide?"hidden":"shown")}catch(e){}
+    navLabel();
+  };
+
+  var links={},targets=[];
+  [].slice.call(document.querySelectorAll("#navlist li.here a")).forEach(function(a){
+    var h=a.getAttribute("href"); if(h.charAt(0)!=="#"||h.length<2) return;
+    var id=h.slice(1); links[id]=a;
+    var el=document.getElementById(id); if(el) targets.push(el);
+  });
+  var current=null;
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var a=links[en.target.id]; if(!a||a===current) return;
+      if(current) current.classList.remove("active");
+      a.classList.add("active"); current=a;
+      var d=a.closest("details"); if(d&&!d.open) d.open=true;
+    });
+  },{rootMargin:"0px 0px -75% 0px",threshold:0});
+  targets.forEach(function(t){obs.observe(t);});
+
+  // Figures load lazily and diagrams render asynchronously, so the page grows after the browser has jumped to
+  // #hash. Land on the target again once both have settled.
+  function reanchor(){
+    if(stick&&Date.now()>stickUntil) stick=false;
+    if(stick&&cur>=0){pageHits[cur].scrollIntoView({behavior:"instant",block:"center"}); return;}   // a search result
+    if(!location.hash) return;
+    var el=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(el) el.scrollIntoView({behavior:"auto",block:"start"});
+  }
+  window.addEventListener("load",function(){setTimeout(reanchor,0);});
+  window.addEventListener("hashchange",function(){stick=false; setTimeout(reanchor,0);});
+
+  // Long claims collapse; the button only appears when there is something hidden.
+  [].slice.call(document.querySelectorAll(".claim-body")).forEach(function(b){
+    if(b.scrollHeight<=b.clientHeight+8 && b.scrollHeight<190) return;
+    b.classList.add("collapsed");
+    var btn=document.createElement("button");
+    btn.className="claim-more"; btn.type="button"; btn.textContent="Show the whole claim";
+    btn.onclick=function(){
+      var open=b.classList.toggle("collapsed");
+      btn.textContent=open?"Show the whole claim":"Show less";
+    };
+    b.parentNode.appendChild(btn);
+  });
+
+  // Search across every page. The index (assets/search-index.js, written by the build) is loaded the first time the
+  // box is used. A result opens its page at its section and marks the words there; the bar at the bottom steps
+  // through them.
+  var box=document.getElementById("findbox"), res=document.getElementById("findres"),
+      bar=document.getElementById("findbar"), count=document.getElementById("findcount"),
+      index=null, loading=false, hits=[], sel=-1, pageHits=[], cur=-1, query="", stick=false, stickUntil=0, nextFrom=0;
+  function escHtml(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function terms(q){return q.toLowerCase().split(/\s+/).filter(function(w){return w.length>0;});}
+  function occurrences(low,w){var n=0,i=low.indexOf(w); while(i>=0&&n<20){n++; i=low.indexOf(w,i+w.length);} return n;}
+  // s with every occurrence of the words marked (of the whole phrase, where s holds it), cut to about n characters
+  // around the first one.
+  function snippet(s,words,n){
+    var low=s.toLowerCase(), spans=[], phrase=words.join(" ");
+    if(words.length>1&&low.indexOf(phrase)>=0) words=[phrase];
+    words.forEach(function(w){var i=low.indexOf(w); while(i>=0){spans.push([i,i+w.length]); i=low.indexOf(w,i+w.length);}});
+    spans.sort(function(a,b){return a[0]-b[0];});
+    var from=0, to=s.length;
+    if(s.length>n){
+      var c=spans.length?spans[0][0]:0;
+      from=Math.max(0,c-Math.round(n*0.3)); to=Math.min(s.length,from+n);
+      if(from>0){var a=s.indexOf(" ",from); if(a>=0&&a<c) from=a+1;}
+      if(to<s.length){var b=s.lastIndexOf(" ",to); if(b>c) to=b;}
+    }
+    var out="", at=from;
+    spans.forEach(function(sp){
+      var a=Math.max(sp[0],at), b=Math.min(sp[1],to); if(b<=a) return;
+      out+=escHtml(s.slice(at,a))+"<mark>"+escHtml(s.slice(a,b))+"</mark>"; at=b;
+    });
+    return (from>0?"… ":"")+out+escHtml(s.slice(at,to))+(to<s.length?" …":"");
+  }
+  // Every place that holds all the words, those with the words in their heading first, then the most occurrences.
+  function search(q){
+    var words=terms(q), phrase=words.join(" "), found=[];
+    index.forEach(function(e){
+      if(e.low===undefined){e.low=e.t.toLowerCase(); e.lowh=(e.h||e.s).toLowerCase();}
+      var score=0;
+      for(var k=0;k<words.length;k++){
+        var inH=e.lowh.indexOf(words[k])>=0, n=occurrences(e.low,words[k]);
+        if(!inH&&!n) return;
+        score+=(inH?25:0)+n;
+      }
+      if(words.length>1&&e.low.indexOf(phrase)>=0) score+=30;
+      found.push({e:e,score:score});
+    });
+    found.sort(function(a,b){return b.score-a.score;});
+    return found;
+  }
+  function plural(n,one,many){return n+" "+(n===1?one:many);}
+  function show(){
+    var q=box.value.trim();
+    if(q.length<2){res.hidden=true; hits=[]; return;}
+    var found=search(q), pages={};
+    found.forEach(function(f){pages[f.e.f]=1;});
+    hits=found.slice(0,60); sel=-1; box.removeAttribute("aria-activedescendant");
+    var sum=found.length?plural(found.length,"place","places")+" on "+plural(Object.keys(pages).length,"page","pages")+
+            (found.length>hits.length?", the first "+hits.length+" shown":"")
+          :"Nothing found for “"+escHtml(q)+"”.";
+    res.innerHTML='<div class="find-sum">'+sum+'</div>'+hits.map(function(f,i){
+      var e=f.e, where=[e.p,e.s,e.h].filter(function(x){return x;}).join(" › ");
+      return '<a class="find-hit" role="option" id="find-'+i+'" href="'+escHtml(e.f+(e.a?"#"+e.a:""))+'">'+
+             '<span class="find-where">'+escHtml(where)+'</span><span class="find-snip">'+snippet(e.t,terms(q),190)+'</span></a>';
+    }).join("");
+    res.hidden=false;
+  }
+  function withIndex(then){
+    if(index){then(); return;}
+    if(window.PAIN_SEARCH_INDEX){index=window.PAIN_SEARCH_INDEX; then(); return;}
+    if(loading) return;
+    loading=true;
+    var s=document.createElement("script"); s.src="assets/search-index.js"; s.charset="utf-8";
+    s.onload=function(){loading=false; index=window.PAIN_SEARCH_INDEX||[]; show();};
+    s.onerror=function(){
+      loading=false; res.hidden=false;
+      res.innerHTML='<div class="find-sum">The search could not load assets/search-index.js. Rebuild the site.</div>';
+    };
+    document.head.appendChild(s);
+  }
+  box.addEventListener("input",function(){withIndex(show);});
+  box.addEventListener("focus",function(){withIndex(show);});
+  box.addEventListener("keydown",function(e){
+    if((e.key==="ArrowDown"||e.key==="ArrowUp")&&!res.hidden&&hits.length){
+      e.preventDefault();
+      var down=e.key==="ArrowDown";
+      sel=sel<0?(down?0:hits.length-1):(sel+(down?1:hits.length-1))%hits.length;
+      [].slice.call(res.querySelectorAll("a.find-hit")).forEach(function(a,i){a.classList.toggle("sel",i===sel);});
+      document.getElementById("find-"+sel).scrollIntoView({block:"nearest"});
+      box.setAttribute("aria-activedescendant","find-"+sel);
+    } else if(e.key==="Enter"){
+      var a=!res.hidden&&document.getElementById("find-"+Math.max(sel,0));
+      if(a){e.preventDefault(); a.click();}
+    } else if(e.key==="Escape"){
+      res.hidden=true; box.blur();
+    }
+  });
+  document.addEventListener("click",function(e){if(!(e.target.closest&&e.target.closest("#find"))) res.hidden=true;});
+  document.addEventListener("keydown",function(e){
+    var t=e.target, typing=t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable;
+    if(e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault(); box.focus(); box.select();}
+    else if(e.key==="Escape"&&!typing&&!bar.hidden&&lb.hidden) clearMarks();
+  });
+
+  // The marks on the page that is open.
+  function clearMarks(){
+    pageHits.forEach(function(m){
+      var p=m.parentNode; if(!p) return;
+      p.replaceChild(document.createTextNode(m.textContent),m); p.normalize();
+    });
+    pageHits=[]; cur=-1; bar.hidden=true; stick=false;
+  }
+  function markPage(q,t){
+    clearMarks(); query=q;
+    var words=terms(q).map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");});
+    if(!words.length) return;
+    // The whole phrase where the place chosen holds it; otherwise each word.
+    if(words.length>1){markWith(new RegExp(words.join("\\s+"),"gi")); if(!inPlace(t).length) clearMarks();}
+    if(!pageHits.length) markWith(new RegExp(words.sort(function(a,b){return b.length-a.length;}).join("|"),"gi"));
+  }
+  function markWith(re){
+    var nodes=[], walk=document.createTreeWalker(document.getElementById("content"),NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      return n.parentNode.closest("script,style,svg,mjx-container,.math,pre.mermaid,.foot")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
+    }});
+    while(walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(function(n){
+      var s=n.nodeValue, m, at=0; re.lastIndex=0;
+      if(!re.test(s)) return;
+      re.lastIndex=0;
+      var frag=document.createDocumentFragment();
+      while((m=re.exec(s))){
+        frag.appendChild(document.createTextNode(s.slice(at,m.index)));
+        var mk=document.createElement("mark"); mk.className="findhit"; mk.textContent=m[0];
+        frag.appendChild(mk); pageHits.push(mk); at=m.index+m[0].length;
+      }
+      frag.appendChild(document.createTextNode(s.slice(at)));
+      n.parentNode.replaceChild(frag,n);
+    });
+  }
+  // Open what hides a mark: a collapsed claim, a closed drop-down.
+  function reveal(mk){
+    var c=mk.closest(".claim-body.collapsed");
+    if(c){c.classList.remove("collapsed"); var b=c.parentNode.querySelector(".claim-more"); if(b) b.textContent="Show less";}
+    for(var d=mk.closest("details"); d; d=d.parentNode.closest("details")) d.open=true;
+  }
+  function goTo(k,smooth){
+    if(!pageHits.length){bar.hidden=true; return;}
+    if(cur>=0) pageHits[cur].classList.remove("cur");
+    cur=(k+pageHits.length)%pageHits.length;
+    var mk=pageHits[cur]; reveal(mk); mk.classList.add("cur");
+    mk.scrollIntoView({behavior:smooth?"smooth":"instant",block:"center"});
+    count.textContent=(cur+1)+" of "+pageHits.length+" on this page for “"+query+"”";
+    bar.hidden=false;
+  }
+  // The marks in the place a result names: from its anchor to the next place's (the index cuts the text the same way).
+  function inPlace(t){
+    if(!t) return pageHits.slice();
+    var F=Node.DOCUMENT_POSITION_FOLLOWING, next=null,
+        places=document.querySelectorAll("section.stage[id], #content h3[id], article.card[id]");
+    for(var i=0;i<places.length;i++) if(places[i]!==t&&(t.compareDocumentPosition(places[i])&F)){next=places[i]; break;}
+    return pageHits.filter(function(m){return (t.compareDocumentPosition(m)&F)&&(!next||(m.compareDocumentPosition(next)&F));});
+  }
+  // The first mark at or after a place on the page.
+  function firstFrom(el){
+    for(var i=0;i<pageHits.length;i++)
+      if(el.compareDocumentPosition(pageHits[i])&Node.DOCUMENT_POSITION_FOLLOWING) return i;
+    return 0;
+  }
+  function land(q,hash){
+    var t=(hash&&document.getElementById(hash))||null;
+    markPage(q,t);
+    stick=true; stickUntil=Date.now()+4000;
+    var here=inPlace(t);
+    if(here.length){goTo(pageHits.indexOf(here[0])); return;}
+    // The words are on the page but not marked in the place itself (split by a tag, say): open the place, and let the
+    // bar step from there.
+    if(t) t.scrollIntoView({behavior:"instant",block:"start"});
+    if(pageHits.length){
+      nextFrom=t?firstFrom(t):0;
+      count.textContent=pageHits.length+" on this page for “"+q+"”"; bar.hidden=false;
+    }
+  }
+  // Pictures load lazily and move the text under them: land again as each one arrives, for a few seconds and only
+  // until the reader moves the page.
+  [].slice.call(document.querySelectorAll("#content img")).forEach(function(im){
+    im.addEventListener("load",function(){if(stick) reanchor();});
+  });
+  ["wheel","touchstart","mousedown"].forEach(function(t){
+    window.addEventListener(t,function(e){if(!(e.target.closest&&e.target.closest("#find,#findbar"))) stick=false;},{passive:true});
+  });
+  window.addEventListener("keydown",function(e){if(e.target!==box) stick=false;});
+  document.getElementById("findnext").onclick=function(){stick=false; goTo(cur<0?nextFrom:cur+1,true);};
+  document.getElementById("findprev").onclick=function(){stick=false; goTo(cur<0?nextFrom-1:cur-1,true);};
+  document.getElementById("findclear").onclick=clearMarks;
+  var herePage=location.pathname.split("/").pop()||"index.html";
+  res.addEventListener("click",function(e){
+    var a=e.target.closest("a.find-hit"); if(!a) return;
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;   // a new tab or window: leave this one
+    var q=box.value.trim(), href=a.getAttribute("href"), at=href.indexOf("#"),
+        file=at<0?href:href.slice(0,at), hash=at<0?"":href.slice(at+1);
+    res.hidden=true;
+    if(file===herePage){
+      e.preventDefault(); box.blur();
+      if(hash&&location.hash!=="#"+hash) history.pushState(null,"","#"+hash);
+      land(q,hash);
+    } else {
+      try{sessionStorage.setItem("pain-site-find",q)}catch(x){}
+    }
+  });
+  var pending=null;
+  try{pending=sessionStorage.getItem("pain-site-find"); sessionStorage.removeItem("pain-site-find");}catch(x){}
+  if(pending){box.value=pending; land(pending,decodeURIComponent(location.hash.slice(1)));}
+
+  // Click a figure or a diagram to fill the window with it.
+  var lb=document.getElementById("lightbox"),
+      stage=document.getElementById("lb-stage"),
+      cap=document.getElementById("lb-cap");
+  function openLb(node,caption){
+    stage.innerHTML=""; stage.appendChild(node);
+    cap.textContent=caption||"";
+    lb.hidden=false; document.body.style.overflow="hidden";
+  }
+  function closeLb(){lb.hidden=true; stage.innerHTML=""; document.body.style.overflow="";}
+  lb.addEventListener("click",closeLb);
+  document.getElementById("lb-close").addEventListener("click",closeLb);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
+  document.addEventListener("click",function(e){
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    if(img){
+      var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
+      var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";
+      openLb(big, t?t.textContent:img.alt);
+      return;
+    }
+    var fig=e.target.closest&&e.target.closest(".diagram");
+    if(fig&&fig.querySelector("svg")){
+      var clone=fig.querySelector("svg").cloneNode(true);
+      clone.removeAttribute("style"); clone.setAttribute("width","100%");
+      var fc=fig.querySelector("figcaption");
+      openLb(clone, fc?fc.textContent:"");
+    }
+  });
+
+  // Equations change the page's height as they are drawn: land on a search result again once they are.
+  if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise)
+    window.MathJax.startup.promise.then(function(){if(stick) reanchor();});
+  if(window.mermaid){
+    drawDiagrams().then(reanchor);
+  } else {
+    [].slice.call(document.querySelectorAll("pre.mermaid")).forEach(function(p){
+      p.insertAdjacentHTML("beforebegin",
+        '<p class="dim">Diagram not rendered: assets/mermaid.min.js is missing. Its source follows.</p>');
+    });
+  }
+})();
+</script>
+</body>
+</html>

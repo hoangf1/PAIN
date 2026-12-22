@@ -43,21 +43,38 @@ The 42 cases without a verdict (hand checks, identities, diagnostics, displays) 
 
 ### Example aircraft
 
-On the website's Aircraft comparisons page, each with a page of its inputs, sources and outputs:
+On the website's Aircraft comparisons page, each with a page of its inputs, where each comes from, the study rows and
+the outputs. Only the Merlin IVC carries a verdict; the others show what the tool predicts for a real aircraft and how far
+the answer moves with the inputs that are not published.
 
 - **Merlin IVC**, NASA's flight run 10 (`PAIN.jl/examples/merlin_ivc`): every input printed by NASA, so it carries a
   verdict against NASA's PAIN (met); the measured flight levels are information.
-- **ATR 72-500** (`PAIN.jl/examples/atr72_500`) and **Dash 8 Q400** (`PAIN.jl/examples/q400`): no verdict, because the
-  blade shape (and for the ATR the structure) is not published. Both predict the first propeller tone about 12 dB
-  above the measurement; a sweep of the ATR's lining found no realistic lining that closes the gap (diagnostic,
-  nothing adopted; `docs/history/reports/aircraft_comparisons_2026-12-20.md`).
-- **Commander 695A** (against its flight measurements, NASA CR-178004): no verdict, for the same reason.
+- **ATR 72-500 in cruise** (`PAIN.jl/examples/atr72_500`): no verdict; the blade, the structure and the power flown are
+  assumed. Baseline 89.3 dB(A) (86.5–94.7 over the study). Against a Class 1 measurement at one seat (Müller et al.,
+  ICAS 2022) the first tone is predicted about 23 dB high (108.6 against 86.0 dB); diagnosed one input at a time, cause
+  not established (ISSUE-061).
+- **Dash 8 Q400 in cruise** (`PAIN.jl/examples/q400`): no verdict; the blade, the propeller's exact place and the
+  stiffener and floor sections (another aircraft's) are assumed. Baseline 84.7 dB(A) (82.2–85.7 over the study),
+  against 83.2 dB(A) measured at the front seat, all sources, with the Q400's active noise and vibration suppression
+  working, which the tool does not model. The first tone is about 18 dB above the measured 80 Hz band (106.9 against
+  89.0 dB); about 7 dB above an estimate with the suppression off, whose quoted reduction already includes the
+  vibration absorbers. Diagnosed with the study rows and five structural runs, cause not established (ISSUE-063).
+- Both take a cabin damping measured in a Dornier Do728 cabin (an assumption from another aircraft, chosen after
+  diagnostic runs; ISSUE-060). XFOIL airfoil data in place of the built-in polar move their tones by at most 0.4 dB.
+- **Dornier Do728 ground test** (`PAIN.jl/examples/do728`): a sensitivity study, no verdict. DLR's loudspeaker array in
+  place of a propeller, with the published tones, outside level, reverberation time and cabin width, and the rest
+  assumed, one changed per row; the measurement near the lining falls inside the study's spread at 2 of 5 tones.
+- **Commander 695A** (against its flight measurements, NASA CR-178004): no verdict; the blade, the cabin cross-section
+  and the stiffener sections are not printed, and its rectangular cabin is outside PAIN's cylinder with a floor.
 
 ### Known limits
 
 - The cabin is PAIN's cylinder with a floor: no windows, no rectangular cabins.
 - The skin grid is NASA's fixed patch around the propeller. Every run reports how much of the cabin it covers and warns
-  when the skin outside it may matter; extending it is by hand (the grid settings).
+  when the skin outside it may matter; the grid settings extend it by hand, or the setting "Grow the grid until
+  covered" repeats the run with a larger grid until the check passes.
+- The first propeller tone is predicted 18–23 dB above what was measured on the two airliners (ATR 72-500, Dash 8
+  Q400); the cause is not established.
 - The source has no experimental validation at turboprop size and tip Mach with the blade printed: no such data
   were found.
 
@@ -98,6 +115,14 @@ On the website's Aircraft comparisons page, each with a page of its inputs, sour
 - **Three-way view adds the Merlin IVC** (Validation page): this tool (in NASA's form of the program for that run), NASA's
   PAIN and the measured level (information only) for its flight run 10, beside CR-172428's test article; the test-article rows were rewritten with the code as it ships
   (they had moved by up to 0.6 dB since 2026-12-10; the page's counts are unchanged).
+
+- **Short case names and a page per case** (readiness pass): every case has a short name, the report, what it
+  compares and what it is compared with (for example `CR3813_CABIN_MODES_PAIN`), in the window, on the coverage charts
+  and on the website; the long case ID stays the record key (`CASE_ID_GLOSSARY.md`). The window's Coverage tab can show
+  only the cases against measurement, NASA's printed prediction or verification, with larger text; its pictures in the
+  user guide are new. On the website each case with a verdict has its own page: what is compared, the criterion and
+  why that bound (and what an error that size does further down the chain), the equations of the stages it runs, the
+  report's own pages, the references. Six CR-172428 page links opened the wrong page (ISSUE-064, fixed).
 
 ### Requirements
 

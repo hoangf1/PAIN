@@ -122,7 +122,7 @@ function _iso101_validation_cases()
             "MRP solver on NASA's Merlin IVC deck vs PAIN's printed mode list (101a)",
             "101",
             [_r172428_csv("appC_merlin_mrp_deck.csv"), _r172428_csv("appC_merlin_structural_modes_checked.csv")],
-            FigureRef("NASA CR-172428", "App. C pp. 204–205 (deck), 213–216 (modes)", 213),
+            FigureRef("NASA CR-172428", "App. C pp. 204–205 (deck), 213–216 (modes)", 223),
             "f_r within 2 % and generalized mass within 10 % for ≥ 90 % of the listed modes up to 1 kHz (fixed 2026-10-30, before the run).",
             "2026-10-30",
             "V-CODE",

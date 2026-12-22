@@ -108,7 +108,7 @@ end
 
 function _iso94_validation_cases()
     csv = _r172428_csv("table12_eta_T2_predictions.csv")
-    fig = FigureRef("NASA CR-172428", "Table 12 / Fig. 35, p. 85", 86)
+    fig = FigureRef("NASA CR-172428", "Table 12, p. 86 / Fig. 35", 96)
     return [
         ValidationCase(
             "CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN",

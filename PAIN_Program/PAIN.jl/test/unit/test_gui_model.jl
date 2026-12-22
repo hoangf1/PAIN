@@ -28,7 +28,9 @@ fc=1000.0 Hz  no level"
     @test !haskey(vals, "settings.broadband") && !haskey(vals, "bb_alpha")
     lines = split(PAIN._format_val_case_list(), '\n')
     @test length(lines) == length(PAIN.validation_map_case_order())
-    @test all(length(split(l, '\t')) == 5 for l in lines)
+    @test all(length(split(l, '\t')) == 6 for l in lines)
+    # 2026-12-22: the second column is the short name the list shows
+    @test all(split(l, '\t')[2] == PAIN.case_short_name(split(l, '\t')[1]) for l in lines)
     @test startswith(
         PAIN._criterion_for("CR172428_LEVELS_VS_MEAS"),
         "criterion ($(PAIN.VALIDATION_CASES["CR172428_LEVELS_VS_MEAS"].criterion_date)): ",
