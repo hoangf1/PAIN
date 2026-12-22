@@ -50,7 +50,7 @@ OK; no dates. They are tracked on GitHub as milestones with one issue per item.
 
 | Milestone | Items | Why |
 |---|---|---|
-| **M1 Trustworthy inputs** | The code review fixes (PR #3, merged 2026-12-22); point levels by CR-3813 Eq. (9) (#6); a program specification (#7); no silent fallbacks to constants (#8); a permanent lint check (#9); the CYL2D grid check in the unit tests (#4) | Every input either given or a default the run lists, the point form NASA prints, and a written boundary for what the tool is for |
+| **M1 Trustworthy inputs** | The code review fixes (PR #3, merged 2026-12-22); point levels by CR-3813 Eq. (9) (#6); a program specification (#7); no silent fallbacks to constants (#8); a permanent lint check for numeric-default reads (#9); automatic checks on GitHub with Aqua and the unit tests, and the CYL2D grid check fix (PR #5, #4) | Every input either given or a default the run lists, the point form NASA prints, and a written boundary for what the tool is for |
 | **M2 Maintainable tests** | Shared test setups and a suite split by subject (#10) | The same tests, values and tolerances, easier to change |
 | **M3 Stakeholder release** | A validation report (PDF) for managers (#11) | One document from the recorded results; starts only when M1 and M2 are met |
 
