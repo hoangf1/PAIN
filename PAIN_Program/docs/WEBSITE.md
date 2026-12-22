@@ -74,9 +74,11 @@ julia --project=PAIN_Program/PAIN.jl PAIN_Program/PAIN.jl/scripts/run/capture_gu
 ```
 
 **Each case card** (2026-12-22, author: "for each validation case to link to its own html keep the short overview")
-gives the case's short name, its title, a plain overview, its coverage (the stages it runs), its source linked to the
-report's official copy, its criterion as a short list of quantity and bound with its pass rule, its results and its
-figure, with its case ID below. **Details** opens the case's own page, `case_<short name>.html`: an overview with the
+gives the case's short name, its title, a plain overview, its coverage (the stages it runs), its source (as text, with "see the source pages", a link to its page's pictures),
+its criterion as a short list of quantity and bound with its pass rule, its results and its figure, then the
+source itself as pictures (the report's pages, or the digitizing overlays), each opening in the site's own viewer, with
+its case ID below. Nothing on a card links outside the site (author 2026-12-22: "youre sending me straigt to a external
+link"); the official copy of each report stays on the case page's references, as the citation. **Details** opens the case's own page, `case_<short name>.html`: an overview with the
 stages it runs; what is compared; the criterion, where its bound comes from and what an error of that size does further
 down the chain (an explanation added after the results, which changes no criterion); the equations of each stage it runs
 through (the Methodology's key equation and step-by-step equations); the source, as pictures of the report's pages

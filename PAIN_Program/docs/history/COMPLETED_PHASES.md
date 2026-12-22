@@ -4129,3 +4129,17 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   "criteria set after results" label and five downstream numbers used energy as 1/η where the tone sum goes as 1/η² at
   resonance (fixed: 0.8 dB for 10 %, 1.9 dB for 25 %, about 7 dB for a 2 % detuning at η = 0.02).
 - [x] **Documents.** CHANGELOG, ROADMAP, WEBSITE.md, README (the Coverage row), the user guide's Step 12, ISSUE-064.
+
+## 8ed. The Validation cards show their sources in the page (2026-12-22; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-22).** "something i didnt like on the new updated validation page was the linked pdf's
+  youre sending me straigt to a external link i should already have digitized figures/screenshots or plots of those in
+  the repo folder that can easily be imported into the html".
+- [x] **Done.** Each card's Source row is text with a link to its page's pictures (`case_source_html`); below the
+  results figure the card shows the source as pictures with their captions (`case_source_strip`): the report's pages in
+  `docs/figures/sources/`, or the digitizing overlays in `data/` for Report 996 and Pereira, the same pictures as the
+  case pages. Each opens in the site's own viewer; no card links outside the site. The case pages keep the official
+  copy as the citation in their references. The card grid also narrows to the screen on a phone.
+- [x] **Checked.** 19 cards, 19 source strips, no external link on any card; every internal link, anchor and image of
+  the 32 pages resolves; desktop and phone widths looked at. No case, criterion, result or data file changed.
+- [x] **Documents.** WEBSITE.md (the card), CHANGELOG.

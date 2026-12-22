@@ -714,12 +714,27 @@ case_fig_ref(cid) = (
     f.document * ", " * f.figure * (f.pdf_page === nothing ? "" : " (PDF p. $(f.pdf_page))")
 )
 
-"""The case's source, linked to the report's official copy when its page text names one."""
+"""The case's source as text; a case with a page of its own links to that page's pictures of the source. Nothing on a
+card leaves the site (author 2026-12-22: "youre sending me straigt to a external link i should already have digitized
+figures/screenshots or plots of those in the repo folder that can easily be imported into the html")."""
 function case_source_html(cid)
-    ct = get(CASE_TEXT, cid, nothing)
     txt = esc(case_fig_ref(cid))
-    ct === nothing && return txt
-    return "<a href=\"$(esc(ct["report"][2]))\" target=\"_blank\" rel=\"noopener\">$(txt)</a>"
+    haskey(CASE_TEXT, cid) || return txt
+    return txt * " · <a href=\"$(esc(case_page_file(cid)))#sources\">see the source pages</a>"
+end
+
+"""The case's source pictures (the report's pages, or the digitizing overlays) as a strip of small figures for its card;
+each opens in the site's own viewer."""
+function case_source_strip(state, cid)
+    ct = get(CASE_TEXT, cid, nothing)
+    ct === nothing && return ""
+    figs = String[]
+    for (f, cap) in ct["sources"]
+        a = source_asset!(state, f)
+        isempty(a) && error("source picture not found for $(cid): $(f)")
+        push!(figs, "<figure><img loading=\"lazy\" src=\"$(esc(a))\" alt=\"$(esc(cap))\"><figcaption>$(esc(cap))</figcaption></figure>")
+    end
+    return "<p class=\"src-head\">Source</p><div class=\"src-strip\">" * join(figs) * "</div>"
 end
 
 """The case's short criterion list (quantity: bound) and its pass rule, or the record's text for a case without one."""
@@ -754,6 +769,7 @@ function case_card(state, cid, rec; tag = "")
         <dt>Results</dt><dd>$(esc(rec[cid].text))</dd>
       </dl>
       $(isempty(fig) ? "" : "<figure class=\"case-fig\"><img loading=\"lazy\" src=\"$(esc(fig))\" alt=\"results of $(esc(short))\"></figure>")
+      $(case_source_strip(state, cid))
       <p class="case-id-long">Case ID <code>$(esc(cid))</code></p>
     </article>
     """
@@ -2245,6 +2261,7 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;fo
 #navlist li.pg{margin:.1rem 0}
 #content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
 #content img{max-width:100%;height:auto}
+#content code{overflow-wrap:anywhere}
 .prose img{cursor:zoom-in;border-radius:6px}
 #themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
   border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
@@ -2301,7 +2318,8 @@ a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6
 .diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
 .diagram pre.mermaid{background:none;padding:0;text-align:center}
 
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:1rem;margin:1.5rem 0 0}
+.card{min-width:0}
 .card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
   scroll-margin-top:calc(var(--bar) + 1rem)}
 .card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -2312,6 +2330,11 @@ a.details{margin-left:auto;font-size:.8rem;font-weight:600}
 ul.crit{margin:.1rem 0 .25rem 1.1rem;padding:0} ul.crit li{margin:0}
 .case-id-long{color:var(--dim);font-size:.72rem;margin:.4rem 0 0}
 .src-fig{text-align:center} .src-fig img{max-width:min(100%,720px)}
+.src-head{margin:.6rem 0 .3rem;font-size:.75rem;font-weight:700;color:var(--dim)}
+.src-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem}
+.src-strip figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.3rem;cursor:zoom-in}
+#content .src-strip img{display:block;width:100%;height:300px;object-fit:contain}
+.src-strip figcaption{font-size:.68rem;line-height:1.3;color:#3b4652;margin-top:.25rem}
 .case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
 .chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
 .chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
@@ -2735,7 +2758,7 @@ const JS = raw"""
   document.getElementById("lb-close").addEventListener("click",closeLb);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
   document.addEventListener("click",function(e){
-    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img, .src-strip img");
     if(img){
       var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
       var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";
