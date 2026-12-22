@@ -1,6 +1,6 @@
 # Task — Phase 36: cabin mode animation (display only), steps 36a, 36b, 36c, 36e (36d optional structural view: do it too if 36a–36c pass cleanly)
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 "Phase 36" (the full description and step table; the author said go on 2026-10-22: "continue until no more phases are implemented").
+Repo `rea-work/PAIN.jl`. Read `CLAUDE.md` and `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 "Phase 36" (the full description and step table; the author said go on 2026-10-22: "continue until no more phases are implemented").
 Display only: **no criterion, no verdict, no tuning**; nothing in the animation feeds any result. Read `src/cyl2d.jl` (`cyl2d_modes`, `Cyl2DResult`), `test/fig_c3_values.jl` (printed Fig. C-3 one-decimal node values), the validation-map / GUI wiring (`src/gui_model.jl`, `src/gui_main.jl`, `gui/main.qml`) and how the Validation map detail for `CR3813_CABIN_MODES_VS_TABLEC1` is built.
 
 ## 36a Frame generator (`src/mode_animation.jl`, include/export)

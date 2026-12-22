@@ -1489,7 +1489,7 @@ Applied to the cases the open phases proposed:
 - **One file for the rest.** `src/validation_case_extras.jl` is 2,604 lines: E11, E12, E14, GEXT, BBN, Report 996, Pereira, polars and the registry.
 - **One test file.** `test/runtests.jl` is 3,935 lines.
 - **Retired scripts are tracked.** `scripts/retired/` holds 12 files, among them `debug_f1a_scale.jl` and `debug_f1a_scale2.jl` to `debug_f1a_scale5.jl`. CLAUDE.md step 8: no stray helper scripts.
-- **Old paths.** 137 mentions of `rea-work` across the Markdown, Julia and QML files (the folder is `PAIN_Program`), and `C:\Users\FrancisHoang\git\PAIN\rea-work` in `IMPLEMENTATION_PLAN.md` (R7, §2, §3 Run) and `README.md`. CLAUDE.md step 8: no machine-specific paths.
+- **Old paths.** 137 mentions of `rea-work` across the Markdown, Julia and QML files (the folder is `PAIN_Program`), and an absolute path to `rea-work` on the author's earlier machine in `IMPLEMENTATION_PLAN.md` (R7, §2, §3 Run) and `README.md`. CLAUDE.md step 8: no machine-specific paths.
 - **Phase tags in what the user sees.** Case titles end in "(44d)", "(124)", "(96a, post-hoc)"; GUI text reads "(36d / 63)".
 - **Comments point at moved sections.** `IMPLEMENTATION_PLAN.md §8b` in `runtests.jl` and `src/`; those sections are in COMPLETED_PHASES.md since 2026-10-29.
 

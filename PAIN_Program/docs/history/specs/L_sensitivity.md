@@ -1,6 +1,6 @@
 # Task — test-article length sensitivity (L = 1.803 m vs 1.83 m), post-hoc, report only
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/history/IMPLEMENTATION_PLAN.md` ("I-22 check"). The Methodology prints the test-article length as 1.803 m (71 in.) in the
+Repo `rea-work/PAIN.jl`. Read `CLAUDE.md` and `rea-work/docs/history/IMPLEMENTATION_PLAN.md` ("I-22 check"). The Methodology prints the test-article length as 1.803 m (71 in.) in the
 Table D-1 title and 1.83 m (72 in.) in App. D text, App. E and the validation report. This task measures how much the recorded results depend on that choice. **It does not choose a length and changes no
 recorded result, default, criterion or reference file.** Everything produced is labelled "post-hoc sensitivity, 2026-10-22; no length selected on the basis of any error". No commit. Never open a GUI window.
 Do not write IMPLEMENTATION_PLAN entries (the reviewer does); update README / flowchart / METHODOLOGY / VALIDATION_GUIDELINE briefly for what you add. Do not edit reference/digitized CSVs or existing validation

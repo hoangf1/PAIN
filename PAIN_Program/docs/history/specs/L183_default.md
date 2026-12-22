@@ -1,6 +1,6 @@
 # Task — make 1.83 m the single test-article length (decision I-22, 2026-10-22), re-record affected results post-hoc
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md` and `rea-work/docs/history/IMPLEMENTATION_PLAN.md` ("I-22 decision", "I-22 length sensitivity"); the override `TEST_ARTICLE_L` / `test_article_length()` exists in `geometry.jl`.
+Repo `rea-work/PAIN.jl`. Read `CLAUDE.md` and `rea-work/docs/history/IMPLEMENTATION_PLAN.md` ("I-22 decision", "I-22 length sensitivity"); the override `TEST_ARTICLE_L` / `test_article_length()` exists in `geometry.jl`.
 **Change the default to 1.83 m.** The App. D solver, Table D-1 seeds (`mrp.jl`), `phase3_trim`, cabin volume, pipeline defaults, NR inputs, GUI `L`/`L_c`, `examples/*.json` that carry `L_m = 1.803` for the **test article**
 (leave aircraft-scale examples such as the Hartzell one alone: they are not the test article), and the docs (`VALIDATION_GUIDELINE` parameter tables that say 1.803 m, README, METHODOLOGY, flowchart) all follow 1.83 m.
 The Table D-1 data (frequencies, shapes) are NASA's printed numbers and do not change; its title says 1.803 m (caption typo, see plan) — note that in the data README / the CSV header comment only.

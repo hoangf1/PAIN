@@ -1,6 +1,6 @@
 # Task — Phase 29b (guard) and 29c (provenance tags) for the aircraft path (the author said go on 2026-10-22: "continue until no more phases are implemented")
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §6 "Phase 29" (table, Outputs paragraph) and `VALIDATION_GUIDELINE.md` §2.10 "Test-article-specific values reachable from the aircraft path" (the 29a audit table: it is the list of values to guard).
+Repo `rea-work/PAIN.jl`. Read `CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §6 "Phase 29" (table, Outputs paragraph) and `VALIDATION_GUIDELINE.md` §2.10 "Test-article-specific values reachable from the aircraft path" (the 29a audit table: it is the list of values to guard).
 Aircraft runs are `run_pipeline(...; aircraft_json=...)` / `source=:aircraft` (`PAIN.jl`, `gui_model.jl`); the validation/test-article paths (`:e11`, `:synthetic`, validation cases, scripts, tests) are NOT aircraft runs and must behave exactly as now (every existing output bit-identical; existing tests unchanged).
 No criterion/tuning involved; this is bookkeeping and warnings.
 

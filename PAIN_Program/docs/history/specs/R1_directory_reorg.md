@@ -1,6 +1,6 @@
 # Task R1 — directory reorganization (author: "I would like the directory sorted out better")
 
-Repo `D:\code\PAIN` (git, branch `validation-phases-35-38`). Read `D:\code\PAIN\CLAUDE.md`. Moves only: no content change to any
+Repo: the repository root (git, branch `validation-phases-35-38`). Read `CLAUDE.md`. Moves only: no content change to any
 data value, criterion, computation or recorded result. Use `git mv` for tracked files (history kept). **Do not delete anything**
 (the author handles deletions). No commit. Never open a GUI window.
 

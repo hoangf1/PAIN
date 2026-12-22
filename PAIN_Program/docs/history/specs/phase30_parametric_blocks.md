@@ -1,6 +1,6 @@
 # Task — Phase 30: parametric cabin blocks on the aircraft path (30a–30d) (author: "continue until no more phases are implemented", 2026-10-22)
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §6 "Phase 30" (the table and Outputs paragraph) and the 29b/29c result paragraph (guard and provenance, `src/aircraft_provenance.jl`), 38c (`hf_broadband.jl`, Eqs. 19–23, open item I-21), 38g (`mrp_appd.jl`, `structural_solver=:appd`, valid for any geometry), 38f-1/38f-2 (card inputs). Goal: on the aircraft path no test-article curve or NASA constant is needed; everything is computed from the user-supplied geometry and trim. The test article is the regression case.
+Repo `rea-work/PAIN.jl`. Read `CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §6 "Phase 30" (the table and Outputs paragraph) and the 29b/29c result paragraph (guard and provenance, `src/aircraft_provenance.jl`), 38c (`hf_broadband.jl`, Eqs. 19–23, open item I-21), 38g (`mrp_appd.jl`, `structural_solver=:appd`, valid for any geometry), 38f-1/38f-2 (card inputs). Goal: on the aircraft path no test-article curve or NASA constant is needed; everything is computed from the user-supplied geometry and trim. The test article is the regression case.
 Rules: no tuning; nothing chosen by looking at Fig. E-16 / E-9 / Table D-1; the regression 30d is a record of the shift, not a pass test (**no criterion**: report numbers); existing validation, e11, synthetic paths stay bit-identical (registry unchanged).
 
 ## What to build

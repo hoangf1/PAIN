@@ -1,6 +1,6 @@
 # Task 38f-1 — Manual cards: separate exterior/interior air (ρ, c), cavity length L_c and offset d, rotation direction
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 Phase 38 (rows 38f and the "Plan for 38f–38h"
+Repo `rea-work/PAIN.jl`. Read `CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 Phase 38 (rows 38f and the "Plan for 38f–38h"
 paragraph, agreed 2026-10-22) and `rea-work/docs/validation_reports/cr3813_completeness_audit.md` (the card table). Source text: `rea-work/references/Pain User Manual.pdf`
 §5.4 (input cards 2, 9, 36 and the paragraphs around them) and CR-3813 `rea-work/references/Pain Methodology.pdf` (§3.4–3.5 for how the cavity length, the
 acoustic mode shapes cos(qπx/L_c) and the coupling Eq. (52) enter; Eq. (8) uses V, c0, ρ0). Read the pages yourself (render with the repo's Poppler helper if needed,

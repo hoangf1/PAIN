@@ -1,6 +1,6 @@
 # Task 38g — CR-3813 Appendix D structural solver (Eqs. D.17–D.26), new module, no fitted scale
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 Phase 38 row 38g, the "Plan for 38f–38h" paragraph (**criterion fixed
+Repo `rea-work/PAIN.jl`. Read `CLAUDE.md`, `rea-work/docs/history/IMPLEMENTATION_PLAN.md` §8 Phase 38 row 38g, the "Plan for 38f–38h" paragraph (**criterion fixed
 2026-10-22 before any run; do not change it**), the 19g/37d records (METHODOLOGY "Eqs. (D.22)–(D.26)" bullet; `history/reports/fig_d2_check.md`, `mrp_ritz_vs_d1.md`) and `src/mrp.jl` (the
 existing raw Ritz solver, a fitted surrogate seeded by Table D-1 shapes: **leave it and its defaults untouched**).
 Source: `rea-work/references/Pain Methodology.pdf`, Appendix D (find the pages with `pdftotext` or the Poppler helper; Table D-1 is `data/cr3813/digitized_table_D1.csv`, Fig. D-2 shape

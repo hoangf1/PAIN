@@ -1,6 +1,6 @@
 # Task — plain-language reason and context for every validation case (+ a figure for MANUAL_FIG3_GRID_CHECK)
 
-Repo `D:\code\PAIN\rea-work\PAIN.jl`. Read `D:\code\PAIN\CLAUDE.md`, `rea-work/docs/VALIDATION_GUIDELINE.md` §2.13 (the single source of the case texts the GUI reads) and `src/validation_map.jl`
+Repo `rea-work/PAIN.jl`. Read `CLAUDE.md`, `rea-work/docs/VALIDATION_GUIDELINE.md` §2.13 (the single source of the case texts the GUI reads) and `src/validation_map.jl`
 (`CaseInfo`: title, category, kind, source, verifies, why, meaning, missing, recorded, explanation). The author found the current texts too terse. Examples of what they asked for, to be answered **inside the text of those cases**:
 - `E11_FREEFIELD`: what physical thing it is (is it sound pressure levels on the fuselage at the propeller position?).
 - `MANUAL_FIG3_GRID_CHECK` and `GEXT_BOUND` (block P_GRID): what the grid is, what GEXT does ("distributing with a proposed amplitude delay?"), what `T1` is; and **MANUAL_FIG3_GRID_CHECK shows no test or picture: is it a unit test, a functionality test, or a visualization? If it is a visualization, show the visual.**
