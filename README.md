@@ -162,6 +162,15 @@ julia --project=. -e "using Pkg; Pkg.test(test_args=[`"CYL2D`", `"Unit tests: tr
 An empty list runs everything. The titles and their times are in [TESTS.md](PAIN_Program/docs/TESTS.md). The
 tests write only to a temporary folder, so the git tree stays clean.
 
+The unit tests alone (about 8 minutes; every file runs, and the failures are listed at the end):
+
+```powershell
+julia --project=. -e "using Test, PAIN; include(`"test/unit/runtests_unit.jl`")"
+```
+
+GitHub runs these, with a load and precompile check, Aqua.jl and lint checks, on every pull request and push to `main`
+(`.github/workflows/ci.yml`; [TESTS.md](PAIN_Program/docs/TESTS.md#continuous-integration)).
+
 ### Step 5 - Run the full pipeline and validation checks (optional check)
 
 ```powershell

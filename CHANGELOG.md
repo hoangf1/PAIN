@@ -135,6 +135,12 @@ the answer moves with the inputs that are not published.
   now sums the cabin modes in mean square, as CR-3813 Eq. (9) prints it; this code had added them coherently, a form
   of its own now kept only as an option. Every cabin average is unchanged. The Commander seat tones (no verdict) move
   from 34 to 30 of 108 within ±4 dB.
+- **Continuous integration** (`.github/workflows/ci.yml`, 2026-12-22): every pull request and push to `main` loads and
+  precompiles PAIN.jl, runs Aqua.jl and the unit tests, checks the layout of changed Julia files (JuliaFormatter),
+  lints the workflows and checks the documents' relative links. The unit tests now run every file and list each
+  failure, where they stopped at the first failing file; the one failure there, the CYL2D grid search comparing the
+  rigid-body mode's round-off frequencies (GitHub issue #4), is fixed, and the runner loads JSON3 as `runtests.jl`
+  does. No case, criterion or result changed.
 
 ### Requirements
 

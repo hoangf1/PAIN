@@ -544,7 +544,12 @@ function cyl2d_modes_search(theta0_deg::Real; NY0::Int = 10, NY_max::Int = 40, m
     end
     length(valid) == 2 || error("CYL2D: fewer than two valid grids for θ0=$(theta0_deg)° with NY in $NY0:$NY_max")
     (NY1, r1), (NY2, r2) = valid
-    ch = maximum(abs(a.f_Hz_unit - b.f_Hz_unit) / b.f_Hz_unit for (a, b) in zip(r1.modes, r2.modes) if b.f_Hz_unit > 0)
+    # Non-zero frequencies only: the rigid-body mode's eigenvalue is round-off (λ ≈ 1e-13, f ≈ 1e-5 Hz, its value set by
+    # the BLAS), so it is left out by the 1e-8 tolerance `cyl2d_modes` uses for zero (GitHub issue #4, 2026-12-22: the
+    # ratio of two such round-off values, 7.38 %, failed the check on Julia 1.13 while the real modes differ by 2.64 %).
+    pairs = [(a, b) for (a, b) in zip(r1.modes, r2.modes) if a.lambda_unit > 1e-8 && b.lambda_unit > 1e-8]
+    isempty(pairs) && error("CYL2D: no non-zero mode to compare between NY=$NY1 and NY=$NY2 (n_modes too small)")
+    ch = maximum(abs(a.f_Hz_unit - b.f_Hz_unit) / b.f_Hz_unit for (a, b) in pairs)
     ch <= max_change || error(
         "CYL2D: first valid grid NY=$NY1 and next valid NY=$NY2 differ by $(round(100ch; digits=2)) % (> $(100max_change) %); not accepted",
     )

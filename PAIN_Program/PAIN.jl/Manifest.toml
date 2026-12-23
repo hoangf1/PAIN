@@ -2,7 +2,7 @@
 
 julia_version = "1.13.2"
 manifest_format = "2.1"
-project_hash = "c9cc06096833139b1938f9a8c389bd9ef7c05c2b"
+project_hash = "0f9a77ede69b58c0effd55e1f532c2c6e846757f"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -1594,7 +1594,7 @@ version = "2.0.3"
 deps = ["AcousticAnalogies", "AcousticMetrics", "CCBlade", "CairoMakie", "Dates", "FFTW", "GLMakie", "JSON3", "LinearAlgebra", "Observables", "PrecompileTools", "QML", "Random", "SparseArrays", "Statistics"]
 path = "."
 uuid = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-version = "0.1.0"
+version = "1.0.0"
 
 [[deps.PCRE2_jll]]
 deps = ["Artifacts", "Libdl"]
