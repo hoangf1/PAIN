@@ -734,7 +734,10 @@ function case_source_strip(state, cid)
     for (f, cap) in ct["sources"]
         a = source_asset!(state, f)
         isempty(a) && error("source picture not found for $(cid): $(f)")
-        push!(figs, "<figure><img loading=\"lazy\" src=\"$(esc(a))\" alt=\"$(esc(cap))\"><figcaption>$(esc(cap))</figcaption></figure>")
+        push!(
+            figs,
+            "<figure><img loading=\"lazy\" src=\"$(esc(a))\" alt=\"$(esc(cap))\"><figcaption>$(esc(cap))</figcaption></figure>",
+        )
     end
     return "<p class=\"src-head\">Source</p><div class=\"src-strip\">" * join(figs) * "</div>"
 end
@@ -743,7 +746,8 @@ end
 function case_criterion_html(cid)
     ct = get(CASE_TEXT, cid, nothing)
     ct === nothing && return esc(PAIN.VALIDATION_CASES[cid].criterion_text)
-    return "<ul class=\"crit\">" * join(["<li>$(esc(q)): <b>$(esc(b))</b></li>" for (q, b) in ct["criterion"]]) *
+    return "<ul class=\"crit\">" *
+           join(["<li>$(esc(q)): <b>$(esc(b))</b></li>" for (q, b) in ct["criterion"]]) *
            "</ul><span class=\"dim\">$(esc(ct["pass"]))</span>"
 end
 
@@ -1026,7 +1030,11 @@ function atr_summary(state; full::Bool)
         "<div class=\"tiles\">" *
         tile("Predicted propeller tones, baseline", "$(f1(base.tones_dBA)) dB(A)") *
         tile("Spread when one assumed input changes", "$(f1(lo))–$(f1(hi)) dB(A)") *
-        tile("First tone: predicted / measured", "$(f1(H1)) / $(f1(mu.tone1_dB)) dB", "cabin average / one seat, Class 1") *
+        tile(
+            "First tone: predicted / measured",
+            "$(f1(H1)) / $(f1(mu.tone1_dB)) dB",
+            "cabin average / one seat, Class 1",
+        ) *
         tile("Blade passing frequency", "$(f1(base.bpf_Hz)) Hz") *
         "</div>"
     lead = """<p>An ATR 72-500 in cruise, both engines: what the tool predicts for the propeller tones in the cabin, from
@@ -1068,7 +1076,11 @@ function q400_summary(state)
         tile("Predicted propeller tones, baseline", "$(f1(base.tones_dBA)) dB(A)", "no noise suppression") *
         tile("Spread when one assumed input changes", "$(f1(lo))–$(f1(hi)) dB(A)") *
         tile("Measured, front seat, cruise", "$(f1(front.dBA)) dB(A)", "all sources, suppression working") *
-        tile("First tone: predicted / measured", "$(f1(H[1])) / $(f1(band(M.front_fig2_bands, 80))) dB", "cabin average / front seat, 80 Hz band, suppression working") *
+        tile(
+            "First tone: predicted / measured",
+            "$(f1(H[1])) / $(f1(band(M.front_fig2_bands, 80))) dB",
+            "cabin average / front seat, 80 Hz band, suppression working",
+        ) *
         tile("Blade passing frequency", "$(f1(base.bpf_Hz)) Hz") *
         "</div>"
     rows = join(
@@ -1128,8 +1140,8 @@ function merlin_summary(state)
         "</div>"
     rows = join(
         [
-            "<tr><td>$k ($(round(Int, k * R.bpf_Hz)) Hz)</td><td>$(f1(c[k]))</td><td>$(f1(p[k]))</td><td>$(f1(meas[k]))</td></tr>" for
-            k in eachindex(c)
+            "<tr><td>$k ($(round(Int, k * R.bpf_Hz)) Hz)</td><td>$(f1(c[k]))</td><td>$(f1(p[k]))</td><td>$(f1(meas[k]))</td></tr>"
+            for k in eachindex(c)
         ],
         "\n",
     )
@@ -1209,7 +1221,12 @@ function page_aircraft(state, rec)
     )
     push!(
         secs,
-        section("q400", "Dash 8 Q400 in cruise", q400_summary(state), lead = "The first tone is predicted about 18 dB above the measured band; the measured cabin had active noise suppression, and against an estimate with it off the gap is about 7 dB."),
+        section(
+            "q400",
+            "Dash 8 Q400 in cruise",
+            q400_summary(state),
+            lead = "The first tone is predicted about 18 dB above the measured band; the measured cabin had active noise suppression, and against an estimate with it off the gap is about 7 dB.",
+        ),
     )
     push!(
         secs,
@@ -1241,7 +1258,12 @@ function page_aircraft(state, rec)
             "<p>The tool run end to end against NASA's flight measurements of a Commander 695A (CR-178004). No verdict: the " *
             "blade, the cabin cross-section and the stiffener sections are not printed, so they are assumed, and the cabin is " *
             "rectangular, which PAIN's cylinder with a floor cannot represent.</p>" *
-            (isempty(c695) ? "" : "<div class=\"cards\">" * join([case_card(state, c, rec; tag = "aircraft · no verdict") for c in c695], "\n") * "</div>") *
+            (
+                isempty(c695) ? "" :
+                "<div class=\"cards\">" *
+                join([case_card(state, c, rec; tag = "aircraft · no verdict") for c in c695], "\n") *
+                "</div>"
+            ) *
             "<p><a class=\"button\" href=\"commander-695a.html\">Open the full Commander 695A page: inputs, sources, what was assumed, and all four comparisons</a></p>",
             lead = "NASA's flight measurements of a twin turboprop.",
         ),
@@ -1950,7 +1972,8 @@ $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src
         ),
     )
         # 2026-12-22 (author): the cards in the coverage chart's order, top to bottom, with no stage numbers
-        cs = [r.id for r in PAIN.coverage_rows(; rec, verdict_only = true) if PAIN.reference_label(r.reference) == group]
+        cs =
+            [r.id for r in PAIN.coverage_rows(; rec, verdict_only = true) if PAIN.reference_label(r.reference) == group]
         met = count(c -> rec[c].verdict == "met", cs)
         io = IOBuffer()
         # 2026-12-10 (author): each section opens with the coverage chart of its own cases only, drawn from the
@@ -1964,8 +1987,11 @@ $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src
             "alt=\"coverage of the cases compared with $(esc(group))\"><figcaption>Coverage of the $(length(cs)) cases compared ",
             "with $(esc(group)) only.</figcaption></figure>",
         )
-        print(io, "<p class=\"dim\">The cards below are in the chart's order, top to bottom; each opens its own page ",
-              "with its variables, equations, sources and why its bound was chosen.</p><div class=\"cards\">")
+        print(
+            io,
+            "<p class=\"dim\">The cards below are in the chart's order, top to bottom; each opens its own page ",
+            "with its variables, equations, sources and why its bound was chosen.</p><div class=\"cards\">",
+        )
         foreach(c -> print(io, case_card(state, c, rec)), cs)
         print(io, "</div>")
         push!(
@@ -2038,7 +2064,8 @@ end
 case_page(cid) = Page("case-" * PAIN.case_short_name(cid), case_page_file(cid), PAIN.case_short_name(cid), "")
 
 """A source picture: a file in docs/figures/sources, or a path under PAIN_Program (an existing digitizing overlay)."""
-source_asset!(state, rel) = asset!(state, isfile(joinpath(SOURCE_FIGS, rel)) ? joinpath(SOURCE_FIGS, rel) : joinpath(REA, rel))
+source_asset!(state, rel) =
+    asset!(state, isfile(joinpath(SOURCE_FIGS, rel)) ? joinpath(SOURCE_FIGS, rel) : joinpath(REA, rel))
 
 """The Methodology's key equation and step-by-step equations of each stage the case runs through, headed by the chain
 stages it covers."""
@@ -2114,16 +2141,22 @@ $(join(["<tr><td>$(esc(q))</td><td><b>$(esc(b))</b></td></tr>" for (q, b) in ct[
 <p>$(esc(c.criterion_text))</p>""",
         ),
     )
-    push!(secs, section("equations", "Equations", case_equations_html(state, cid, method);
-                        lead = "The equations of each stage this case runs through, step by step, from the Methodology."))
-    pics = join(
-        [
-            (a = source_asset!(state, f);
-            isempty(a) ? "" :
-            "<figure class=\"case-fig src-fig\"><img loading=\"lazy\" src=\"$(esc(a))\" alt=\"$(esc(cap))\"><figcaption>$(esc(cap))</figcaption></figure>")
-            for (f, cap) in ct["sources"]
-        ],
+    push!(
+        secs,
+        section(
+            "equations",
+            "Equations",
+            case_equations_html(state, cid, method);
+            lead = "The equations of each stage this case runs through, step by step, from the Methodology.",
+        ),
     )
+    pics = join([
+        (
+            a = source_asset!(state, f);
+            isempty(a) ? "" :
+            "<figure class=\"case-fig src-fig\"><img loading=\"lazy\" src=\"$(esc(a))\" alt=\"$(esc(cap))\"><figcaption>$(esc(cap))</figcaption></figure>"
+        ) for (f, cap) in ct["sources"]
+    ],)
     push!(secs, section("sources", "The source", pics))
     rep = ct["report"]
     push!(
@@ -2157,7 +2190,10 @@ end
 function page_limitations(state)
     lm = h2_sections(read(joinpath(DOCS, "LIMITATIONS.md"), String))
     return (
-        [section(slugify(t), t, "<div class=\"prose wide\">" * render_md(state, b) * "</div>") for (t, b) in lm.sections],
+        [
+            section(slugify(t), t, "<div class=\"prose wide\">" * render_md(state, b) * "</div>") for
+            (t, b) in lm.sections
+        ],
         render_md(state, lm.preamble),
     )
 end
