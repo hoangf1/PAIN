@@ -44,17 +44,18 @@ csvq(s) = "\"" * replace(String(s), "\"" => "\"\"") * "\""
 # The Merlin IVC's flight run 10 (added 2026-12-21, ROADMAP "a three-way view"): its case compares this code with
 # NASA's PAIN; Table 23 prints NASA's measured cabin level beside PAIN's for the same tones, both propellers. The
 # measured column is the case's information-only comparison, as on the example page; nothing here changes the case.
-# Its "tool" column is the case's: NASA's form of the program for this run (the pre-correction floor sign and NASA's
-# printed CYL2D grid, node rule 0.45h, `r172428_flight10_inputs`), not the code as it ships.
+# Its "tool" column is the case's verdict rows: the code as it ships (floor sign +1, since 2026-12-23; until then the
+# pre-correction floor sign −1 that run 10's printout follows).
 const MERLIN = (
     case = "CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN",
     run = "cr172428_merlin_run10",
     title = "Merlin IVC in flight, CR-172428 flight run 10 (both propellers)",
     source = "CR-172428 Table 23 (measured and NASA's PAIN) and App. D (NASA's deck and field)",
     note = "held out: the criterion was fixed 2026-11-15 before any H1, H5 or upsweep run, and every both-sides level " *
-           "includes the upsweep side (downsweep H2-H4 alone had been seen). The tool runs NASA's form of the program " *
-           "for this run (the pre-correction floor sign and NASA's printed CYL2D grid), not the code as it ships; " *
-           "NASA's 95 % limits on the measured levels are wide, so the measured column carries no verdict",
+           "includes the upsweep side (downsweep H2-H4 alone had been seen). The tool runs the code as it ships (floor " *
+           "sign +1 since 2026-12-23, after the result was known; the older sign −1, which this project infers NASA " *
+           "used for this run, is the case's information rows); NASA's 95 % limits on the measured levels are wide, " *
+           "so the measured column carries no verdict",
 )
 
 function merlin_rows()

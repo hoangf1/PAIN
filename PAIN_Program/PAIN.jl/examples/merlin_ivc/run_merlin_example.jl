@@ -36,7 +36,13 @@ out = Dict(
     "criterion_fixed" => e.date,
     "within_counts" => e.counts,   # rows within ±3 dB of PAIN, of 5, per form
     "bpf_Hz" => round(PAIN.FLIGHT10_BPF_Hz; digits = 2),
-    "code" => Dict("downsweep" => e.down, "upsweep" => e.up, "both" => e.both),
+    "code" => Dict("downsweep" => e.down, "upsweep" => e.up, "both" => e.both),   # the code as it ships (floor sign +1)
+    # information: the floor sign −1 run 10's printout follows (the verdict's form until 2026-12-23)
+    "code_floor_sign_minus1" => Dict(
+        "downsweep" => e.floor_sign_minus1.down,
+        "upsweep" => e.floor_sign_minus1.up,
+        "both" => e.floor_sign_minus1.both,
+    ),
     "pain" => Dict(
         "downsweep" => PAIN.FLIGHT10_PAIN_dB,
         "upsweep" => [r.up for r in t23],

@@ -139,6 +139,11 @@ the answer moves with the inputs that are not published.
   ROADMAP and a new README that says what each file and folder is for; the guides moved to `guide/`, the validation
   criteria and records to `validation/`, the notes on scripts, tests and the website to `developer/`. No text, number
   or verdict changed; the website keeps its page addresses.
+- **Every verdict from the code as it ships** (2026-12-23): three cases ran a form the tool does not ship. The Merlin
+  flight run now judges the shipped floor sign (met, 12/15; was 15/15 with the older sign, kept as information), the
+  App. B pair loss factors come from the program's own tone sum (met, 19/19; was 16/19), and the flat-wall blocking
+  check (Eq. 43 R1, not the shipped form) carries no verdict. 18 cases with a verdict: 13 met. A unit test now fails if
+  a case with a verdict takes a method option away from its default without a recorded reason.
 - **Continuous integration** (`.github/workflows/ci.yml`, 2026-12-22): every pull request and push to `main` loads and
   precompiles PAIN.jl, runs Aqua.jl and the unit tests, checks the layout of changed Julia files (JuliaFormatter),
   lints the workflows and checks the documents' relative links. The unit tests now run every file and list each

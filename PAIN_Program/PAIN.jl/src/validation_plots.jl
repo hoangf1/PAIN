@@ -384,6 +384,17 @@ function validation_scoreboard_markdown(; map_id::AbstractString = "total", rec:
         "change rests on and whether the compared data was used to choose it (author 2026-11-09: \"this needs to be ",
         "proven that its not circular\"): `history/reports/phase145_independence_records.md` (Phase 145c).\n",
     )
+    if !isempty(VERDICT_FORM_CHANGES)
+        println(
+            io,
+            "Changed after their results were known, so that every verdict comes from the code as it ships (author ",
+            "2026-12-23); no criterion or tolerance changed:\n",
+        )
+        for c in VERDICT_FORM_CHANGES
+            println(io, "- `", c.id, "` (", c.date, "): ", c.what, ". Before: ", c.before, "; after: ", c.after, ".")
+        end
+        println(io)
+    end
     print(io, _SCOREBOARD_END)
     return String(take!(io))
 end
@@ -403,11 +414,13 @@ const _NO_VERDICT_KIND_ORDER = (
     "No criterion (displays and records)",
     "Not in the snapshot",
     "Fixed using their own data, or calibrated (independence rule, 2026-11-09; labels 2026-12-01)",
+    "Not the code as it ships (2026-12-23 rule)",
 )
 
 """Why a case is off the map, as (kind, reason): the diagnostic and information lists first, then the snapshot."""
 function _no_verdict_kind(id::AbstractString, r)
     haskey(DIAGNOSTIC_CASES, id) && return (_NO_VERDICT_KIND_ORDER[1], DIAGNOSTIC_CASES[id])
+    haskey(NOT_SHIPPED_FORM_CASES, id) && return (_NO_VERDICT_KIND_ORDER[7], NOT_SHIPPED_FORM_CASES[id])
     haskey(INFORMATION_ONLY_CASES, id) && return (
         _NO_VERDICT_KIND_ORDER[input_incomplete(id) ? 3 : independence_rule(id) ? 6 : 2],
         INFORMATION_ONLY_CASES[id],

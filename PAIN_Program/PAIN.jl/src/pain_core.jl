@@ -145,6 +145,15 @@ function PainInputs(
     c_cyl2d::Union{Nothing,Real} = CYL2D_C0,
 )
     abs(floor_sign) == 1 || error("PainInputs: floor_sign must be +1 or −1 (got $floor_sign)")
+    # method options away from the shipped default (`with_method_log`; author 2026-12-23)
+    floor_sign == 1 || _note_method!(:floor_sign, float(floor_sign))
+    q0_coupled && _note_method!(:q0_coupled, true)
+    η_n_per_mode || _note_method!(:η_n_per_mode, false)
+    η_n_band_omega || _note_method!(:η_n_band_omega, false)
+    trim_band_centre && _note_method!(:trim_band_centre, true)
+    η_r_trimmed_area || _note_method!(:η_r_trimmed_area, false)
+    η_r_band_is_prime && _note_method!(:η_r_band_is_prime, true)
+    c_cyl2d == CYL2D_C0 || _note_method!(:c_cyl2d, c_cyl2d)
     (sidewall === nothing) == (endplates === nothing) ||
         error("PainInputs: give both `sidewall` and `endplates` trim stacks, or neither (bare cabin)")
     mech !== nothing && sidewall === nothing && error("PainInputs: `mech` needs a `sidewall` stack")

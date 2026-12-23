@@ -999,6 +999,59 @@ const DIAGNOSTIC_CASES = Dict(
     "CR3813_FIGE16_TONES_APPB_FIELD_VS_MEAS" => "the measurement and field of CR172428_LEVELS_VS_MEAS's 4000 rpm points with T1's gate: a row of that case",
 )
 
+"""
+Cases whose comparison runs a form that is not the code as it ships, with no case of the shipped form to carry the
+verdict (author 2026-12-23: every verdict comes from the code as it ships). They run unchanged and keep their recorded
+outcome in `inputs_echo.original_verdict`; never a pass.
+"""
+const NOT_SHIPPED_FORM_CASES = Dict(
+    "NACA996_FIG10_BLOCKING_FLAT_VS_MEAS" =>
+        "judges Eq. (43) R1, which is not the shipped form; the shipped R2 is NASA's fuselage form, not meant for a flat " *
+        "wall, and would not meet the criterion (1 of 5 within ±1.5 dB, R1 5 of 5); no measurement checks R2 (2026-12-23)",
+)
+
+"""
+The method options a case with a verdict may take away from the shipped default, each with its reason (author
+2026-12-23: every verdict comes from the code as it ships). "Unit tests: shipped_form" runs every case with a verdict
+under `with_method_log` and fails on any option not listed here, and on an entry no case uses.
+"""
+const VERDICT_METHOD_EXCEPTIONS = Dict{String,Dict{Pair{Symbol,Any},String}}(
+    "CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN" => Dict(
+        (:floor_sign => -1.0) =>
+            "the information rows only (in_verdict = false): the pre-correction floor sign run 10's printout follows; " *
+            "the verdict rows run the shipped +1 (2026-12-23)",
+    ),
+    "TP1964_NR_CHANGEOVER_VS_MEAS" => Dict(
+        (:η_r_band_is_prime => true) =>
+            "an input, not a form: the bare cylinder's band loss factors are TP-1964's measured total decay " *
+            "(η = 2.2/(f T₆₀)), so they are taken as η_r′ with nothing added (`tp1964_hf_inputs`, Phase 45)",
+    ),
+)
+
+"""
+Verdicts whose computation changed after their results were known, to make them run the code as it ships (author
+2026-12-23), each with what changed and the result before and after. No criterion or tolerance changed. Listed on the
+status page (`validation_scoreboard_markdown`) and in each case's record.
+"""
+const VERDICT_FORM_CHANGES = [
+    (
+        id = "CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN",
+        date = "2026-12-23",
+        what = "the verdict rows run the shipped Eq. (52) floor sign +1; until then they ran −1, the sign run 10's " *
+               "printout follows (this project's inference, Phase 108), which are kept as information rows",
+        before = "met, 15/15 rows (5/5 in each form)",
+        after = "met, 12/15 rows (4/5 in each form; H5 outside, largest gap 4.71 dB)",
+    ),
+    (
+        id = "CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN",
+        date = "2026-12-23",
+        what = "η_r″ is taken from the shipped tone sum (N per cabin mode, `tone_acoustic_N`); until then the case " *
+               "computed it in a function of its own with N at the tone (`acoustic_N`)",
+        before = "met, 16/19 pairs",
+        after = "met, 19/19 pairs",
+    ),
+]
+
 """True for an information case whose reason is the Phase 118a input-completeness rule (an unprinted input)."""
 input_incomplete(id::AbstractString) = startswith(get(INFORMATION_ONLY_CASES, id, ""), "inputs incomplete")
 
@@ -1010,7 +1063,8 @@ independence_rule(id::AbstractString) = (
 )
 
 """True for a case that carries no verdict by rule: an information case or a diagnostic run."""
-no_verdict_by_rule(id::AbstractString) = haskey(INFORMATION_ONLY_CASES, id) || haskey(DIAGNOSTIC_CASES, id)
+no_verdict_by_rule(id::AbstractString) =
+    haskey(INFORMATION_ONLY_CASES, id) || haskey(DIAGNOSTIC_CASES, id) || haskey(NOT_SHIPPED_FORM_CASES, id)
 
 """Verdict of the check itself: an information or diagnostic case's recorded outcome (`original_verdict`), else its verdict."""
 underlying_verdict(r::ValidationCaseResult) = get(r.inputs_echo, :original_verdict, r.verdict)
@@ -1019,12 +1073,14 @@ underlying_verdict(r::ValidationCaseResult) = get(r.inputs_echo, :original_verdi
 function _as_information_case(r::ValidationCaseResult)
     info = get(INFORMATION_ONLY_CASES, r.id, nothing)
     diag = get(DIAGNOSTIC_CASES, r.id, nothing)
-    (info === nothing && diag === nothing || r.verdict === :no_verdict) && return r
+    form = get(NOT_SHIPPED_FORM_CASES, r.id, nothing)
+    (info === nothing && diag === nothing && form === nothing || r.verdict === :no_verdict) && return r
     rule =
         input_incomplete(r.id) ? "the 2026-11-02 input rule" :
         independence_rule(r.id) ? "the 2026-11-09 independence rule" : "the 2026-10-29 rule"
     head =
         info !== nothing ? "information: not a validation case under $rule ($info)" :
+        form !== nothing ? "no verdict: not the code as it ships (the 2026-12-23 rule: $form)" :
         "diagnostic: $diag; the case it re-runs carries the verdict"
     reason = "$head; recorded outcome unchanged, not a pass: $(replace(String(r.verdict), "_" => " ")), $(r.reason)"
     return ValidationCaseResult(

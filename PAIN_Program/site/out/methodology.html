@@ -456,8 +456,7 @@ res  &#61; run_pain_pipeline&#40;; source &#61; :e11, e11_amp_csv &#61; PAIN.def
 </section>
 
 <section class="stage" id="blocking">
- <header class="stage-head"><h2 class="stage-title">Stage 2 — Blocking, Eq. (43)</h2><p class="stage-lead">The fuselage reflects the incoming sound, so the skin pressure is above the free field.<p class="scoreline"><b>1</b> case with a verdict ·
-<span class="ok">1 met</span> · <span class="miss">0 not met</span></p></p></header>
+ <header class="stage-head"><h2 class="stage-title">Stage 2 — Blocking, Eq. (43)</h2><p class="stage-lead">The fuselage reflects the incoming sound, so the skin pressure is above the free field.</p></header>
  <div class="prose"><p><strong>Validation chunk: Blocking (Eq. 43)</strong> (map group <em>Grid and blocking</em>, blocks <em>Blocking Eq. 43</em> and <em>Blocked pressures</em>). The source is a written equation plus NASA's own predicted curve, so the chunk is checked against the printed values and the equation's bounds; the measured circles are shown without a pass mark.</p>
 <p><strong>What it does.</strong></p>
 <ul>
@@ -513,7 +512,9 @@ F_{R1} = \max(F_{min},\, F), \qquad F_{R2} = \max(F_{min},\, 0.8\,F), \qquad F_{
 <p><img loading="lazy" src="assets/img/docs_figures_walkthrough_blocking_eq43.png" alt="Eq. &#40;43&#41; and the grid&#39;s incidence angles" /></p>
 <h3 id="blocking-on-nasas-test-article-blocked-pressure-on-the-grid">On NASA's test article: Blocked pressure on the grid</h3><p>What PAIN hands to the cabin chain: the free field times F(γ), in dB re 20 μPa (rms). One panel per harmonic; rows are axial stations, columns circumferential lines.</p>
 <p><img loading="lazy" src="assets/img/docs_figures_walkthrough_blocked_pressure.png" alt="Blocked pressure per harmonic" /></p>
-</div><div class="note"><p class="evidence-head">The cases with a verdict on this stage</p><p class="evidence"><b>Against measurement:</b> <a class="chip chip-met chiplink" href="case_NACA996_BLOCK_MEAS.html" title="Level increase at a flat wall beside a propeller against measurement (Report 996, Fig. 10)">NACA996_BLOCK_MEAS</a></p><p class="dim">Each opens its card, criterion and figure on the Validation page.</p></div>
+</div><p class="note">No case ending at this stage carries a verdict. The checks here compare with another method,
+an identity or a property of a printed table, so they are verification, not validation. The evidence for this
+stage is in the cases that run through it to a later stage.</p>
 </section>
 
 <section class="stage" id="cyl2d">

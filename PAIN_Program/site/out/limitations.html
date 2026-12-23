@@ -278,7 +278,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 <section class="stage" id="how-far-it-has-been-shown-right">
  <header class="stage-head"><h2 class="stage-title">How far it has been shown right</h2></header>
  <div class="prose wide"><ul>
-<li><p><strong>19 cases carry a verdict: 14 met, 5 not met.</strong> Against NASA's PAIN printouts 9 of 10 are met; against measurement 5 of 9 (<code>VALIDATION.md</code>). Of the 4 misses against measurement, two are made by PAIN's own printed prediction or a higher-fidelity method too; one is a property of PAIN's noise-reduction equation (Eq. 18 gives a negative noise reduction in some bands); one, the propeller's torque, comes about half from XFOIL's section drag, about 25 % below the measured drag.</p>
+<li><p><strong>18 cases carry a verdict: 13 met, 5 not met.</strong> Against NASA's PAIN printouts 9 of 10 are met; against measurement 4 of 8 (<code>VALIDATION.md</code>, every verdict runs the code as it ships). Of the 4 misses against measurement, two are made by PAIN's own printed prediction or a higher-fidelity method too; one is a property of PAIN's noise-reduction equation (Eq. 18 gives a negative noise reduction in some bands); one, the propeller's torque, comes about half from XFOIL's section drag, about 25 % below the measured drag.</p>
 </li>
 <li><p><strong>Being close to PAIN is not being right.</strong> On NASA's test article the tool reproduces PAIN's printed cabin levels (9/9 within 1.2 dB; calibrated, since the cabin loss-factor rule was read from NASA's printout), and both miss the same measured levels (5/9 within 4 dB). A faithful recreation inherits PAIN's misses.</p>
 </li>
@@ -301,7 +301,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 </li>
 <li><p><strong>High in flight near the blade tips.</strong> On NACA Report 1377's 3.40 m propellers in flight, the only near-field forward-flight data found with the blade printed at turboprop size, the code is a median 6 dB above the measured levels at a boom microphone 0.53 m from the tips; 43 of 179 levels are within ±3 dB. On the ground the same blades are a median 1.8 dB high (flight <code>history/reports/phase156_r1377_flight.md</code>, ground <code>history/reports/issue048_r1377_ground.md</code>). Where the outside level matters for a turboprop in flight, take it from measurement if there is one.</p>
 </li>
-<li><p><strong>The wall's effect has no case for the rule the predictions use.</strong> The rise in level as the skin reflects the sound (blocking) is predicted with R2, 0.8 times Eq. (43) (CR-172428 §5.3.2), which no measurement checks. Eq. (43) itself (R1) meets the measurement at a flat wall (Report 996 Fig. 10); at a curved wall the measured rise is 0.7–4.9 dB, shown as information with no criterion (<code>history/reports/phase144_blocking_r2.md</code>).</p>
+<li><p><strong>The wall's effect has no case for the rule the predictions use.</strong> The rise in level as the skin reflects the sound (blocking) is predicted with R2, 0.8 times Eq. (43) (CR-172428 §5.3.2), which no measurement checks. Eq. (43) itself (R1) agrees with the measurement at a flat wall (Report 996 Fig. 10, 5 of 5 within 1.5 dB); R1 is not the shipped form, so that comparison carries no verdict, and R2, a fuselage form, would not meet it there (1 of 5). At a curved wall the measured rise is 0.7–4.9 dB, shown as information with no criterion (<code>history/reports/phase144_blocking_r2.md</code>).</p>
 </li>
 </ul>
 </div>

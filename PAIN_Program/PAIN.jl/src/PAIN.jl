@@ -40,6 +40,7 @@ end
 _with_cairomakie(f, args...; kw...) = (load_plotting!(); Base.invokelatest(f, args...; kw...))
 
 include("pain_settings.jl")          # phase 127 run-path constants as settings
+include("method_options.jl")         # which options a run sets away from the shipped default (2026-12-23)
 include("geometry.jl")
 include("blocking.jl")
 include("grid_extension.jl")
@@ -675,6 +676,11 @@ function _run_pain_pipeline(;
 )
     st = pain_settings()
     trim in (:auto, :bare, :phase3, :custom) || error("trim must be :auto, :bare, :phase3 or :custom")
+    # method options away from the shipped default (`with_method_log`; blocking is noted in `blocking_factor`)
+    tone_model === PainSettings().tone_model || _note_method!(:tone_model, tone_model)
+    grid_fill === :gext || _note_method!(:grid_fill, grid_fill)
+    broadband_model === :surrogate || _note_method!(:broadband_model, broadband_model)
+    cabin_blocks === :auto || _note_method!(:cabin_blocks, cabin_blocks)
 
     # Resolve source. User path is :aircraft. :e11 / :synthetic stay for validation scripts and tests
     # (phase 33g); the GUI does not offer them.

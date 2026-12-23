@@ -15,10 +15,10 @@ validation, a user guide to the window, and the roadmap.
 
 ## Where it stands
 
-19 validation cases carry a verdict: **14 met, 5 not met** (status page: [VALIDATION.md](PAIN_Program/docs/VALIDATION.md)).
+18 validation cases carry a verdict: **13 met, 5 not met** (status page: [VALIDATION.md](PAIN_Program/docs/VALIDATION.md)).
 
 - **Against NASA's PAIN** (same inputs, compared with what NASA's program printed): 9 of 10 met.
-- **Against measurement:** 5 of 9 met. Two of the four misses are missed by the published prediction as well (NASA's for the test article's cabin levels, Pereira's for the forward-flight directivity).
+- **Against measurement:** 4 of 8 met. Two of the four misses are missed by the published prediction as well (NASA's for the test article's cabin levels, Pereira's for the forward-flight directivity).
 - **Real aircraft** (Commander 695A, ATR 72-500, Dash 8 Q400) run end to end, with no verdict, because their blade (and
   for some the structure) is not published. They have their own page on the website, "Aircraft comparisons".
 

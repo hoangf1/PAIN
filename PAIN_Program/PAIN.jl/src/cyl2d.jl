@@ -403,6 +403,10 @@ function cyl2d_modes(
     rule::Symbol = pain_settings().cyl2d_grid_rule,
 )
     θ0 = deg2rad(float(theta0_deg))
+    ship = PainSettings()
+    rule === ship.cyl2d_grid_rule || _note_method!(:cyl2d_grid_rule, rule)
+    NY > 0 && NY != _cyl2d_default_NY(theta0_deg, rule) && _note_method!(:cyl2d_NY, NY)
+    rule === :threshold && node_tol != ship.cyl2d_node_tol && _note_method!(:cyl2d_node_tol, node_tol)
     NY = NY > 0 ? NY : _cyl2d_default_NY(theta0_deg, rule)   # 0: the printed NK (Phase 140)
     g = _build_grid(θ0, NY; node_tol = node_tol, rule = rule)
     nasa_grid = rule === :printed && NY == cyl2d_printed_NK(theta0_deg)   # ISSUE-033: NASA's own grid for this floor angle

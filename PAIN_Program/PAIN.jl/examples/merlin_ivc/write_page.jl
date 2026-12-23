@@ -50,15 +50,15 @@ const INPUT_ROWS = [
     (
         "Modes",
         "Cabin modes",
-        "20 two-dimensional modes on NASA's printed Merlin grid (NY = 11, node rule 0.45h), which reproduces App. C p. 212",
-        "Fixed using its own data",
+        "20 two-dimensional modes on the default grid, which at this floor angle is NASA's printed Merlin grid (NY = 11) and reproduces App. C p. 212",
+        "Tool setting",
         [1],
     ),
     (
         "Modes",
         "Floor term sign",
-        "the sign before CR-172428 App. A item 2: run 10's printed loss factors follow it (checked on held-out tones)",
-        "Fixed using its own data",
+        "+1, the sign of NASA's corrected program (CR-172428 App. A item 2), as the tool ships. Run 10's printed loss factors follow the older sign −1 more closely, from which this project infers that NASA ran this flight before the correction; the levels with −1 are shown below as information",
+        "Tool setting",
         [1],
     ),
 ]
@@ -129,6 +129,10 @@ function write_page(results_path, out_path)
     meas = collect(Float64, R.measured)
     d_pain = c.both .- p.both
     d_meas = c.both .- meas
+    d_nasa_meas = p.both .- meas
+    m1 = R.code_floor_sign_minus1
+    d_m1 = m1.both .- p.both
+    lst(v) = join([(x > 0 ? "+" : "") * fmt(x) for x in v], ", ")
     verdict = R.verdict == "met" ? "Met" : R.verdict == "not_met" ? "Not met" : "No verdict"
     every = all(abs(x) <= 3 for x in vcat(c.downsweep .- p.downsweep, c.upsweep .- p.upsweep, d_pain))
     counts = join(["$k $(R.within_counts[k])/5" for k in ("downsweep", "upsweep", "both sides")], ", ")
@@ -190,7 +194,7 @@ function write_page(results_path, out_path)
     print(io, "</tbody></table></div>\n")
     print(
         io,
-        """<div class="note"><strong>What the numbers show.</strong> From NASA's printed inputs, the tool reproduces NASA's printed prediction within 3 dB $(every ? "at every tone, on both sides and their sum" : "at $(counts) tones"). It lies about 2 dB below NASA's levels at every tone; the cause is not known, and nothing was adjusted for it. Against the measurement it is within about 1 dB at tones 1, 3 and 5; it is high at tone 2 and about 8 dB high at tone 4, as NASA's own prediction was (9.5 dB). Being closer to the measurement than NASA was is not evidence that it is more accurate: the measured levels are uncertain by several dB, and this code sits closer only because of the unexplained 2 dB offset.</div>
+        """<div class="note"><strong>What the numbers show.</strong> From NASA's printed inputs, with the tool as it ships, the tool reproduces NASA's printed prediction within 3 dB $(every ? "at every tone, on both sides and their sum" : "in $(counts) tones"). Both propellers, tones 1–5, this code − PAIN: $(lst(d_pain)) dB. Against the measurement, this code − measured: $(lst(d_meas)) dB, beside NASA's own prediction − measured: $(lst(d_nasa_meas)) dB. The measured levels are uncertain by several dB, so neither difference is evidence of accuracy. With the floor-term sign −1, the older sign this project infers NASA used for this flight (information; the verdict's form until 2026-12-23), this code − PAIN is $(lst(d_m1)) dB; nothing was adjusted to bring either form closer.</div>
 <h2>Why this one carries a verdict</h2>
 <p>Every input is printed for this flight, including the pressure on the fuselage, and NASA printed what PAIN predicted from them. So the tool can be checked against NASA's program on the same inputs, which is what the verdict is. Its limit: the propeller half (the blade and its tones outside) is NASA's printed field, not computed by this tool, so this case does not check that half on a turboprop.</p>
 """,

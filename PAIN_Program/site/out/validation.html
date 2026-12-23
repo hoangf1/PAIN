@@ -257,7 +257,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
  </ul>
  </nav>
  <main id="content">
-<h1 class="page-title">Validation</h1><div class="page-sub">19 cases carry a verdict: against NASA's PAIN 9 of 10 met, against measurement 5 of 9 met.</div><section class="stage" id="proof">
+<h1 class="page-title">Validation</h1><div class="page-sub">18 cases carry a verdict: against NASA's PAIN 9 of 10 met, against measurement 4 of 8 met.</div><section class="stage" id="proof">
  <header class="stage-head"><h2 class="stage-title">What counts as proof</h2></header>
  <div class="note"><p><strong>Which checks carry a verdict.</strong> Only a comparison with measurement or a reproduction of what PAIN printed from PAIN's own inputs carries a met / not-met verdict on the coverage chart. Checks against analytic limits, laws, other methods or reports, or properties of printed tables are verification: information cases or unit tests.</p>
 
@@ -290,11 +290,11 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
  <header class="stage-head"><h2 class="stage-title">Where it stands</h2></header>
  <div class="tiles">
  <div class="tile"><div class="k">Against NASA's PAIN</div><div class="v">9 of 10 met</div><div class="s">does it do what PAIN does?</div></div>
- <div class="tile"><div class="k">Against measurement</div><div class="v">5 of 9 met</div><div class="s">is it right?</div></div>
+ <div class="tile"><div class="k">Against measurement</div><div class="v">4 of 8 met</div><div class="s">is it right?</div></div>
  <div class="tile"><div class="k">Real aircraft</div><div class="v">no verdict</div><div class="s">inputs not published</div></div>
 </div>
 <p>Each bar spans the part of the program a case runs, coloured by what it is compared with.</p>
-<figure class="case-fig wide"><img loading="lazy" src="assets/img/docs_validation_reports_figures_coverage_chain_coverage_verdict.png" alt="chain coverage of the cases with a verdict"><figcaption>The coverage chart: the 19 cases with a verdict.</figcaption></figure>
+<figure class="case-fig wide"><img loading="lazy" src="assets/img/docs_validation_reports_figures_coverage_chain_coverage_verdict.png" alt="chain coverage of the cases with a verdict"><figcaption>The coverage chart: the 18 cases with a verdict.</figcaption></figure>
 
 </section>
 
@@ -312,7 +312,7 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
  <dt>Coverage</dt><dd>Skin field → Interior tones</dd>
  <dt>Source</dt><dd>NASA CR-172428, App. D p. 237; Table 23 (PDF p. 166) · <a href="case_CR172428_INT_SPL_FLIGHT_PAIN.html#sources">see the source pages</a></dd>
  <dt>Criterion</dt><dd><ul class="crit"><li>level, computed − printed: <b>within ±3 dB</b></li></ul><span class="dim">Met if at least 4 of the 5 tones are within the bound on each side and for both.</span></dd>
- <dt>Results</dt><dd>15/15 in tol · max |err| 2.7 dB · med 2.1 dB</dd>
+ <dt>Results</dt><dd>12/15 in tol (+ 15 shown, not judged) · max |err| 4.7 dB · med 1.7 dB</dd>
  </dl>
  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_NASA_PAIN_CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN.png" alt="results of CR172428_INT_SPL_FLIGHT_PAIN"></figure>
  <p class="src-head">Source</p><div class="src-strip"><figure><img loading="lazy" src="assets/img/docs_figures_sources_cr172428_p166_table23.png" alt="NASA CR-172428, Table 23, printed p. 156 (PDF p. 166): PAIN's predicted and the measured levels in flight"><figcaption>NASA CR-172428, Table 23, printed p. 156 (PDF p. 166): PAIN's predicted and the measured levels in flight</figcaption></figure></div>
@@ -474,7 +474,7 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
  <dt>Coverage</dt><dd>Damping and trim → Damping and trim</dd>
  <dt>Source</dt><dd>NASA CR-172428, App. B pp. 197, 202 (PDF p. 207) · <a href="case_CR172428_PAIR_ETA_PAIN.html#sources">see the source pages</a></dd>
  <dt>Criterion</dt><dd><ul class="crit"><li>η_r″, computed ÷ printed: <b>within 10 %</b></li></ul><span class="dim">Met if at least 80 % of the printed pairs with η_r″ ≥ 1e-4 are within the bound.</span></dd>
- <dt>Results</dt><dd>16/19 in tol (needs ≥ 80 %) · max |err| 848.6 % · med 4.4 %</dd>
+ <dt>Results</dt><dd>19/19 in tol (needs ≥ 80 %) · max |err| 7.0 % · med 3.7 %</dd>
  </dl>
  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Coupling_Eq8_CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN.png" alt="results of CR172428_PAIR_ETA_PAIN"></figure>
  <p class="src-head">Source</p><div class="src-strip"><figure><img loading="lazy" src="assets/img/docs_figures_sources_cr172428_p207_appb_pairs.png" alt="NASA CR-172428, App. B, printed p. 197 (PDF p. 207): the tone transmission printout with ETA R″ of the largest pairs"><figcaption>NASA CR-172428, App. B, printed p. 197 (PDF p. 207): the tone transmission printout with ETA R″ of the largest pairs</figcaption></figure></div>
@@ -484,8 +484,8 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
 </section>
 
 <section class="stage" id="measured">
- <header class="stage-head"><h2 class="stage-title">Against measurement</h2><p class="stage-lead">Does the tool match what was measured? This tests the method and the recreation together.<span class="scoreline"> <b>9</b> cases · <span class="ok">5 met</span> · <span class="miss">4 not met</span></span></p></header>
- <figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_measured.png" alt="coverage of the cases compared with measurement"><figcaption>Coverage of the 9 cases compared with measurement only.</figcaption></figure><p class="dim">The cards below are in the chart's order, top to bottom; each opens its own page with its variables, equations, sources and why its bound was chosen.</p><div class="cards"><article class="card" id="case-NACA996_THRUST_TORQUE_VS_MEAS">
+ <header class="stage-head"><h2 class="stage-title">Against measurement</h2><p class="stage-lead">Does the tool match what was measured? This tests the method and the recreation together.<span class="scoreline"> <b>8</b> cases · <span class="ok">4 met</span> · <span class="miss">4 not met</span></span></p></header>
+ <figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_measured.png" alt="coverage of the cases compared with measurement"><figcaption>Coverage of the 8 cases compared with measurement only.</figcaption></figure><p class="dim">The cards below are in the chart's order, top to bottom; each opens its own page with its variables, equations, sources and why its bound was chosen.</p><div class="cards"><article class="card" id="case-NACA996_THRUST_TORQUE_VS_MEAS">
  <div class="card-head">
  <code class="case-id">NACA996_CT_CP_MEAS</code>
  <span class="chip chip-not_met">not met</span>
@@ -592,24 +592,6 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
  <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_F1A_amplitude_NACA996_FIG14_HARMONICS_VS_MEAS.png" alt="results of NACA996_EXT_SPL_MTIP_MEAS"></figure>
  <p class="src-head">Source</p><div class="src-strip"><figure><img loading="lazy" src="assets/img/docs_figures_sources_naca996_p16_fig14.jpg" alt="NACA Report 996, Fig. 14 (PDF p. 16): harmonic amplitude against tip Mach number"><figcaption>NACA Report 996, Fig. 14 (PDF p. 16): harmonic amplitude against tip Mach number</figcaption></figure><figure><img loading="lazy" src="assets/img/data_report996_qa_fig14a_overlay.png" alt="Fig. 14(a) with the points digitized from it (red circles)"><figcaption>Fig. 14(a) with the points digitized from it (red circles)</figcaption></figure></div>
  <p class="case-id-long">Case ID <code>NACA996_FIG14_HARMONICS_VS_MEAS</code></p>
-</article>
-<article class="card" id="case-NACA996_FIG10_BLOCKING_FLAT_VS_MEAS">
- <div class="card-head">
- <code class="case-id">NACA996_BLOCK_MEAS</code>
- <span class="chip chip-met">met</span>
- <a class="details" href="case_NACA996_BLOCK_MEAS.html">Details →</a>
- </div>
- <h4 class="case-title">Level increase at a flat wall beside a propeller against measurement (Report 996, Fig. 10)</h4>
- <p class="case-overview">Sound striking a wall is louder at the wall than in open air. PAIN adds this rise (its blocking factor, Eq. 43) to the outside sound before it reaches the fuselage. This compares that rise with what NACA measured at a flat wall beside a propeller.</p>
- <dl class="case-fields">
- <dt>Coverage</dt><dd>Free field → Skin field</dd>
- <dt>Source</dt><dd>NACA Report 996, Fig. 10 (PDF p. 12) · <a href="case_NACA996_BLOCK_MEAS.html#sources">see the source pages</a></dd>
- <dt>Criterion</dt><dd><ul class="crit"><li>rise, Eq. (43) − measured: <b>within ±1.5 dB</b></li></ul><span class="dim">Met if at least 4 of the 5 points are within the bound.</span></dd>
- <dt>Results</dt><dd>5/5 in tol (needs ≥ 4 of 5) (+ 5 shown, not judged) · max |err| 1.4 dB · med 0.28 dB</dd>
- </dl>
- <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_Blocking_Eq43_NACA996_FIG10_BLOCKING_FLAT_VS_MEAS.png" alt="results of NACA996_BLOCK_MEAS"></figure>
- <p class="src-head">Source</p><div class="src-strip"><figure><img loading="lazy" src="assets/img/docs_figures_sources_naca996_p12_fig10.jpg" alt="NACA Report 996, Fig. 10 (PDF p. 12): pressures in free space, at a flat wall and at a circular wall"><figcaption>NACA Report 996, Fig. 10 (PDF p. 12): pressures in free space, at a flat wall and at a circular wall</figcaption></figure></div>
- <p class="case-id-long">Case ID <code>NACA996_FIG10_BLOCKING_FLAT_VS_MEAS</code></p>
 </article>
 <article class="card" id="case-CR172428_LEVELS_VS_MEAS">
  <div class="card-head">
@@ -773,31 +755,31 @@ program and ends at the level of each tone in the cabin, for NASA's flight run 1
 <figure class="case-fig wide"><img loading="lazy" src="assets/img/chain_coverage_CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN.png" alt="part of the program CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN covers"><figcaption>The part of the program this run covers.</figcaption></figure>
 <figure class="case-fig"><img loading="lazy" src="assets/img/docs_validation_reports_figures_vs_NASA_PAIN_CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN.png" alt="this tool against NASA's PAIN, both sides, downsweep and upsweep"><figcaption>This tool against NASA's PAIN for both sides, the downsweep side and the upsweep side (the case's recorded figure; it has no measured series).</figcaption></figure>
 <p class="dim">Data: CR-172428 Table 23 (measured and NASA's PAIN) and App. D (NASA's deck and field). Tool run: case <a href="#case-CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN"><code>CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN</code></a>, NASA's form of the program for this run (the pre-correction floor sign and NASA's printed CYL2D grid), not the code as it ships.</p>
-<p class="held"><b>Held out</b> — the criterion was fixed before any H1, H5 or upsweep run, and every both-sides level includes the upsweep side (downsweep H2-H4 alone had been seen). The tool runs NASA's form of the program for this run (the pre-correction floor sign and NASA's printed CYL2D grid), not the code as it ships; NASA's 95 % limits on the measured levels are wide, so the measured column carries no verdict</p>
+<p class="held"><b>Held out</b> — the criterion was fixed before any H1, H5 or upsweep run, and every both-sides level includes the upsweep side (downsweep H2-H4 alone had been seen). The tool runs the code as it ships (floor sign +1, after the result was known; the older sign −1, which this project infers NASA used for this run, is the case's information rows); NASA's 95 % limits on the measured levels are wide, so the measured column carries no verdict</p>
 <div class="scroll"><table class="threeway">
 <tr><th>Point</th><th>Hz</th><th>Measured</th><th>NASA's PAIN</th><th>This tool</th><th>Tool − NASA</th><th>NASA − measured</th><th>Tool − measured</th><th>Where the gap lies</th></tr>
 <tr><td>1568 rpm (4 blades) H1</td><td class="num">104</td>
-<td class="num">101.2</td><td class="num">102.9</td><td class="num">100.2</td>
-<td class="num in">-2.7</td><td class="num ">+1.7</td>
-<td class="num ">-1.0</td><td class="where where-info">Information only: the measurement carries no verdict here</td></tr>
+<td class="num">101.2</td><td class="num">102.9</td><td class="num">104.4</td>
+<td class="num in">+1.5</td><td class="num ">+1.7</td>
+<td class="num ">+3.2</td><td class="where where-info">Information only: the measurement carries no verdict here</td></tr>
 <tr><td>1568 rpm (4 blades) H2</td><td class="num">209</td>
-<td class="num">93.2</td><td class="num">99.1</td><td class="num">97.0</td>
-<td class="num in">-2.1</td><td class="num ">+5.9</td>
-<td class="num ">+3.8</td><td class="where where-info">Information only: the measurement carries no verdict here</td></tr>
+<td class="num">93.2</td><td class="num">99.1</td><td class="num">100.8</td>
+<td class="num in">+1.7</td><td class="num ">+5.9</td>
+<td class="num ">+7.6</td><td class="where where-info">Information only: the measurement carries no verdict here</td></tr>
 <tr><td>1568 rpm (4 blades) H3</td><td class="num">314</td>
-<td class="num">89.9</td><td class="num">91.8</td><td class="num">90.2</td>
-<td class="num in">-1.6</td><td class="num ">+1.9</td>
-<td class="num ">+0.3</td><td class="where where-info">Information only: the measurement carries no verdict here</td></tr>
+<td class="num">89.9</td><td class="num">91.8</td><td class="num">91.8</td>
+<td class="num in">-0.0</td><td class="num ">+1.9</td>
+<td class="num ">+1.9</td><td class="where where-info">Information only: the measurement carries no verdict here</td></tr>
 <tr><td>1568 rpm (4 blades) H4</td><td class="num">418</td>
-<td class="num">77.2</td><td class="num">86.7</td><td class="num">85.6</td>
-<td class="num in">-1.1</td><td class="num ">+9.5</td>
-<td class="num ">+8.4</td><td class="where where-info">Information only: the measurement carries no verdict here</td></tr>
+<td class="num">77.2</td><td class="num">86.7</td><td class="num">84.0</td>
+<td class="num in">-2.7</td><td class="num ">+9.5</td>
+<td class="num ">+6.8</td><td class="where where-info">Information only: the measurement carries no verdict here</td></tr>
 <tr><td>1568 rpm (4 blades) H5</td><td class="num">523</td>
-<td class="num">72.2</td><td class="num">73.2</td><td class="num">70.9</td>
-<td class="num in">-2.3</td><td class="num ">+1.0</td>
-<td class="num ">-1.3</td><td class="where where-info">Information only: the measurement carries no verdict here</td></tr>
+<td class="num">72.2</td><td class="num">73.2</td><td class="num">69.4</td>
+<td class="num out">-3.8</td><td class="num ">+1.0</td>
+<td class="num ">-2.8</td><td class="where where-differs">The tool differs from PAIN</td></tr>
 </table></div>
-<p class="scoreline">Tool within 3 dB of NASA's PAIN at <b>5/5</b> · the gaps to the measurement are information only</p>
+<p class="scoreline">Tool within 3 dB of NASA's PAIN at <b>4/5</b> · the gaps to the measurement are information only</p>
 
 
 </section>
@@ -812,6 +794,13 @@ program and ends at the level of each tone in the cabin, for NASA's flight run 1
 <section class="stage" id="after-change">
  <header class="stage-head"><h2 class="stage-title">Verdicts reached after a change</h2></header>
  <p>Every met verdict that was not met at its first run, and every change in between, is listed with what the change rests on and whether the compared data was used to choose it: <code>history/reports/phase145_independence_records.md</code>.</p>
+<p>Changed after their results were known, so that every verdict comes from the code as it ships; no criterion or tolerance changed:</p>
+<ul>
+<li><p><code>CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN</code>: the verdict rows run the shipped Eq. (52) floor sign +1; until then they ran −1, the sign run 10's printout follows (this project's inference), which are kept as information rows. Before: met, 15/15 rows (5/5 in each form); after: met, 12/15 rows (4/5 in each form; H5 outside, largest gap 4.71 dB).</p>
+</li>
+<li><p><code>CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN</code>: η_r″ is taken from the shipped tone sum (N per cabin mode, <code>tone_acoustic_N</code>); until then the case computed it in a function of its own with N at the tone (<code>acoustic_N</code>). Before: met, 16/19 pairs; after: met, 19/19 pairs.</p>
+</li>
+</ul>
 <p>&lt;&#33;– scoreboard:end –&gt;</p>
 <p>The record: <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/history/reports/phase145_independence_records.md" class="filelink" target="_blank" rel="noopener">the independence records</a></p>
 </section>

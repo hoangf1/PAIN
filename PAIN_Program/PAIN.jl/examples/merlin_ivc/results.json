@@ -207,14 +207,14 @@
         ]
     },
     "within_counts": {
-        "both sides": 5,
-        "upsweep": 5,
-        "downsweep": 5
+        "both sides": 4,
+        "upsweep": 4,
+        "downsweep": 4
     },
-    "written": "2026-12-20",
+    "written": "2026-12-23",
     "case": "CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN",
     "bpf_Hz": 104.53,
-    "reason": "downsweep 5/5, upsweep 5/5, both sides 5/5 within ±3 dB of PAIN's printed levels (criterion: ≥ 4 of 5 in each); downsweep H2–H4 seen before the run, the other rows held out",
+    "reason": "downsweep 4/5, upsweep 4/5, both sides 4/5 within ±3 dB of PAIN's printed levels (criterion: ≥ 4 of 5 in each), the code as it ships; downsweep H2–H4 seen before the run, the other rows held out; floor sign −1 (information) 15/15",
     "measured": [
         101.2,
         93.2,
@@ -223,6 +223,29 @@
         72.2
     ],
     "code": {
+        "upsweep": [
+            101.39,
+            98.37,
+            89.31,
+            80.63,
+            64.49
+        ],
+        "downsweep": [
+            101.47,
+            97.07,
+            88.11,
+            81.26,
+            67.68
+        ],
+        "both": [
+            104.44,
+            100.78,
+            91.76,
+            83.97,
+            69.38
+        ]
+    },
+    "code_floor_sign_minus1": {
         "upsweep": [
             97.24,
             93.29,

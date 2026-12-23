@@ -58,19 +58,23 @@ function r172428_flight10_field(; sweep::Integer = 1)
 end
 
 """
-    r172428_flight10_inputs(; trim_band_centre=false, floor_sign=-1.0) -> PainInputs
+    r172428_flight10_inputs(; trim_band_centre=false, floor_sign=1.0, sweep=1) -> PainInputs
 
 Run 10 from PAIN's printed deck (App. D p. 229): ρ, c outside 1.1012, 334.08 and inside 1.204, 343.0; L = 9.27 m,
 a = 0.84 m, L_c = 7.89 m, θ₀ = 50°; bare η_r = 2/f per band; acoustic loss factors from the trim; sidewall trim
 0.055 m PF-105 (App. D table) + 1.95 kg/m², η_T = 2.0; no end-cap trim. Structural modes: the App. D solver on NASA's
 Merlin deck (lowest 400; NASA kept 20 per axial order and symmetry, which differs only near the top of the list).
-Acoustic modes: CYL2D at θ₀ = 50°, 20 two-dimensional modes, on NASA's printed Merlin grid: NY = 11 with the node rule
-0.45h, which reproduces CR-172428 App. C p. 212 (ε(0,0) and all printed types; Phase 103). Chosen from that print for this
-diagnostic run only (Phase 105; the default node rule 0.4h is unchanged). Shell mass 4.54 kg/m² (the deck).
-The Eq. (52) floor term enters with the pre-correction sign (`floor_sign = −1`): run 10's printed η_r″ follow it
-(Phase 103; held-out H1/H5 pairs 8/10 against 5/10, Phase 108), so NASA computed run 10 before CR-172428 App. A item 2.
+Acoustic modes: CYL2D at θ₀ = 50°, 20 two-dimensional modes, on the default grid. That is NASA's printed Merlin grid
+(NY = 11, the `:printed` rule), which reproduces CR-172428 App. C p. 212 (ε(0,0) and all printed types; Phase 103); until
+2026-12-23 this function set NY = 11 and the node rule 0.45h by hand, which gives the same modes. Shell mass 4.54 kg/m²
+(the deck).
+`floor_sign` is the shipped +1 by default. `floor_sign = −1` runs the Eq. (52) floor term with the pre-correction sign:
+run 10's printed η_r″ follow it more closely (Phase 103; held-out H1/H5 pairs 8/10 against 5/10, Phase 108), from which
+this project infers (NASA does not say so) that NASA computed run 10 before CR-172428 App. A item 2. Until 2026-12-23 −1
+was this function's default; since then CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN judges the code as it ships (author
+2026-12-23: every verdict comes from the code as it ships) and shows the −1 rows as information.
 """
-function r172428_flight10_inputs(; trim_band_centre::Bool = false, floor_sign::Real = -1.0, sweep::Integer = 1)
+function r172428_flight10_inputs(; trim_band_centre::Bool = false, floor_sign::Real = 1.0, sweep::Integer = 1)
     fuse = FuselageGeometry(9.27, 0.84, 50.0)
     prop = PropellerPlacement(2.35, 75.0, 1.12)        # card 36: 75° from the bottom vertical (Phase 104)
     f = r172428_flight10_field(; sweep)                # sweep −1: the upsweep side (Phase 155b)
@@ -80,7 +84,7 @@ function r172428_flight10_inputs(; trim_band_centre::Bool = false, floor_sign::R
     )
     ends = TrimStack(TrimElement[InsulationLayer(0.0, pf105_deck_table()), LimpMass(0.0, 1.0)], "no end-cap trim")
     structural = appd_modes(merlin_mrp_deck(); n_modes = 400, n_axial = 10, n_circ = 14, n_floor_max = 5)
-    acoustic = cyl2d_modes(fuse.theta0_deg; n_modes = 20, NY = 11, c0 = 343.0, node_tol = 0.45)   # NASA's printed Merlin grid
+    acoustic = cyl2d_modes(fuse.theta0_deg; n_modes = 20, c0 = 343.0)   # the default grid: NASA's printed Merlin grid (NY = 11)
     η_r_band = Dict(fc => 2 / fc for fc in third_octave_centers())
     return PainInputs(
         fuse,
@@ -104,14 +108,15 @@ function r172428_flight10_inputs(; trim_band_centre::Bool = false, floor_sign::R
         trim_band_centre,
         allow_extrapolation = true,   # mode 1 (39.6 Hz) is below the 50 Hz table start (X-EXTRAP)
         floor_sign,
-    )                 # NASA's run 10 predates App. A item 2 (Phase 108, held-out H1/H5 pairs)
+    )                 # −1: the pre-correction sign run 10's printout follows (Phase 108; this project's inference)
 end
 
-"""H2–H4 levels of run 10: (a) as shipped, (b) with the trim per band."""
+"""H2–H4 levels of run 10: (a) the trim at the tone, (b) the trim per band, both with the floor sign −1 this diagnostic
+was recorded with (Phases 102, 108; no verdict)."""
 function _run_flight10_h234()
     spl(inp) = interior_spl(inp; bpf_Hz = FLIGHT10_BPF_Hz, n_harmonics = 4, broadband = false).harmonic_SPL_dB[2:4]
-    a = spl(r172428_flight10_inputs())
-    b = spl(r172428_flight10_inputs(; trim_band_centre = true))
+    a = spl(r172428_flight10_inputs(; floor_sign = -1.0))   # the form this diagnostic was recorded in (Phases 102, 108)
+    b = spl(r172428_flight10_inputs(; trim_band_centre = true, floor_sign = -1.0))
     nasa = FLIGHT10_PAIN_dB[2:4]
     fz = FLIGHT10_BPF_Hz .* (2:4)
     table = ValidationTableRow[]
@@ -119,13 +124,13 @@ function _run_flight10_h234()
         push!(
             table,
             ValidationTableRow(
-                "H$(i + 1) as shipped (dB re 20 μPa)",
+                "H$(i + 1) trim at the tone (dB re 20 μPa)",
                 fz[i],
                 nasa[i],
                 a[i],
                 a[i] - nasa[i],
                 abs(a[i] - nasa[i]) ≤ 3.0,
-                "as shipped",
+                "trim at the tone",
             ),
         )
         push!(
@@ -144,8 +149,8 @@ function _run_flight10_h234()
     closer = count(i -> abs(b[i] - nasa[i]) < abs(a[i] - nasa[i]), 1:3)
     series = [
         PlotSeries("PAIN, App. D p. 237", :reference_points, collect(fz), nasa; panel = 1),
-        PlotSeries("this code as it ships", :computed_points, collect(fz), a; panel = 1),
-        PlotSeries("trim per band (option)", :computed_points, collect(fz), b; panel = 1),
+        PlotSeries("trim at the tone (floor sign −1)", :computed_points, collect(fz), a; panel = 1),
+        PlotSeries("trim per band (floor sign −1)", :computed_points, collect(fz), b; panel = 1),
     ]
     r2 = x -> round.(x; digits = 2)
     return ValidationCaseResult(
@@ -162,7 +167,7 @@ function _run_flight10_h234()
         table,
         series,
         :no_verdict,
-        "diagnostic (no verdict): H2–H4 as shipped $(r2(a)) dB, trim per band $(r2(b)) dB, PAIN $(nasa) dB; the trim per band " *
+        "diagnostic (no verdict; floor sign −1): H2–H4 trim at the tone $(r2(a)) dB, trim per band $(r2(b)) dB, PAIN $(nasa) dB; the trim per band " *
         "is closer at $closer/3 (H_bandtrim $(closer ≥ 2 ? "supported" : "not supported") in the diagnostic)",
         "V-CODE (diagnostic)",
         joinpath(_VAL_REPORT_DIR, _P102_REPORT),
@@ -193,12 +198,18 @@ _dB_sum(a, b) = 10log10(10^(a / 10) + 10^(b / 10))
 Run 10, H1–H5, from PAIN's printed deck and field against PAIN's printed space-average levels (Phase 155; criterion fixed
 2026-11-15 before any H1, H5 or upsweep run): downsweep vs App. D p. 237, upsweep and both sides vs Table 23; ±3 dB per
 row, met if at least 4 of 5 rows are within it in each form. Downsweep H2–H4 were seen before the run (since Phase 102).
+The verdict rows run the code as it ships (floor sign +1, since 2026-12-23, after the results were known; author
+2026-12-23: every verdict comes from the code as it ships). The rows with the pre-correction floor sign −1, the form run
+10's printout follows (Phase 108; the verdict's form until 2026-12-23: 15/15), are shown as information.
 """
 function _run_flight10_repro()
     spl(inp) = interior_spl(inp; bpf_Hz = FLIGHT10_BPF_Hz, n_harmonics = 5, broadband = false).harmonic_SPL_dB[1:5]
     down = spl(r172428_flight10_inputs())
     up = spl(r172428_flight10_inputs(; sweep = -1))
     both = _dB_sum.(down, up)
+    down_m = spl(r172428_flight10_inputs(; floor_sign = -1.0))              # information: the pre-correction floor sign
+    up_m = spl(r172428_flight10_inputs(; floor_sign = -1.0, sweep = -1))
+    both_m = _dB_sum.(down_m, up_m)
     t23 = sort([r for r in r172428_table23() if r.run == 10]; by = r -> r.H)
     ref = (; down = FLIGHT10_PAIN_dB, up = [r.up for r in t23], both = [r.both for r in t23])
     fz = FLIGHT10_BPF_Hz .* (1:5)
@@ -226,6 +237,27 @@ function _run_flight10_repro()
             )
         end
     end
+    for (name, got, nasa, src) in (
+        ("downsweep", down_m, ref.down, "App. D p. 237"),
+        ("upsweep", up_m, ref.up, "Table 23"),
+        ("both sides", both_m, ref.both, "Table 23"),
+    )
+        for H = 1:5
+            push!(
+                table,
+                ValidationTableRow(
+                    "H$H $name, floor sign −1 (info), PAIN from $src (dB re 20 μPa)",
+                    fz[H],
+                    nasa[H],
+                    got[H],
+                    got[H] - nasa[H],
+                    abs(got[H] - nasa[H]) ≤ 3.0,
+                    "$name, floor sign −1 (info)";
+                    in_verdict = false,
+                ),
+            )
+        end
+    end
     met = all(v -> v ≥ 4, values(counts))
     series = [
         PlotSeries("PAIN, both sides (Table 23)", :reference_points, collect(fz), ref.both; panel = 1),
@@ -246,12 +278,15 @@ function _run_flight10_repro()
             up = r2(up),
             both = r2(both),
             counts = Dict(counts),
+            floor_sign_minus1 = (; down = r2(down_m), up = r2(up_m), both = r2(both_m)),
         ),
         table,
         series,
         met ? :met : :not_met,
         "downsweep $(counts["downsweep"])/5, upsweep $(counts["upsweep"])/5, both sides $(counts["both sides"])/5 within ±3 dB " *
-        "of PAIN's printed levels (criterion: ≥ 4 of 5 in each); downsweep H2–H4 seen before the run, the other rows held out",
+        "of PAIN's printed levels (criterion: ≥ 4 of 5 in each), the code as it ships; downsweep H2–H4 seen before the run, " *
+        "the other rows held out; floor sign −1 (information) " *
+        "$(sum(count(H -> abs(g[H] - n[H]) ≤ 3.0, 1:5) for (g, n) in ((down_m, ref.down), (up_m, ref.up), (both_m, ref.both))))/15",
         "V-CODE",
         joinpath(_VAL_REPORT_DIR, "phase155_merlin_flight.md"),
     )

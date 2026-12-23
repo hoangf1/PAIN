@@ -1150,9 +1150,10 @@ function merlin_summary(state)
       structure, the trim, the cabin, and the propeller's pressure on the fuselage, which NASA computed with its ANOPP
       program. Every input is printed, so <b>this one carries a verdict</b>, against NASA's printed prediction; it checks
       the cabin half of the tool, not the propeller half. The measured flight levels are information only.</p>"""
-    why = """<p>The tool reproduces NASA's prediction within 3 dB $(every ? "at every tone" : "at $(counts) tones"), about
-      2 dB below it throughout (the cause is not known; nothing was adjusted). Against the measurement it is within about 1 dB at tones 1, 3 and 5 and high at
-      tones 2 and 4, as NASA's own prediction was.</p>"""
+    sg(v) = join([(x > 0 ? "+" : "") * f1(x) for x in v], ", ")
+    why = """<p>With the tool as it ships, it reproduces NASA's prediction within 3 dB $(every ? "at every tone" :
+      "in $(counts) tones"): this code − PAIN, tones 1–5, $(sg(dp)) dB. Against the measurement (information): this code
+      $(sg(dm)) dB, NASA's own prediction $(sg(p .- meas)) dB. Nothing was adjusted to bring either closer.</p>"""
     open_link = "<p><a class=\"button\" href=\"examples/merlin_ivc.html\">Open the full Merlin IVC page: every input, NASA's structure deck and all three comparisons</a></p>"
     return lead * tiles * table * why * open_link
 end
@@ -3109,6 +3110,13 @@ function build(opts)
         append!(found, search_entries(cpg.file, cpg.title, html))
     end
     println("  ", rpad("case pages", 22), length(verdict_cases(rec)))
+    # a case that no longer carries a verdict loses its page (2026-12-23: NACA996_FIG10_BLOCKING_FLAT_VS_MEAS), so a stale
+    # page with an old verdict is not published
+    keep = Set(case_page_file(c) for c in verdict_cases(rec))
+    for f in readdir(outdir)
+        startswith(f, "case_") && endswith(f, ".html") && !(f in keep) &&
+            (rm(joinpath(outdir, f)); println("  removed stale ", f))
+    end
     write_search_index(outdir, found)
     println("  ", rpad("search index", 22), length(found), " places to search")
     copy_example_pages(outdir)
