@@ -4218,6 +4218,13 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   - Every cabin average unchanged: the test article's space average 80.0554 dB(A) and its three tones to the last digit.
   - Loudest point 85.660 → 85.658 dB(A), at the same node; the tones there 91.03 / 87.07 / 81.75 → 90.08 / 86.71 /
     83.04 dB.
+  - On the Commander 695A example (`examples/commander695a_cr178004.json`, added after the merge at the reviewer's
+    request): the space average unchanged, 84.89 dB(A) with 3 harmonics (85.43 with 5); the loudest point 90.10 →
+    90.51 dB(A) (90.34 → 90.86 with 5), and it moves from z = 3.73 m to the cabin's end, z = 0. On the CR-178004
+    condition-1 runs, per engine with 10 harmonics: port 97.32 → 97.88, starboard 100.82 → 101.24 dB(A), each to
+    z = 0, the averages unchanged (94.15 and 95.44). The mean-square sum puts every cabin mode's φ_n² at its largest on
+    the end walls, where the coherent sum could cancel; on the shorter test article the loudest point was at z = 0
+    in both forms.
   - LOUDEST_PT (retired, no verdict): (a) interior-node average / Eq. (8) 1.017 / 0.882 / 0.864 → 0.999 / 0.884 / 0.850,
     still not met; the all-node Φ_G average 1.008 / 1.0 / 1.0 → 1.0 / 1.0 / 1.0; (b), (c) met.
   - CR3813_EQ8_POINT_FORM_CHECK (information): all-node 1.0005 / 1.0001 / 0.9998 → 1.0 / 1.0 / 1.0 (no cross terms left).
