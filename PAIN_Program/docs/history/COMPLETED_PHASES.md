@@ -4130,7 +4130,81 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   resonance (fixed: 0.8 dB for 10 %, 1.9 dB for 25 %, about 7 dB for a 2 % detuning at η = 0.02).
 - [x] **Documents.** CHANGELOG, ROADMAP, WEBSITE.md, README (the Coverage row), the user guide's Step 12, ISSUE-064.
 
-## 8ed. Continuous integration; the unit runner reports every file; GitHub issue #4 fixed (2026-12-22; not a phase of the plan)
+## 8ed. The Validation cards show their sources in the page (2026-12-22; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-22).** "something i didnt like on the new updated validation page was the linked pdf's
+  youre sending me straigt to a external link i should already have digitized figures/screenshots or plots of those in
+  the repo folder that can easily be imported into the html".
+- [x] **Done.** Each card's Source row is text with a link to its page's pictures (`case_source_html`); below the
+  results figure the card shows the source as pictures with their captions (`case_source_strip`): the report's pages in
+  `docs/figures/sources/`, or the digitizing overlays in `data/` for Report 996 and Pereira, the same pictures as the
+  case pages. Each opens in the site's own viewer; no card links outside the site. The case pages keep the official
+  copy as the citation in their references. The card grid also narrows to the screen on a phone.
+- [x] **Checked.** 19 cards, 19 source strips, no external link on any card; every internal link, anchor and image of
+  the 32 pages resolves; desktop and phone widths looked at. No case, criterion, result or data file changed.
+- [x] **Documents.** WEBSITE.md (the card), CHANGELOG.
+
+## 8ee. Code review fixes: nine defects in the core, the window and the site builder (2026-12-22; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-22, through a second session).** PR #3 (`code-review-fixes`, written in another session,
+  where Julia was missing and no test ran): add the documents and tests it lacks, on that branch only; not merged to
+  `main` until it is shown to match NASA's documents and its fallbacks are reviewed.
+- [x] **The fixes, and what each rests on.** Physics against NASA's text: (1) the generalized force's cell area in both
+  uncertainty caches is ΔA = Δ² with Δ the run's own grid spacing (CR-3813 p. 27; the User Manual's grid, p. 8, has
+  Δ = πa/18 at 10°, which is what was fixed for every grid before, scaling every Ψ by (step/10)⁴ on another step);
+  (2) the point form of Eq. (8) takes the trim at `_trim_ω`, as `tone_mean_square_pressure` does (CR-3813 p. 15, after
+  Eq. (7): τ_ML and τ_t are evaluated at ω_H), so with the default `trim_band_centre = false` nothing moves. The defect
+  showed only with `trim_band_centre` on and `η_n_per_mode` off (η_n at the tone, where the tone's trim conductance
+  enters; with the default per-mode η_n it does not): there the one-mode point average was 17.8 % below Eq. (8) at
+  215 Hz, and is now Eq. (8) to rounding. The point form itself is not NASA's: CR-3813
+  p. 16, Eq. (9), sums the cabin modes in mean square, ⟨p_i²⟩ = Σ_n ε_n ⟨p_n²⟩ φ_n²(x_i), where `point_tone_p2` adds
+  them coherently within each structural mode. The two have the same volume average and differ point by point; the
+  size of the difference was not computed here, and the code is older than this branch (whether to change it is the
+  author's decision). Numerical or software only: (3) `_cav_besselj`, the exact
+  circular cabin's J_n, keeps the power series up to x = 12 and uses Miller's backward recurrence (normalised by
+  J₀ + 2ΣJ₂ₖ = 1) beyond it, where the series lost every digit by x ≈ 35 and `besselj_prime_zeros` found spurious
+  zeros; (4) `_appd_modes_to_cutoff` built its final set with `appd_modes`' 5 kHz ceiling, dropping the modes between
+  5 kHz and a higher cut-off; (5) `freefield_from_e11_csv`'s `:f1a_relative` fill sized its arrays for 10 lines, not
+  `ell_max`; (6) `loudest_point` subtracted a tone outside the reported bands from the nearest band's broadband and added
+  it at the points, where `interior_spl` puts it in no band; (7) the window's Run button ran the pipeline inside the Qt
+  callback; (8) a grey (unused) trim or mechanical field with text that does not parse stopped every run; (9) the
+  count-only chip rebuilt from the snapshot kept " · count only"; the site's top-bar spacer was an empty span that
+  `strip_meta` deletes, so the Dark-mode button was not at the right.
+- [x] **Corrected in review.** `loudest_point` as first fixed still added a tone in no band level at the points, so the
+  point dB(A) summed a tone the space-average dB(A) (`overall_dBA`, band levels only) leaves out: now such a tone (above
+  or below the band list, or in a band `interior_spl` left without a value) is in neither, and still listed at the
+  point. The Run button's docstring claimed the window repaints during the run: it repaints at each log line, and says
+  so; `busy` is now set before the task starts, so a second click in the same event batch does nothing. With the Run
+  button live, the window could be closed during a run and QML torn down under it (found by /code-review): the
+  window's tasks are now tracked and finish before the program quits, and Run all stops after the case that was
+  running. The per-band η fields, grey while their measured switch is off, stopped a run with unparsable text too
+  (found by the second session): covered like the trim fields. The
+  `:f1a_relative` fill says so when the pattern has fewer lines than `ell_max`. The test-article cache builds its grid
+  once for the free field and ΔA.
+- [x] **Recorded results.** None moved. The App. D cut-off stays below 5 kHz in every recorded run (5 harmonics by
+  default; the highest example cut-off is about 4.3 kHz); every recorded run uses the 10° grid and 10 lines; no case
+  calls `loudest_point` but LOUDEST_PT (retired, no verdict), whose tones (200–600 Hz) lie inside the band list: rerun
+  on this branch and on `origin/main`, every row identical (loudest point 5.6045 dB above the space average). The
+  Commander's seat tones use `point_tone_p2` with `trim_band_centre` off (34/108 in
+  the second session's rerun, unchanged). The J_n change reaches TP1964's four noise-reduction cases through their cabin modes to 6 kHz
+  (x ≤ 28): the second session reran them, the same counts (9/18, 8/18, 6/18, 6/18), max and median errors moved by
+  under 1e-6 dB; and checked the new J_n against a 400-bit series, n = 0–22, x to 80: largest error 4.1e-13.
+- [x] **Tests that fail on the old code.** J_n against the integral form at x = 12.5–80 and the 25 zeros of J′₀ below 80
+  (`test_mrp_circular.jl`); a 6 kHz App. D cut-off keeps every counted mode (`test_mrp_appd.jl`); the point field with
+  `trim_band_centre` on and `η_n_per_mode` off averages to Eq. (8) at 215 Hz, and with every tone at its space average the point dB(A) equals
+  `overall_dBA` also with a tone above the band list; `:f1a_relative` on 8 and 12 lines
+  (`test_hf_tones_loudest_freefield.jl`); ΔA on the 5° grid (`test_uncertainty.jl`); grey trim and mechanical text does
+  not stop a run and is checked once used, and the per-band η the same with its switch off (`test_gui_model.jl`); the
+  count-only chip (`test_validation_plots.jl`). The existing one-mode check that the point field averages to Eq. (8)
+  compared 0 with 0 (q_max = 0, and the q = 0 cabin modes are uncoupled by default): it now runs with q_max = 1.
+- [x] **Fallbacks reviewed.** The grey-field default only stands in for `cabin.trim_stack` fields while they are not in
+  use, so it never reaches a run. Found on the way, already on `main`: a project file with no flight speed runs at
+  20 m/s with no warning, and other propeller and air inputs fall back to constants the same way; these go to a
+  separate task (the author's rule of 2026-12-22 against silent fallbacks), not to this branch.
+- [x] **Not done here.** `site/out` is not rebuilt on this branch: every page changes with the spacer, and `main`'s
+  unpushed site rebuild (§8ed) changes the same pages, so it is rebuilt once at the merge.
+
+## 8eg. Continuous integration; the unit runner reports every file; GitHub issue #4 fixed (2026-12-22; not a phase of the plan)
 
 - [x] **Asked (author 2026-12-22).** CI/CD with linters to catch errors and inconsistencies across the repository, after
   the unit suite stopped at `test_cyl2d.jl` while PR #3 was tested (GitHub issue #4).
@@ -4160,3 +4234,12 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   plot and in the 3-D viewer's own process); ambiguities, unbound type parameters, undefined exports and piracy pass.
 - [x] **Documents.** README (Step 4), `docs/TESTS.md` (unit tests alone; Continuous integration), `docs/flowchart.md`,
   `IMPLEMENTATION_PLAN.md` §3, CHANGELOG. No case, criterion, tolerance or verdict changed.
+- [x] **After review (2026-12-22, a second session).** Merged with `main` (both sides kept in CHANGELOG and this file;
+  this section renumbered from §8ed, which `main` had taken). Issue #4 gets a test that fails on the old code on any
+  machine: `cyl2d_modes_search(56.6; n_modes = 1)` leaves only the rigid-body mode, so the search must say "no non-zero
+  mode" (the old filter kept that mode wherever its round-off frequency came out positive). Every action is pinned to a
+  commit (checkout v7.0.1, setup-julia v3.0.3, cache v3.5.0, lychee-action v2.9.0; on the Pages workflow
+  configure-pages v6.0.0, upload-pages-artifact v5.0.1, deploy-pages v5.0.1), off the Node 20 majors GitHub warns
+  about; actionlint 1.7.12 is downloaded from its release and checked against the SHA-256 the release publishes.
+  `format_check.jl` fails when `git diff` against the base fails (an unknown commit passed before); it reports only for
+  an empty or all-zero base. `.github/ci/Manifest.toml` is ignored (resolved fresh on each run).

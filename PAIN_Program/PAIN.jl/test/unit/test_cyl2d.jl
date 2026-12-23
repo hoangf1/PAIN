@@ -43,6 +43,15 @@ end
     # issue #4 (2026-12-22): this failed at 7.38 % on Julia 1.13, the ratio of the rigid-body mode's round-off frequencies
     # (~1e-5 Hz); the search now leaves that mode out, and the largest change among the real modes is 2.64 %
     @test ch ≤ 0.05 && NY2 > r1.NY
+    # with one mode, the rigid-body mode alone: it is left out of the comparison on every machine, so nothing is left to
+    # compare (the old filter `f > 0` kept it wherever its round-off frequency came out positive)
+    e1 = try
+        PAIN.cyl2d_modes_search(56.6; n_modes = 1, max_change = 0.05)
+        nothing
+    catch e
+        e
+    end
+    @test e1 isa ErrorException && occursin("no non-zero mode", e1.msg)
     @test_throws ErrorException PAIN.cyl2d_modes_search(56.6; n_modes = 10, max_change = 1e-9)
     # Q60 and ISSUE-033 (2026-11-12): θ0 = 56.6° keeps NK = 10. At 45.3° NASA's grid is NK = 11; its kept eigenvalues are
     # not exactly real (|Im|/|Re| 0.0015), and since ISSUE-033 the real parts are used there, with a warning, as NASA's

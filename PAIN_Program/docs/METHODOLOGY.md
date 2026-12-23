@@ -1609,7 +1609,11 @@ aircraft interior, so the chunk is arithmetic checks only; the aircraft value st
 - Turns the tone levels (and the band levels, when broadband is on) into the cabin's A-weighted overall level and its
   speech interference level, the numbers the window shows at the top of the results.
 - The point form of Eq. (8) gives the loudest interior point (a derived output); the aircraft example reports its
-  interior band spectrum and overall dB(A).
+  interior band spectrum and overall dB(A). Its dB(A) sums what the space-average dB(A) sums: a tone above or below
+  the reported bands, which no band level holds, is left out of both (it is still listed at the point). The point
+  values are this code's form, not NASA's: CR-3813's Eq. (9) (p. 16) sums the cabin modes in mean square,
+  ⟨p_i²⟩ = Σ_n ε_n ⟨p_n²⟩ φ_n²(x_i); this code adds them coherently within each structural mode, with the same
+  volume average (Eq. (8)) and different values point by point.
 
 **Knowns and unknowns.** What goes in, what each step computes, and what comes out.
 

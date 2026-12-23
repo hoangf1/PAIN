@@ -6,11 +6,12 @@ using JuliaFormatter
 
 function changed_jl(base::AbstractString)
     (isempty(base) || all(==('0'), base)) && return nothing    # no base (new branch, manual run): report only
+    # any other base must resolve: an unknown commit is an error, not a pass (it would let every file through)
     out = try
         readchomp(`git diff --name-only --diff-filter=ACMR $base HEAD -- '*.jl'`)
     catch e
-        @warn "git diff against $base failed; reporting only" exception = e
-        return nothing
+        println("::error::git diff against the base commit $base failed: $(sprint(showerror, e))")
+        exit(1)
     end
     return Set(normpath.(filter(!isempty, split(out, '\n'))))
 end

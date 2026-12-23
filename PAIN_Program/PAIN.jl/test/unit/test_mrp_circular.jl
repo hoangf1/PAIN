@@ -81,6 +81,17 @@ end
     @test PAIN.besselj_prime_zeros(1, 2) ≈ [1.8411837813, 5.3314427735] atol = 1e-9
     @test PAIN.besselj_prime_zeros(2, 1) ≈ [3.0542369282] atol = 1e-9
     @test isempty(PAIN.besselj_prime_zeros(1, 0))
+    # past x = 12 (Miller's backward recurrence; the power series lost every digit by x ~ 35): against the integral
+    # J_n(x) = (1/π) ∫₀^π cos(nτ − x sin τ) dτ, midpoint rule (periodic integrand, so exact to rounding)
+    jint(n, x; N = 4000) = sum(cos(n * τ - x * sin(τ)) for τ in (π / N) .* (0.5:1:N)) / N
+    for n in (0, 1, 5, 20), x in (12.5, 35.0, 50.0, 80.0)
+        @test PAIN._cav_besselj(n, x) ≈ jint(n, x) atol = 1e-13
+    end
+    @test PAIN._cav_besselj(3, -50.0) ≈ -jint(3, 50.0) atol = 1e-13
+    # every zero of J′₀ (= J₁) below x_max = 80 and no spurious one: 25 of them, about π apart, the last at 79.3205
+    z0 = PAIN.besselj_prime_zeros(0, 40)
+    @test length(z0) == 25 && all(3.1 .< diff(z0) .< 3.2)
+    @test z0[end] ≈ 79.32048717547 atol = 1e-8
     @test_throws ErrorException PAIN.besselj_prime_zeros(-1, 2)
 end
 @testset "circular cavity modes, normalization, coupling" begin

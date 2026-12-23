@@ -361,11 +361,13 @@ function run_all_validation_gui!(obs::AbstractDict; figure_dir::Union{Nothing,Ab
     t0 = gui_run_begin!(obs, "val", "Run all: $(length(runnable)) runnable cases, one after another")
     n = 0
     for c in runnable
+        _GUI_CLOSED[] && break   # the window was closed: stop after the case that was running
         n += 1
         gui_log!(obs, "val", "($n/$(length(runnable))) $(c.id)")
         run_validation_gui!(obs, c.id; figure_dir, track = false)
     end
-    obs["val_status"][] = "Run all finished ($n runnable cases)."
+    obs["val_status"][] = n < length(runnable) ? "Run all stopped after $n cases (window closed)." :
+        "Run all finished ($n runnable cases)."
     gui_run_end!(obs, "val", t0; note = "ran $n cases")
     return true
 end

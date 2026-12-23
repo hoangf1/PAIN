@@ -122,7 +122,15 @@ the answer moves with the inputs that are not published.
   only the cases against measurement, NASA's printed prediction or verification, with larger text; its pictures in the
   user guide are new. On the website each case with a verdict has its own page: what is compared, the criterion and
   why that bound (and what an error that size does further down the chain), the equations of the stages it runs, the
-  report's own pages, the references. Six CR-172428 page links opened the wrong page (ISSUE-064, fixed).
+  report's own pages, the references. Six CR-172428 page links opened the wrong page (ISSUE-064, fixed). Each card shows the source's own
+  pages (or the digitized figure) in the page instead of linking out to the report.
+- **Code review fixes** (nine defects; no recorded result moved): the Bessel function J_n of the exact circular cabin
+  past x = 12 (the series lost every digit by x ≈ 35); a cut-off above 5 kHz in the App. D mode set; the generalized
+  force's cell area on a grid step other than 10° in the uncertainty runs; an outside field filled from F1A on a grid of
+  other than 10 lines; the loudest point's dB(A) with a tone outside the reported bands, and its point levels with
+  `trim_band_centre` on and `η_n_per_mode` off; the window's Run button now paints "Running…" first and keeps the window live between log lines, and a run
+  still going when the window closes finishes before the program quits; a grey (unused) trim, mechanical or per-band η
+  field no longer stops a run; a count-only chip; the website's Dark-mode button sits at the right again.
 - **Continuous integration** (`.github/workflows/ci.yml`, 2026-12-22): every pull request and push to `main` loads and
   precompiles PAIN.jl, runs Aqua.jl and the unit tests, checks the layout of changed Julia files (JuliaFormatter),
   lints the workflows and checks the documents' relative links. The unit tests now run every file and list each

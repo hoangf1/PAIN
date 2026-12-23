@@ -24,3 +24,6 @@ PAIN_Program/PAIN.jl/gui/cache/
 # Claude Code worktrees (at the repo root or inside PAIN_Program)
 **/.claude/worktrees/
 
+
+# the CI tools environment is resolved fresh on each run (.github/ci/Project.toml); its Manifest is not kept
+.github/ci/Manifest.toml
