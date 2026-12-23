@@ -46,7 +46,7 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 ## Next, and why
 
 Three milestones (author 2026-12-22), in this order, each part on its own branch and merged only with the author's
-OK; no dates. They are tracked on GitHub as milestones with one issue per item.
+OK; no dates. They are tracked on GitHub as milestones with one issue or PR per item.
 
 | Milestone | Items | Why |
 |---|---|---|
