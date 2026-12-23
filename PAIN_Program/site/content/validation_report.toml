@@ -1,0 +1,149 @@
+# The words of docs/VALIDATION_REPORT.pdf (built by PAIN.jl/scripts/run/write_validation_report.jl), written for a reader
+# who does not know the program. The pass rules and case overviews come from validation_cases.toml.
+#
+# No result is typed here. A number is either a {placeholder} the script fills from the recorded results, or it stands
+# in an `evidence` line: words that must still be in the named document, or the build stops. So when a document changes,
+# the sentence that rests on it has to be looked at again.
+
+# One short name per case with a verdict, in plain words.
+[names]
+NACA996_THRUST_TORQUE_VS_MEAS = "Propeller thrust and power"
+NACA996_FIG14_HARMONICS_VS_MEAS = "Propeller tones as tip speed rises"
+NACA996_FIG12_HARMONICS_VS_MEAS = "Propeller tones along a line beside the propeller"
+NACA996_FIG13A_H1_VS_MEAS = "First tone ahead of and behind the propeller"
+PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS = "Timing of the first tone in forward flight"
+PEREIRA_FIG8_DIRECTIVITY_VS_MEAS = "Propeller tones in forward flight"
+NACA996_FIG10_BLOCKING_FLAT_VS_MEAS = "Rise in level at a flat wall"
+CR172428_MERLIN_STRUCT_MODES_VS_PAIN = "How the fuselage wall vibrates"
+CR3813_CABIN_MODES_VS_TABLEC1 = "How the cabin air rings: NASA's example"
+CR172428_APPB_CABIN_EPS_VS_PAIN = "How strongly each cabin mode responds"
+CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN = "How the cabin air rings: two more aircraft"
+CR172428_CABIN_FREQ_341MPS_VS_PAIN = "How the cabin air rings: NASA's test cabin"
+CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN = "How fast sound dies away in the cabin"
+CR172428_MERLIN_WALL_ETA_VS_PAIN = "How fast wall vibration dies away"
+CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN = "Losses where the wall meets the cabin air"
+CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN = "Cabin tone levels: NASA's test cylinder"
+CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN = "Cabin tone levels: Merlin IVC in flight"
+TP1964_NR_CHANGEOVER_VS_MEAS = "Noise blocked by a bare cylinder"
+CR172428_LEVELS_VS_MEAS = "Cabin tone levels: test cylinder, measured"
+
+# Why a case is not met. {n} points within, {N} points judged, {miss} outside, {max} largest and {med} typical
+# difference; {alt} the published prediction's own score on the same test, from VALIDATION.md.
+[why.NACA996_THRUST_TORQUE_VS_MEAS]
+text = "{miss} of the {N} points are outside the bound. The airfoil program behind the blade solver (XFOIL) computes about 25 % less drag for the blade sections than was measured, and that accounts for about half of the gap in power. Measured data for the thin sections near the blade tip is not published, so the rest cannot be settled."
+doc = "VALIDATION.md"
+evidence = ["about 25 % below TN 1546's measured drag", "about half the torque gap", "measured data for the thin tip sections and below Mach 0.3: not published"]
+
+[why.PEREIRA_FIG8_DIRECTIVITY_VS_MEAS]
+text = "{miss} of the {N} points are outside the bound. The detailed flow simulation in Pereira's own paper fails the same test: {alt} points, missing at the same angles by similar amounts. The miss is therefore not this tool's alone. It stays counted as not met."
+doc = "VALIDATION.md"
+evidence = ["Pereira's own CFD misses at the same angles by similar amounts"]
+
+[why.CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN]
+text = "One of the two aircraft (the narrow body) meets every bound. On the other, every frequency is low by nearly the same amount, at most {max}. A slightly different cabin radius or sound speed would explain it, but NASA did not print one for this aircraft, and no value was chosen to make the case pass."
+doc = "VALIDATION.md"
+evidence = ["The narrow body (61/61)", "one common factor, which a cabin radius or sound speed that is not printed for this aircraft would give", "none is chosen from the result"]
+
+[why.TP1964_NR_CHANGEOVER_VS_MEAS]
+text = "Half of the bands miss, all of them bands computed with one of PAIN's equations, Eq. (18). That equation can say the cabin is louder than the outside, which is a property of NASA's method and not of this recreation. The bands computed with the other equation, Eq. (19), agree within 2.5 dB. An earlier NASA model misses the same test, with {alt} bands."
+doc = "VALIDATION.md"
+evidence = ["The misses are the Eq. (18) bands, where a negative noise reduction is a property of the equation", "the Eq. (19) bands agree within 2.5 dB"]
+half = true   # "Half of the bands": the script checks that it is
+
+[why.CR172428_LEVELS_VS_MEAS]
+text = "NASA's own program misses the measurement at the same {miss} points and also scores {alt}. The tool lands close to NASA's program at every point, so the miss belongs to NASA's method and not to the recreation. The next page shows the three side by side."
+doc = "VALIDATION.md"
+evidence = ["NASA's printout misses the measurement the same way"]
+
+# A met case with a large miss the reader would ask about.
+[note.CR172428_MERLIN_STRUCT_MODES_VS_PAIN]
+text = "Of the {miss} modes outside the bounds, one misses in frequency and 20 in mass. The largest miss is a mass."
+doc = "CASE_RECORDS.md"
+evidence = ["one misses in frequency (mode 29, −5.2 %) and 20 in mass, by 10–113 %"]
+
+[note.CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN]
+text = "The largest miss is one pair at 250 Hz: NASA's value for that pair does not change with the tone, and this tool's does."
+doc = "CASE_RECORDS.md"
+evidence = ["so NASA's η_r″ does not depend on the tone; ours does (1.01× at 400 Hz, 9.5× at 250 Hz)"]
+
+# What a case's plot needs said: which bound its shaded band shows, where the case has two.
+[plot.PEREIRA_FIG8_DIRECTIVITY_VS_MEAS]
+text = "The shaded band is the first tone's bound, ±1.7 dB; the second tone (squares) is allowed ±3 dB."
+doc = "CASE_RECORDS.md"
+evidence = ["H1 within ±1.7 dB and H2 within ±3 dB at every microphone"]
+
+[plot.CR172428_MERLIN_STRUCT_MODES_VS_PAIN]
+text = "The panel shows the mass and its bound. A red point inside the band is the one mode that misses in frequency."
+doc = "CASE_RECORDS.md"
+evidence = ["one misses in frequency (mode 29, −5.2 %) and 20 in mass"]
+
+[[limits]]
+title = "Propeller tones only"
+text = "Engine noise, airflow over the skin and air conditioning are not computed. A cabin's measured total includes them, so it should be higher than the tool's result."
+doc = "LIMITATIONS.md"
+evidence = ["Engine, boundary-layer, air-conditioning and other noise are not computed"]
+
+[[limits]]
+title = "Sound through the fuselage wall only"
+text = "Vibration that travels from the engine through the wing and the mounts is not computed."
+doc = "LIMITATIONS.md"
+evidence = ["Vibration carried from the engine through the wing and the mounts is not computed"]
+
+[[limits]]
+title = "The cabin is a cylinder with a flat floor"
+text = "Windows and cabins of another shape cannot be represented."
+doc = "LIMITATIONS.md"
+evidence = ["Windows, a non-circular section and a rectangular cabin (the Commander 695A's) cannot be represented"]
+
+[[limits]]
+title = "No devices that cancel the tones"
+text = "Vibration absorbers and propeller synchrophasing, fitted on airliners such as the ATR 72 and the Dash 8 Q400, are not modelled."
+doc = "LIMITATIONS.md"
+evidence = ["Tuned vibration absorbers and propeller synchrophasing, fitted on airliners such as the ATR 72 and the Dash 8 Q400, are not modelled"]
+
+[[limits]]
+title = "Close to NASA's program is not the same as right"
+text = "On NASA's test cylinder the tool reproduces NASA's printed levels, and both miss the same measured levels. A faithful recreation has the original's errors too."
+doc = "LIMITATIONS.md"
+evidence = ["both miss the same measured levels", "A faithful recreation inherits PAIN's misses"]
+
+[[limits]]
+title = "The propeller part is less proven than the cabin part"
+text = "For a full-size propeller in flight, the computed sound close to the blade tips is typically 6 dB above the measured levels. Where the outside level matters, use a measured one if there is one."
+doc = "LIMITATIONS.md"
+evidence = ["the code is a median 6 dB above the measured levels at a boom microphone 0.53 m from the tips", "take it from measurement if there is one"]
+
+[[limits]]
+title = "Two steps have no measured check"
+text = "The rule the predictions use for the rise in level at the skin, and the way the airflow around the fuselage bends the sound, have not been checked against data."
+doc = "LIMITATIONS.md"
+evidence = ["which no measurement checks", "The sound's bending by the fuselage boundary layer and its scattering by the fuselage are not checked against data"]
+
+[[limits]]
+title = "Some verdicts came after a correction"
+text = "Several cases were not met at first and were met after the program or a transcribed input was corrected. Each change, and whether the compared data was used to choose it, is on record."
+doc = "VALIDATION.md"
+evidence = ["Every met verdict that was not met at its first run, and every change in between, is listed with what the change rests on and whether the compared data was used to choose it"]
+
+[merlin]
+no_verdict = "NASA's measured cabin levels are averages with a wide uncertainty: for the second tone, the upper limit is at least 5.9 dB above the average. That is wider than the ±4 dB used for the other cabin comparison, so the measurement cannot settle whether a prediction is right. The results have also been seen already, so any pass rule written now would be a rule set after the results."
+doc = "history/reports/phase155_merlin_flight.md"
+evidence = ["the measured space averages cannot carry a verdict at ±4 dB", "the measurement's own 95 % limit at H2 lies at least 5.9 dB above it"]
+
+[atr]
+missing = "The blade shape, the fuselage structure and the power flown are not published. A scaled blade from another propeller, the structure NASA printed for a small turboprop and the maker's rated power were used instead."
+gap = "The first tone comes out about {gap} dB above the measurement. None of the assumed inputs explains that when changed one at a time, and the cause is not established."
+doc = "LIMITATIONS.md"
+evidence = ["The ATR 72-500's first tone is about {gap} dB above a Class 1 measurement of it", "No single input explains it"]
+
+[q400]
+missing = "The blade shape, the propeller's exact position and the fuselage's stiffener and floor sections are not published, and stand-ins were used. Every published cabin measurement was also taken with the aircraft's active noise suppression working, which the tool does not model."
+gap = "The first tone comes out about {gap} dB above the measured band. With the reduction the maker quotes for the suppression added back, the gap is about {gap_off} dB. That is an estimate and not a measurement, and the cause of what remains is not established."
+doc = "LIMITATIONS.md"
+evidence = ["The Dash 8 Q400's first tone is about {gap} dB above the measured band", "gives an estimate, not a measurement, about {gap_off} dB under the prediction", "Every published Q400 measurement was taken with its active noise and vibration suppression working"]
+
+[c695]
+missing = "The blade shape, the cabin's cross-section and the stiffener sections are not published, so they are assumed. The real cabin is rectangular, which PAIN's cylinder with a floor cannot represent."
+gap = "The overall level comes out close, but partly because errors cancel: the second tone is too high, the first is too low, and the noise between the tones is largely missing from the prediction."
+doc = "CASE_RECORDS.md"
+evidence = ["Partly compensation: H2 is about 8 dB high, H1 5.5 dB low, and the 250 Hz–2 kHz broadband is still missing", "the blade, cabin section and stiffener sections are not printed"]
