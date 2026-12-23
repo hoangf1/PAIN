@@ -201,8 +201,7 @@ end
     @test k.trim_band_centre && k.floor_sign == -1.0
     # the default grid is NASA's printed Merlin grid: the same modes as the NY = 11, node rule 0.45h set by hand until 2026-12-23
     hand = PAIN.cyl2d_modes(50.0; n_modes = 20, NY = 11, c0 = 343.0, node_tol = 0.45)
-    @test [m.f_Hz_unit for m in inp.acoustic.modes] == [m.f_Hz_unit for m in hand.modes] &&
-          [m.eps_n for m in inp.acoustic.modes] == [m.eps_n for m in hand.modes]
+    @test [m.f_Hz_unit for m in inp.acoustic.modes] == [m.f_Hz_unit for m in hand.modes] && [m.eps_n for m in inp.acoustic.modes] == [m.eps_n for m in hand.modes]
     s = PAIN._printed_2d_list("appC_smalldia_acoustic_modes.csv")
     @test s.Δ ≈ 14.91 rtol = 0.01                                                     # (1, 0) printed at 14.91 Hz
     @test s.eps00 == 0.96858 && s.eps00_printed                                       # ε(0, 0) printed

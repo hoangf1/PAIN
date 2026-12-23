@@ -3644,7 +3644,10 @@ _run_if("Eq. (43) blocking against Report 996 Fig. 10 (phase 90)") do
     # Criterion fixed 2026-10-29 (plan §8ag) before digitizing. Recorded first-run results.
     r = run_validation_case("NACA996_FIG10_BLOCKING_FLAT_VS_MEAS")
     # 2026-12-23: no verdict (R1 is not the shipped form; NOT_SHIPPED_FORM_CASES); the recorded R1 outcome is kept
-    @test r.verdict === :no_verdict && PAIN.underlying_verdict(r) === :met && r.inputs_echo.n_ok == 5 && r.inputs_echo.n == 5
+    @test r.verdict === :no_verdict &&
+          PAIN.underlying_verdict(r) === :met &&
+          r.inputs_echo.n_ok == 5 &&
+          r.inputs_echo.n == 5
     @test r.inputs_echo.n_ok_R2 == 1                                          # the shipped R2 would not meet ≥ 4 of 5
     @test all(4.0 .< r.inputs_echo.measured_dB .< 7.5)                       # about the doubling (6.02 dB)
     @test maximum(abs.(r.inputs_echo.R1_dB .- r.inputs_echo.measured_dB)) < 1.5

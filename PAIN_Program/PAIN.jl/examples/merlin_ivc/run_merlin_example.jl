@@ -17,15 +17,16 @@ res.id == CASE || error("unexpected case $(res.id)")
 e = res.inputs_echo
 t23 = sort([r for r in PAIN.r172428_table23() if r.run == 10]; by = r -> r.H)
 # Table 23's second measured estimate (column measured_alt_dB; "-" where not printed)
-alt = let rows = [split(l, ",") for l in eachline(PAIN._r172428_csv("table23_flight_levels.csv")) if !startswith(l, "#")]
-    hdr = rows[1]
-    ia, ir, ih = findfirst(==("measured_alt_dB"), hdr), findfirst(==("run"), hdr), findfirst(==("H"), hdr)
-    r10 = sort([r for r in rows[2:end] if r[ir] == "10"]; by = r -> parse(Int, r[ih]))
-    [r[ia] == "-" ? nothing : parse(Float64, r[ia]) for r in r10]
-end
+alt =
+    let rows = [split(l, ",") for l in eachline(PAIN._r172428_csv("table23_flight_levels.csv")) if !startswith(l, "#")]
+        hdr = rows[1]
+        ia, ir, ih = findfirst(==("measured_alt_dB"), hdr), findfirst(==("run"), hdr), findfirst(==("H"), hdr)
+        r10 = sort([r for r in rows[2:end] if r[ir] == "10"]; by = r -> parse(Int, r[ih]))
+        [r[ia] == "-" ? nothing : parse(Float64, r[ia]) for r in r10]
+    end
 deck = [
-    (; part = String(f[1]), quantity = String(f[2]), value = String(f[3]), unit = String(f[4]), card = String(f[5])) for
-    f in [split(l, ",") for l in eachline(PAIN._r172428_csv("appC_merlin_mrp_deck.csv")) if !startswith(l, "#")][2:end]
+    (; part = String(f[1]), quantity = String(f[2]), value = String(f[3]), unit = String(f[4]), card = String(f[5])) for f in
+    [split(l, ",") for l in eachline(PAIN._r172428_csv("appC_merlin_mrp_deck.csv")) if !startswith(l, "#")][2:end]
 ]
 out = Dict(
     "written" => string(Dates.today()),

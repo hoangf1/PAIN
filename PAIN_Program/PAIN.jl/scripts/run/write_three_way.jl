@@ -65,8 +65,13 @@ function merlin_rows()
     t23 = sort([r for r in PAIN.r172428_table23() if r.run == 10]; by = r -> r.H)
     length(t23) == length(tool) || error("Merlin: $(length(t23)) Table 23 rows, $(length(tool)) code levels")
     return [
-        (; point = "$(round(Int, PAIN.FLIGHT10_BPF_Hz * 60 / 4)) rpm (4 blades) H$(r.H)", f_Hz = r.H * PAIN.FLIGHT10_BPF_Hz, measured = r.measured,
-           nasa = r.both, tool = tool[i]) for (i, r) in enumerate(t23)
+        (;
+            point = "$(round(Int, PAIN.FLIGHT10_BPF_Hz * 60 / 4)) rpm (4 blades) H$(r.H)",
+            f_Hz = r.H * PAIN.FLIGHT10_BPF_Hz,
+            measured = r.measured,
+            nasa = r.both,
+            tool = tool[i],
+        ) for (i, r) in enumerate(t23)
     ]
 end
 

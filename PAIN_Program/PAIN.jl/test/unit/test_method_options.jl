@@ -45,7 +45,8 @@ end
         allowed = get(PAIN.VERDICT_METHOD_EXCEPTIONS, id, Dict{Pair{Symbol,Any},String}())
         for o in opts
             ok = haskey(allowed, o) && !isempty(strip(allowed[o]))
-            ok || @info "a case with a verdict takes a method option away from its default, with no recorded reason" id o
+            ok ||
+                @info "a case with a verdict takes a method option away from its default, with no recorded reason" id o
             @test ok
             push!(used, (id, o))
         end

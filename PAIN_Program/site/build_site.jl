@@ -3114,7 +3114,9 @@ function build(opts)
     # page with an old verdict is not published
     keep = Set(case_page_file(c) for c in verdict_cases(rec))
     for f in readdir(outdir)
-        startswith(f, "case_") && endswith(f, ".html") && !(f in keep) &&
+        startswith(f, "case_") &&
+            endswith(f, ".html") &&
+            !(f in keep) &&
             (rm(joinpath(outdir, f)); println("  removed stale ", f))
     end
     write_search_index(outdir, found)
