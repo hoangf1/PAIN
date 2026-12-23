@@ -83,11 +83,18 @@ function _phi_node_full(ac::AcousticMode, m::Int, n::Int)
 end
 
 """
-    point_tone_p2(inp, H, ωH; pts=cabin_interior_points(inp)) -> Matrix (node × z) of ⟨p²⟩ [Pa²]
+    point_tone_p2(inp, H, ωH; pts=cabin_interior_points(inp), form=:eq9) -> Matrix (node × z) of ⟨p²⟩ [Pa²]
 
-Eq. (8) at interior points. With A_nr = ε_n √(pref Ψ_r) f̄′/(M_r (ω_n² − ω_H² + iN_n)(ω_r² − ω_H² +
-i(η_r′ + η_r″)ω_r²)) and φ_n = cos(qπz/L_c) φ_i(node), the point value is Σ_r |Σ_n A_nr φ_n|²; since
-∫ φ_n φ_m dV = δ_nm V/ε_n, its volume average is Σ_r Σ_n |A_nr|²/ε_n = Eq. (8) term by term.
+The tone's mean square pressure at interior points. With A_nr = ε_n √(pref Ψ_r) f̄′/(M_r (ω_n² − ω_H² + iN_n)(ω_r² −
+ω_H² + i(η_r′ + η_r″)ω_r²)), the term of cabin mode n and structural mode r in Eq. (8), and φ_n = cos(qπz/L_c) φ_i(node):
+
+- `form = :eq9` (default): CR-3813 Eq. (9), p. 16, ⟨p²(x)⟩ = Σ_n ε_n ⟨p_n²⟩_{s,t} φ_n²(x), the cabin modes summed in
+  mean square; with ⟨p_n²⟩_{s,t} = Σ_r |A_nr|²/ε_n (the n-th term of Eq. (8)) the point value is Σ_n Σ_r |A_nr|² φ_n².
+- `form = :coherent`: this tool's form before 2026-12-22, not NASA's: the cabin modes added coherently within each
+  structural mode, Σ_r |Σ_n A_nr φ_n|².
+
+Since ∫ φ_n φ_m dV = δ_nm V/ε_n, both have the volume average Σ_r Σ_n |A_nr|²/ε_n = Eq. (8), term by term for
+`:eq9`; they differ point by point.
 """
 function point_tone_p2(
     inp::PainInputs,
@@ -96,7 +103,9 @@ function point_tone_p2(
     pts = cabin_interior_points(inp),
     q_max::Union{Nothing,Int} = nothing,
     η_r_cap::Union{Nothing,Float64} = nothing,
+    form::Symbol = :eq9,
 )
+    form in (:eq9, :coherent) || error("point_tone_p2: form must be :eq9 or :coherent (got $form)")
     fuse = inp.fuse
     a, L = fuse.a, fuse.L
     L_c = inp.L_c
@@ -123,7 +132,8 @@ function point_tone_p2(
     ωr = [2π * st.f_Hz for st in inp.structural.modes]
     ηrp = [structural_η_r_prime(inp, st, ωr[j]; η_r_cap) for (j, st) in enumerate(inp.structural.modes)]
     nn, nz = length(pts.nodes), length(pts.z)
-    field = [zeros(ComplexF64, nn, nz) for _ = 1:nst]
+    field = [zeros(ComplexF64, nn, form === :coherent ? nz : 0) for _ = 1:nst]
+    p2_eq9 = zeros(nn, nz)
     φnode = zeros(nn)
     for q = 0:qtop, ac in inp.acoustic.modes
         ωn = 2π * cabin_frequency_3d(ac, a, L_c, q; c0 = c_int, c2d = inp.c_cyl2d)
@@ -141,9 +151,14 @@ function point_tone_p2(
             Anr =
                 εn * sqrt(pref * Ψ[j]) * f /
                 (st.M_r * complex(ωn^2 - ωH^2, N) * complex(ωr[j]^2 - ωH^2, (ηrp[j] + ηrpp) * ωr[j]^2))
-            field[j] .+= Anr .* (φnode * transpose(cz))
+            if form === :eq9
+                p2_eq9 .+= abs2(Anr) .* (abs2.(φnode) * transpose(abs2.(cz)))
+            else
+                field[j] .+= Anr .* (φnode * transpose(cz))
+            end
         end
     end
+    form === :eq9 && return p2_eq9
     p2 = zeros(nn, nz)
     for F in field
         p2 .+= abs2.(F)
@@ -159,8 +174,9 @@ point_volume_average(p2::AbstractMatrix, pts) =
 """
     loudest_point(inp; bpf_Hz, n_harmonics, spectrum=interior_spl(...)) -> NamedTuple
 
-Overall dB(A) at every interior point: each tone at its point level (Eq. (8) at the point when the
-tone used Eq. (8); its space-average value when it used Eqs. (15)–(16)); broadband bands at their
+Overall dB(A) at every interior point: each tone at its point level (`point_tone_p2`, CR-3813 Eq. (9) by default,
+`point_form = :coherent` for this tool's earlier form, when the tone used Eq. (8); its space-average value when it used
+Eqs. (15)–(16)); broadband bands at their
 space-average level (diffuse). A tone in no reported band level (above or below the band list, or in a band
 `interior_spl` left without a value) is in neither dB(A), as `overall_dBA` sums the band levels; its point levels are
 still returned. Returns the space-average dB(A) (`overall_dBA`), the loudest-point dB(A), its position and the tone
@@ -172,6 +188,7 @@ function loudest_point(
     n_harmonics::Int = 3,
     spectrum::Union{Nothing,InteriorSpectrum} = nothing,
     n_axial::Int = 21,
+    point_form::Symbol = :eq9,
     kw...,
 )
     sp = spectrum === nothing ? interior_spl(inp; bpf_Hz, n_harmonics, kw...) : spectrum
@@ -211,7 +228,9 @@ function loudest_point(
         b = band_of[H]
         p2avg = pref2 * 10^(sp.harmonic_SPL_dB[H] / 10)
         use_eq8 = sp.tone_model === :eq8 || (sp.tone_model === :auto && !(isfinite(xover) && f ≥ xover))
-        p2 = use_eq8 ? point_tone_p2(inp, H, 2π * f; pts) : fill(p2avg, length(pts.nodes), length(pts.z))
+        p2 =
+            use_eq8 ? point_tone_p2(inp, H, 2π * f; pts, form = point_form) :
+            fill(p2avg, length(pts.nodes), length(pts.z))
         push!(tone_pts, p2)
         # a tone in no band level is reported at its points but left out of the dB(A), as the space average leaves it out
         b === nothing || (total .+= p2 .* 10^(a_weight_dB(b) / 10))

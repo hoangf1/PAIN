@@ -84,8 +84,11 @@ end
     @test PAIN.has_trim(ib)
     @test PAIN.point_volume_average(PAIN.point_tone_p2(ib, 1, 2π * 215.0; pts = qp1), qp1) ≈
           PAIN.tone_mean_square_pressure(ib, 1, 2π * 215.0) rtol = 1e-9
-    @test !isapprox(PAIN.tone_mean_square_pressure(ib, 1, 2π * 215.0), PAIN.tone_mean_square_pressure(it, 1, 2π * 215.0);
-        rtol = 1e-2)   # the option is seen
+    @test !isapprox(
+        PAIN.tone_mean_square_pressure(ib, 1, 2π * 215.0),
+        PAIN.tone_mean_square_pressure(it, 1, 2π * 215.0);
+        rtol = 1e-2,
+    )   # the option is seen
     # every tone at its space average (Eqs. (15)–(16)): the point dB(A) is the same everywhere and is overall_dBA, also
     # when a tone (400 Hz) lies above the band list and so in no band level: it is neither subtracted from the 200 Hz
     # band's broadband nor added at the points (both before)
@@ -96,7 +99,34 @@ end
         @test lk.dBA_max ≈ lk.dBA_avg atol = 1e-9
         @test length(lk.tone_SPL_at_max) == 2   # the 400 Hz tone is still reported at the point
     end
+    # CR-3813 Eq. (9) (p. 16), the default: the cabin modes add in mean square, so two modes' point field is the sum of
+    # each mode's alone, at every point (the coherent form, this tool's before 2026-12-22, carries their cross term)
+    two(ms) = PAIN._with_fields(
+        inp;
+        q_max = 1,
+        acoustic = PAIN.Cyl2DResult(
+            (f === :modes ? ms : getfield(inp.acoustic, f) for f in fieldnames(PAIN.Cyl2DResult))...,
+        ),
+    )
+    ma, mb = inp.acoustic.modes[3],
+    first(m for m in inp.acoustic.modes[4:end] if m.symmetric == inp.acoustic.modes[3].symmetric)
+    pab = PAIN.point_tone_p2(two([ma, mb]), 1, 2π * 200.0; pts = qp1)
+    @test pab ≈
+          PAIN.point_tone_p2(two([ma]), 1, 2π * 200.0; pts = qp1) .+
+          PAIN.point_tone_p2(two([mb]), 1, 2π * 200.0; pts = qp1) rtol = 1e-12
+    pco = PAIN.point_tone_p2(two([ma, mb]), 1, 2π * 200.0; pts = qp1, form = :coherent)
+    @test maximum(abs.(pco ./ pab .- 1)) > 1e-3                                 # the cross term is seen
+    @test PAIN.point_volume_average(pco, qp1) ≈ PAIN.point_volume_average(pab, qp1) rtol = 0.05   # same average, roughly
+    @test_throws ErrorException PAIN.point_tone_p2(i1, 1, 2π * 200.0; pts = qp1, form = :bad)
+    # with every cabin mode and the all-node Φ_G weights, the Eq. (9) point field averages to Eq. (8) without the
+    # discrete cross terms of the coherent form (0.8 % at H1 here before)
+    qpa = PAIN.cabin_quadrature_points(inp; n_axial = 9)
+    @test PAIN.point_volume_average(PAIN.point_tone_p2(inp, 1, 2π * 200.0; pts = qpa), qpa) ≈
+          PAIN.tone_mean_square_pressure(inp, 1, 2π * 200.0) rtol = 1e-3
     lp = PAIN.loudest_point(inp; bpf_Hz = 200.0, n_harmonics = 2, n_axial = 9, broadband = false)
+    lc =
+        PAIN.loudest_point(inp; bpf_Hz = 200.0, n_harmonics = 2, n_axial = 9, broadband = false, point_form = :coherent)
+    @test lc.dBA_avg == lp.dBA_avg && lc.dBA_max != lp.dBA_max             # the form moves the points, not the average
     @test lp.dBA_max ≥ lp.dBA_avg - 1e-9
     @test lp.dBA_max ≈ 10log10(maximum(lp.total_A) / 4e-10)
     w = PAIN._with_fields(inp; η_n_bare = 0.123)

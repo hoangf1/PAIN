@@ -32,7 +32,7 @@ CR172428_MERLIN_FLIGHT10_H2_TO_H4_VS_PAIN,2026-12-17,2026-12-17,no_verdict,6,6,2
 CR178004_C695A_CABIN_DBA_VS_MEAS,2026-12-17,2026-12-17,no_verdict,35,36,3.6,0.69,"dB","no verdict · max |err| 3.6 dB · med 0.69 dB"
 CR178004_C695A_CABIN_TONES_VS_MEAS,2026-12-17,2026-12-17,no_verdict,34,108,20.8,5.9,"dB","no verdict · max |err| 20.8 dB · med 5.9 dB"
 CR178004_C695A_EXTERIOR_TONES_VS_MEAS,2026-12-17,2026-12-17,no_verdict,53,101,8.8,4.0,"dB","no verdict · max |err| 8.8 dB · med 4.0 dB"
-CR178004_C695A_SEAT_TONES_VS_MEAS,2026-12-17,2026-12-17,no_verdict,34,108,24.8,7.0,"dB","no verdict · max |err| 24.8 dB · med 7.0 dB"
+CR178004_C695A_SEAT_TONES_VS_MEAS,2026-12-22,2026-12-22,no_verdict,30,108,22.8,6.9,"dB","no verdict · max |err| 22.8 dB · med 6.9 dB"
 TN1546_SECTION_POLARS_VS_MEAS,2026-11-22,2026-11-22,no_verdict,20,27,0.12,0.035,"","no verdict · max |err| 0.12 · med 0.035"
 CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN,2026-12-17,2026-12-17,no_verdict,5,9,13.1,2.6,"dB","no verdict · max |err| 13.1 dB · med 2.6 dB"
 CR172428_LEVELS_VS_MEAS,2026-12-22,2026-12-22,not_met,5,9,17.4,2.3,"dB","5/9 in tol · max |err| 17.4 dB · med 2.3 dB"
