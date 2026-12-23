@@ -308,6 +308,9 @@ res.verdict, res.reason                           # met, and the points within i
 <p>The whole suite takes about 13 minutes. Run the testsets you need by a part of their title (case-insensitive):</p>
 <pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;test_args&#61;&#91;&#96;&quot;CYL2D&#96;&quot;, &#96;&quot;Unit tests: trim_loss&#96;&quot;&#93;&#41;&quot;</code></pre>
 <p>An empty list runs everything. The titles and their times are in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/TESTS.md" class="filelink" target="_blank" rel="noopener">TESTS.md</a>. The tests write only to a temporary folder, so the git tree stays clean.</p>
+<p>The unit tests alone (about 8 minutes; every file runs, and the failures are listed at the end):</p>
+<pre><code class="language-powershell">julia --project&#61;. -e &quot;using Test, PAIN; include&#40;&#96;&quot;test/unit/runtests_unit.jl&#96;&quot;&#41;&quot;</code></pre>
+<p>GitHub runs these, with a load and precompile check, Aqua.jl and lint checks, on every pull request and push to <code>main</code> (<code>.github/workflows/ci.yml</code>; <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/TESTS.md" class="filelink" target="_blank" rel="noopener">TESTS.md</a>).</p>
 <h4>Step 5 - Run the full pipeline and validation checks (optional check)</h4>
 <pre><code class="language-powershell">julia --project&#61;. scripts/run/run_pain.jl</code></pre>
 <p>Runs NASA's test article end to end and prints the tone levels and a PASS/FAIL summary; its reports go to <code>PAIN_Program\docs\history\reports\</code>. It ends with an error if a check fails: read the summary above that line.</p>

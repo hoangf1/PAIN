@@ -131,6 +131,10 @@ the answer moves with the inputs that are not published.
   `trim_band_centre` on and `η_n_per_mode` off; the window's Run button now paints "Running…" first and keeps the window live between log lines, and a run
   still going when the window closes finishes before the program quits; a grey (unused) trim, mechanical or per-band η
   field no longer stops a run; a count-only chip; the website's Dark-mode button sits at the right again.
+- **Point levels by NASA's Eq. (9):** the level at a point in the cabin (the loudest point, the Commander's mic seats)
+  now sums the cabin modes in mean square, as CR-3813 Eq. (9) prints it; this code had added them coherently, a form
+  of its own now kept only as an option. Every cabin average is unchanged. The Commander seat tones (no verdict) move
+  from 34 to 30 of 108 within ±4 dB.
 - **Continuous integration** (`.github/workflows/ci.yml`, 2026-12-22): every pull request and push to `main` loads and
   precompiles PAIN.jl, runs Aqua.jl and the unit tests, checks the layout of changed Julia files (JuliaFormatter),
   lints the workflows and checks the documents' relative links. The unit tests now run every file and list each
