@@ -215,6 +215,8 @@ function _note_input_options(inp::PainInputs)
     inp.η_r_trimmed_area || _note_method!(:η_r_trimmed_area, false)
     inp.η_r_band_is_prime && _note_method!(:η_r_band_is_prime, true)
     inp.c_cyl2d == CYL2D_C0 || _note_method!(:c_cyl2d, inp.c_cyl2d)
+    xo = PainSettings().crossover_band_Hz   # card 10: 0 ships, the estimate
+    inp.crossover_band_Hz == (xo > 0 ? xo : nothing) || _note_method!(:crossover_band_Hz, inp.crossover_band_Hz)
     return inp
 end
 

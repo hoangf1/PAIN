@@ -55,6 +55,8 @@ the Validation page (`VALIDATION.md`); what the method claims and does not claim
   curved wall the measured rise is 0.7–4.9 dB, shown as information with no criterion (ISSUE-006,
   `history/reports/phase144_blocking_r2.md`).
 
+  ![Eq. (43) R1 and R2 against the measured rise at a flat wall, Report 996 Fig. 10: measured 4.56–7.30 dB, R1 5.97–6.00 dB, R2 4.03–4.06 dB](validation_reports/figures/Blocking_Eq43/NACA996_FIG10_BLOCKING_FLAT_VS_MEAS.png)
+
 ## Real aircraft
 
 - **Only the Merlin IVC carries a verdict.** NASA printed every input of its flight run. The ATR 72-500, Dash 8 Q400,

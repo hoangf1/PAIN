@@ -136,6 +136,9 @@ function write_page(results_path, out_path)
     verdict = R.verdict == "met" ? "Met" : R.verdict == "not_met" ? "Not met" : "No verdict"
     every = all(abs(x) <= 3 for x in vcat(c.downsweep .- p.downsweep, c.upsweep .- p.upsweep, d_pain))
     counts = join(["$k $(R.within_counts[k])/5" for k in ("downsweep", "upsweep", "both sides")], ", ")
+    ks = unique(Int(R.within_counts[k]) for k in ("downsweep", "upsweep", "both sides"))
+    where = every ? "at every tone, on both sides and their sum" :
+            length(ks) == 1 ? "at $(only(ks)) of 5 tones on each side and for both together" : "in $(counts) tones"
 
     io = IOBuffer()
     print(
@@ -194,7 +197,7 @@ function write_page(results_path, out_path)
     print(io, "</tbody></table></div>\n")
     print(
         io,
-        """<div class="note"><strong>What the numbers show.</strong> From NASA's printed inputs, with the tool as it ships, the tool reproduces NASA's printed prediction within 3 dB $(every ? "at every tone, on both sides and their sum" : "in $(counts) tones"). Both propellers, tones 1–5, this code − PAIN: $(lst(d_pain)) dB. Against the measurement, this code − measured: $(lst(d_meas)) dB, beside NASA's own prediction − measured: $(lst(d_nasa_meas)) dB. The measured levels are uncertain by several dB, so neither difference is evidence of accuracy. With the floor-term sign −1, the older sign this project infers NASA used for this flight (information; the verdict's form until 2026-12-23), this code − PAIN is $(lst(d_m1)) dB; nothing was adjusted to bring either form closer.</div>
+        """<div class="note"><strong>What the numbers show.</strong> From NASA's printed inputs, with the tool as it ships, the tool reproduces NASA's printed prediction within 3 dB $(where). Both propellers, tones 1–5, this code − PAIN: $(lst(d_pain)) dB. Against the measurement, this code − measured: $(lst(d_meas)) dB, beside NASA's own prediction − measured: $(lst(d_nasa_meas)) dB. The measured levels are uncertain by several dB, so neither difference is evidence of accuracy. With the floor-term sign −1, the older sign this project infers NASA used for this flight (information; the verdict's form until 2026-12-23), this code − PAIN is $(lst(d_m1)) dB; nothing was adjusted to bring either form closer.</div>
 <h2>Why this one carries a verdict</h2>
 <p>Every input is printed for this flight, including the pressure on the fuselage, and NASA printed what PAIN predicted from them. So the tool can be checked against NASA's program on the same inputs, which is what the verdict is. Its limit: the propeller half (the blade and its tones outside) is NASA's printed field, not computed by this tool, so this case does not check that half on a turboprop.</p>
 """,

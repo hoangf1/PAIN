@@ -1,7 +1,7 @@
 # Which method options a run sets away from the shipped default (author 2026-12-23: "every verdict must come from the code
 # as it ships"). While `with_method_log` runs a function, each place that takes such an option notes the value it got when
 # that value is not the default; outside it nothing is noted and nothing costs more than one test of a Ref. The test
-# "Unit tests: shipped_form" runs every case with a verdict this way and fails on an option with no recorded reason
+# "Unit tests: method_options" runs every case with a verdict this way and fails on an option with no recorded reason
 # (`VERDICT_METHOD_EXCEPTIONS`).
 
 const _METHOD_LOG = Ref{Union{Nothing,Set{Pair{Symbol,Any}}}}(nothing)

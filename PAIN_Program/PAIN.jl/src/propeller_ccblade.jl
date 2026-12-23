@@ -296,6 +296,7 @@ function _ccblade_setup(
     use_tip_correction::Bool = pain_settings().tip_correction,
     warn_static::Bool = false,
 )
+    use_tip_correction == PainSettings().tip_correction || _note_method!(:tip_correction, use_tip_correction)
     p = cfg.propeller
     op = cfg.operating_point
     B = Int(p.num_blades)

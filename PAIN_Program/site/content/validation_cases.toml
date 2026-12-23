@@ -159,7 +159,7 @@ overview = "Each tone reaches the cabin through pairs of a wall mode and a cabin
 variables = [["η_r″", "acoustic loss factor of each structure–cabin mode pair (Eq. 83)"]]
 criterion = [["η_r″, computed ÷ printed", "within 10 %"]]
 pass = "Met if at least 80 % of the printed pairs with η_r″ ≥ 1e-4 are within the bound."
-origin = "Fixed before the run. The record gives no reason for 10 %. On 2026-12-23, after the result was known, the case was changed to take each pair's loss from the program's own tone sum, as the tool ships it; the bound did not change (16 of 19 before, 19 of 19 after)."
+origin = "Fixed before the run. The record gives no reason for 10 %. After the result was known, the case was changed to take each pair's loss from the program's own tone sum, as the tool ships it; the bound did not change (16 of 19 before, 19 of 19 after)."
 downstream = "This loss is added to the wall mode's own loss factor η_r′ before the tone is summed, so a 10 % error in it is at most 0.8 dB on that pair's share of the tone at resonance, and much less where η_r′ is the larger."
 sources = [["cr172428_p207_appb_pairs.png", "NASA CR-172428, App. B, printed p. 197 (PDF p. 207): the tone transmission printout with ETA R″ of the largest pairs"]]
 report = ["NASA CR-172428", "https://ntrs.nasa.gov/citations/19870002143"]
@@ -179,7 +179,7 @@ overview = "A twin turboprop in flight (NASA's Merlin IVC, flight run 10): the c
 variables = [["SPL_H", "space-average cabin level of harmonic H = 1–5, dB"], ["side", "the propeller turning down at the fuselage, the one turning up, and both"]]
 criterion = [["level, computed − printed", "within ±3 dB"]]
 pass = "Met if at least 4 of the 5 tones are within the bound on each side and for both."
-origin = "Fixed before any first-tone, fifth-tone or upsweep run, with the tolerance of an earlier check on this flight run. The record gives no reason for 3 dB. On 2026-12-23, after the result was known, the judged rows were changed to the tool as it ships (the floor-term sign of NASA's corrected program); the bound did not change (15 of 15 before, 12 of 15 after). The rows with the older sign, which this project infers NASA used for this run, are shown without a verdict."
+origin = "Fixed before any first-tone, fifth-tone or upsweep run, with the tolerance of an earlier check on this flight run. The record gives no reason for 3 dB. After the result was known, the judged rows were changed to the tool as it ships (the floor-term sign of NASA's corrected program); the bound did not change (15 of 15 before, 12 of 15 after). The rows with the older sign, which this project infers NASA used for this run, are shown without a verdict."
 downstream = "This is the end of the chain: nothing comes after the cabin level but its sum into dB(A). 3 dB is a doubling of sound energy."
 sources = [["cr172428_p166_table23.png", "NASA CR-172428, Table 23, printed p. 156 (PDF p. 166): PAIN's predicted and the measured levels in flight"]]
 report = ["NASA CR-172428", "https://ntrs.nasa.gov/citations/19870002143"]

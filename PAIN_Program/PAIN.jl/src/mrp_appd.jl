@@ -884,6 +884,10 @@ function appd_modes(
     n_keep_shell::Int = pain_settings().appd_n_keep_shell,
     n_keep_floor::Int = pain_settings().appd_n_keep_floor,
 )
+    ship = PainSettings()   # options away from the shipped default (`with_method_log`; 2026-12-23)
+    floor_cross_terms == ship.appd_floor_cross_terms || _note_method!(:appd_floor_cross_terms, floor_cross_terms)
+    n_keep_shell == ship.appd_n_keep_shell || _note_method!(:appd_n_keep_shell, n_keep_shell)
+    n_keep_floor == ship.appd_n_keep_floor || _note_method!(:appd_n_keep_floor, n_keep_floor)
     cands = NamedTuple[]
     for M = 1:n_axial
         for sym in (true, false)

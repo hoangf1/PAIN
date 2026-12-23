@@ -121,13 +121,14 @@ _run_r996_fig10_circ() = _run_r996_fig10("circular_wall")
 function _iso90_validation_cases()
     csv = _data_path("report996", "tr996_fig10_reflecting_walls.csv")
     fig = FigureRef("NACA Report 996", "Fig. 10", 12)
-    spec(tol) = PlotSpec(;
+    spec(tol; kw...) = PlotSpec(;
         xlabel = "x/D (distance from the plane of rotation, + ahead)",
         ylabel = "wall increase over free space (dB)",
         panel_titles = ["Report 996 Fig. 10"],
         error_mode = :absolute,
         error_tol = tol,
         error_ylabel = "Eq. (43) − measured (dB)",
+        kw...,
     )
     return [
         ValidationCase(
@@ -140,7 +141,7 @@ function _iso90_validation_cases()
             "2026-10-29",
             "V-EXP",
             _run_r996_fig10_flat,
-            spec(1.5),
+            spec(1.5; error_halfwidth = 3.5),   # R2's largest miss, −3.27 dB at x/D = 0.25, shown whole
             "",
         ),
         ValidationCase(

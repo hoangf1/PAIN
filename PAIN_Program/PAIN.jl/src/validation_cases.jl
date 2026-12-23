@@ -44,6 +44,8 @@ struct PlotSpec
     panel_ylabels::Vector{String}
     panel_xlims::Vector{Union{Nothing,NTuple{2,Float64}}}
     panel_ylims::Vector{Union{Nothing,NTuple{2,Float64}}}
+    # error panel at least ±this (same units as the error), so a case with few points shows its largest miss
+    error_halfwidth::Union{Nothing,Float64}
 end
 
 PlotSpec(;
@@ -63,6 +65,7 @@ PlotSpec(;
     panel_ylabels = String[],
     panel_xlims = Union{Nothing,NTuple{2,Float64}}[],
     panel_ylims = Union{Nothing,NTuple{2,Float64}}[],
+    error_halfwidth = nothing,
 ) = PlotSpec(
     xlabel,
     ylabel,
@@ -80,6 +83,7 @@ PlotSpec(;
     panel_ylabels,
     panel_xlims,
     panel_ylims,
+    error_halfwidth === nothing ? nothing : float(error_halfwidth),
 )
 
 """Published figure citation for a case."""
@@ -1012,7 +1016,7 @@ const NOT_SHIPPED_FORM_CASES = Dict(
 
 """
 The method options a case with a verdict may take away from the shipped default, each with its reason (author
-2026-12-23: every verdict comes from the code as it ships). "Unit tests: shipped_form" runs every case with a verdict
+2026-12-23: every verdict comes from the code as it ships). "Unit tests: method_options" runs every case with a verdict
 under `with_method_log` and fails on any option not listed here, and on an entry no case uses.
 """
 const VERDICT_METHOD_EXCEPTIONS = Dict{String,Dict{Pair{Symbol,Any},String}}(

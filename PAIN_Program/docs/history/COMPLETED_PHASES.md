@@ -4334,5 +4334,14 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   NO_VERDICT_CASES.md (generated; the status page lists the two changed verdicts), the case rows and figures, the
   coverage figures, three_way_comparison.csv, the Merlin example (its text now computed, NASA's own differences beside
   the tool's), the site (its Merlin summary computed; the builder now removes a case page whose case lost its verdict).
+- [x] **Review, second round (2026-12-23).** The log now also sees the card-10 crossover band, the App. D solver's
+  floor cross terms and MRPMOD term budget (n_keep_shell, n_keep_floor), the blade solver's tip correction and an η_r
+  cap; each is tested at its hook, and moving the crossover band in `r172428_inputs` or the floor cross terms in the
+  Merlin inputs made the test fail (then restored). Not seen, named in the test: the App. D series limits (card 8),
+  include_antisym / rigid / f_max_Hz, `cyl2d_modes_search`'s steps. The Validation page takes each three-way run's form
+  from the record (a case with a verdict runs the shipped code) in place of fixed text; CHANGELOG's v1.0.0 totals carry
+  the new ones; two site texts no longer begin with a date the site strips; Fig. 10's error panel shows R2's −3.27 dB
+  whole (`PlotSpec.error_halfwidth`) and the figure is on the Limitations page; the Merlin counts read "at 4 of 5 tones
+  on each side and for both together".
 - [ ] **Open.** PR #15's PDF is rebuilt by the reviewer with these totals. The Merlin tool levels against the
   measurement move with the shipped sign: both sides +3.2, +7.6, +1.9, +6.8, −2.8 dB (were −1.0, +3.8, +0.3, +8.4, −1.3).
