@@ -4292,10 +4292,12 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   `gui_inputs.jl`, the two tests that open them), the generators (`write_walkthrough.jl`, `no_verdict_cases_markdown`
   write links from the new folder), the site builder (each moved file is read and its links resolved from its new
   folder; page addresses unchanged), README, CHANGELOG, and the links inside the documents, those in `history/`
-  included (the record's wording is unchanged). CLAUDE.md's four paths: with the author's approval.
+  included (the record's wording is unchanged). CLAUDE.md names four moved paths (lines 34, 39–41); they are left
+  unchanged in this branch until the author approves that edit.
 - [x] **Checked.** Every relative link in README, CHANGELOG and `docs/**` resolves (0 broken, as before); no old path
   is left outside `history/` prose; `write_validation_scoreboard` and `write_no_verdict_cases` rerun with no change
   but the links; `site/out` rebuilt, the same 28 pages, only the links to the moved files differ; the affected testsets.
 - [ ] **Open.** `guide/WALKTHROUGH.md` (generated 2026-12-10) is behind the code: a rerun moves H2 79.9 → 79.8 dB and
-  H3 78.8 → 78.9 dB and the REPRO table by up to 0.1 dB (all still met). Kept as it was here; regenerated as its own
+  H3 78.8 → 78.9 dB and the REPRO table by up to 0.1 dB (all still met), and its figure `interior_tones.png` changes
+  with them. Kept as it was here; regenerated as its own
   change. Its generator wrote `COMPLETED_PHASES.md` without `history/`, a link the file had fixed by hand; fixed.
