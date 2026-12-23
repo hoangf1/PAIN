@@ -401,11 +401,12 @@ function cyl2d_modes(
     c0::Float64 = 340.0,
     node_tol::Float64 = pain_settings().cyl2d_node_tol,
     rule::Symbol = pain_settings().cyl2d_grid_rule,
+    _note_NY::Bool = true,   # false from `cyl2d_modes_solvable`, whose stepping past the default grid is the shipped search
 )
     θ0 = deg2rad(float(theta0_deg))
     ship = PainSettings()
     rule === ship.cyl2d_grid_rule || _note_method!(:cyl2d_grid_rule, rule)
-    NY > 0 && NY != _cyl2d_default_NY(theta0_deg, rule) && _note_method!(:cyl2d_NY, NY)
+    _note_NY && NY > 0 && NY != _cyl2d_default_NY(theta0_deg, rule) && _note_method!(:cyl2d_NY, NY)
     rule === :threshold && node_tol != ship.cyl2d_node_tol && _note_method!(:cyl2d_node_tol, node_tol)
     NY = NY > 0 ? NY : _cyl2d_default_NY(theta0_deg, rule)   # 0: the printed NK (Phase 140)
     g = _build_grid(θ0, NY; node_tol = node_tol, rule = rule)
@@ -568,11 +569,13 @@ is solvable, otherwise on the next larger NY that is (B_E non-singular, kept mod
 used is `result.NY`. For θ0 = 56.6° this is NY = 10 unchanged; NY = 10 has no solution at e.g. θ0 = 40° or 45.3°.
 """
 function cyl2d_modes_solvable(theta0_deg::Real; NY::Int = 0, NY_max::Int = 0, kw...)
-    NY = NY > 0 ? NY : _cyl2d_default_NY(theta0_deg, get(kw, :rule, pain_settings().cyl2d_grid_rule))   # Phase 140
+    rule0 = get(kw, :rule, pain_settings().cyl2d_grid_rule)
+    NY > 0 && NY != _cyl2d_default_NY(theta0_deg, rule0) && _note_method!(:cyl2d_NY, NY)   # a caller's own grid only
+    NY = NY > 0 ? NY : _cyl2d_default_NY(theta0_deg, rule0)   # Phase 140
     NY_max = NY_max > 0 ? NY_max : NY + pain_settings().cyl2d_ny_extra
     for ny = NY:NY_max
         try
-            r = cyl2d_modes(theta0_deg; NY = ny, kw...)
+            r = cyl2d_modes(theta0_deg; NY = ny, _note_NY = false, kw...)
             ny == NY ||
                 @warn "CYL2D: NY = $NY has no App. C solution for θ0 = $(theta0_deg)°; using NY = $ny (next solvable grid)"
             return r

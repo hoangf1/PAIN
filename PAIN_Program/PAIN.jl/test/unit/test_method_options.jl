@@ -25,6 +25,14 @@
     _, old = PAIN.with_method_log(() -> PAIN.r172428_flight10_inputs(; floor_sign = -1.0))
     @test (:floor_sign => -1.0) in old
     @test inp.floor_sign == 1.0
+    # a copy with changed fields (`_with_fields`, e.g. `_pre_correction_form`) is noted like the keyword constructor
+    _, pre = PAIN.with_method_log(() -> PAIN._pre_correction_form(inp))
+    @test (:floor_sign => -1.0) in pre && (:q0_coupled => true) in pre && (:η_n_per_mode => false) in pre
+    # the run path's own step past an unsolvable default grid is the shipped search, not an option
+    step_r, step = PAIN.with_method_log(() -> PAIN.cyl2d_modes_solvable(110.0; n_modes = 5))   # default NY 4 has no solution
+    @test step_r.NY > PAIN._cyl2d_default_NY(110.0, :printed) && !any(p -> first(p) === :cyl2d_NY, step)
+    _, own = PAIN.with_method_log(() -> PAIN.cyl2d_modes_solvable(56.6; NY = 13, n_modes = 5))
+    @test (:cyl2d_NY => 13) in own
 end
 
 @testset "every case with a verdict runs the shipped options, or gives its reason" begin
