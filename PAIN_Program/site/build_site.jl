@@ -3,9 +3,9 @@
 #
 # Six linked pages, each lifting named sections from the repository's Markdown, so no text is written twice:
 #   index.html            Introduction: start here (site/content/introduction.md), the table of contents
-#   getting-started.html  the root README.md's steps, docs/GLOSSARY.md + CASE_ID_GLOSSARY.md, references/SOURCES.md
+#   getting-started.html  the root README.md's steps, docs/guide/GLOSSARY.md + CASE_ID_GLOSSARY.md, references/SOURCES.md
 #   user-guide.html       the window step by step (site/content/user_guide.md, pictures in docs/figures/gui, each
-#                         tab's rows of docs/INPUTS_AND_SETTINGS.md), the ATR 72-500 example, WALKTHROUGH.md part 2
+#                         tab's rows of docs/guide/INPUTS_AND_SETTINGS.md), the ATR 72-500 example, WALKTHROUGH.md part 2
 #   methodology.html      the pipeline stage by stage (docs/METHODOLOGY.md, flowchart.md, stage diagrams), with
 #                         WALKTHROUGH.md part 1's run on NASA's test article under the stages it shows
 #   validation.html       the cases with a verdict, split into against NASA's PAIN and against measurement; the
@@ -33,7 +33,9 @@ const REA = normpath(joinpath(SITE_DIR, ".."))
 const DOCS = joinpath(REA, "docs")
 const VENDOR = joinpath(SITE_DIR, "vendor")
 const METHOD_MD = joinpath(DOCS, "METHODOLOGY.md")
-const FLOW_MD = joinpath(DOCS, "flowchart.md")
+const GUIDE_DOCS = joinpath(DOCS, "guide")             # walkthrough, inputs, glossary, flowchart (2026-12-23)
+const VALIDATION_DOCS = joinpath(DOCS, "validation")   # guideline, case records, no-verdict cases, case IDs
+const FLOW_MD = joinpath(GUIDE_DOCS, "flowchart.md")
 
 # ---- arguments ------------------------------------------------------------------------------------------------
 function parse_args(args)
@@ -952,13 +954,13 @@ function page_getting_started(state)
         ),
     )
 
-    gl = h2_sections(read(joinpath(DOCS, "GLOSSARY.md"), String))
-    ids = h2_sections(read(joinpath(DOCS, "CASE_ID_GLOSSARY.md"), String))
+    gl = h2_sections(read(joinpath(GUIDE_DOCS, "GLOSSARY.md"), String))
+    ids = h2_sections(read(joinpath(VALIDATION_DOCS, "CASE_ID_GLOSSARY.md"), String))
     glhtml =
-        join(["<h3>$(esc(t))</h3>" * render_md(state, b) for (t, b) in gl.sections], "\n") *
+        join(["<h3>$(esc(t))</h3>" * render_md(state, b; base = GUIDE_DOCS) for (t, b) in gl.sections], "\n") *
         "<h3>Case IDs</h3>" *
-        render_md(state, ids.preamble) *
-        join(["<h4>$(esc(t))</h4>" * render_md(state, b) for (t, b) in ids.sections], "\n")
+        render_md(state, ids.preamble; base = VALIDATION_DOCS) *
+        join(["<h4>$(esc(t))</h4>" * render_md(state, b; base = VALIDATION_DOCS) for (t, b) in ids.sections], "\n")
     push!(secs, section("glossary", "Glossary", glhtml, lead = "Plain definitions of the words the pages use."))
 
     push!(
@@ -1398,7 +1400,7 @@ function guide_step_extras(state, n, rows)
             "<div class=\"gui-step\">",
             pic,
             "<div class=\"gui-table\">",
-            anchor_rows(render_md(state, tbl), first.(rows[g])),
+            anchor_rows(render_md(state, tbl; base = GUIDE_DOCS), first.(rows[g])),
             "</div></div>",
         )
     end
@@ -1417,13 +1419,13 @@ function sources_key(state, inp)
     (i === nothing || j === nothing) &&
         (@warn "INPUTS_AND_SETTINGS.md: the key to the sources was not found"; return "")
     return "<h3>The reports named in the source column</h3>" *
-           render_md(state, strip(blk[nextind(blk, last(i)):first(j)]))
+           render_md(state, strip(blk[nextind(blk, last(i)):first(j)]); base = GUIDE_DOCS)
 end
 
 function page_user_guide(state)
     guide = read(joinpath(SITE_DIR, "content", "user_guide.md"), String)
     readme = read(README_MD, String)
-    inp = read(joinpath(DOCS, "INPUTS_AND_SETTINGS.md"), String)
+    inp = read(joinpath(GUIDE_DOCS, "INPUTS_AND_SETTINGS.md"), String)
     rows = input_rows_by_group(inp)
     used = Set{String}()
     secs = []
@@ -1478,13 +1480,13 @@ function page_user_guide(state)
             lead = "On the Aircraft comparisons page.",
         ),
     )
-    wt = read(joinpath(DOCS, "WALKTHROUGH.md"), String)
+    wt = read(joinpath(GUIDE_DOCS, "WALKTHROUGH.md"), String)
     push!(
         secs,
         section(
             "reading-a-case",
             "Reading a validation case",
-            render_md(state, md_block(wt, "Part 2 — reading a validation case")),
+            render_md(state, md_block(wt, "Part 2 — reading a validation case"); base = GUIDE_DOCS),
             lead = "How a registered check is run, and how to read its table.",
         ),
     )
@@ -1680,7 +1682,7 @@ function worked_example(state, id, wt)
             "Part 2 reads one." => "the user guide reads one ([Reading a validation case](user-guide.html#reading-a-case)).",
         )
         title = isempty(h) ? "The run" : replace(h, r"^\d+\.\d+\s+" => "")
-        write(out, "<h3>On NASA's test article: $(esc(title))</h3>", render_md(state, md))
+        write(out, "<h3>On NASA's test article: $(esc(title))</h3>", render_md(state, md; base = GUIDE_DOCS))
     end
     return String(take!(out))
 end
@@ -1750,7 +1752,7 @@ function page_methodology(state, rec, method, flow)
             lead = "Propeller noise at the skin → blocking → cabin and structural modes → interior SPL.",
         ),
     )
-    wt = read(joinpath(DOCS, "WALKTHROUGH.md"), String)
+    wt = read(joinpath(GUIDE_DOCS, "WALKTHROUGH.md"), String)
     for st in STAGES
         push!(secs, render_stage(state, st, rec, method, wt))
     end
@@ -1901,7 +1903,7 @@ function page_validation(state, rec, method)
 <div class="note">$(md2html(rule))
 <p>Only those cases carry a verdict. The identities, hand checks, independent re-implementations, diagnostics
 and displays verify that the code does what it says; they cannot show that the method matches reality, so they
-are listed apart, in $(doc_link(state, "docs/NO_VERDICT_CASES.md")).</p></div>
+are listed apart, in $(doc_link(state, "docs/validation/NO_VERDICT_CASES.md")).</p></div>
 <p>Every case with a verdict asks one of two questions: <b>how close is the tool to what NASA's PAIN printed</b>,
 given the same inputs, or <b>how close is it to what was measured</b>. Each states before its run what it compares and
 how close counts as met, except where it is labelled criteria set after results; its own page says where that bound comes from and what an error of that size does further
@@ -2021,10 +2023,10 @@ $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src
             """
 <table>
   <tr><th>For</th><th>Read</th></tr>
-  <tr><td>Every case record and its criterion</td><td>$(doc_link(state, "docs/CASE_RECORDS.md"))</td></tr>
-  <tr><td>The cases with no verdict, and why each carries none</td><td>$(doc_link(state, "docs/NO_VERDICT_CASES.md"))</td></tr>
+  <tr><td>Every case record and its criterion</td><td>$(doc_link(state, "docs/validation/CASE_RECORDS.md"))</td></tr>
+  <tr><td>The cases with no verdict, and why each carries none</td><td>$(doc_link(state, "docs/validation/NO_VERDICT_CASES.md"))</td></tr>
   <tr><td>The status page these numbers come from</td><td>$(doc_link(state, "docs/VALIDATION.md"))</td></tr>
-  <tr><td>The criteria, and the rules for setting them</td><td>$(doc_link(state, "docs/VALIDATION_GUIDELINE.md"))</td></tr>
+  <tr><td>The criteria, and the rules for setting them</td><td>$(doc_link(state, "docs/validation/VALIDATION_GUIDELINE.md"))</td></tr>
   <tr><td>How each check was planned, with its criteria dated before the run</td><td>$(doc_link(state, "docs/history/COMPLETED_PHASES.md"))</td></tr>
 </table>""",
         ),
@@ -2134,8 +2136,8 @@ $(join(["<tr><td>$(esc(q))</td><td><b>$(esc(b))</b></td></tr>" for (q, b) in ct[
   <tr><td>Source</td><td>$(esc(case_fig_ref(cid)))</td></tr>
   <tr><td>Report</td><td>$(esc(rep[1])): <a href="$(esc(rep[2]))" target="_blank" rel="noopener">official copy</a></td></tr>
   <tr><td>As the record states it</td><td>$(md_inline(i.source))</td></tr>
-  <tr><td>Case record</td><td>$(doc_link(state, "docs/CASE_RECORDS.md", "CASE_RECORDS.md")), case <code>$(esc(cid))</code></td></tr>
-  <tr><td>Names</td><td>$(doc_link(state, "docs/CASE_ID_GLOSSARY.md", "how a case is named"))</td></tr>
+  <tr><td>Case record</td><td>$(doc_link(state, "docs/validation/CASE_RECORDS.md", "CASE_RECORDS.md")), case <code>$(esc(cid))</code></td></tr>
+  <tr><td>Names</td><td>$(doc_link(state, "docs/validation/CASE_ID_GLOSSARY.md", "how a case is named"))</td></tr>
 </table>""",
         ),
     )
@@ -2196,9 +2198,9 @@ built. The documents:</p>
 <table>
   <tr><th>For</th><th>Read</th></tr>
   <tr><td>The full methodology, with implementation notes</td><td>$(doc_link(state, "docs/METHODOLOGY.md"))</td></tr>
-  <tr><td>Every case record and its criterion</td><td>$(doc_link(state, "docs/CASE_RECORDS.md"))</td></tr>
-  <tr><td>All the diagrams</td><td>$(doc_link(state, "docs/flowchart.md"))</td></tr>
-  <tr><td>The program run stage by stage</td><td>$(doc_link(state, "docs/WALKTHROUGH.md"))</td></tr>
+  <tr><td>Every case record and its criterion</td><td>$(doc_link(state, "docs/validation/CASE_RECORDS.md"))</td></tr>
+  <tr><td>All the diagrams</td><td>$(doc_link(state, "docs/guide/flowchart.md"))</td></tr>
+  <tr><td>The program run stage by stage</td><td>$(doc_link(state, "docs/guide/WALKTHROUGH.md"))</td></tr>
   <tr><td>Installing and running the program</td><td>$(doc_link(state, "../README.md", "README.md"))</td></tr>
   <tr><td>The work queue and the finished phases</td><td>$(doc_link(state, "docs/history/IMPLEMENTATION_PLAN.md")) · $(doc_link(state, "docs/history/COMPLETED_PHASES.md"))</td></tr>
 </table>""",

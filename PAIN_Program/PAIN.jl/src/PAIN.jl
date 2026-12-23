@@ -3,7 +3,7 @@
 
 Julia recreation of NASA Propeller Aircraft Interior Noise (PAIN).
 Propeller free-field source: CCBlade.jl + AcousticAnalogies.jl (replaces ANOPP).
-See `docs/VALIDATION_GUIDELINE.md` and `docs/flowchart.md`.
+See `docs/validation/VALIDATION_GUIDELINE.md` and `docs/guide/flowchart.md`.
 """
 module PAIN
 

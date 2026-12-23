@@ -307,10 +307,10 @@ res.verdict, res.reason                           # met, and the points within i
 <h3 id="first-run-optional-checks">Optional checks</h3><p>To confirm the installation works before using it, or after changing the code.</p><h4>Step 4 - Run the tests (optional check)</h4>
 <p>The whole suite takes about 13 minutes. Run the testsets you need by a part of their title (case-insensitive):</p>
 <pre><code class="language-powershell">julia --project&#61;. -e &quot;using Pkg; Pkg.test&#40;test_args&#61;&#91;&#96;&quot;CYL2D&#96;&quot;, &#96;&quot;Unit tests: trim_loss&#96;&quot;&#93;&#41;&quot;</code></pre>
-<p>An empty list runs everything. The titles and their times are in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/TESTS.md" class="filelink" target="_blank" rel="noopener">TESTS.md</a>. The tests write only to a temporary folder, so the git tree stays clean.</p>
+<p>An empty list runs everything. The titles and their times are in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/developer/TESTS.md" class="filelink" target="_blank" rel="noopener">TESTS.md</a>. The tests write only to a temporary folder, so the git tree stays clean.</p>
 <p>The unit tests alone (about 8 minutes; every file runs, and the failures are listed at the end):</p>
 <pre><code class="language-powershell">julia --project&#61;. -e &quot;using Test, PAIN; include&#40;&#96;&quot;test/unit/runtests_unit.jl&#96;&quot;&#41;&quot;</code></pre>
-<p>GitHub runs these, with a load and precompile check, Aqua.jl and lint checks, on every pull request and push to <code>main</code> (<code>.github/workflows/ci.yml</code>; <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/TESTS.md" class="filelink" target="_blank" rel="noopener">TESTS.md</a>).</p>
+<p>GitHub runs these, with a load and precompile check, Aqua.jl and lint checks, on every pull request and push to <code>main</code> (<code>.github/workflows/ci.yml</code>; <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/developer/TESTS.md" class="filelink" target="_blank" rel="noopener">TESTS.md</a>).</p>
 <h4>Step 5 - Run the full pipeline and validation checks (optional check)</h4>
 <pre><code class="language-powershell">julia --project&#61;. scripts/run/run_pain.jl</code></pre>
 <p>Runs NASA's test article end to end and prints the tone levels and a PASS/FAIL summary; its reports go to <code>PAIN_Program\docs\history\reports\</code>. It ends with an error if a check fails: read the summary above that line.</p>
@@ -333,7 +333,7 @@ res.verdict, res.reason                           # met, and the points within i
 <ul>
 <li><p>a <strong>short name</strong>, shown in the program window, on the coverage charts and on the website, for example <code>CR3813_CABIN_MODES_PAIN</code>; and</p>
 </li>
-<li><p>a <strong>case ID</strong>, the key of its record in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener"><code>CASE_RECORDS.md</code></a>, of its tests and of its stored results, for example <code>CR3813_CABIN_MODES_VS_TABLEC1</code>. The window shows it when you hover over a case; each case page on the website shows it.</p>
+<li><p>a <strong>case ID</strong>, the key of its record in <a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/validation/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener"><code>CASE_RECORDS.md</code></a>, of its tests and of its stored results, for example <code>CR3813_CABIN_MODES_VS_TABLEC1</code>. The window shows it when you hover over a case; each case page on the website shows it.</p>
 </li>
 </ul>
 <p>Both name the same case; only the short name is meant to be read at a glance.</p>

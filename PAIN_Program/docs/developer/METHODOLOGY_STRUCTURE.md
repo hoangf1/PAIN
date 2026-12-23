@@ -1,9 +1,9 @@
 # Structure of a validation chunk in METHODOLOGY.md
 
-This file fixes the layout that every pipeline chunk in [`METHODOLOGY.md`](METHODOLOGY.md) follows, so a reader can go from
+This file fixes the layout that every pipeline chunk in [`METHODOLOGY.md`](../METHODOLOGY.md) follows, so a reader can go from
 "what does this part of the program do" to "what was it checked against" to "which tests, with which pass criteria" without
 searching. It is a layout rule only. It changes no criterion, tolerance, result or grade; those stay in
-[`VALIDATION_GUIDELINE.md`](VALIDATION_GUIDELINE.md) (criteria, case records) and in the claim register of `METHODOLOGY.md` §9.
+[`VALIDATION_GUIDELINE.md`](../validation/VALIDATION_GUIDELINE.md) (criteria, case records) and in the claim register of `METHODOLOGY.md` §9.
 
 ## Why chunks
 

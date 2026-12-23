@@ -163,7 +163,7 @@ function write_page(results_path, out_path)
     sources_list(io, SOURCES)
     print(
         io,
-        """<p>Rerun: <code>julia --project=../.. run_merlin_example.jl</code> from this folder (runs the case as it ships and writes <code>results.json</code> and this page). The case's record is <code>$(esc(R.case))</code> in <code>docs/CASE_RECORDS.md</code>.</p>
+        """<p>Rerun: <code>julia --project=../.. run_merlin_example.jl</code> from this folder (runs the case as it ships and writes <code>results.json</code> and this page). The case's record is <code>$(esc(R.case))</code> in <code>docs/validation/CASE_RECORDS.md</code>.</p>
 </main></body></html>
 """,
     )

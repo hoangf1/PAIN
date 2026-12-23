@@ -9,7 +9,7 @@ Run every script from `PAIN.jl` with `julia --project=.`. The program window: `j
 | `regenerate_case_figures.jl <ID> …` | Re-runs the named cases, saves their figures and updates their rows of `case_error_summary.csv`, the status page and the no-verdict list. The way to re-run a case a change touches. |
 | `write_case_error_summary.jl` | Runs every case: the full snapshot, the status page, the no-verdict list and the coverage figures (slow). |
 | `write_three_way.jl` | `three_way_comparison.csv`: this tool, NASA's PAIN and the measurement, where NASA printed both. |
-| `write_walkthrough.jl` | `docs/WALKTHROUGH.md` and its figures. |
+| `write_walkthrough.jl` | `docs/guide/WALKTHROUGH.md` and its figures. |
 | `capture_gui_guide.jl` | The pictures of the program window for the website's user guide (offscreen, a few minutes). |
 | `cabin_mode_window.jl` | One cabin mode, animated in a window of its own. |
 | `run_pain.jl`, `run_pain_reproduction.jl` | The end-to-end run on NASA's test article; the reproduction of NASA's Fig. E-16 predictions. |

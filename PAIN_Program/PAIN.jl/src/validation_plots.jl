@@ -316,7 +316,7 @@ _md_cell(s) = replace(String(s), "|" => "\\|")
 The at-a-glance section at the top of `VALIDATION_GUIDELINE.md`: the chain coverage chart of the cases with a verdict,
 why each not-met case is not met, the not-met cases (fewest points first) with their chain span and what they are
 compared with, and the independence records of the verdicts reached after a change. Since Phase 147 (2026-11-10) the
-block map is no longer drawn here (ISSUE-015). Cases without a verdict are listed in `docs/NO_VERDICT_CASES.md`.
+block map is no longer drawn here (ISSUE-015). Cases without a verdict are listed in `docs/validation/NO_VERDICT_CASES.md`.
 Built from §2.13 and the recorded snapshot `case_error_summary.csv`. Display only: no criterion or verdict is computed.
 """
 function validation_scoreboard_markdown(; map_id::AbstractString = "total", rec::AbstractDict = recorded_case_errors())
@@ -419,7 +419,7 @@ end
 """
     no_verdict_cases_markdown(; map_id="total", rec=recorded_case_errors()) -> String
 
-`docs/NO_VERDICT_CASES.md`: every case kept off the coverage chart because it carries no verdict, grouped by why
+`docs/validation/NO_VERDICT_CASES.md`: every case kept off the coverage chart because it carries no verdict, grouped by why
 (diagnostic re-run, information under the meaningfulness rule, inputs not printed or measured, no criterion, not in
 the snapshot), with its chain span, the reason and the recorded result. Display only, from the same snapshot as §0.
 """
@@ -452,7 +452,7 @@ function no_verdict_cases_markdown(; map_id::AbstractString = "total", rec::Abst
     println(
         io,
         "Every case, with and without a verdict, on the program chain (pale dashed bars: no verdict; Phase 134):\n\n",
-        "![Chain coverage, every case](validation_reports/figures/coverage/chain_coverage_all.png)\n",
+        "![Chain coverage, every case](../validation_reports/figures/coverage/chain_coverage_all.png)\n",
     )
     for kind in _NO_VERDICT_KIND_ORDER
         isempty(rows[kind]) && continue
@@ -480,7 +480,7 @@ function no_verdict_cases_markdown(; map_id::AbstractString = "total", rec::Abst
 end
 
 """Default path of the generated list of cases without a verdict."""
-no_verdict_cases_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "NO_VERDICT_CASES.md"))
+no_verdict_cases_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "validation", "NO_VERDICT_CASES.md"))
 
 """
     write_no_verdict_cases(path=no_verdict_cases_path(); kw...) -> String

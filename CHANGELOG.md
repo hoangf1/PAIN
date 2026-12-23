@@ -39,7 +39,7 @@ before each comparison.
   PAIN's noise-reduction equation (Eq. 18), and one (propeller torque) comes about half from XFOIL's section drag.
 
 The 42 cases without a verdict (hand checks, identities, diagnostics, displays) are listed with their reasons in
-`PAIN_Program/docs/NO_VERDICT_CASES.md`. Each case's record is in `PAIN_Program/docs/CASE_RECORDS.md`.
+`PAIN_Program/docs/validation/NO_VERDICT_CASES.md`. Each case's record is in `PAIN_Program/docs/validation/CASE_RECORDS.md`.
 
 ### Example aircraft
 
@@ -135,6 +135,10 @@ the answer moves with the inputs that are not published.
   now sums the cabin modes in mean square, as CR-3813 Eq. (9) prints it; this code had added them coherently, a form
   of its own now kept only as an option. Every cabin average is unchanged. The Commander seat tones (no verdict) move
   from 34 to 30 of 108 within ±4 dB.
+- **Documents reorganised:** `PAIN_Program/docs/` keeps at its root only METHODOLOGY, VALIDATION, LIMITATIONS,
+  ROADMAP and a new README that says what each file and folder is for; the guides moved to `guide/`, the validation
+  criteria and records to `validation/`, the notes on scripts, tests and the website to `developer/`. No text, number
+  or verdict changed; the website keeps its page addresses.
 - **Continuous integration** (`.github/workflows/ci.yml`, 2026-12-22): every pull request and push to `main` loads and
   precompiles PAIN.jl, runs Aqua.jl and the unit tests, checks the layout of changed Julia files (JuliaFormatter),
   lints the workflows and checks the documents' relative links. The unit tests now run every file and list each

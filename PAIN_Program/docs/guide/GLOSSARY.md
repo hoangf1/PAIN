@@ -1,7 +1,7 @@
 # Glossary
 
 Plain definitions of the terms the documents and the website use (2026-12-10). What the parts of a validation case's
-ID mean is in [`CASE_ID_GLOSSARY.md`](CASE_ID_GLOSSARY.md); equation numbers are those of NASA CR-3813 unless another
+ID mean is in [`CASE_ID_GLOSSARY.md`](../validation/CASE_ID_GLOSSARY.md); equation numbers are those of NASA CR-3813 unless another
 report is named.
 
 ## Sound and levels

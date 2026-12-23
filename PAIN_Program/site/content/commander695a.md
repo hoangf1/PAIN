@@ -3,7 +3,7 @@
 Read by `site/build_site.jl` for the website's Commander 695A page (2026-12-10, author: "Commander 695A in flight ...
 needs something similar to the full atr 72-500 example inputs sources and a coverage map should also explain if the
 inputs were tuned"). The inputs table, the coverage chart, the results and the figures are built from the case file
-(`PAIN.jl/examples/commander695a_cr178004.json`), `docs/CASE_RECORDS.md` and the recorded snapshot.
+(`PAIN.jl/examples/commander695a_cr178004.json`), `docs/validation/CASE_RECORDS.md` and the recorded snapshot.
 
 ## What it is
 

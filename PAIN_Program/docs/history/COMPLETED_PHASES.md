@@ -4279,3 +4279,23 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   about; actionlint 1.7.12 is downloaded from its release and checked against the SHA-256 the release publishes.
   `format_check.jl` fails when `git diff` against the base fails (an unknown commit passed before); it reports only for
   an empty or all-zero base. `.github/ci/Manifest.toml` is ignored (resolved fresh on each run).
+
+## 8eh. The docs folder reorganised (2026-12-23; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-23, through a second session).** The docs folder "is very hard to follow": keep only the
+  necessary files at its root, as good tool practice has it.
+- [x] **Done.** `git mv` only, no text reworded: `guide/` (WALKTHROUGH, INPUTS_AND_SETTINGS, GLOSSARY, flowchart),
+  `validation/` (VALIDATION_GUIDELINE, CASE_RECORDS, NO_VERDICT_CASES, CASE_ID_GLOSSARY), `developer/` (SCRIPTS, TESTS,
+  WEBSITE, METHODOLOGY_STRUCTURE); the root keeps METHODOLOGY, VALIDATION, LIMITATIONS, ROADMAP and a new README.md
+  (an index of every file and folder). `validation_reports/`, `figures/`, `history/` and `extracted/` stay. Every path
+  to a moved file was updated: the code that reads or writes them (`validation_map.jl`, `validation_plots.jl`,
+  `gui_inputs.jl`, the two tests that open them), the generators (`write_walkthrough.jl`, `no_verdict_cases_markdown`
+  write links from the new folder), the site builder (each moved file is read and its links resolved from its new
+  folder; page addresses unchanged), README, CHANGELOG, and the links inside the documents, those in `history/`
+  included (the record's wording is unchanged). CLAUDE.md's four paths: with the author's approval.
+- [x] **Checked.** Every relative link in README, CHANGELOG and `docs/**` resolves (0 broken, as before); no old path
+  is left outside `history/` prose; `write_validation_scoreboard` and `write_no_verdict_cases` rerun with no change
+  but the links; `site/out` rebuilt, the same 28 pages, only the links to the moved files differ; the affected testsets.
+- [ ] **Open.** `guide/WALKTHROUGH.md` (generated 2026-12-10) is behind the code: a rerun moves H2 79.9 → 79.8 dB and
+  H3 78.8 → 78.9 dB and the REPRO table by up to 0.1 dB (all still met). Kept as it was here; regenerated as its own
+  change. Its generator wrote `COMPLETED_PHASES.md` without `history/`, a link the file had fixed by hand; fixed.
