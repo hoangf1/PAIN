@@ -4292,8 +4292,8 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   `gui_inputs.jl`, the two tests that open them), the generators (`write_walkthrough.jl`, `no_verdict_cases_markdown`
   write links from the new folder), the site builder (each moved file is read and its links resolved from its new
   folder; page addresses unchanged), README, CHANGELOG, and the links inside the documents, those in `history/`
-  included (the record's wording is unchanged). CLAUDE.md names four moved paths (lines 34, 39–41); they are left
-  unchanged in this branch until the author approves that edit.
+  included (the record's wording is unchanged). CLAUDE.md's four moved paths (lines 34, 39–41) were updated with the
+  author's approval (2026-12-23); no rule's wording changed.
 - [x] **Checked.** Every relative link in README, CHANGELOG and `docs/**` resolves (0 broken, as before); no old path
   is left outside `history/` prose; `write_validation_scoreboard` and `write_no_verdict_cases` rerun with no change
   but the links; `site/out` rebuilt, the same 28 pages, only the links to the moved files differ; the affected testsets.
