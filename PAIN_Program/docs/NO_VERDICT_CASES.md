@@ -48,7 +48,7 @@ Every case, with and without a verdict, on the program chain (pale dashed bars: 
 | `CR178004_C695A_CABIN_DBA_VS_MEAS` Commander 695A cabin dB(A) vs CR-178004 flight 3 (121) | Blade and polars → Bands and dB(A) | inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed) | 35/36 rows within the band (not a pass); no verdict · max \|err\| 3.6 dB · med 0.69 dB |
 | `CR178004_C695A_CABIN_TONES_VS_MEAS` Commander 695A cabin tones vs CR-178004 App. B (122) | Blade and polars → Interior tones | inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed) | 34/108 rows within the band (not a pass); no verdict · max \|err\| 20.8 dB · med 5.9 dB |
 | `CR178004_C695A_EXTERIOR_TONES_VS_MEAS` Commander 695A exterior tones vs CR-178004 App. A (123) | Blade and polars → Skin field | inputs incomplete: the 695A blade is not printed (assumed) | 53/101 rows within the band (not a pass); no verdict · max \|err\| 8.8 dB · med 4.0 dB |
-| `CR178004_C695A_SEAT_TONES_VS_MEAS` Commander 695A cabin tones at the mic seats vs CR-178004 App. B (125) | Blade and polars → Interior tones | inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed) | 34/108 rows within the band (not a pass); no verdict · max \|err\| 24.8 dB · med 7.0 dB |
+| `CR178004_C695A_SEAT_TONES_VS_MEAS` Commander 695A cabin tones at the mic seats vs CR-178004 App. B (125) | Blade and polars → Interior tones | inputs incomplete: the 695A blade, cabin cross-section and stiffener sections are not printed (assumed) | 30/108 rows within the band (not a pass); no verdict · max \|err\| 22.8 dB · med 6.9 dB |
 
 ## No criterion (displays and records) (8)
 

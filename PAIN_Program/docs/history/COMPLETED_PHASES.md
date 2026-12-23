@@ -4204,3 +4204,31 @@ The author asked how to make the GUI start faster. With warm caches, the time to
 - [x] **Not done here.** `site/out` is not rebuilt on this branch: every page changes with the spacer, and `main`'s
   unpushed site rebuild (§8ed) changes the same pages, so it is rebuilt once at the merge.
 
+## 8ef. Point levels by CR-3813 Eq. (9) (2026-12-22; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-22, through a second session).** After PR #3 stated it: make CR-3813 p. 16 Eq. (9), the
+  mean-square sum over cabin modes, the default for point levels; keep the coherent form only as a labelled option or
+  remove it; before/after comparison, and stop if a case with a verdict or a cabin average moves. GitHub issue #6.
+- [x] **Done.** `point_tone_p2(...; form = :eq9)` (default): ⟨p²(x)⟩ = Σ_n ε_n ⟨p_n²⟩_{s,t} φ_n²(x) with
+  ⟨p_n²⟩_{s,t} = Σ_r |A_nr|²/ε_n, the n-th term of Eq. (8), i.e. Σ_n Σ_r |A_nr|² φ_n² at each point. `form = :coherent`
+  keeps this tool's earlier form, Σ_r |Σ_n A_nr φ_n|², labelled as its own; `loudest_point(...; point_form)` passes it
+  on. Users: `loudest_point`, `c695a_seat_dB` (CR178004_C695A_SEAT_TONES_VS_MEAS), LOUDEST_PT and
+  CR3813_EQ8_POINT_FORM_CHECK; nothing else calls the point form.
+- [x] **Before and after** (same code otherwise; test article e11, R2):
+  - Every cabin average unchanged: the test article's space average 80.0554 dB(A) and its three tones to the last digit.
+  - Loudest point 85.660 → 85.658 dB(A), at the same node; the tones there 91.03 / 87.07 / 81.75 → 90.08 / 86.71 /
+    83.04 dB.
+  - LOUDEST_PT (retired, no verdict): (a) interior-node average / Eq. (8) 1.017 / 0.882 / 0.864 → 0.999 / 0.884 / 0.850,
+    still not met; the all-node Φ_G average 1.008 / 1.0 / 1.0 → 1.0 / 1.0 / 1.0; (b), (c) met.
+  - CR3813_EQ8_POINT_FORM_CHECK (information): all-node 1.0005 / 1.0001 / 0.9998 → 1.0 / 1.0 / 1.0 (no cross terms left).
+  - CR178004_C695A_SEAT_TONES_VS_MEAS (no verdict): 34/108 → 30/108 within ±4 dB; PAIN − measured −14.9…24.8 →
+    −18.4…22.8 dB, mean by harmonic −4.3 / +10.1 / +4.7 → −6.3 / +8.1 / +3.8 dB; the seat against the space average
+    +1.2 / +2.2 / +2.6 → −0.9 / +0.2 / +1.7 dB. Its record and figure regenerated.
+  - No case with a verdict uses the point form; none moved.
+- [x] **Tests** (`test_hf_tones_loudest_freefield.jl`, each fails on the old code): two cabin modes' point field is the
+  sum of each alone (mean square), where the coherent form carries their cross term; with every mode and the all-node
+  Φ_G weights the point field averages to Eq. (8) within 0.1 % (0.8 % off before); the form moves the loudest point
+  and not the space average; an unknown form is an error.
+- [x] **Documents.** METHODOLOGY (the loudest point, the seat and LOUDEST_PT rows), CASE_RECORDS (the seat case), the
+  case's record in `case_error_summary.csv`, `NO_VERDICT_CASES.md`, CHANGELOG. `site/out` rebuilt (the Commander page
+  shows the seat case).
