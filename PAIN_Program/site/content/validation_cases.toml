@@ -169,7 +169,7 @@ overview = "The whole cabin chain, run as the tool ships with NASA's inputs for 
 variables = [["SPL_H", "space-average cabin level of harmonic H, dB"], ["rpm", "3000, 4000 and 5000 rpm"]]
 criterion = [["level, computed − printed", "within ±3 dB"]]
 pass = "Met if at least 7 of the 9 points (3 speeds × 3 tones) are within the bound."
-origin = "Fixed before any run: the same bound as the first check against a printed run (NASA's program form on the App. B printout, now shown without a verdict). The record gives no reason for 3 dB."
+origin = "Fixed before any run: the same bound as the first check against a printed run. The record gives no reason for 3 dB."
 downstream = "This is the end of the chain: nothing comes after the cabin level but its sum into dB(A). 3 dB is a doubling of sound energy."
 sources = [["cr172428_p96_table12.png", "NASA CR-172428, Table 12, printed p. 86 (PDF p. 96): PAIN's predictions with η_T = 2.0"]]
 report = ["NASA CR-172428", "https://ntrs.nasa.gov/citations/19870002143"]
