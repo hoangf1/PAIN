@@ -45,9 +45,8 @@ const CASES = TOML.parsefile(must(joinpath(CONTENT, "validation_cases.toml")))
 
 # ---- text helpers ---------------------------------------------------------------------------------------------------
 esc(s) = replace(string(s), "&" => "&amp;", "<" => "&lt;", ">" => "&gt;", "\"" => "&quot;")
-tenth(x) = round(x; digits = 1) + 0.0   # + 0.0: no "−0.0"
-f1(x) = replace(@sprintf("%.1f", tenth(x)), "-" => "−")
-sg(x) = tenth(x) == 0 ? "0.0" : replace(@sprintf("%+.1f", tenth(x)), "-" => "−")
+f1(x) = (s = @sprintf("%.1f", x); s == "-0.0" ? "0.0" : replace(s, "-" => "−"))
+sg(x) = (s = @sprintf("%+.1f", x); s in ("-0.0", "+0.0") ? "0.0" : replace(s, "-" => "−"))
 squash(s) = replace(s, r"\s+" => " ")
 """Escaped text with the reports' symbols (C_T, η_r, ε_n) set with subscripts."""
 sym(s) = replace(esc(s), r"\b(C|M|f|ε|η|Φ)_(\w+)" => s"\1<sub>\2</sub>")
