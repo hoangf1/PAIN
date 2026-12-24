@@ -1285,7 +1285,7 @@ Outputs: η_n.
 **Why it is here:** How close the code as it ships comes to the run its defaults were inferred from.
 **A pass means:** No criterion (diagnostic, calibrated).
 **Not covered:** The defaults were inferred from these points.
-**Recorded outcome:** no verdict (2026-10-30): 8/9 within ±3 dB; 3000 rpm H3 63.03 dB against 59.5. **After Phase 106 (2026-10-30; 2-D cabin-mode part at 341 m/s):** 9/9 within ±3 dB, largest 1.19 dB.
+**Recorded outcome:** no verdict (2026-10-30): 8/9 within ±3 dB; 3000 rpm H3 63.03 dB against 59.5. **After Phase 106 (2026-10-30; 2-D cabin-mode part at 341 m/s):** 9/9 within ±3 dB, largest 1.19 dB. After ISSUE-032 (2026-11-12): largest 1.9 dB; since the re-record of 2026-12-17: 2.0 dB (1.98 dB at 5000 rpm H3).
 **Explanation:** `_run_r172428_code_default`.
 Inputs: `r172428_inputs(rpm)`, defaults.
 Equations: Eq. (8).
