@@ -1150,9 +1150,13 @@ function merlin_summary(state)
       structure, the trim, the cabin, and the propeller's pressure on the fuselage, which NASA computed with its ANOPP
       program. Every input is printed, so <b>this one carries a verdict</b>, against NASA's printed prediction; it checks
       the cabin half of the tool, not the propeller half. The measured flight levels are information only.</p>"""
-    why = """<p>The tool reproduces NASA's prediction within 3 dB $(every ? "at every tone" : "at $(counts) tones"), about
-      2 dB below it throughout (the cause is not known; nothing was adjusted). Against the measurement it is within about 1 dB at tones 1, 3 and 5 and high at
-      tones 2 and 4, as NASA's own prediction was.</p>"""
+    sg(v) = join([(x > 0 ? "+" : "") * f1(x) for x in v], ", ")
+    ks = unique(Int(R.within_counts[k]) for k in ("downsweep", "upsweep", "both sides"))
+    where =
+        every ? "at every tone" :
+        length(ks) == 1 ? "at $(only(ks)) of 5 tones on each side and for both together" : "in $(counts) tones"
+    why = """<p>With the tool as it ships, it reproduces NASA's prediction within 3 dB $(where): this code − PAIN, tones 1–5, $(sg(dp)) dB. Against the measurement (information): this code
+      $(sg(dm)) dB, NASA's own prediction $(sg(p .- meas)) dB. Nothing was adjusted to bring either closer.</p>"""
     open_link = "<p><a class=\"button\" href=\"examples/merlin_ivc.html\">Open the full Merlin IVC page: every input, NASA's structure deck and all three comparisons</a></p>"
     return lead * tiles * table * why * open_link
 end
@@ -1811,9 +1815,12 @@ function three_way_html(state)
         rr = [r for r in rows if r["run"] == run]
         r1 = rr[1]
         cal = startswith(r1["note"], "calibrated")
-        # the Merlin IVC (added 2026-12-21): its case runs NASA's form of the program, and its measured levels carry no
-        # verdict (CASE_RECORDS: NASA's 95 % limits are too wide for ±4 dB), so its gaps to them are not judged here
+        # the Merlin IVC (added 2026-12-21): its measured levels carry no verdict (CASE_RECORDS: NASA's 95 % limits are
+        # too wide for ±4 dB), so its gaps to them are not judged here
         merlin = startswith(String(r1["case"]), "CR172428_MERLIN")
+        # which form the tool ran, from the record: a case with a verdict runs the code as it ships ("Unit tests:
+        # method_options" fails otherwise); the run's own note says what else holds
+        shipped = PAIN.has_verdict(String(r1["case"]))
         n_tn = n_nm = n_tm = 0
         trs = String[]
         for r in rr
@@ -1861,7 +1868,7 @@ function three_way_html(state)
             """
   <h3>$(esc(r1["title"]))</h3>
   $(covers)
-  <p class="dim">Data: $(esc(r1["source"])). Tool run: case $(case_chip_plain(r1["case"])), $(merlin ? "NASA's form of the program for this run (the pre-correction floor sign and NASA's printed CYL2D grid), not the code as it ships" : "the code as it ships").</p>
+  <p class="dim">Data: $(esc(r1["source"])). Tool run: case $(case_chip_plain(r1["case"])), $(shipped ? "the code as it ships (every case with a verdict runs it; the tests check this)" : "see the note below").</p>
   <p class="$(cal ? "flag" : "held")"><b>$(cal ? "Calibrated" : "Held out")</b> — $(esc(replace(r1["note"], r"^(calibrated|held out): " => "")))</p>
   <div class="scroll"><table class="threeway">
   <tr><th>Point</th><th>Hz</th><th>Measured</th><th>NASA's PAIN</th><th>This tool</th><th>Tool − NASA</th><th>NASA − measured</th><th>Tool − measured</th><th>Where the gap lies</th></tr>
@@ -3109,6 +3116,15 @@ function build(opts)
         append!(found, search_entries(cpg.file, cpg.title, html))
     end
     println("  ", rpad("case pages", 22), length(verdict_cases(rec)))
+    # a case that no longer carries a verdict loses its page (2026-12-23: NACA996_FIG10_BLOCKING_FLAT_VS_MEAS), so a stale
+    # page with an old verdict is not published
+    keep = Set(case_page_file(c) for c in verdict_cases(rec))
+    for f in readdir(outdir)
+        startswith(f, "case_") &&
+            endswith(f, ".html") &&
+            !(f in keep) &&
+            (rm(joinpath(outdir, f)); println("  removed stale ", f))
+    end
     write_search_index(outdir, found)
     println("  ", rpad("search index", 22), length(found), " places to search")
     copy_example_pages(outdir)

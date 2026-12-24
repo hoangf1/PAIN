@@ -265,7 +265,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
  <div class="tile"><div class="k">Compared with</div><div class="v">NASA's PAIN (its printed prediction)</div></div>
  <div class="tile"><div class="k">Coverage</div><div class="v">Skin field → Interior tones</div></div>
 </div>
-<p><b>Results:</b> 15/15 in tol · max |err| 2.7 dB · med 2.1 dB</p>
+<p><b>Results:</b> 12/15 in tol (+ 15 shown, not judged) · max |err| 4.7 dB · med 1.7 dB</p>
 <p>A twin turboprop in flight (NASA's Merlin IVC, flight run 10): the cabin tone levels from NASA's printed inputs for that flight, for each propeller and both together, against the levels NASA's program printed.</p>
 <figure class="diagram"><pre class="mermaid">flowchart LR
   S1[&quot;Blade and polars&quot;]
@@ -306,7 +306,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 </table>
 <p>Met if at least 4 of the 5 tones are within the bound on each side and for both.</p>
 <h3 id="criterion-where-the-bound-comes-from">Where the bound comes from</h3>
-<p>Fixed before any first-tone, fifth-tone or upsweep run, with the tolerance of an earlier check on this flight run. The record gives no reason for 3 dB.</p>
+<p>Fixed before any first-tone, fifth-tone or upsweep run, with the tolerance of an earlier check on this flight run. The record gives no reason for 3 dB. After the result was known, the judged rows were changed to the tool as it ships (the floor-term sign of NASA's corrected program); the bound did not change (15 of 15 before, 12 of 15 after). The rows with the older sign, which this project infers NASA used for this run, are shown without a verdict.</p>
 <h3 id="criterion-what-an-error-this-size-does-further-down-the-chain">What an error this size does further down the chain</h3>
 <p>This is the end of the chain: nothing comes after the cabin level but its sum into dB(A). 3 dB is a doubling of sound energy.</p>
 <p class="dim">An explanation added after the results: it changes no criterion and no verdict.</p>

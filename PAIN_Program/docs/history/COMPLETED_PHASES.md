@@ -4301,3 +4301,47 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   H3 78.8 → 78.9 dB and the REPRO table by up to 0.1 dB (all still met), and its figure `interior_tones.png` changes
   with them. Kept as it was here; regenerated as its own
   change. Its generator wrote `COMPLETED_PHASES.md` without `history/`, a link the file had fixed by hand; fixed.
+
+## 8ei. Every verdict from the code as it ships (2026-12-23; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-23, through a second session; "thats fine" to the reviewer's three recommendations).**
+  Every verdict must come from the code as it ships. The reviewer, with every verdict case's settings listed, found three
+  that did not. No criterion or tolerance changes; cases 1 and 2 are marked as changed after their results were known.
+- [x] **1. `CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN`** judged the floor sign −1 (`r172428_flight10_inputs`' default
+  since Phase 108). The inputs now ship +1; the verdict rows run it and the −1 rows are kept as information. Met,
+  15/15 → **met, 12/15** (4/5 in each form, H5 outside, largest gap 4.71 dB); the −1 rows reproduce the recorded levels
+  exactly. That NASA ran run 10 with the older sign is this project's inference (Phase 108), now worded so. The
+  hand-set CYL2D grid (NY = 11, node rule 0.45h) is the default grid there (same modes, tested); the comment calling it
+  a diagnostic-only choice is gone. The H2–H4 diagnostic keeps −1 explicitly (its record; labels "trim at the tone").
+- [x] **2. `CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN`** computed η_r″ in `_eta_r_pp_pair` with N from `acoustic_N` at the
+  tone; the shipped tone sum uses `tone_acoustic_N` (N per mode). The case now reads η_r″ from
+  `tone_mean_square_pressure`'s own per-pair terms (`_eta_r_pp_shipped`), so the two cannot drift apart. Met, 16/19 →
+  **met, 19/19** (largest 7.0 %); the pair 19 × 6 now has one η_r″ at both tones, as NASA prints it.
+- [x] **3. `NACA996_FIG10_BLOCKING_FLAT_VS_MEAS`** judged Eq. (43) R1; the shipped form is R2, NASA's fuselage form,
+  not meant for a flat wall. **No verdict** under a new class, `NOT_SHIPPED_FORM_CASES` ("Not the code as it ships
+  (2026-12-23 rule)"); both stay shown: R1 5/5, R2 1/5 within 1.5 dB (R2 would not meet the criterion). LIMITATIONS
+  still says no measurement checks R2.
+- [x] **The check.** `src/method_options.jl`: while `with_method_log` runs, every option taken away from its shipped
+  default is noted (the PainInputs options, the blocking variant, the CYL2D grid, a PainSettings field, the run path's
+  tone_model / grid_fill / broadband_model / cabin_blocks). "Unit tests: method_options" runs all 18 cases with a
+  verdict under it (about 25 s) and fails on an option with no reason in `VERDICT_METHOD_EXCEPTIONS` or on an unused
+  entry. Two entries: the Merlin case's −1 information rows, and TP1964_NR_CHANGEOVER_VS_MEAS's
+  `η_r_band_is_prime = true` (measured total decay as input; the recorder found it; its record now says that below the
+  changeover the case uses `noise_reduction_band_circular` for the bare, floorless cylinder). Its limit, stated in the
+  test: a case that computes a step in a helper of its own takes no option and is not seen.
+- [x] **Totals.** 18 cases with a verdict, **13 met**, 5 not met; against NASA's PAIN 9 of 10, against measurement 4 of 8.
+  Updated: README, LIMITATIONS, ROADMAP, METHODOLOGY, CASE_RECORDS, validation_cases.toml, VALIDATION.md and
+  NO_VERDICT_CASES.md (generated; the status page lists the two changed verdicts), the case rows and figures, the
+  coverage figures, three_way_comparison.csv, the Merlin example (its text now computed, NASA's own differences beside
+  the tool's), the site (its Merlin summary computed; the builder now removes a case page whose case lost its verdict).
+- [x] **Review, second round (2026-12-23).** The log now also sees the card-10 crossover band, the App. D solver's
+  floor cross terms and MRPMOD term budget (n_keep_shell, n_keep_floor), the blade solver's tip correction and an η_r
+  cap; each is tested at its hook, and moving the crossover band in `r172428_inputs` or the floor cross terms in the
+  Merlin inputs made the test fail (then restored). Not seen, named in the test: the App. D series limits (card 8),
+  include_antisym / rigid / f_max_Hz, `cyl2d_modes_search`'s steps. The Validation page takes each three-way run's form
+  from the record (a case with a verdict runs the shipped code) in place of fixed text; CHANGELOG's v1.0.0 totals carry
+  the new ones; two site texts no longer begin with a date the site strips; Fig. 10's error panel shows R2's −3.27 dB
+  whole (`PlotSpec.error_halfwidth`) and the figure is on the Limitations page; the Merlin counts read "at 4 of 5 tones
+  on each side and for both together".
+- [ ] **Open.** PR #15's PDF is rebuilt by the reviewer with these totals. The Merlin tool levels against the
+  measurement move with the shipped sign: both sides +3.2, +7.6, +1.9, +6.8, −2.8 dB (were −1.0, +3.8, +0.3, +8.4, −1.3).

@@ -23,6 +23,7 @@ narrative values (see `BLOCKING_P68_CHECKPOINTS`).
 """Amplitude ratio F(γ). γ in degrees. The constants of Eq. (43), the R2 factor and the floor are `pain_settings()`
 fields (Phase 127; defaults 0.3, 0.000224, 0.08, 0.8, 1)."""
 function blocking_factor(γ_deg::Real; variant::BlockingVariant = R1)
+    variant === R2 || _note_method!(:blocking, variant)   # the run path ships R2 (`run_pain_pipeline`)
     γ = float(γ_deg)
     s = pain_settings()
     F = 10.0^(s.block_c1 - s.block_c2 * exp(s.block_c3 * γ))

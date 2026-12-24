@@ -9,7 +9,7 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 - **Against NASA's PAIN:** 9 of the 10 cases that compare with what NASA's program printed are met. The one not met is
   the cabin modes of two more aircraft (`CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN`): every frequency is 0.30–0.31 % low, one common factor that an
   input NASA did not print would give.
-- **Against measurement:** 5 of the 9 cases that compare with measured data are met. Of the 4 not met, two are misses
+- **Against measurement:** 4 of the 8 cases that compare with measured data are met. Of the 4 not met, two are misses
   that PAIN's own printed prediction (or a higher-fidelity method) makes too, one is a property of PAIN's
   noise-reduction equation, and one (propeller loads) comes partly from the blade-section drag this recreation computes (about half the torque gap).
 - **Real aircraft:** the Commander 695A, the ATR 72-500 and the Dash 8 Q400 run end to end, with no verdict, because

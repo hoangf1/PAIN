@@ -384,6 +384,17 @@ function validation_scoreboard_markdown(; map_id::AbstractString = "total", rec:
         "change rests on and whether the compared data was used to choose it (author 2026-11-09: \"this needs to be ",
         "proven that its not circular\"): `history/reports/phase145_independence_records.md` (Phase 145c).\n",
     )
+    if !isempty(VERDICT_FORM_CHANGES)
+        println(
+            io,
+            "Changed after their results were known, so that every verdict comes from the code as it ships (author ",
+            "2026-12-23); no criterion or tolerance changed:\n",
+        )
+        for c in VERDICT_FORM_CHANGES
+            println(io, "- `", c.id, "` (", c.date, "): ", c.what, ". Before: ", c.before, "; after: ", c.after, ".")
+        end
+        println(io)
+    end
     print(io, _SCOREBOARD_END)
     return String(take!(io))
 end
@@ -403,11 +414,13 @@ const _NO_VERDICT_KIND_ORDER = (
     "No criterion (displays and records)",
     "Not in the snapshot",
     "Fixed using their own data, or calibrated (independence rule, 2026-11-09; labels 2026-12-01)",
+    "Not the code as it ships (2026-12-23 rule)",
 )
 
 """Why a case is off the map, as (kind, reason): the diagnostic and information lists first, then the snapshot."""
 function _no_verdict_kind(id::AbstractString, r)
     haskey(DIAGNOSTIC_CASES, id) && return (_NO_VERDICT_KIND_ORDER[1], DIAGNOSTIC_CASES[id])
+    haskey(NOT_SHIPPED_FORM_CASES, id) && return (_NO_VERDICT_KIND_ORDER[7], NOT_SHIPPED_FORM_CASES[id])
     haskey(INFORMATION_ONLY_CASES, id) && return (
         _NO_VERDICT_KIND_ORDER[input_incomplete(id) ? 3 : independence_rule(id) ? 6 : 2],
         INFORMATION_ONLY_CASES[id],
@@ -680,12 +693,12 @@ function _percentile(v::Vector{Float64}, p::Float64)
     return s[i] * (1 - f) + s[i+1] * f
 end
 
-function _error_ylims(errs::Vector{Float64}, tol::Union{Nothing,Float64})
+function _error_ylims(errs::Vector{Float64}, tol::Union{Nothing,Float64}; min_half::Union{Nothing,Float64} = nothing)
     finite = filter(isfinite, errs)
     isempty(finite) && return nothing, false
     abs_e = abs.(finite)
     p99 = _percentile(abs_e, 0.99)
-    floor_half = tol === nothing ? 0.0 : 2 * tol
+    floor_half = max(tol === nothing ? 0.0 : 2 * tol, something(min_half, 0.0))
     half = max(floor_half, p99, 1e-12)
     # "clipped" when at least one point lies outside the p99-based window.
     clipped = maximum(abs_e) > half + 1e-12
@@ -939,7 +952,7 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
             e = _row_error(row, spec.error_mode)
             isfinite(e) && isfinite(row.x) && push!(errs, e)
         end
-        ylim_e, clipped = _error_ylims(errs, spec.error_tol)
+        ylim_e, clipped = _error_ylims(errs, spec.error_tol; min_half = spec.error_halfwidth)
         # no criterion (no_verdict): grey points, no within/outside legend (2026-10-28 label fix)
         crit_e = has_crit
         title_e = crit_e ? "error per point (green = within criterion)" : "error per point (no criterion)"

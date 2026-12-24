@@ -113,8 +113,8 @@ NASA's own inputs (P) (rules of 2026-10-29 and 2026-11-09, `CLAUDE.md`). Everyth
 other methods, diagnostics — runs and is recorded but carries no verdict. The coverage chart shows only the cases with
 a verdict; the rest are in [`NO_VERDICT_CASES.md`](../validation/NO_VERDICT_CASES.md).
 
-From the recorded snapshot: **19** cases with a verdict (14 met, 5 not
-met) and 42 without one.
+From the recorded snapshot: **18** cases with a verdict (13 met, 5 not
+met) and 43 without one.
 
 ### 2.1 Run one
 
