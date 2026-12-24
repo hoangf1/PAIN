@@ -1221,13 +1221,13 @@ const GUI_GUIDE_URL = "https://hoangf1.github.io/PAIN/user-guide.html"
 gui_input_anchor(key::AbstractString) = "in-" * strip(replace(lowercase(key), r"[^a-z0-9]+" => "-"), '-')
 
 """
-The *Source of the default* column of `docs/INPUTS_AND_SETTINGS.md`, keyed by field key: the one place the sources are
+The *Source of the default* column of `docs/guide/INPUTS_AND_SETTINGS.md`, keyed by field key: the one place the sources are
 written, so the window's source line and the documents cannot drift (a field without a row gets ""). Read each time
 (not cached: a cache would be filled when the window's start-up state is precompiled, with the document as it was then).
 """
 function gui_input_sources()
     out = Dict{String,String}()
-    path = normpath(joinpath(@__DIR__, "..", "..", "docs", "INPUTS_AND_SETTINGS.md"))
+    path = normpath(joinpath(@__DIR__, "..", "..", "docs", "guide", "INPUTS_AND_SETTINGS.md"))
     byrow = Dict{String,String}()
     if isfile(path)
         for l in eachline(path)

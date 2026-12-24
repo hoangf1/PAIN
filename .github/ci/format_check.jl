@@ -21,7 +21,17 @@ for (root, dirs, files) in walkdir(".")
     filter!(d -> d != ".git", dirs)
     append!(all_jl, normpath.(joinpath.(root, filter(endswith(".jl"), files))))
 end
-unformatted = sort!(filter(f -> !format_file(f; overwrite = false), all_jl))
+# Each file is checked as git stores it, with LF line endings, in a scratch folder holding the repository's
+# .JuliaFormatter.toml: a Windows checkout's CRLF copy can pass where CI's LF copy fails (2026-12-23: a whitespace-only
+# line inside a multi-line string, which the formatter empties only when the line has no CR).
+const SCRATCH = mktempdir()
+cp(".JuliaFormatter.toml", joinpath(SCRATCH, ".JuliaFormatter.toml"))
+function formatted_as_stored(f)
+    t = joinpath(SCRATCH, "check.jl")
+    write(t, replace(read(f, String), "\r\n" => "\n"))
+    return format_file(t; overwrite = false)
+end
+unformatted = sort!(filter(f -> !formatted_as_stored(f), all_jl))
 changed = changed_jl(isempty(ARGS) ? "" : ARGS[1])
 
 blocking = changed === nothing ? String[] : filter(in(changed), unformatted)

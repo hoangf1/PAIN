@@ -324,7 +324,7 @@ end
         PAIN._no_verdict_kind("CR172428_APPB_WALL_ETA_VS_PAIN", nothing)[1],
         "Fixed using their own data, or calibrated (independence rule, 2026-11-09",
     )
-    @test endswith(PAIN.no_verdict_cases_path(), joinpath("docs", "NO_VERDICT_CASES.md"))
+    @test endswith(PAIN.no_verdict_cases_path(), joinpath("docs", "validation", "NO_VERDICT_CASES.md"))
     pn = joinpath(UNIT_OUT, "no_verdict.md")
     PAIN.write_no_verdict_cases(pn; rec)
     sn = read(pn, String)
