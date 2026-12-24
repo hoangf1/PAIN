@@ -54,7 +54,12 @@
     tip = !PAIN.PainSettings().tip_correction
     _, tc = PAIN.with_method_log(() -> PAIN._ccblade_setup(cfg; allow_static = true, use_tip_correction = tip))
     @test (:tip_correction => tip) in tc
-    _, cap = PAIN.with_method_log(() -> (PAIN.apply_η_r_cap(0.2, 0.15), PAIN.structural_loss_with_trim(0.01, 2π * 200, 3.0, 0.0im; η_r_cap = 0.1)))
+    _, cap = PAIN.with_method_log(
+        () -> (
+            PAIN.apply_η_r_cap(0.2, 0.15),
+            PAIN.structural_loss_with_trim(0.01, 2π * 200, 3.0, 0.0im; η_r_cap = 0.1),
+        ),
+    )
     @test (:η_r_cap => 0.15) in cap && (:η_r_cap => 0.1) in cap
 end
 

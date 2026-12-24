@@ -501,15 +501,20 @@ function blade_station_check(su)
         for s in stations
             why = join(
                 [
-                    k === :off_branch ? "no propeller-branch solution (inflow angle $(round(s.phi_deg; digits = 1))°, axial induction $(round(s.axial_induction; digits = 2)))" :
+                    k === :off_branch ?
+                    "no propeller-branch solution (inflow angle $(round(s.phi_deg; digits = 1))°, axial induction $(round(s.axial_induction; digits = 2)))" :
                     "angle of attack $(round(s.alpha_deg; digits = 1))°, past the built-in polar's ±$(round(rad2deg(clamp_rad); digits = 1))° clamp (it keeps its lift; a real section would stall)"
                     for k in s.kinds
                 ],
                 "; ",
             )
-            push!(parts, "r/R $(round(s.r_over_R; digits = 3)): $(why); $(round(s.thrust_share_pct; digits = 1)) % of the thrust")
+            push!(
+                parts,
+                "r/R $(round(s.r_over_R; digits = 3)): $(why); $(round(s.thrust_share_pct; digits = 1)) % of the thrust",
+            )
         end
-        "Blade stations whose loads should not be trusted: " * join(parts, " | ") *
+        "Blade stations whose loads should not be trusted: " *
+        join(parts, " | ") *
         ". The run is unchanged: such a station is outside what the blade-element method and the built-in polar handle " *
         "(docs/LIMITATIONS.md, \"Airfoil data\")."
     end

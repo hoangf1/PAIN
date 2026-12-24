@@ -137,8 +137,9 @@ function write_page(results_path, out_path)
     every = all(abs(x) <= 3 for x in vcat(c.downsweep .- p.downsweep, c.upsweep .- p.upsweep, d_pain))
     counts = join(["$k $(R.within_counts[k])/5" for k in ("downsweep", "upsweep", "both sides")], ", ")
     ks = unique(Int(R.within_counts[k]) for k in ("downsweep", "upsweep", "both sides"))
-    where = every ? "at every tone, on both sides and their sum" :
-            length(ks) == 1 ? "at $(only(ks)) of 5 tones on each side and for both together" : "in $(counts) tones"
+    where =
+        every ? "at every tone, on both sides and their sum" :
+        length(ks) == 1 ? "at $(only(ks)) of 5 tones on each side and for both together" : "in $(counts) tones"
 
     io = IOBuffer()
     print(

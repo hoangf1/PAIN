@@ -1152,8 +1152,9 @@ function merlin_summary(state)
       the cabin half of the tool, not the propeller half. The measured flight levels are information only.</p>"""
     sg(v) = join([(x > 0 ? "+" : "") * f1(x) for x in v], ", ")
     ks = unique(Int(R.within_counts[k]) for k in ("downsweep", "upsweep", "both sides"))
-    where = every ? "at every tone" :
-            length(ks) == 1 ? "at $(only(ks)) of 5 tones on each side and for both together" : "in $(counts) tones"
+    where =
+        every ? "at every tone" :
+        length(ks) == 1 ? "at $(only(ks)) of 5 tones on each side and for both together" : "in $(counts) tones"
     why = """<p>With the tool as it ships, it reproduces NASA's prediction within 3 dB $(where): this code − PAIN, tones 1–5, $(sg(dp)) dB. Against the measurement (information): this code
       $(sg(dm)) dB, NASA's own prediction $(sg(p .- meas)) dB. Nothing was adjusted to bring either closer.</p>"""
     open_link = "<p><a class=\"button\" href=\"examples/merlin_ivc.html\">Open the full Merlin IVC page: every input, NASA's structure deck and all three comparisons</a></p>"
