@@ -254,9 +254,25 @@ function restore_math(html::AbstractString, found::Vector{String})
     return out
 end
 
+"""
+A line that is only an HTML comment (the status page's generated-section markers) is not text: Julia's Markdown would
+print it escaped, so it is dropped. Only such a line outside a code fence goes; a comment inside code, or within a line
+of text, is kept.
+"""
+function drop_comment_lines(s::AbstractString)
+    out = String[]
+    fence = false
+    for l in split(s, '\n')
+        occursin(r"^\s*(```|~~~)", l) && (fence = !fence)
+        !fence && occursin(r"^\s*<!--.*-->\s*\r?$", l) && continue
+        push!(out, l)
+    end
+    return join(out, '\n')
+end
+
 """Markdown fragment -> HTML, with the underscore and LaTeX guards a fragment needs."""
 function md2html(s::AbstractString)
-    text, math = extract_math(String(s))
+    text, math = extract_math(drop_comment_lines(String(s)))
     html = restore_underscores(Markdown.html(Markdown.parse(protect_underscores(text))))
     return restore_math(html, math)
 end
