@@ -119,7 +119,7 @@ let marked = [c for c in VERDICT if occursin(r"criteria set after results"i, CAS
     Set(keys(TXT["late"])) == union(Set(marked), Set(changed)) ||
         error("[late] in validation_report.toml does not list the cases the records mark: $(union(marked, changed))")
 end
-for block in ("names", "why", "note", "plot"), c in keys(TXT[block])
+for block in ("names", "why", "note", "route", "plot"), c in keys(TXT[block])
     c in VERDICT || error("validation_report.toml has a text for $(c) under [$(block)], which carries no verdict")
 end
 for block in ("why", "note", "plot"), (c, b) in TXT[block]
@@ -466,7 +466,8 @@ function case_sheets(c)
         "<ul>" *
         join("<li>$(sym(q)): <b>$(sym(b))</b></li>" for (q, b) in ct["criterion"]) *
         "</ul><p>$(sym(plain(ct["pass"])))</p>"
-    head = "<p class=\"verdict\">$(chip(REC[c].verdict)) <span>$(esc(result_words(c)))</span></p><p>$(sym(plain(ct["overview"])))</p>"
+    route = haskey(TXT["route"], c) ? " " * esc(checked(TXT["route"][c], "text")) : ""
+    head = "<p class=\"verdict\">$(chip(REC[c].verdict)) <span>$(esc(result_words(c)))</span></p><p>$(sym(plain(ct["overview"])))$(route)</p>"
     words = """<h3>Pass rule</h3>$(rule)<h3>Where the bound comes from</h3><p>$(sym(plain(ct["origin"])))</p>$(extra)"""
     # beside a wide plot the scanned page prints too small to read: say so, and where to read it
     small = tall ? "" : ". Shown small, only to point to the page; the last page links to the report"
@@ -730,7 +731,7 @@ figure { margin: 0 } figcaption { font-size: 8.3pt; color: #5a5a5a; margin-top: 
 .result { margin: 4px 0 8px } .result img { width: 6.1in; margin: 0 auto }
 .full img { width: 100%; max-height: 8.55in; object-fit: contain }
 .split { display: grid; grid-template-columns: 2.55in 1fr; gap: 18px } .split.big { grid-template-columns: 3.7in 1fr; margin-top: 8px }
-.source img { max-height: 3in; border: 1px solid #ddd } .big .source img { max-height: 6in }
+.source img { max-height: 2.85in; border: 1px solid #ddd } .big .source img { max-height: 6in }
 .case-id { position: absolute; left: .65in; bottom: .5in; font-size: 7.5pt; color: #777; margin: 0 }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px }
 .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .limit { border: 1px solid #cfd8e3; border-radius: 6px; padding: 10px 14px } .limit p { margin: 3px 0 0 }
