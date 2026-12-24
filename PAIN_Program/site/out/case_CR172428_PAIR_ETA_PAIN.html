@@ -265,7 +265,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
  <div class="tile"><div class="k">Compared with</div><div class="v">NASA's PAIN (its printed prediction)</div></div>
  <div class="tile"><div class="k">Coverage</div><div class="v">Damping and trim → Damping and trim</div></div>
 </div>
-<p><b>Results:</b> 16/19 in tol (needs ≥ 80 %) · max |err| 848.6 % · med 4.4 %</p>
+<p><b>Results:</b> 19/19 in tol (needs ≥ 80 %) · max |err| 7.0 % · med 3.7 %</p>
 <p>Each tone reaches the cabin through pairs of a wall mode and a cabin mode. This compares the loss factor of each pair that NASA's program printed as most important with the computed one.</p>
 <figure class="diagram"><pre class="mermaid">flowchart LR
   S1[&quot;Blade and polars&quot;]
@@ -306,7 +306,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 </table>
 <p>Met if at least 80 % of the printed pairs with η_r″ ≥ 1e-4 are within the bound.</p>
 <h3 id="criterion-where-the-bound-comes-from">Where the bound comes from</h3>
-<p>Fixed before the run. The record gives no reason for 10 %.</p>
+<p>Fixed before the run. The record gives no reason for 10 %. After the result was known, the case was changed to take each pair's loss from the program's own tone sum, as the tool ships it; the bound did not change (16 of 19 before, 19 of 19 after).</p>
 <h3 id="criterion-what-an-error-this-size-does-further-down-the-chain">What an error this size does further down the chain</h3>
 <p>This loss is added to the wall mode's own loss factor η_r′ before the tone is summed, so a 10 % error in it is at most 0.8 dB on that pair's share of the tone at resonance, and much less where η_r′ is the larger.</p>
 <p class="dim">An explanation added after the results: it changes no criterion and no verdict.</p>
@@ -356,8 +356,8 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
  <tr><td>Source</td><td>NASA CR-172428, App. B pp. 197, 202 (PDF p. 207)</td></tr>
  <tr><td>Report</td><td>NASA CR-172428: <a href="https://ntrs.nasa.gov/citations/19870002143" target="_blank" rel="noopener">official copy</a></td></tr>
  <tr><td>As the record states it</td><td>NASA CR-172428 App. B pp. 197, 202 (ETA R# of the five largest pairs per harmonic, 4000 and 5000 rpm); criterion fixed before the run</td></tr>
- <tr><td>Case record</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener">CASE_RECORDS.md</a>, case <code>CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN</code></td></tr>
- <tr><td>Names</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/CASE_ID_GLOSSARY.md" class="filelink" target="_blank" rel="noopener">how a case is named</a></td></tr>
+ <tr><td>Case record</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/validation/CASE_RECORDS.md" class="filelink" target="_blank" rel="noopener">CASE_RECORDS.md</a>, case <code>CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN</code></td></tr>
+ <tr><td>Names</td><td><a href="https://github.com/hoangf1/PAIN/blob/HEAD/PAIN_Program/docs/validation/CASE_ID_GLOSSARY.md" class="filelink" target="_blank" rel="noopener">how a case is named</a></td></tr>
 </table>
 </section>
 

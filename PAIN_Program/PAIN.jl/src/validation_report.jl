@@ -1,5 +1,5 @@
 """
-Validation record template from docs/VALIDATION_GUIDELINE.md §6.
+Validation record template from docs/validation/VALIDATION_GUIDELINE.md §6.
 """
 struct ValidationRecord
     block::String

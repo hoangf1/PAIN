@@ -602,6 +602,7 @@ function structural_loss_with_trim(
     v = abs2(Cw) / (m^2 * ω_r^4) - 2imag(Cw) * η_r / (m * ω_r^2) + η_r^2
     v > 0 || error("η_r'² = $v ≤ 0 (Eq. 82); the loss factor is undefined")
     η = sqrt(v)
+    η_r_cap === nothing || _note_method!(:η_r_cap, η_r_cap)   # none ships (`PainSettings().eta_r_cap` = 0)
     return η_r_cap === nothing ? η : min(η, η_r_cap)
 end
 

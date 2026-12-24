@@ -62,6 +62,34 @@ Measured once on 2026-10-22 (Windows, Julia 1.13.2, full `Pkg.test()` wall **224
 
 Fast filters for a smoke check: `Grid geometry`, `CYL2D floor`, `Trim / loss helpers`. The registry testset dominates wall time.
 
+## Unit tests alone
+
+```powershell
+julia --project=. -e "using Test, PAIN; include(`"test/unit/runtests_unit.jl`")"
+```
+
+One outer testset holds a testset per `test/unit/test_<module>.jl` file, so a file that fails or throws is recorded and
+every later file still runs; the summary lists each file and the run fails at the end if any did (2026-12-22; before,
+each file was its own top-level testset and the first failing one stopped the run, GitHub issue #4). From `runtests.jl`
+the same files run as the `Unit tests: <module>` testsets of the filter above.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` (2026-12-22) runs on every pull request and every push to `main`, on Ubuntu with Julia 1.13
+(the Manifest's version):
+
+| Job | Step | Fails when |
+|-----|------|------------|
+| PAIN.jl | `Pkg.instantiate()` from the Manifest, `Pkg.precompile()`, `using PAIN` (under xvfb, Qt offscreen) | the package does not install, precompile or load |
+| PAIN.jl | Aqua.jl (`.github/ci/aqua.jl`): method ambiguities, unbound type parameters, undefined exports, stale dependencies, compat bounds, type piracy | any check fails. CairoMakie and GLMakie are not counted as stale (loaded on the first plot and in the 3-D viewer's own process); the persistent-tasks check is not run (it precompiles a throw-away package) |
+| PAIN.jl | the unit tests, as above | any unit test fails or errors |
+| Lint | JuliaFormatter 2 with `.JuliaFormatter.toml` (`.github/ci/format_check.jl`) | a `.jl` file changed by the pull request or push is not formatted. Files not formatted that the change did not touch are listed only (18 on 2026-12-22, edited since the 2026-12-17 format) |
+| Lint | actionlint on `.github/workflows` | a workflow has an error |
+| Lint | lychee, offline: relative links in `README.md`, `CHANGELOG.md` and `PAIN_Program/docs/**/*.md` | a link points at a file that does not exist (web links are not fetched) |
+
+The full `Pkg.test()` suite (about 13 min, every validation case) is not run there: run it locally when it is needed.
+The CI tools (Aqua, JuliaFormatter) are in `.github/ci/Project.toml`, not in PAIN's dependencies.
+
 ## PAIN.jl developer tools (DaemonMode)
 
 Faster edit–check loop without changing test behaviour or adding DaemonMode to the PAIN package.

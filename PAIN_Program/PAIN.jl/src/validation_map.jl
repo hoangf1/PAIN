@@ -1,6 +1,6 @@
 # Per-case metadata from §2.13 for the GUI (Validation and Coverage tabs). The block map these records once drew was
 # retired in Phase 147 (2026-11-10); the blocks stay as figure folders and as the Validation tab's case order.
-# Texts and map structure come from docs/CASE_RECORDS.md (single source of truth).
+# Texts and map structure come from docs/validation/CASE_RECORDS.md (single source of truth).
 
 struct CaseInfo
     id::String
@@ -87,14 +87,14 @@ const VALIDATION_MAPS = ValidationMap[]
 
 const _MISSING_DOC = "(missing in CASE_RECORDS.md)"
 
-"""Resolve path to `docs/VALIDATION_GUIDELINE.md` relative to the package."""
+"""Resolve path to `docs/validation/VALIDATION_GUIDELINE.md` relative to the package."""
 function validation_guideline_path()
-    return normpath(joinpath(@__DIR__, "..", "..", "docs", "VALIDATION_GUIDELINE.md"))
+    return normpath(joinpath(@__DIR__, "..", "..", "docs", "validation", "VALIDATION_GUIDELINE.md"))
 end
 
-"""Path of `docs/CASE_RECORDS.md`: the case records (the old §2.13), moved out of the guideline in Phase 148b
+"""Path of `docs/validation/CASE_RECORDS.md`: the case records (the old §2.13), moved out of the guideline in Phase 148b
 (2026-11-11) word for word. The parser, the GUI and the website read the records here."""
-case_records_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "CASE_RECORDS.md"))
+case_records_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "validation", "CASE_RECORDS.md"))
 
 """Path of `docs/VALIDATION.md`: the generated status page (the old §0), Phase 148c (2026-11-11)."""
 validation_status_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "VALIDATION.md"))
@@ -339,7 +339,7 @@ end
 A case carries a verdict (and is drawn on the coverage chart by default) only when its recorded verdict (the snapshot
 `case_error_summary.csv`) is met or not met and no rule takes it off (author 2026-10-29: "all no verdicts should be
 placed elsewhere"). Information cases, diagnostic re-runs, cases with no criterion, Pkg.test-only and unrun cases are
-listed in `docs/NO_VERDICT_CASES.md` and in the Validation tab. Phase 147a (2026-11-10): renamed from
+listed in `docs/validation/NO_VERDICT_CASES.md` and in the Validation tab. Phase 147a (2026-11-10): renamed from
 `on_validation_map` when the block map was retired; the old name is kept as an alias.
 """
 function has_verdict(id::AbstractString; rec::AbstractDict = recorded_case_errors())

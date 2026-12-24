@@ -159,44 +159,65 @@ function PainInputs(
     ci = float(something(c_int, c0f))
     Lc = float(something(L_c, fuse.L))
     bands_n, ηr_n, ηn_n = normalize_band_card_inputs(bands, η_r_band, η_n_band)
-    return PainInputs(
-        fuse,
-        prop,
-        structural,
-        acoustic,
-        amplitudes,
-        phases,
-        pts,
-        float(ΔA),
-        sidewall,
-        endplates,
-        mech,
-        m,
-        float(η_n_bare),
-        float(C_struc),
-        q_max === nothing ? nothing : Int(q_max),
-        allow_extrapolation,
-        ρ0f,
-        c0f,
-        ρe,
-        ce,
-        ρi,
-        ci,
-        Lc,
-        float(d),
-        xover,
-        bands_n,
-        ηr_n,
-        ηn_n,
-        η_r_band_is_prime,
-        η_r_trimmed_area,
-        float(floor_sign),
-        q0_coupled,
-        η_n_per_mode,
-        η_n_band_omega,
-        trim_band_centre,
-        float(something(c_cyl2d, ci)),
+    return _note_input_options(
+        PainInputs(
+            fuse,
+            prop,
+            structural,
+            acoustic,
+            amplitudes,
+            phases,
+            pts,
+            float(ΔA),
+            sidewall,
+            endplates,
+            mech,
+            m,
+            float(η_n_bare),
+            float(C_struc),
+            q_max === nothing ? nothing : Int(q_max),
+            allow_extrapolation,
+            ρ0f,
+            c0f,
+            ρe,
+            ce,
+            ρi,
+            ci,
+            Lc,
+            float(d),
+            xover,
+            bands_n,
+            ηr_n,
+            ηn_n,
+            η_r_band_is_prime,
+            η_r_trimmed_area,
+            float(floor_sign),
+            q0_coupled,
+            η_n_per_mode,
+            η_n_band_omega,
+            trim_band_centre,
+            float(something(c_cyl2d, ci)),
+        ),
     )
+end
+
+"""
+Note the method options of `inp` that differ from the shipped defaults (`with_method_log`; author 2026-12-23) and
+return `inp`. Every PainInputs is built through here: the keyword constructor and `_with_fields`.
+"""
+function _note_input_options(inp::PainInputs)
+    _METHOD_LOG[] === nothing && return inp
+    inp.floor_sign == 1 || _note_method!(:floor_sign, inp.floor_sign)
+    inp.q0_coupled && _note_method!(:q0_coupled, true)
+    inp.η_n_per_mode || _note_method!(:η_n_per_mode, false)
+    inp.η_n_band_omega || _note_method!(:η_n_band_omega, false)
+    inp.trim_band_centre && _note_method!(:trim_band_centre, true)
+    inp.η_r_trimmed_area || _note_method!(:η_r_trimmed_area, false)
+    inp.η_r_band_is_prime && _note_method!(:η_r_band_is_prime, true)
+    inp.c_cyl2d == CYL2D_C0 || _note_method!(:c_cyl2d, inp.c_cyl2d)
+    xo = PainSettings().crossover_band_Hz   # card 10: 0 ships, the estimate
+    inp.crossover_band_Hz == (xo > 0 ? xo : nothing) || _note_method!(:crossover_band_Hz, inp.crossover_band_Hz)
+    return inp
 end
 
 """Trim stacks present (sidewall and end plates)?"""

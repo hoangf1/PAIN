@@ -30,16 +30,17 @@ measured, and it is compared with a measurement or with what NASA's program prin
 is compared with; a result that was is labelled calibrated and never counts as a pass. Criteria are fixed and dated
 before each comparison.
 
-**19 cases carry a verdict: 14 met, 5 not met.**
+**18 cases carry a verdict: 13 met, 5 not met** (since 2026-12-23, when every verdict was made to run the code as it
+ships; 19 and 14 at release).
 
 - **Against NASA's PAIN** (NASA's inputs, compared with what its program printed): **9 of 10 met.** The one miss, the
   cabin modes of two more aircraft, is a common 0.30–0.31 % frequency offset that the printed inputs do not explain.
-- **Against measurement: 5 of 9 met.** Of the four misses, two are missed by the published prediction as well (NASA's
+- **Against measurement: 4 of 8 met** (5 of 9 at release; the flat-wall blocking check left, see below). Of the four misses, two are missed by the published prediction as well (NASA's
   PAIN for the test article's cabin levels, Pereira's CFD for the forward-flight directivity), one is a property of
   PAIN's noise-reduction equation (Eq. 18), and one (propeller torque) comes about half from XFOIL's section drag.
 
-The 42 cases without a verdict (hand checks, identities, diagnostics, displays) are listed with their reasons in
-`PAIN_Program/docs/NO_VERDICT_CASES.md`. Each case's record is in `PAIN_Program/docs/CASE_RECORDS.md`.
+The 43 cases without a verdict (hand checks, identities, diagnostics, displays) are listed with their reasons in
+`PAIN_Program/docs/validation/NO_VERDICT_CASES.md`. Each case's record is in `PAIN_Program/docs/validation/CASE_RECORDS.md`.
 
 ### Example aircraft
 
@@ -112,7 +113,8 @@ the answer moves with the inputs that are not published.
 - **Grow the grid until covered** (setting `grid_auto_grow`, off by default): a run whose grid coverage check warns is
   repeated with the skin grid larger at the same spacing until the check passes (ISSUE-053 option 1). On the ATR
   72-500 example, growing the grid to the cabin's end left the tones unchanged.
-- **Three-way view adds the Merlin IVC** (Validation page): this tool (in NASA's form of the program for that run), NASA's
+- **Three-way view adds the Merlin IVC** (Validation page): this tool (the code as it ships since 2026-12-23; until then
+  NASA's form of the program for that run), NASA's
   PAIN and the measured level (information only) for its flight run 10, beside CR-172428's test article; the test-article rows were rewritten with the code as it ships
   (they had moved by up to 0.6 dB since 2026-12-10; the page's counts are unchanged).
 
@@ -135,6 +137,21 @@ the answer moves with the inputs that are not published.
   now sums the cabin modes in mean square, as CR-3813 Eq. (9) prints it; this code had added them coherently, a form
   of its own now kept only as an option. Every cabin average is unchanged. The Commander seat tones (no verdict) move
   from 34 to 30 of 108 within ±4 dB.
+- **Documents reorganised:** `PAIN_Program/docs/` keeps at its root only METHODOLOGY, VALIDATION, LIMITATIONS,
+  ROADMAP and a new README that says what each file and folder is for; the guides moved to `guide/`, the validation
+  criteria and records to `validation/`, the notes on scripts, tests and the website to `developer/`. No text, number
+  or verdict changed; the website keeps its page addresses.
+- **Every verdict from the code as it ships** (2026-12-23): three cases ran a form the tool does not ship. The Merlin
+  flight run now judges the shipped floor sign (met, 12/15; was 15/15 with the older sign, kept as information), the
+  App. B pair loss factors come from the program's own tone sum (met, 19/19; was 16/19), and the flat-wall blocking
+  check (Eq. 43 R1, not the shipped form) carries no verdict. 18 cases with a verdict: 13 met. A unit test now fails if
+  a case with a verdict takes a method option away from its default without a recorded reason.
+- **Continuous integration** (`.github/workflows/ci.yml`, 2026-12-22): every pull request and push to `main` loads and
+  precompiles PAIN.jl, runs Aqua.jl and the unit tests, checks the layout of changed Julia files (JuliaFormatter),
+  lints the workflows and checks the documents' relative links. The unit tests now run every file and list each
+  failure, where they stopped at the first failing file; the one failure there, the CYL2D grid search comparing the
+  rigid-body mode's round-off frequencies (GitHub issue #4), is fixed, and the runner loads JSON3 as `runtests.jl`
+  does. No case, criterion or result changed.
 
 ### Requirements
 

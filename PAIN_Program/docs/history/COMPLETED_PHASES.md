@@ -4218,6 +4218,13 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   - Every cabin average unchanged: the test article's space average 80.0554 dB(A) and its three tones to the last digit.
   - Loudest point 85.660 → 85.658 dB(A), at the same node; the tones there 91.03 / 87.07 / 81.75 → 90.08 / 86.71 /
     83.04 dB.
+  - On the Commander 695A example (`examples/commander695a_cr178004.json`, added after the merge at the reviewer's
+    request): the space average unchanged, 84.89 dB(A) with 3 harmonics (85.43 with 5); the loudest point 90.10 →
+    90.51 dB(A) (90.34 → 90.86 with 5), and it moves from z = 3.73 m to the cabin's end, z = 0. On the CR-178004
+    condition-1 runs, per engine with 10 harmonics: port 97.32 → 97.88, starboard 100.82 → 101.24 dB(A), each to
+    z = 0, the averages unchanged (94.15 and 95.44). The mean-square sum puts every cabin mode's φ_n² at its largest on
+    the end walls, where the coherent sum could cancel; on the shorter test article the loudest point was at z = 0
+    in both forms.
   - LOUDEST_PT (retired, no verdict): (a) interior-node average / Eq. (8) 1.017 / 0.882 / 0.864 → 0.999 / 0.884 / 0.850,
     still not met; the all-node Φ_G average 1.008 / 1.0 / 1.0 → 1.0 / 1.0 / 1.0; (b), (c) met.
   - CR3813_EQ8_POINT_FORM_CHECK (information): all-node 1.0005 / 1.0001 / 0.9998 → 1.0 / 1.0 / 1.0 (no cross terms left).
@@ -4232,3 +4239,109 @@ The author asked how to make the GUI start faster. With warm caches, the time to
 - [x] **Documents.** METHODOLOGY (the loudest point, the seat and LOUDEST_PT rows), CASE_RECORDS (the seat case), the
   case's record in `case_error_summary.csv`, `NO_VERDICT_CASES.md`, CHANGELOG. `site/out` rebuilt (the Commander page
   shows the seat case).
+
+## 8eg. Continuous integration; the unit runner reports every file; GitHub issue #4 fixed (2026-12-22; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-22).** CI/CD with linters to catch errors and inconsistencies across the repository, after
+  the unit suite stopped at `test_cyl2d.jl` while PR #3 was tested (GitHub issue #4).
+- [x] **Issue #4, cause.** `cyl2d_modes_search(56.6; n_modes = 10, max_change = 0.05)` raised "NY=10 and next valid
+  NY=11 differ by 7.38 %". The 7.38 % is the rigid-body mode: its eigenvalue is round-off (λ = 1.04e-13 at NY 10,
+  1.21e-13 at NY 11; f = 1.744e-5 and 1.883e-5 Hz on Julia 1.13.0, Windows), and the search's "non-zero frequencies"
+  filter (`f > 0`) let it in. Among the real modes the largest change is 2.64 % (mode 4, 187.38 against 182.56 Hz). The
+  round-off depends on the BLAS, so the check passed when it was written (Phase 79b, 2026-10-28). A code defect, found
+  in the run: no label.
+- [x] **Fix.** The search compares only modes with λ above 1e-8, the tolerance `cyl2d_modes` already uses for zero. The
+  criterion (`max_change = 0.05` in the unit test, 1 % by default) is unchanged; `cyl2d_modes_search` is used only by
+  tests, so no case or recorded result moves. Unit tests: cyl2d 45/45; NY 8 against 9 is still rejected at 1 % (2.77 %).
+- [x] **Unit runner.** `test/unit/runtests_unit.jl` run alone now holds every file in one outer testset, so a failing
+  file is recorded and the next still runs, with a progress line per file; run from `runtests.jl` it is unchanged
+  (`_run_if`). The first full run this way found one more error, hidden behind cyl2d: `test_pain_settings.jl` uses
+  JSON3, which `runtests.jl` loads and the runner did not; the runner now loads JSON3 and Statistics as `runtests.jl`
+  does. Full unit run: 4199 tests, about 8 min.
+- [x] **CI** (`.github/workflows/ci.yml`; tools in `.github/ci/`). Job PAIN.jl: instantiate from the Manifest,
+  precompile and load (xvfb, Qt offscreen), Aqua.jl, the unit tests. Job Lint: JuliaFormatter 2 with
+  `.JuliaFormatter.toml` (fails only on changed `.jl` files; 18 files edited since the 2026-12-17 format are listed, not
+  reformatted here), actionlint, lychee offline on the documents' relative links (one dated report excluded: a formula
+  that reads as a link). The full `Pkg.test()` is not run on CI (CLAUDE.md). JET was not added: it would need its own
+  pass over a codebase this size to tell real reports from noise.
+- [x] **Aqua found** no compat entry for LinearAlgebra (a dependency) or Test (test extra): both set to "1" in
+  `Project.toml`, and the Manifest's `project_hash` (and its stale PAIN version line, 0.1.0 for 1.0.0) updated to match,
+  with no package version changed. CairoMakie and GLMakie are not counted as stale dependencies (loaded on the first
+  plot and in the 3-D viewer's own process); ambiguities, unbound type parameters, undefined exports and piracy pass.
+- [x] **Documents.** README (Step 4), `docs/TESTS.md` (unit tests alone; Continuous integration), `docs/flowchart.md`,
+  `IMPLEMENTATION_PLAN.md` §3, CHANGELOG. No case, criterion, tolerance or verdict changed.
+- [x] **After review (2026-12-22, a second session).** Merged with `main` (both sides kept in CHANGELOG and this file;
+  this section renumbered from §8ed, which `main` had taken). Issue #4 gets a test that fails on the old code on any
+  machine: `cyl2d_modes_search(56.6; n_modes = 1)` leaves only the rigid-body mode, so the search must say "no non-zero
+  mode" (the old filter kept that mode wherever its round-off frequency came out positive). Every action is pinned to a
+  commit (checkout v7.0.1, setup-julia v3.0.3, cache v3.5.0, lychee-action v2.9.0; on the Pages workflow
+  configure-pages v6.0.0, upload-pages-artifact v5.0.1, deploy-pages v5.0.1), off the Node 20 majors GitHub warns
+  about; actionlint 1.7.12 is downloaded from its release and checked against the SHA-256 the release publishes.
+  `format_check.jl` fails when `git diff` against the base fails (an unknown commit passed before); it reports only for
+  an empty or all-zero base. `.github/ci/Manifest.toml` is ignored (resolved fresh on each run).
+
+## 8eh. The docs folder reorganised (2026-12-23; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-23, through a second session).** The docs folder "is very hard to follow": keep only the
+  necessary files at its root, as good tool practice has it.
+- [x] **Done.** `git mv` only, no text reworded: `guide/` (WALKTHROUGH, INPUTS_AND_SETTINGS, GLOSSARY, flowchart),
+  `validation/` (VALIDATION_GUIDELINE, CASE_RECORDS, NO_VERDICT_CASES, CASE_ID_GLOSSARY), `developer/` (SCRIPTS, TESTS,
+  WEBSITE, METHODOLOGY_STRUCTURE); the root keeps METHODOLOGY, VALIDATION, LIMITATIONS, ROADMAP and a new README.md
+  (an index of every file and folder). `validation_reports/`, `figures/`, `history/` and `extracted/` stay. Every path
+  to a moved file was updated: the code that reads or writes them (`validation_map.jl`, `validation_plots.jl`,
+  `gui_inputs.jl`, the two tests that open them), the generators (`write_walkthrough.jl`, `no_verdict_cases_markdown`
+  write links from the new folder), the site builder (each moved file is read and its links resolved from its new
+  folder; page addresses unchanged), README, CHANGELOG, and the links inside the documents, those in `history/`
+  included (the record's wording is unchanged). CLAUDE.md's four moved paths (lines 34, 39–41) were updated with the
+  author's approval (2026-12-23); no rule's wording changed.
+- [x] **Checked.** Every relative link in README, CHANGELOG and `docs/**` resolves (0 broken, as before); no old path
+  is left outside `history/` prose; `write_validation_scoreboard` and `write_no_verdict_cases` rerun with no change
+  but the links; `site/out` rebuilt, the same 28 pages, only the links to the moved files differ; the affected testsets.
+- [ ] **Open.** `guide/WALKTHROUGH.md` (generated 2026-12-10) is behind the code: a rerun moves H2 79.9 → 79.8 dB and
+  H3 78.8 → 78.9 dB and the REPRO table by up to 0.1 dB (all still met), and its figure `interior_tones.png` changes
+  with them. Kept as it was here; regenerated as its own
+  change. Its generator wrote `COMPLETED_PHASES.md` without `history/`, a link the file had fixed by hand; fixed.
+
+## 8ei. Every verdict from the code as it ships (2026-12-23; not a phase of the plan)
+
+- [x] **Asked (author 2026-12-23, through a second session; "thats fine" to the reviewer's three recommendations).**
+  Every verdict must come from the code as it ships. The reviewer, with every verdict case's settings listed, found three
+  that did not. No criterion or tolerance changes; cases 1 and 2 are marked as changed after their results were known.
+- [x] **1. `CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN`** judged the floor sign −1 (`r172428_flight10_inputs`' default
+  since Phase 108). The inputs now ship +1; the verdict rows run it and the −1 rows are kept as information. Met,
+  15/15 → **met, 12/15** (4/5 in each form, H5 outside, largest gap 4.71 dB); the −1 rows reproduce the recorded levels
+  exactly. That NASA ran run 10 with the older sign is this project's inference (Phase 108), now worded so. The
+  hand-set CYL2D grid (NY = 11, node rule 0.45h) is the default grid there (same modes, tested); the comment calling it
+  a diagnostic-only choice is gone. The H2–H4 diagnostic keeps −1 explicitly (its record; labels "trim at the tone").
+- [x] **2. `CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN`** computed η_r″ in `_eta_r_pp_pair` with N from `acoustic_N` at the
+  tone; the shipped tone sum uses `tone_acoustic_N` (N per mode). The case now reads η_r″ from
+  `tone_mean_square_pressure`'s own per-pair terms (`_eta_r_pp_shipped`), so the two cannot drift apart. Met, 16/19 →
+  **met, 19/19** (largest 7.0 %); the pair 19 × 6 now has one η_r″ at both tones, as NASA prints it.
+- [x] **3. `NACA996_FIG10_BLOCKING_FLAT_VS_MEAS`** judged Eq. (43) R1; the shipped form is R2, NASA's fuselage form,
+  not meant for a flat wall. **No verdict** under a new class, `NOT_SHIPPED_FORM_CASES` ("Not the code as it ships
+  (2026-12-23 rule)"); both stay shown: R1 5/5, R2 1/5 within 1.5 dB (R2 would not meet the criterion). LIMITATIONS
+  still says no measurement checks R2.
+- [x] **The check.** `src/method_options.jl`: while `with_method_log` runs, every option taken away from its shipped
+  default is noted (the PainInputs options, the blocking variant, the CYL2D grid, a PainSettings field, the run path's
+  tone_model / grid_fill / broadband_model / cabin_blocks). "Unit tests: method_options" runs all 18 cases with a
+  verdict under it (about 25 s) and fails on an option with no reason in `VERDICT_METHOD_EXCEPTIONS` or on an unused
+  entry. Two entries: the Merlin case's −1 information rows, and TP1964_NR_CHANGEOVER_VS_MEAS's
+  `η_r_band_is_prime = true` (measured total decay as input; the recorder found it; its record now says that below the
+  changeover the case uses `noise_reduction_band_circular` for the bare, floorless cylinder). Its limit, stated in the
+  test: a case that computes a step in a helper of its own takes no option and is not seen.
+- [x] **Totals.** 18 cases with a verdict, **13 met**, 5 not met; against NASA's PAIN 9 of 10, against measurement 4 of 8.
+  Updated: README, LIMITATIONS, ROADMAP, METHODOLOGY, CASE_RECORDS, validation_cases.toml, VALIDATION.md and
+  NO_VERDICT_CASES.md (generated; the status page lists the two changed verdicts), the case rows and figures, the
+  coverage figures, three_way_comparison.csv, the Merlin example (its text now computed, NASA's own differences beside
+  the tool's), the site (its Merlin summary computed; the builder now removes a case page whose case lost its verdict).
+- [x] **Review, second round (2026-12-23).** The log now also sees the card-10 crossover band, the App. D solver's
+  floor cross terms and MRPMOD term budget (n_keep_shell, n_keep_floor), the blade solver's tip correction and an η_r
+  cap; each is tested at its hook, and moving the crossover band in `r172428_inputs` or the floor cross terms in the
+  Merlin inputs made the test fail (then restored). Not seen, named in the test: the App. D series limits (card 8),
+  include_antisym / rigid / f_max_Hz, `cyl2d_modes_search`'s steps. The Validation page takes each three-way run's form
+  from the record (a case with a verdict runs the shipped code) in place of fixed text; CHANGELOG's v1.0.0 totals carry
+  the new ones; two site texts no longer begin with a date the site strips; Fig. 10's error panel shows R2's −3.27 dB
+  whole (`PlotSpec.error_halfwidth`) and the figure is on the Limitations page; the Merlin counts read "at 4 of 5 tones
+  on each side and for both together".
+- [ ] **Open.** PR #15's PDF is rebuilt by the reviewer with these totals. The Merlin tool levels against the
+  measurement move with the shipped sign: both sides +3.2, +7.6, +1.9, +6.8, −2.8 dB (were −1.0, +3.8, +0.3, +8.4, −1.3).

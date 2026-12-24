@@ -103,7 +103,12 @@ c_omega() = PAIN_SETTINGS[].c_omega
 
 Run `f()` with `s` as the settings of every site on the run path.
 """
-with_pain_settings(f, s::PainSettings) = with(f, PAIN_SETTINGS => s)
+function with_pain_settings(f, s::PainSettings)
+    for (k, v) in pain_settings_diff(s)
+        _note_method!(Symbol("setting_", k), v)   # a setting away from its default (`with_method_log`)
+    end
+    return with(f, PAIN_SETTINGS => s)
+end
 
 """
     pain_settings_from_dict(d) -> PainSettings

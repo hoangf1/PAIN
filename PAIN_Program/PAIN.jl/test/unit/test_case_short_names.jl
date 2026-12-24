@@ -1,6 +1,6 @@
 # Unit tests: src/case_short_names.jl (2026-12-22). Every case has one short display name, no two cases share one, each
 # follows SOURCE_VARIABLE[_QUALIFIER…]_REFERENCE with parts from the lists, a qualifier only where the plain name would be
-# shared, every listed part is used, and docs/CASE_ID_GLOSSARY.md lists exactly these names.
+# shared, every listed part is used, and docs/validation/CASE_ID_GLOSSARY.md lists exactly these names.
 @testset "short display names of the cases" begin
     ids = union(keys(PAIN.CASE_INFO), keys(PAIN.VALIDATION_CASES))
     @test Set(keys(PAIN.CASE_SHORT_NAMES)) == Set(ids)                      # every case, and no retired one
@@ -29,7 +29,7 @@
     # the glossary lists exactly these names and parts
     md = PAIN.short_name_markdown()
     @test occursin("| `CR3813_CABIN_MODES_PAIN` | `CR3813_CABIN_MODES_VS_TABLEC1` |", md)
-    glossary = read(joinpath(pkgdir(PAIN), "..", "docs", "CASE_ID_GLOSSARY.md"), String)
+    glossary = read(joinpath(pkgdir(PAIN), "..", "docs", "validation", "CASE_ID_GLOSSARY.md"), String)
     @test occursin(md, replace(glossary, "\r\n" => "\n"))
     # the window and the chart show the short name
     rows = PAIN.coverage_rows()

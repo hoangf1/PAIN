@@ -22,7 +22,10 @@ end
 """Eq. (43) incidence angle on the wall line at axial offset x/D, hub at R + d from the wall."""
 _r996_fig10_gamma_deg(xd::Real) = rad2deg(atan(abs(xd) / (0.5 + _R996_FIG10_D_OVER_D)))
 
-"""90b (wall = "flat_wall", verdict) and 90c (wall = "circular_wall", information): Eq. (43) against p_wall/p_free."""
+"""
+90b (wall = "flat_wall") and 90c (wall = "circular_wall", information): Eq. (43) against p_wall/p_free. 90b judged R1
+until 2026-12-23; R1 is not the shipped form, so it carries no verdict since (`NOT_SHIPPED_FORM_CASES`).
+"""
 function _run_r996_fig10(wall::String)
     d = _r996_fig10()
     free = Dict(d["free_space"])
@@ -64,6 +67,7 @@ function _run_r996_fig10(wall::String)
         )
     end
     n = length(xs)
+    n_ok2 = count(i -> abs(r2[i] - meas[i]) ≤ 1.5, eachindex(xs))
     flat = wall == "flat_wall"
     name = flat ? "flat wall" : "circular wall"
     series = [
@@ -86,7 +90,8 @@ function _run_r996_fig10(wall::String)
             "information (no criterion: Eq. (43) has no curvature term, so it gives the same F as for the flat wall); "
         ) *
         "$n_ok/$n points with Eq. (43) R1 within ±1.5 dB of the measured $name increase; measured $(r2d(meas)) dB, " *
-        "R1 $(r2d(r1)) dB, R2 $(r2d(r2)) dB (R2 rows shown, not judged: on record since Phase 90)"
+        "R1 $(r2d(r1)) dB, R2 $(r2d(r2)) dB; R2, the shipped form, $n_ok2/$n within ±1.5 dB (R2 rows shown, not judged: " *
+        "on record since Phase 90)"
     return ValidationCaseResult(
         id,
         _today_iso(),
@@ -98,6 +103,7 @@ function _run_r996_fig10(wall::String)
             R1_dB = r2d(r1),
             R2_dB = r2d(r2),
             n_ok,
+            n_ok_R2 = n_ok2,
             n,
         ),
         table,
@@ -115,13 +121,14 @@ _run_r996_fig10_circ() = _run_r996_fig10("circular_wall")
 function _iso90_validation_cases()
     csv = _data_path("report996", "tr996_fig10_reflecting_walls.csv")
     fig = FigureRef("NACA Report 996", "Fig. 10", 12)
-    spec(tol) = PlotSpec(;
+    spec(tol; kw...) = PlotSpec(;
         xlabel = "x/D (distance from the plane of rotation, + ahead)",
         ylabel = "wall increase over free space (dB)",
         panel_titles = ["Report 996 Fig. 10"],
         error_mode = :absolute,
         error_tol = tol,
         error_ylabel = "Eq. (43) − measured (dB)",
+        kw...,
     )
     return [
         ValidationCase(
@@ -134,7 +141,7 @@ function _iso90_validation_cases()
             "2026-10-29",
             "V-EXP",
             _run_r996_fig10_flat,
-            spec(1.5),
+            spec(1.5; error_halfwidth = 3.5),   # R2's largest miss, −3.27 dB at x/D = 0.25, shown whole
             "",
         ),
         ValidationCase(

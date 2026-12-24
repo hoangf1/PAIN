@@ -282,6 +282,10 @@ julia --project=. scripts/run/capture_gui_guide.jl
 
 `capture_gui_guide.jl` takes the website's pictures of the window (offscreen, a few minutes; ISSUE-055).
 
+GitHub Actions (`.github/workflows/ci.yml`, 2026-12-22; `COMPLETED_PHASES.md` §8eg) runs the load and precompile check,
+Aqua.jl, the unit tests and the lint checks on every pull request and push to `main`; the full `Pkg.test()` above stays
+a local run (`docs/TESTS.md`, Continuous integration).
+
 The methodology website is built from the repository root, not from `PAIN.jl` (it reads every document):
 ```powershell
 cd <your clone of the repository>

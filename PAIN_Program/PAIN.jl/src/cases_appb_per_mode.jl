@@ -81,21 +81,17 @@ _run_appb_eps_n() = _run_appb_acmode(:eps)
 _run_appb_eta_n() = _run_appb_acmode(:eta)
 
 """
-η_r″ term of Eq. (83) for one cabin mode (ac, q) and structural mode `st`, as `tone_mean_square_pressure` forms it:
-the bare f′ (τ = 1) and N at the tone frequency `f_H`.
+    _eta_r_pp_shipped(inp, H, f_H) -> Dict((q, i, r) => η_r″)
+
+The Eq. (83) η_r″ of every (cabin mode (q, i), structural mode r) pair at the tone `f_H` of harmonic `H`, as the shipped
+tone sum forms it: taken from `tone_mean_square_pressure`'s per-pair terms, so the case and the program cannot differ
+(N from `tone_acoustic_N`, the trim at `_trim_ω`, the bare f′). Until 2026-12-23 the case computed η_r″ in a function of its
+own, with N from `acoustic_N` at the tone; that is not the shipped form when `η_n_per_mode` is on (the default).
 """
-function _eta_r_pp_pair(inp::PainInputs, ac, q::Integer, st, f_H::Real; V::Real = cabin_volume(inp))
-    a, L = inp.fuse.a, inp.fuse.L
-    θ0 = deg2rad(inp.fuse.theta0_deg)
-    A = L * (2a * sin(θ0) + 2a * (π - θ0))
-    ωH = 2π * f_H
-    ωn = 2π * cabin_frequency_3d(ac, a, inp.L_c, q; c0 = inp.c_int, c2d = inp.c_cyl2d)
-    ωr = 2π * st.f_Hz
-    ξ = trim_conductance(inp.sidewall, ωH, inp.m_wall; ρ0 = inp.ρ_int, c0 = inp.c_int)
-    ξe = trim_conductance(inp.endplates, ωH, Inf; ρ0 = inp.ρ_int, c0 = inp.c_int)
-    N = acoustic_N(inp, ac, q, f_H, ωn; ξ, ξ_e = ξe, V)
-    fp = coupling_factor(ac, st, inp; τ_t = 1.0, q)
-    return inp.ρ_int * inp.c_int^2 * A^2 * cabin_eps_3d(ac, q) * fp^2 / (st.M_r * V) * N / ((ωn^2 - ωr^2)^2 + N^2)
+function _eta_r_pp_shipped(inp::PainInputs, H::Integer, f_H::Real)
+    terms = NamedTuple[]
+    tone_mean_square_pressure(inp, Int(H), 2π * float(f_H); terms)
+    return Dict((t.q, t.i, t.r) => t.η_r_pp for t in terms)
 end
 
 """87c: η_r″ of every printed pair with η_r″ ≥ 1e-4 (4000 and 5000 rpm lists) against this code's."""
@@ -108,14 +104,18 @@ function _run_appb_eta_rpp()
     k = 0
     for (rpm, file) in ((4000, "appB_contributors_4000rpm.csv"), (5000, "appB_contributors_5000rpm.csv"))
         inp = r172428_inputs(rpm)
-        V = cabin_volume(inp)
         c = _read_csv_numeric_nan(_r172428_csv(file))
+        pairs = Dict{Tuple{Int,Float64},Dict}()     # one tone sum per printed tone
         for i in eachindex(c[:H])
             nasa = c[:eta_r_hash][i]
             nasa < 1e-4 && continue            # printed to one significant digit
             q = Int(c[:Q][i])
             r = Int(c[:st_mode][i])
-            ours = _eta_r_pp_pair(inp, _acmode_by_I(inp, Int(c[:I][i])), q, inp.structural.modes[r], c[:f_Hz][i]; V)
+            H, fH = Int(c[:H][i]), c[:f_Hz][i]
+            ηs = get!(() -> _eta_r_pp_shipped(inp, H, fH), pairs, (H, fH))
+            key = (q, _acmode_by_I(inp, Int(c[:I][i])).index, inp.structural.modes[r].index)
+            haskey(ηs, key) || error("$rpm rpm H$H: printed pair $key is not in the shipped tone sum")
+            ours = ηs[key]
             ok = abs(ours / nasa - 1) ≤ 0.10
             n_ok += ok
             k += 1

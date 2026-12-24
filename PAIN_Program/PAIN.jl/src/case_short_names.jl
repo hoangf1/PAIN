@@ -6,7 +6,7 @@
 # is room.
 #
 # The form is SOURCE_VARIABLE[_QUALIFIER…]_REFERENCE, every part from the lists below. A qualifier is added only where two
-# cases would otherwise share a name. `docs/CASE_ID_GLOSSARY.md` lists every name; a unit test keeps that list, these lists
+# cases would otherwise share a name. `docs/validation/CASE_ID_GLOSSARY.md` lists every name; a unit test keeps that list, these lists
 # and the cases equal.
 
 """Where the compared values come from: the first part of a short name."""
@@ -260,7 +260,7 @@ end
 """
     short_name_markdown() -> String
 
-The short-name section of `docs/CASE_ID_GLOSSARY.md`: the four lists and every case's name beside its ID.
+The short-name section of `docs/validation/CASE_ID_GLOSSARY.md`: the four lists and every case's name beside its ID.
 """
 function short_name_markdown()
     io = IOBuffer()

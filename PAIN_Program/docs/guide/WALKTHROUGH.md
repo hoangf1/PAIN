@@ -2,7 +2,7 @@
 
 *Generated 2026-12-10 by `PAIN.jl/scripts/run/write_walkthrough.jl`. Display only: every number below is what the
 code produces on the inputs named here, with no criterion attached. The checks that do carry a criterion are the
-registered cases of [`CASE_RECORDS.md`](CASE_RECORDS.md).*
+registered cases of [`CASE_RECORDS.md`](../validation/CASE_RECORDS.md).*
 
 This page replaces the two Pluto notebooks of Phase 91 (retired 2026-10-30). It walks the pipeline stage by stage on
 NASA's fuselage test article — the article CR-3813 App. E and CR-172428 describe — and then reads one registered case
@@ -12,7 +12,7 @@ functions; to change them in a script, copy the call in part 1 below.
 ## Part 1 — the program, stage by stage
 
 The source here is ANOPP's printed free field (CR-3813 Table 8), the input of NASA's own run of this article (CR-3813 Fig. E-16); the user
-source is BEMT + F1A ([`METHODOLOGY.md`](METHODOLOGY.md) §2.3). The run:
+source is BEMT + F1A ([`METHODOLOGY.md`](../METHODOLOGY.md) §2.3). The run:
 
 ```julia
 trim = phase3_trim(; η_lining = 0.5)
@@ -33,7 +33,7 @@ PAIN samples the exterior pressure at 160 points on the upper quarter of the fus
 stations k by 10 circumferential lines ℓ. `z` is the axial position, θ the angle from the bottom of the fuselage; the
 dashed line is the propeller plane.
 
-![The 160-point grid](figures/walkthrough/grid_160.png)
+![The 160-point grid](../figures/walkthrough/grid_160.png)
 
 ### 1.2 Blocking, Eq. (43)
 
@@ -45,14 +45,14 @@ this grid's 160 points fall on that curve: γ runs from 0.0° to 117.8° here, a
 lower the pressure rather than raise it. The code holds F at 1 there for both forms (CR-3813 p. 31, CR-172428 p. 68;
 decided 2026-11-02, Q95), so blocking never takes the pressure below the free field.
 
-![Eq. (43) and the grid's incidence angles](figures/walkthrough/blocking_eq43.png)
+![Eq. (43) and the grid's incidence angles](../figures/walkthrough/blocking_eq43.png)
 
 ### 1.3 Blocked pressure on the grid
 
 What PAIN hands to the cabin chain: the free field times F(γ), in dB re 20 μPa (rms). One panel per harmonic; rows are
 axial stations, columns circumferential lines.
 
-![Blocked pressure per harmonic](figures/walkthrough/blocked_pressure.png)
+![Blocked pressure per harmonic](../figures/walkthrough/blocked_pressure.png)
 
 ### 1.4 Modes
 
@@ -75,7 +75,7 @@ cross-section mode i combined with q axial half-waves, f² = f_i² + (q c₀ / 2
 | 11 | 441.8 | 1.033 | 4 |
 | 12 | 470.5 | 2.275 | 2 |
 
-![Structural and cabin mode frequencies](figures/walkthrough/mode_frequencies.png)
+![Structural and cabin mode frequencies](../figures/walkthrough/mode_frequencies.png)
 
 A tone that lands near a structural *and* a cabin mode that couple well is transmitted strongly; that is what Eq. (8)
 sums.
@@ -86,7 +86,7 @@ Eq. (8) sums, over every structural mode r and cabin mode n, the power the skin'
 the generalized force of the blocked pressure on mode r (Eq. 42), the coupling f′(n, r) between the two shapes
 (Eq. 52), and both modes' resonance and damping. The result is the space-averaged mean-square pressure in the cabin.
 
-![Interior tones](figures/walkthrough/interior_tones.png)
+![Interior tones](../figures/walkthrough/interior_tones.png)
 
 Interior tones from this run: H1 88.6 dB, H2 79.9 dB, H3 78.8 dB. NASA's printed prediction for the same case (Fig. E-16) is 79.0, 75.5,
 68.0 dB. The difference carries no verdict: away from the one line NASA measured, the field of that run is not printed
@@ -111,10 +111,10 @@ its date, before the case was first run.
 compares on is printed or measured, and it compares with a measurement (E) or with what NASA's program printed for
 NASA's own inputs (P) (rules of 2026-10-29 and 2026-11-09, `CLAUDE.md`). Everything else — hand checks, identities,
 other methods, diagnostics — runs and is recorded but carries no verdict. The coverage chart shows only the cases with
-a verdict; the rest are in [`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).
+a verdict; the rest are in [`NO_VERDICT_CASES.md`](../validation/NO_VERDICT_CASES.md).
 
-From the recorded snapshot: **19** cases with a verdict (14 met, 5 not
-met) and 42 without one.
+From the recorded snapshot: **18** cases with a verdict (13 met, 5 not
+met) and 43 without one.
 
 ### 2.1 Run one
 
@@ -159,11 +159,11 @@ A diagnostic re-runs a case with one thing changed, to test a possible cause of 
 its outcome is kept: `underlying_verdict` returns it. `CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN` runs the same test article in the program form
 CR-3813 prints, which is not the form that ships, so it carries no verdict (Phase 136a). Diagnostics are listed, with
 what each one refuted, in
-[`NO_VERDICT_CASES.md`](NO_VERDICT_CASES.md).
+[`NO_VERDICT_CASES.md`](../validation/NO_VERDICT_CASES.md).
 
 ### 2.4 Where to read more
 
-* [`CASE_RECORDS.md`](CASE_RECORDS.md) — the record of every case: what it tests, why, and its
+* [`CASE_RECORDS.md`](../validation/CASE_RECORDS.md) — the record of every case: what it tests, why, and its
   recorded outcome.
-* [`VALIDATION_GUIDELINE.md`](VALIDATION_GUIDELINE.md) §2.14 — why each not-met case misses (classes M, A, I, N, D).
-* [`COMPLETED_PHASES.md`](history/COMPLETED_PHASES.md) — how each check was planned, with its criteria dated before the run.
+* [`VALIDATION_GUIDELINE.md`](../validation/VALIDATION_GUIDELINE.md) §2.14 — why each not-met case misses (classes M, A, I, N, D).
+* [`COMPLETED_PHASES.md`](../history/COMPLETED_PHASES.md) — how each check was planned, with its criteria dated before the run.

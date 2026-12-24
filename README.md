@@ -15,24 +15,24 @@ validation, a user guide to the window, and the roadmap.
 
 ## Where it stands
 
-19 validation cases carry a verdict: **14 met, 5 not met** (status page: [VALIDATION.md](PAIN_Program/docs/VALIDATION.md)).
+18 validation cases carry a verdict: **13 met, 5 not met** (status page: [VALIDATION.md](PAIN_Program/docs/VALIDATION.md)).
 
 - **Against NASA's PAIN** (same inputs, compared with what NASA's program printed): 9 of 10 met.
-- **Against measurement:** 5 of 9 met. Two of the four misses are missed by the published prediction as well (NASA's for the test article's cabin levels, Pereira's for the forward-flight directivity).
+- **Against measurement:** 4 of 8 met. Two of the four misses are missed by the published prediction as well (NASA's for the test article's cabin levels, Pereira's for the forward-flight directivity).
 - **Real aircraft** (Commander 695A, ATR 72-500, Dash 8 Q400) run end to end, with no verdict, because their blade (and
   for some the structure) is not published. They have their own page on the website, "Aircraft comparisons".
 
 A case carries a verdict only if it runs the shipped code, every input it uses is printed or measured, and it is
 compared with a measurement or with NASA's program output. The other cases (hand checks, identities, diagnostics,
-displays) are listed in [NO_VERDICT_CASES.md](PAIN_Program/docs/NO_VERDICT_CASES.md). A result fitted to the data it is
-compared with is labelled **calibrated** and never counts as a pass ([criteria](PAIN_Program/docs/VALIDATION_GUIDELINE.md) §1).
+displays) are listed in [NO_VERDICT_CASES.md](PAIN_Program/docs/validation/NO_VERDICT_CASES.md). A result fitted to the data it is
+compared with is labelled **calibrated** and never counts as a pass ([criteria](PAIN_Program/docs/validation/VALIDATION_GUIDELINE.md) §1).
 
 ## Where things are
 
 | Folder | What is in it |
 |---|---|
-| `PAIN_Program/PAIN.jl/` | The Julia package: `src/`, `test/`, `gui/` (the window), `examples/` (project files; the ATR 72-500, Dash 8 Q400, Merlin IVC and Dornier Do728 example pages), `scripts/` ([what each does](PAIN_Program/docs/SCRIPTS.md)) |
-| `PAIN_Program/docs/` | The current documents (below), the notes on the [scripts](PAIN_Program/docs/SCRIPTS.md), [tests](PAIN_Program/docs/TESTS.md) and [website](PAIN_Program/docs/WEBSITE.md), `figures/`, `validation_reports/` (each case's figure and the recorded results, `case_error_summary.csv`) |
+| `PAIN_Program/PAIN.jl/` | The Julia package: `src/`, `test/`, `gui/` (the window), `examples/` (project files; the ATR 72-500, Dash 8 Q400, Merlin IVC and Dornier Do728 example pages), `scripts/` ([what each does](PAIN_Program/docs/developer/SCRIPTS.md)) |
+| `PAIN_Program/docs/` | The current documents (below; [what each file and folder is for](PAIN_Program/docs/README.md)), the notes on the [scripts](PAIN_Program/docs/developer/SCRIPTS.md), [tests](PAIN_Program/docs/developer/TESTS.md) and [website](PAIN_Program/docs/developer/WEBSITE.md), `figures/`, `validation_reports/` (each case's figure and the recorded results, `case_error_summary.csv`) |
 | `PAIN_Program/docs/history/` | The project's record: the plan, the completed phases, the issues, the validation history, the task specs and the dated reports |
 | `PAIN_Program/data/` | NASA's digitized and transcribed data, one folder per report, each with a `SOURCE.md` saying where it came from ([index](PAIN_Program/data/SOURCES.md)) |
 | `PAIN_Program/references/` | The source reports ([where each came from](PAIN_Program/references/SOURCES.md)) |
@@ -44,13 +44,13 @@ The current documents in `PAIN_Program/docs/`:
 |---|---|
 | [METHODOLOGY.md](PAIN_Program/docs/METHODOLOGY.md) | The method, stage by stage, each equation with its source |
 | [VALIDATION.md](PAIN_Program/docs/VALIDATION.md) | The status page: every case with a verdict and why each miss is a miss (generated) |
-| [VALIDATION_GUIDELINE.md](PAIN_Program/docs/VALIDATION_GUIDELINE.md) | The criteria and the rules a verdict follows |
-| [CASE_RECORDS.md](PAIN_Program/docs/CASE_RECORDS.md) | One record per case: what it tests, its source, its criterion, its recorded outcome |
-| [NO_VERDICT_CASES.md](PAIN_Program/docs/NO_VERDICT_CASES.md) | The cases without a verdict, and why (generated) |
-| [INPUTS_AND_SETTINGS.md](PAIN_Program/docs/INPUTS_AND_SETTINGS.md) | Every input of a run, its unit, default and source |
-| [WALKTHROUGH.md](PAIN_Program/docs/WALKTHROUGH.md) | A guided run through the program and through one validation case |
-| [flowchart.md](PAIN_Program/docs/flowchart.md) | The program's flowcharts |
-| [GLOSSARY.md](PAIN_Program/docs/GLOSSARY.md), [CASE_ID_GLOSSARY.md](PAIN_Program/docs/CASE_ID_GLOSSARY.md) | Terms, and how a case ID is built |
+| [VALIDATION_GUIDELINE.md](PAIN_Program/docs/validation/VALIDATION_GUIDELINE.md) | The criteria and the rules a verdict follows |
+| [CASE_RECORDS.md](PAIN_Program/docs/validation/CASE_RECORDS.md) | One record per case: what it tests, its source, its criterion, its recorded outcome |
+| [NO_VERDICT_CASES.md](PAIN_Program/docs/validation/NO_VERDICT_CASES.md) | The cases without a verdict, and why (generated) |
+| [INPUTS_AND_SETTINGS.md](PAIN_Program/docs/guide/INPUTS_AND_SETTINGS.md) | Every input of a run, its unit, default and source |
+| [WALKTHROUGH.md](PAIN_Program/docs/guide/WALKTHROUGH.md) | A guided run through the program and through one validation case |
+| [flowchart.md](PAIN_Program/docs/guide/flowchart.md) | The program's flowcharts |
+| [GLOSSARY.md](PAIN_Program/docs/guide/GLOSSARY.md), [CASE_ID_GLOSSARY.md](PAIN_Program/docs/validation/CASE_ID_GLOSSARY.md) | Terms, and how a case ID is built |
 | [LIMITATIONS.md](PAIN_Program/docs/LIMITATIONS.md) | What the tool does not do or has not shown, the open problems, and when airfoil data (XFOIL) is not needed |
 | [ROADMAP.md](PAIN_Program/docs/ROADMAP.md) | Where the tool is going, and what was decided not to do |
 
@@ -159,8 +159,17 @@ The whole suite takes about 13 minutes. Run the testsets you need by a part of t
 julia --project=. -e "using Pkg; Pkg.test(test_args=[`"CYL2D`", `"Unit tests: trim_loss`"])"
 ```
 
-An empty list runs everything. The titles and their times are in [TESTS.md](PAIN_Program/docs/TESTS.md). The
+An empty list runs everything. The titles and their times are in [TESTS.md](PAIN_Program/docs/developer/TESTS.md). The
 tests write only to a temporary folder, so the git tree stays clean.
+
+The unit tests alone (about 8 minutes; every file runs, and the failures are listed at the end):
+
+```powershell
+julia --project=. -e "using Test, PAIN; include(`"test/unit/runtests_unit.jl`")"
+```
+
+GitHub runs these, with a load and precompile check, Aqua.jl and lint checks, on every pull request and push to `main`
+(`.github/workflows/ci.yml`; [TESTS.md](PAIN_Program/docs/developer/TESTS.md#continuous-integration)).
 
 ### Step 5 - Run the full pipeline and validation checks (optional check)
 
@@ -227,7 +236,7 @@ julia --project=PAIN_Program/PAIN.jl PAIN_Program/site/build_site.jl
 ```
 
 It writes `PAIN_Program/site/out/` and opens it in the browser (`--no-open` to skip that). Commit `site/out`: GitHub
-Pages publishes it on push. Details: [WEBSITE.md](PAIN_Program/docs/WEBSITE.md).
+Pages publishes it on push. Details: [WEBSITE.md](PAIN_Program/docs/developer/WEBSITE.md).
 
 ## If something fails
 

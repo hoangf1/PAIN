@@ -254,9 +254,10 @@ function loudest_point(
     )
 end
 
-"""Copy of `inp` with the named fields replaced (Phase 42 single-mode check)."""
+"""Copy of `inp` with the named fields replaced (Phase 42 single-mode check); its method options are noted like the
+keyword constructor's (`_note_input_options`)."""
 _with_fields(inp::PainInputs; kw...) =
-    PainInputs((haskey(kw, f) ? kw[f] : getfield(inp, f) for f in fieldnames(PainInputs))...)
+    _note_input_options(PainInputs((haskey(kw, f) ? kw[f] : getfield(inp, f) for f in fieldnames(PainInputs))...))
 
 """Tone sum as CR-3813 prints it (Eq. (57) q = 0 coupling, η_n at the tone); other choices of `inp` kept (Phase 93)."""
 _cr3813_tone_form(inp::PainInputs) = _with_fields(inp; q0_coupled = true, η_n_per_mode = false)
