@@ -71,6 +71,12 @@ text = "All {miss} misses are the fifth tone, the quietest one. NASA corrected a
 doc = "CASE_RECORDS.md"
 evidence = ["12/15 (4/5 in each form; H5 outside, largest gap 4.71 dB)", "The rows with the floor sign −1, the sign run 10's printout follows (this project's inference from the printed η_r″, Phase 108, not a statement of NASA's), are kept as information: 15/15"]
 
+# A pass rule said shorter than in validation_cases.toml.
+[pass.CR3813_CABIN_MODES_VS_TABLEC1]
+text = "Met if every mode meets every bound. The frequency part was restated after the result was known, with the same 0.1 % bound; the check is met either way."
+doc = "CASE_RECORDS.md"
+evidence = ["Label: criteria set after results, the frequency part only", "the tolerance stayed 0.1 %. The outcome is the same in both forms: 19/19 absolute and 18/18 as ratios"]
+
 # A case that does not take the tool's normal route: said under its overview.
 [route.TP1964_NR_CHANGEOVER_VS_MEAS]
 text = "The test cylinder had no floor, and the tool's normal route assumes one, so the bands below 2500 Hz use a separate calculation."

@@ -119,7 +119,7 @@ let marked = [c for c in VERDICT if occursin(r"criteria set after results"i, CAS
     Set(keys(TXT["late"])) == union(Set(marked), Set(changed)) ||
         error("[late] in validation_report.toml does not list the cases the records mark: $(union(marked, changed))")
 end
-for block in ("names", "why", "note", "route", "plot"), c in keys(TXT[block])
+for block in ("names", "why", "note", "pass", "route", "plot"), c in keys(TXT[block])
     c in VERDICT || error("validation_report.toml has a text for $(c) under [$(block)], which carries no verdict")
 end
 for block in ("why", "note", "plot"), (c, b) in TXT[block]
@@ -462,10 +462,9 @@ function case_sheets(c)
     end
     src_file, src_cap = ct["sources"][1]
     kicker = (is_nasa(c) ? "Against NASA's program" : "Against a measurement") * " · " * span_of(c)
+    pass = haskey(TXT["pass"], c) ? checked(TXT["pass"][c], "text") : plain(ct["pass"])
     rule =
-        "<ul>" *
-        join("<li>$(sym(q)): <b>$(sym(b))</b></li>" for (q, b) in ct["criterion"]) *
-        "</ul><p>$(sym(plain(ct["pass"])))</p>"
+        "<ul>" * join("<li>$(sym(q)): <b>$(sym(b))</b></li>" for (q, b) in ct["criterion"]) * "</ul><p>$(sym(pass))</p>"
     route = haskey(TXT["route"], c) ? " " * esc(checked(TXT["route"][c], "text")) : ""
     head = "<p class=\"verdict\">$(chip(REC[c].verdict)) <span>$(esc(result_words(c)))</span></p><p>$(sym(plain(ct["overview"])))$(route)</p>"
     words = """<h3>Pass rule</h3>$(rule)<h3>Where the bound comes from</h3><p>$(sym(plain(ct["origin"])))</p>$(extra)"""
