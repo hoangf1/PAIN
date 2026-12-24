@@ -1,6 +1,6 @@
 # Walk-through: the program, and how to read a validation case
 
-*Generated 2026-12-10 by `PAIN.jl/scripts/run/write_walkthrough.jl`. Display only: every number below is what the
+*Generated 2026-12-23 by `PAIN.jl/scripts/run/write_walkthrough.jl`. Display only: every number below is what the
 code produces on the inputs named here, with no criterion attached. The checks that do carry a criterion are the
 registered cases of [`CASE_RECORDS.md`](../validation/CASE_RECORDS.md).*
 
@@ -88,7 +88,7 @@ the generalized force of the blocked pressure on mode r (Eq. 42), the coupling f
 
 ![Interior tones](../figures/walkthrough/interior_tones.png)
 
-Interior tones from this run: H1 88.6 dB, H2 79.9 dB, H3 78.8 dB. NASA's printed prediction for the same case (Fig. E-16) is 79.0, 75.5,
+Interior tones from this run: H1 88.6 dB, H2 79.8 dB, H3 78.9 dB. NASA's printed prediction for the same case (Fig. E-16) is 79.0, 75.5,
 68.0 dB. The difference carries no verdict: away from the one line NASA measured, the field of that run is not printed
 (the grid extension fills it), so the case that compared the two, `REPRO_18b`, was unregistered in Phase 150e. The test
 article's comparisons with a verdict are CR-172428's runs; Part 2 reads one.
@@ -131,7 +131,7 @@ result = run_validation_case("CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN")
 
 *Criterion (2026-10-29):* ±3 dB of NASA's Table 12 prediction at ≥ 7 of 9 points (fixed 2026-10-29, before any run).
 
-*Verdict:* **met** — 9/9 within ±3 dB of NASA's η_T = 2.0 prediction; ours [62.34, 66.61, 58.16, 91.53, 74.21, 67.69, 93.14, 90.16, 72.87] dB vs NASA [62.1, 65.5, 56.9, 91.2, 73.8, 67.4, 92.9, 89.6, 74.0]
+*Verdict:* **met** — 9/9 within ±3 dB of NASA's η_T = 2.0 prediction; ours [62.3, 66.57, 58.15, 91.49, 74.11, 67.67, 93.14, 90.17, 72.78] dB vs NASA [62.1, 65.5, 56.9, 91.2, 73.8, 67.4, 92.9, 89.6, 74.0]
 
 ### 2.2 Its table
 
@@ -140,15 +140,15 @@ criterion.
 
 | point | reference | this code | difference | within |
 |---|---|---|---|---|
-| 3000 rpm H1 | 62.1 | 62.34 | +0.24 | yes |
-| 3000 rpm H2 | 65.5 | 66.61 | +1.11 | yes |
-| 3000 rpm H3 | 56.9 | 58.16 | +1.26 | yes |
-| 4000 rpm H1 | 91.2 | 91.53 | +0.329 | yes |
-| 4000 rpm H2 | 73.8 | 74.21 | +0.412 | yes |
-| 4000 rpm H3 | 67.4 | 67.69 | +0.294 | yes |
-| 5000 rpm H1 | 92.9 | 93.14 | +0.236 | yes |
-| 5000 rpm H2 | 89.6 | 90.16 | +0.556 | yes |
-| 5000 rpm H3 | 74 | 72.87 | -1.13 | yes |
+| 3000 rpm H1 | 62.1 | 62.3 | +0.198 | yes |
+| 3000 rpm H2 | 65.5 | 66.57 | +1.07 | yes |
+| 3000 rpm H3 | 56.9 | 58.15 | +1.25 | yes |
+| 4000 rpm H1 | 91.2 | 91.49 | +0.287 | yes |
+| 4000 rpm H2 | 73.8 | 74.11 | +0.312 | yes |
+| 4000 rpm H3 | 67.4 | 67.67 | +0.273 | yes |
+| 5000 rpm H1 | 92.9 | 93.14 | +0.24 | yes |
+| 5000 rpm H2 | 89.6 | 90.17 | +0.567 | yes |
+| 5000 rpm H3 | 74 | 72.78 | -1.22 | yes |
 
 The same case's recorded figure, and every other case's, is on the **Validation** page of the website
 (`site/build_site.jl`), and on disk under `docs/validation_reports/figures/`.

@@ -20,7 +20,7 @@ variables = [["C_T", "thrust coefficient: thrust over ρ n² D⁴"], ["C_P", "po
 criterion = [["C_T, computed ÷ measured", "within ±15 %"], ["C_P, computed ÷ measured", "within ±15 %"]]
 pass = "Met if every point is within the bound. Criteria set after results: the bound was registered after the loads were computed."
 origin = "Registered with the other propeller checks after these loads had been computed, so the result carries the label criteria set after results (VALIDATION_GUIDELINE §2.12). ±15 % is the largest spread between two printings of the same measurement: Report 996's Fig. 14 table against RM L8H25a. A computation cannot be held closer to the measurement than the measurement agrees with itself."
-downstream = "A propeller's loading noise grows about in proportion to its thrust and torque, so a 15 % load error is about 1.2 dB (20 log₁₀ 1.15) on every tone outside and, through the linear cabin model, inside. That is why the checks of Report 996's sound levels (NACA996_EXT_SPL_MEAS and the two beside it) scale the loads to the measured thrust and torque: they test the noise model without this error."
+downstream = "A propeller's loading noise grows about in proportion to its thrust and torque, so a 15 % load error is about 1.2 dB (20 log₁₀ 1.15) on every tone outside and, through the linear cabin model, inside. That is why the three checks of Report 996's sound levels (Figs. 12, 13 and 14) scale the loads to the measured thrust and torque: they test the noise model without this error."
 sources = [["naca996_p16_fig14.jpg", "NACA Report 996, Fig. 14 (PDF p. 16): the measured C_T and C_P of each run are in its legend"]]
 report = ["NACA Report 996 (with RM L8H25a)", "https://ntrs.nasa.gov/citations/19930092054"]
 
@@ -39,7 +39,7 @@ overview = "The loudness of each propeller tone along a line beside a static pro
 variables = [["A_rms", "rms pressure amplitude of each harmonic"], ["x/D", "axial distance from the propeller plane over the diameter"]]
 criterion = [["each harmonic's level, computed − measured", "within ±2 dB"]]
 pass = "Met if at least 75 % of the points are within the bound."
-origin = "Frozen before this run, with the other propeller checks (VALIDATION_GUIDELINE §2.12): the same bound as Fig. 14 (NACA996_EXT_SPL_MTIP_MEAS). The record lists what reading the figures alone can explain: Figs. 12 and 14 agree with each other within 6 % (about 0.5 dB) and digitizing adds about 0.5 %. It gives no further reason for 2 dB; that is about four times the reading error."
+origin = "Frozen before this run, with the other propeller checks (VALIDATION_GUIDELINE §2.12): the same bound as the Fig. 14 check. The record lists what reading the figures alone can explain: Figs. 12 and 14 agree with each other within 6 % (about 0.5 dB) and digitizing adds about 0.5 %. It gives no further reason for 2 dB; that is about four times the reading error."
 downstream = "The cabin model is linear in pressure: an outside tone too loud by some decibels gives a cabin tone too loud by the same, and nothing after it adds to or removes that error. Along the fuselage it also changes which part of the skin drives the cabin, but by no more than the level error itself."
 sources = [["naca996_p13_fig12.jpg", "NACA Report 996, Fig. 12 (PDF p. 13): harmonic amplitude against x/D"], ["data/report996/qa/fig12a_overlay.png", "Fig. 12(a) with the points digitized from it"]]
 report = ["NACA Report 996", "https://ntrs.nasa.gov/citations/19930092054"]
@@ -98,7 +98,7 @@ report = ["NASA CR-172428", "https://ntrs.nasa.gov/citations/19870002143"]
 overview = "The air inside the cabin rings in patterns (acoustic modes), each at its own frequency. This computes the modes of a cylinder with a floor, as NASA's CYL2D program does, and compares them with the example NASA printed."
 variables = [["f_i / f_1", "frequency of mode i over the first mode's (the sound speed cancels)"], ["Φ_G", "generalized mass of each mode"], ["type", "symmetric or antisymmetric about the cabin's centre line"]]
 criterion = [["frequency ratio, modes 2–19", "within 0.1 %"], ["rigid mode", "below 0.01 Hz"], ["generalized mass", "within 0.1 %"], ["mode type", "equal"]]
-pass = "Met if every mode meets every bound. Criteria set after results: the frequency test was restated as ratios after the result was known; the tolerance did not change."
+pass = "Met if every mode meets every bound. Criteria set after results, for the frequency part only: the criterion was set before the run, and the frequency test was restated as ratios after the result was known, because the sound speed had been worked out from this same table; the tolerance stayed 0.1 %, and the outcome is the same in both forms."
 origin = "The record gives no reason for 0.1 %. NASA printed the table to 5–6 significant digits, so 0.1 % tests that the same method is implemented, not how precisely. The ratio form was chosen because the sound speed (341 m/s) is back-solved from this same table, so absolute frequencies would test it against itself."
 downstream = "A cabin mode responds over a band about η_n·f wide; NASA's printed η_n are mostly 0.01 to 0.1 (CR-172428 App. B), so 1–10 % of its frequency. A 0.1 % frequency error is a small fraction of that: at most about 0.2 dB on a tone sitting on a resonance with η_n = 0.01, and less elsewhere; a 0.1 % mass error is 0.004 dB."
 sources = [["cr3813_p95_table_c1.png", "NASA CR-3813, Table C-1 (PDF p. 95): frequencies and generalized masses NASA's program printed"], ["cr3813_p88_fig_c3.png", "NASA CR-3813, Fig. C-3 (PDF p. 88): the mode shapes"]]
@@ -169,7 +169,7 @@ overview = "The whole cabin chain, run as the tool ships with NASA's inputs for 
 variables = [["SPL_H", "space-average cabin level of harmonic H, dB"], ["rpm", "3000, 4000 and 5000 rpm"]]
 criterion = [["level, computed − printed", "within ±3 dB"]]
 pass = "Met if at least 7 of the 9 points (3 speeds × 3 tones) are within the bound."
-origin = "Fixed before any run: the same bound as the first check against a printed run (CR172428_INT_SPL_PRE_PAIN). The record gives no reason for 3 dB."
+origin = "Fixed before any run: the same bound as the first check against a printed run (NASA's program form on the App. B printout, now shown without a verdict). The record gives no reason for 3 dB."
 downstream = "This is the end of the chain: nothing comes after the cabin level but its sum into dB(A). 3 dB is a doubling of sound energy."
 sources = [["cr172428_p96_table12.png", "NASA CR-172428, Table 12, printed p. 86 (PDF p. 96): PAIN's predictions with η_T = 2.0"]]
 report = ["NASA CR-172428", "https://ntrs.nasa.gov/citations/19870002143"]

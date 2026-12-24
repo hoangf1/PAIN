@@ -256,7 +256,9 @@ end
 
 """Markdown fragment -> HTML, with the underscore and LaTeX guards a fragment needs."""
 function md2html(s::AbstractString)
-    text, math = extract_math(String(s))
+    # an HTML comment in a document (the status page's generated-section markers) is not text: Julia's Markdown would
+    # print it escaped
+    text, math = extract_math(replace(String(s), r"<!--.*?-->"s => ""))
     html = restore_underscores(Markdown.html(Markdown.parse(protect_underscores(text))))
     return restore_math(html, math)
 end
