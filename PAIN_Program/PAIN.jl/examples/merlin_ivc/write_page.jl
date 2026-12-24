@@ -145,7 +145,7 @@ function write_page(results_path, out_path)
                                                 <div class="tile"><div class="k">This code − measured</div><div class="v">$(fmt(minimum(d_meas)))…$(fmt(maximum(d_meas))) dB</div></div>
                                                 <div class="tile"><div class="k">Blade passing frequency</div><div class="v">$(fmt(R.bpf_Hz)) Hz</div></div>
                                                 </div>
-                                                
+
                                                 <h2>Inputs</h2>
                                                 <p>What each input is and where it comes from. <strong>Printed</strong>: printed by NASA for this flight. <strong>Fixed using its own data</strong>: a choice made by matching another part of NASA's printout for this aircraft, then checked on values not used to make it. <strong>Tool setting</strong>: a setting of this tool. The inputs are built by <code>r172428_flight10_inputs</code> in <code>src/cases_flight_run10.jl</code>; the data files are in <code>data/cr172428</code>.</p>
                                                 """,
