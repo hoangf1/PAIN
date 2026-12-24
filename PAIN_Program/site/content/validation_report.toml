@@ -4,6 +4,10 @@
 # No result is typed here. A number is either a {placeholder} the script fills from the recorded results, or it stands
 # in an `evidence` line: words that must still be in the named document, or the build stops. So when a document changes,
 # the sentence that rests on it has to be looked at again.
+#
+# CASE_RECORDS.md keeps a case's earlier outcomes, so its words can outlive the result they describe. A text on a case's
+# misses therefore also names the result it was written for (`written_for`, points within/points judged), and the build
+# stops when the recorded result is another one. A result that changes and keeps the same count is not caught.
 
 # One short name per case with a verdict, in plain words.
 [names]
@@ -13,7 +17,6 @@ NACA996_FIG12_HARMONICS_VS_MEAS = "Propeller tones along a line beside the prope
 NACA996_FIG13A_H1_VS_MEAS = "First tone ahead of and behind the propeller"
 PEREIRA_FIG7_PHASE_SHIFT_VS_MEAS = "Timing of the first tone in forward flight"
 PEREIRA_FIG8_DIRECTIVITY_VS_MEAS = "Propeller tones in forward flight"
-NACA996_FIG10_BLOCKING_FLAT_VS_MEAS = "Rise in level at a flat wall"
 CR172428_MERLIN_STRUCT_MODES_VS_PAIN = "How the fuselage wall vibrates"
 CR3813_CABIN_MODES_VS_TABLEC1 = "How the cabin air rings: NASA's example"
 CR172428_APPB_CABIN_EPS_VS_PAIN = "How strongly each cabin mode responds"
@@ -57,25 +60,37 @@ evidence = ["NASA's printout misses the measurement the same way"]
 
 # A met case with a large miss the reader would ask about.
 [note.CR172428_MERLIN_STRUCT_MODES_VS_PAIN]
+written_for = "200/221"
 text = "Of the {miss} modes outside the bounds, one misses in frequency and 20 in mass. The largest miss is a mass."
 doc = "CASE_RECORDS.md"
 evidence = ["one misses in frequency (mode 29, −5.2 %) and 20 in mass, by 10–113 %"]
 
-[note.CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN]
-text = "The largest miss is one pair at 250 Hz: NASA's value for that pair does not change with the tone, and this tool's does."
+[note.CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN]
+written_for = "12/15"
+text = "All {miss} misses are the fifth tone, the quietest one. NASA corrected a sign in the floor's part of its program, and the tool uses the corrected one. This project infers that NASA's printout of this flight still has the older sign: with it, all 15 levels are within the bound. Those are the 15 points shown but not judged."
 doc = "CASE_RECORDS.md"
-evidence = ["so NASA's η_r″ does not depend on the tone; ours does (1.01× at 400 Hz, 9.5× at 250 Hz)"]
+evidence = ["12/15 (4/5 in each form; H5 outside, largest gap 4.71 dB)", "The rows with the floor sign −1, the sign run 10's printout follows (this project's inference from the printed η_r″, Phase 108, not a statement of NASA's), are kept as information: 15/15"]
 
 # What a case's plot needs said: which bound its shaded band shows, where the case has two.
 [plot.PEREIRA_FIG8_DIRECTIVITY_VS_MEAS]
+written_for = "10/14"
 text = "The shaded band is the first tone's bound, ±1.7 dB; the second tone (squares) is allowed ±3 dB."
 doc = "CASE_RECORDS.md"
 evidence = ["H1 within ±1.7 dB and H2 within ±3 dB at every microphone"]
 
 [plot.CR172428_MERLIN_STRUCT_MODES_VS_PAIN]
+written_for = "200/221"
 text = "The panel shows the mass and its bound. A red point inside the band is the one mode that misses in frequency."
 doc = "CASE_RECORDS.md"
 evidence = ["one misses in frequency (mode 29, −5.2 %) and 20 in mass"]
+
+# What was set or changed after a case's result was known, for the marks in the list. The script checks that these are the
+# cases the records mark (the pass rules' "criteria set after results" and PAIN.VERDICT_FORM_CHANGES).
+[late]
+NACA996_THRUST_TORQUE_VS_MEAS = "the bound was set"
+CR3813_CABIN_MODES_VS_TABLEC1 = "only the frequency part of the pass rule was restated, with the same bound"
+CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN = "the check was changed to run the tool in its normal setting, with the same pass rule"
+CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN = "the check was changed to run the tool in its normal setting, with the same pass rule"
 
 [[limits]]
 title = "Propeller tones only"
@@ -115,9 +130,9 @@ evidence = ["the code is a median 6 dB above the measured levels at a boom micro
 
 [[limits]]
 title = "Two steps have no measured check"
-text = "The rule the predictions use for the rise in level at the skin, and the way the airflow around the fuselage bends the sound, have not been checked against data."
+text = "One is the way the airflow around the fuselage bends the sound. The other is the rise in level at the skin. The equation NASA first printed for that rise agrees with a measurement at a flat wall at 5 of 5 points within 1.5 dB. The tool uses NASA's later version, 0.8 times that, which is meant for a fuselage; at the flat wall only 1 of 5 points agrees. This comparison is therefore shown without a verdict."
 doc = "LIMITATIONS.md"
-evidence = ["which no measurement checks", "The sound's bending by the fuselage boundary layer and its scattering by the fuselage are not checked against data"]
+evidence = ["is predicted with R2, 0.8 times Eq. (43) (CR-172428 §5.3.2), which no measurement checks", "agrees with the measurement at a flat wall (Report 996 Fig. 10, 5 of 5 within 1.5 dB)", "that comparison carries no verdict since 2026-12-23, and R2, a fuselage form, would not meet it there (1 of 5)", "The sound's bending by the fuselage boundary layer and its scattering by the fuselage are not checked against data"]
 
 [[limits]]
 title = "Some verdicts came after a correction"

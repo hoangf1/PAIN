@@ -45,8 +45,9 @@ const CASES = TOML.parsefile(must(joinpath(CONTENT, "validation_cases.toml")))
 
 # ---- text helpers ---------------------------------------------------------------------------------------------------
 esc(s) = replace(string(s), "&" => "&amp;", "<" => "&lt;", ">" => "&gt;", "\"" => "&quot;")
-f1(x) = replace(@sprintf("%.1f", x), "-" => "−")
-sg(x) = replace(@sprintf("%+.1f", x), "-" => "−")
+tenth(x) = round(x; digits = 1) + 0.0   # + 0.0: no "−0.0"
+f1(x) = replace(@sprintf("%.1f", tenth(x)), "-" => "−")
+sg(x) = tenth(x) == 0 ? "0.0" : replace(@sprintf("%+.1f", tenth(x)), "-" => "−")
 squash(s) = replace(s, r"\s+" => " ")
 """Escaped text with the reports' symbols (C_T, η_r, ε_n) set with subscripts."""
 sym(s) = replace(esc(s), r"\b(C|M|f|ε|η|Φ)_(\w+)" => s"\1<sub>\2</sub>")
@@ -99,7 +100,7 @@ isempty(REC) && error("$(RECORDED) could not be read")   # recorded_case_errors 
 
 is_nasa(c) = PAIN.reference_label(PAIN.CASE_INFO[c].reference) == "NASA's printed prediction"
 is_met(c) = REC[c].verdict == "met"
-late_rule(c) = occursin(r"criteria set after results"i, CASES[c]["pass"])
+late(c) = haskey(TXT["late"], c)   # its pass rule or its computation was set or changed after the result was known
 
 const VERDICT = [c for c in PAIN.validation_map_case_order() if PAIN.has_verdict(c; rec = REC)]
 const NASA = filter(is_nasa, VERDICT)
@@ -112,6 +113,21 @@ for c in VERDICT
     haskey(CASES, c) || error("validation_cases.toml has no text for $(c)")
     is_met(c) == haskey(TXT["why"], c) &&
         error("$(c) is $(REC[c].verdict), but validation_report.toml says otherwise under [why]")
+end
+let marked = [c for c in VERDICT if occursin(r"criteria set after results"i, CASES[c]["pass"])],
+    changed = [x.id for x in PAIN.VERDICT_FORM_CHANGES]
+
+    Set(keys(TXT["late"])) == union(Set(marked), Set(changed)) ||
+        error("[late] in validation_report.toml does not list the cases the records mark: $(union(marked, changed))")
+end
+for block in ("names", "why", "note", "plot"), c in keys(TXT[block])
+    c in VERDICT || error("validation_report.toml has a text for $(c) under [$(block)], which carries no verdict")
+end
+for block in ("why", "note", "plot"), (c, b) in TXT[block]
+    b["doc"] == "CASE_RECORDS.md" || haskey(b, "written_for") || continue
+    now = "$(REC[c].n_within)/$(REC[c].n_rows)"
+    get(b, "written_for", "") == now ||
+        error("[$(block).$(c)] was written for $(get(b, "written_for", "no named result")), the result is $(now)")
 end
 name_of(c) = TXT["names"][c]
 span_of(c) = (
@@ -213,10 +229,10 @@ end
 function front_page()
     big(cs, title, question) = """<div class="score"><div class="score-title">$(title)</div>
       <div class="score-n">$(count(is_met, cs)) <small>of $(length(cs)) met</small></div><p>$(question)</p></div>"""
-    late = filter(late_rule, VERDICT)
+    n_late = count(late, VERDICT)
     late_txt =
-        isempty(late) ? "" :
-        " In $(length(late)) of the $(length(VERDICT)) cases the pass rule was set or reworded after the result was known; these are marked in the list."
+        n_late == 0 ? "" :
+        " In $(n_late) of the $(length(VERDICT)) checks, something was set or changed after the result was known; the list marks these and says what."
     return Sheet(
         "",
         "",
@@ -248,7 +264,7 @@ function pipeline_page()
     box(n, t, d) = "<div class=\"step\"><div class=\"step-n\">$(n)</div><div><b>$(t)</b><p>$(d)</p></div></div>"
     stages = PAIN.CHAIN_STAGES
     count_at(is) = count(c -> PAIN.CASE_INFO[c].span_to in is, VERDICT)
-    checks(is) = (k = count_at(is); "$(k) $(k == 1 ? "check ends" : "checks end") here")
+    checks(is) = (k = count_at(is); "$(k == 0 ? "No" : k) $(k == 1 ? "check ends" : "checks end") here")
     at(names...) = [something(findfirst(==(n), stages), 0) for n in names]
     groups = (
         at("Blade and polars", "Blade loads"),
@@ -289,10 +305,19 @@ end
 
 function list_page(page_of)
     rows(cs) = join(
-        """<tr><td class="num">$(page_of[c])</td><td><b>$(esc(name_of(c)))</b>$(late_rule(c) ? " *" : "")</td><td class="dim">$(esc(span_of(c)))</td>
+        """<tr><td class="num">$(page_of[c])</td><td><b>$(esc(name_of(c)))$(late(c) ? "\u00a0*" : "")</b></td><td class="dim">$(esc(span_of(c)))</td>
         <td class="num">$(REC[c].n_within) of $(REC[c].n_rows)</td><td>$(chip(REC[c].verdict))</td></tr>""" for
         c in cs
     )
+    said = unique(TXT["late"][c] for c in vcat(NASA, MEAS) if late(c))
+    pages(t) = [page_of[c] for c in vcat(NASA, MEAS) if late(c) && TXT["late"][c] == t]
+    late_list =
+        isempty(said) ? "" :
+        "<p class=\"dim\">* Set or changed after the result was known:</p><ul class=\"dim\">" *
+        join(
+            "<li>$(length(pages(t)) == 1 ? "page" : "pages") $(join(pages(t), " and ")): $(esc(t))</li>" for t in said
+        ) *
+        "</ul>"
     head(t, cs) = "<tr class=\"group\"><td colspan=\"5\">$(t): $(count(is_met, cs)) of $(length(cs)) met</td></tr>"
     return Sheet(
         "At a glance",
@@ -302,7 +327,7 @@ function list_page(page_of)
 $(head("Against NASA's program", NASA))$(rows(NASA))
 $(head("Against measurements", MEAS))$(rows(MEAS))</table>
 <p class="dim">A check can be met with some points outside the bound, when its pass rule asks for a share of the points.
-Each check's page gives its rule. $(any(late_rule, VERDICT) ? "* The pass rule was set or reworded after the result was known." : "")</p>""",
+Each check's page gives its rule. </p>$(late_list)""",
     )
 end
 
@@ -359,7 +384,9 @@ function merlin_page(page_of)
     end
     merlin = [c for c in VERDICT if occursin("MERLIN", c)]
     dn = [r.tool - r.nasa for r in rows]
-    all(<(0), dn) || error("the tool is no longer below NASA's program at every Merlin tone; rewrite the sentence")
+    round.(dn; digits = 1) .|> sign == [1, 1, 0, -1, -1] || error(
+        "the tool is no longer above NASA's program at the two lowest Merlin tones, equal at the third and below at the others; rewrite the sentence",
+    )
     t = table(
         ["Tone", "Measured", "NASA's program", "This tool", "Tool − NASA", "NASA − measured", "Tool − measured"],
         [
@@ -376,8 +403,8 @@ function merlin_page(page_of)
         class = "nums",
     )
     note = only(unique(r["note"] for r in csv_rows(THREE_WAY) if r["case"] == MERLIN_LEVELS))
-    occursin("not the code as it ships", note) ||
-        error("the Merlin run's note has changed; check the sentence on NASA's form of the program")
+    occursin("The tool runs the code as it ships", note) ||
+        error("the Merlin run's note has changed; check the sentence on the tool's normal setting")
     return Sheet(
         "A real turboprop",
         "Merlin IVC in flight",
@@ -389,10 +416,10 @@ $(dot_plot(rows))
 $(t)
 <div class="two"><div><h2>Against NASA's program</h2>
 $(table(["Check", "Points", "Result"], [["$(esc(name_of(c))) (p. $(page_of[c]))", "$(REC[c].n_within) of $(REC[c].n_rows)", chip(REC[c].verdict)] for c in merlin]; class = "slim"))
-<p>The tool is $(f1(minimum(abs, dn))) to $(f1(maximum(abs, dn))) dB below NASA's program at every tone. The cause of this small offset is not known, and nothing was adjusted to remove it.</p></div>
+<p>The tool is up to $(f1(maximum(dn))) dB above NASA's program at the two lowest tones, equal at the third, and up to $(f1(-minimum(dn))) dB below at the two highest. Page $(page_of[MERLIN_LEVELS]) says what is known about the difference. Nothing was adjusted to remove it.</p></div>
 <div><h2>Against the measurement</h2><p>$(chip("no_verdict"))</p><p>$(esc(checked(TXT["merlin"], "no_verdict")))</p></div></div>
 <p class="dim">The outside sound is NASA's own printed input here, so this run checks the cabin half of the tool and not the propeller half.
-It runs the version of the method NASA used for this flight, which differs in two details from the tool's normal setting.</p>""",
+The tool runs in its normal setting.</p>""",
     )
 end
 
@@ -442,7 +469,9 @@ function case_sheets(c)
         "</ul><p>$(sym(plain(ct["pass"])))</p>"
     head = "<p class=\"verdict\">$(chip(REC[c].verdict)) <span>$(esc(result_words(c)))</span></p><p>$(sym(plain(ct["overview"])))</p>"
     words = """<h3>Pass rule</h3>$(rule)<h3>Where the bound comes from</h3><p>$(sym(plain(ct["origin"])))</p>$(extra)"""
-    src = figure(source_picture(src_file), "Source: " * src_cap; class = "source")
+    # beside a wide plot the scanned page prints too small to read: say so, and where to read it
+    small = tall ? "" : ". Shown small, only to point to the page; the last page links to the report"
+    src = figure(source_picture(src_file), "Source: " * src_cap * small; class = "source")
     cap =
         "The recorded result. The last panel shows the difference at each point: green is within the pass rule's bound and red is outside. " *
         (haskey(TXT["plot"], c) ? checked(TXT["plot"][c], "text") : "A shaded band, where drawn, is the bound.") *
