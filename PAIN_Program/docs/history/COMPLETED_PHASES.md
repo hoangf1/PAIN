@@ -4218,8 +4218,8 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   - Every cabin average unchanged: the test article's space average 80.0554 dB(A) and its three tones to the last digit.
   - Loudest point 85.660 → 85.658 dB(A), at the same node; the tones there 91.03 / 87.07 / 81.75 → 90.08 / 86.71 /
     83.04 dB.
-  - On the Commander 695A example (`examples/commander695a_cr178004.json`, added after the merge at the reviewer's
-    request): the space average unchanged, 84.89 dB(A) with 3 harmonics (85.43 with 5); the loudest point 90.10 →
+  - On the Commander 695A example (`examples/commander695a_cr178004.json`, added after the merge, after the reviewer
+    reported it): the space average unchanged, 84.89 dB(A) with 3 harmonics (85.43 with 5); the loudest point 90.10 →
     90.51 dB(A) (90.34 → 90.86 with 5), and it moves from z = 3.73 m to the cabin's end, z = 0. On the CR-178004
     condition-1 runs, per engine with 10 harmonics: port 97.32 → 97.88, starboard 100.82 → 101.24 dB(A), each to
     z = 0, the averages unchanged (94.15 and 95.44). The mean-square sum puts every cabin mode's φ_n² at its largest on
@@ -4345,3 +4345,20 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   on each side and for both together".
 - [ ] **Open.** PR #15's PDF is rebuilt by the reviewer with these totals. The Merlin tool levels against the
   measurement move with the shipped sign: both sides +3.2, +7.6, +1.9, +6.8, −2.8 dB (were −1.0, +3.8, +0.3, +8.4, −1.3).
+
+## 8ej. Documents follow-up (2026-12-23; not a phase of the plan)
+
+- [x] **The "1.2 dB" figure** (LIMITATIONS, and VALIDATION.md through `validation_causes.jl`): "9/9 within 1.19 dB" was
+  the shipped form's largest gap to NASA's printout on the test article before ISSUE-032 (d0f6a07, 2026-11-12: the
+  card's structural loss factor gets the radiation loss added). From then it was 1.9 dB, and since the re-record of
+  2026-12-17 (ISSUE-057) it is 2.0 dB (1.98 dB at 5000 rpm H3, `CR172428_APPB_LEVELS_SHIPPED_FORM_VS_PAIN`). The current
+  documents say 2.0 dB; dated history is unchanged.
+- [x] **validation_cases.toml** no longer names cases by ID in its plain text (three short names replaced by words).
+- [x] **CR3813_CABIN_MODES_VS_TABLEC1's label**: "criteria set after results" holds for the frequency part only (criterion
+  set 2026-10-20 before the run; frequency test restated as ratios 2026-10-21 after the result; tolerance 0.1 % both
+  times; 19/19 absolute and 18/18 as ratios). CASE_RECORDS and the site text say so.
+- [x] **The website** no longer prints the status page's `<!-- scoreboard:end -->` marker as text (`md2html` drops HTML
+  comments; it showed on main too).
+- [x] **The walkthrough** regenerated (open in 8eh): H2 79.9 → 79.8 dB, H3 78.8 → 78.9 dB, the REPRO table by up to
+  0.1 dB, all still met; `interior_tones.png` redrawn.
+- [x] **8ef's wording** (PR #14's review): the Commander numbers were added "after the reviewer reported it".

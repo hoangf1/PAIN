@@ -643,7 +643,7 @@ Blocks in map order: `X_CYL_IN` Cabin geometry → `P_CYL` CYL2D → `X_CYL_OUT`
 **Why it is here:** Cabin modes set resonances and coupling into Eq. (8).
 **A pass means:** App. C implemented as written: ratios, generalized mass Φ_G, symmetry, Fig. C-3 nodes.
 **Not covered:** c0 = 341 m/s back-solved from the table; absolute frequencies partly by construction; not an experiment.
-**Recorded outcome:** met (cyl2d_table_c1.md)
+**Recorded outcome:** met (cyl2d_table_c1.md). **Label: criteria set after results, the frequency part only** (traced 2026-12-23): the criterion was set 2026-10-20 before the run (VALIDATION_GUIDELINE as first committed, 6e08a65); the frequency test was restated as ratios f_i/f_1 (modes 2–19) on 2026-10-21, after the result (COMPLETED_PHASES 35a), because c₀ = 341 m/s is back-solved from Table C-1; the tolerance stayed 0.1 %. The outcome is the same in both forms: 19/19 absolute and 18/18 as ratios, at 341 m/s.
 **Explanation:** Code-on-code (against printed values): `cyl2d_modes` implements App. C. Frequency ratios f_i/f_1 (c0-free), Φ_G, symmetry vs Table C-1; Fig. C-3 nodes in Pkg.test. Sound speed c0 = 341 m/s was back-solved from the table. Not an experiment.
 Inputs: θ0 = 56.6°, NY = 10, c0 = TABLE_C1_C0 = 341 m/s, n_modes = 20.
 Equations: App. C scheme in `cyl2d.jl` (`cyl2d_modes`).
@@ -1285,7 +1285,7 @@ Outputs: η_n.
 **Why it is here:** How close the code as it ships comes to the run its defaults were inferred from.
 **A pass means:** No criterion (diagnostic, calibrated).
 **Not covered:** The defaults were inferred from these points.
-**Recorded outcome:** no verdict (2026-10-30): 8/9 within ±3 dB; 3000 rpm H3 63.03 dB against 59.5. **After Phase 106 (2026-10-30; 2-D cabin-mode part at 341 m/s):** 9/9 within ±3 dB, largest 1.19 dB.
+**Recorded outcome:** no verdict (2026-10-30): 8/9 within ±3 dB; 3000 rpm H3 63.03 dB against 59.5. **After Phase 106 (2026-10-30; 2-D cabin-mode part at 341 m/s):** 9/9 within ±3 dB, largest 1.19 dB. After ISSUE-032 (2026-11-12): largest 1.9 dB; since the re-record of 2026-12-17: 2.0 dB (1.98 dB at 5000 rpm H3).
 **Explanation:** `_run_r172428_code_default`.
 Inputs: `r172428_inputs(rpm)`, defaults.
 Equations: Eq. (8).

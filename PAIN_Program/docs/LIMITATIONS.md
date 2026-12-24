@@ -27,7 +27,7 @@ the Validation page (`VALIDATION.md`); what the method claims and does not claim
   negative noise reduction in some bands); one, the propeller's torque, comes about half from XFOIL's section drag, about
   25 % below the measured drag.
 - **Being close to PAIN is not being right.** On NASA's test article the tool reproduces PAIN's printed cabin levels
-  (9/9 within 1.2 dB; calibrated, since the cabin loss-factor rule was read from NASA's printout), and both miss the same measured levels (5/9 within 4 dB). A faithful recreation inherits PAIN's
+  (9/9 within 2.0 dB; calibrated, since the cabin loss-factor rule was read from NASA's printout), and both miss the same measured levels (5/9 within 4 dB). A faithful recreation inherits PAIN's
   misses.
 - **The structure model is not checked against measured modes.** The App. D solver reproduces NASA's printed mode list
   for the Merlin IVC (200 of 221 within the criterion), but neither NASA's model nor this one was compared with a

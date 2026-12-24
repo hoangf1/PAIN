@@ -46,7 +46,7 @@ const CASE_CAUSES = Dict{String,CaseCause}(
     ),
     "CR172428_LEVELS_VS_MEAS" => CaseCause(
         "PAIN's method misses the measurement",
-        "The code matches NASA's printout (9/9 within 1.19 dB; calibrated: the shipped η_n rule was read from App. B), and NASA's printout misses the measurement the same way (5/9).",
+        "The code matches NASA's printout (9/9 within 2.0 dB; calibrated: the shipped η_n rule was read from App. B), and NASA's printout misses the measurement the same way (5/9).",
         "Phases 54, 84, 88, 137c",
         "nothing: NASA's PAIN misses the same gate",
         "phase106_cabin_freq_printed.md",
