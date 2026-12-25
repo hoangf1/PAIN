@@ -6,6 +6,7 @@ What each file and folder here is for. The website (`site/build_site.jl`) is bui
 
 | File | What it holds |
 |---|---|
+| [SPECIFICATION.md](SPECIFICATION.md) | The tool's boundary: scope, users, input ranges, requirements, additions to NASA's PAIN (draft) |
 | [METHODOLOGY.md](METHODOLOGY.md) | The method, stage by stage, each equation with its source |
 | [VALIDATION.md](VALIDATION.md) | The status page: every case with a verdict and why each miss is a miss (generated) |
 | [LIMITATIONS.md](LIMITATIONS.md) | What the tool does not do or has not shown, and the open problems |
