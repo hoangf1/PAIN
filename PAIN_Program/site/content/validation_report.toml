@@ -1,4 +1,4 @@
-# The words of docs/VALIDATION_REPORT.pdf (built by PAIN.jl/scripts/run/write_validation_report.jl), written for a reader
+# The words of docs/validation/VALIDATION_REPORT.pdf (built by PAIN.jl/scripts/run/write_validation_report.jl), written for a reader
 # who does not know the program. The pass rules and case overviews come from validation_cases.toml.
 #
 # No result is typed here. A number is either a {placeholder} the script fills from the recorded results, or it stands

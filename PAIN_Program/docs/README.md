@@ -28,6 +28,7 @@ What each file and folder here is for. The website (`site/build_site.jl`) is bui
 | [CASE_RECORDS.md](validation/CASE_RECORDS.md) | One record per case: what it tests, its source, its criterion, its recorded outcome (the program reads it) |
 | [NO_VERDICT_CASES.md](validation/NO_VERDICT_CASES.md) | The cases without a verdict, and why (generated) |
 | [CASE_ID_GLOSSARY.md](validation/CASE_ID_GLOSSARY.md) | How a case ID is built, and every case's short name |
+| [VALIDATION_REPORT.pdf](validation/VALIDATION_REPORT.pdf) | The validation results as a PDF for a reader who does not know the program (built by `scripts/run/write_validation_report.jl`) |
 | `validation/results/` | Each case's figure and the recorded results (`case_error_summary.csv`, `three_way_comparison.csv`), written by the case runs |
 
 ## developer/: working on the code

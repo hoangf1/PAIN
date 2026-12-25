@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-# Writes docs/VALIDATION_REPORT.pdf: the validation results for a reader who does not know the program (plain words
+# Writes docs/validation/VALIDATION_REPORT.pdf: the validation results for a reader who does not know the program (plain words
 # first, one or two pages per case with a verdict, aircraft without a verdict apart).
 #
 # It runs no case. Every result comes from the recorded files listed under "where everything is"; the words are in
@@ -17,13 +17,13 @@ const TOML = Base.require(Base.PkgId(Base.UUID("fa267f1f-6049-4f14-aa54-33bafae1
 # ---- where everything is --------------------------------------------------------------------------------------------
 const PROGRAM = normpath(joinpath(@__DIR__, "..", "..", ".."))
 const DOCS = joinpath(PROGRAM, "docs")
-const REPORTS = joinpath(DOCS, "validation_reports")
+const REPORTS = joinpath(DOCS, "validation", "results")
 const SOURCE_FIGS = joinpath(DOCS, "figures", "sources")
 const CONTENT = joinpath(PROGRAM, "site", "content")
 const EXAMPLES = joinpath(PROGRAM, "PAIN.jl", "examples")
 const RECORDED = joinpath(REPORTS, "case_error_summary.csv")
 const THREE_WAY = joinpath(REPORTS, "three_way_comparison.csv")
-const OUT = joinpath(DOCS, "VALIDATION_REPORT.pdf")
+const OUT = joinpath(DOCS, "validation", "VALIDATION_REPORT.pdf")
 
 must(path) = isfile(path) ? path : error("the report needs $(path), which does not exist")
 

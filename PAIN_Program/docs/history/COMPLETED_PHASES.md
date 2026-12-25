@@ -4374,3 +4374,6 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   top-level README and CLAUDE.md lines 17 and 37 (the user approved). Two data notes that still named reports moved to
   `history/reports/` in December now point there. Dated history keeps the old path in its text; only three dated
   reports' image links (phase139b, phase142, phase144) point to the new folder, so the figures still show.
+- [x] **The validation report PDF** (PR #15, merged meanwhile) moved from `docs/` to `docs/validation/` (the user's
+  choice), and its builder reads `docs/validation/results` and writes there. Rebuilt with the new paths, its text is
+  the same as the committed PDF's, so the PDF itself is moved unchanged; `docs/README.md` lists it.
