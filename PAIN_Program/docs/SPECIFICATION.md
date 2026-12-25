@@ -20,7 +20,9 @@ dB(A).
 - **Propeller tones only.** Other noise sources (engine, boundary layer, air conditioning) and the structure-borne path
   are outside the scope (§3).
 - **Verdicts on the code as it ships.** Only a comparison with a measurement or with NASA's program output, run with the
-  shipped code and fixed before the result is known, gives a verdict (`VALIDATION_GUIDELINE.md`; author 2026-12-23).
+  shipped code, gives a verdict (author 2026-12-23). Each criterion is fixed before the result is known; one written or
+  restated after it carries the label *criteria set after results*, and a value fitted to the compared data makes the
+  result *calibrated*, never a pass (`VALIDATION_GUIDELINE.md`).
 
 ## 2. Purpose and users
 
@@ -46,34 +48,35 @@ dB(A).
 | Propeller tones at the blade-passing frequency and its multiples (default the first five) | Broadband noise in a window run: the code path stays for the validation cases, with no met comparison (`INPUTS_AND_SETTINGS.md`, "No broadband inputs") |
 | The airborne path: the outside pressure on the skin, the blocking rise (Eq. 43, R2 form), the wall's modes (App. D), the cabin's acoustic modes (CYL2D, App. C), the lining (App. A) and the loss factors (Eqs. 77–83), coupled and summed by Eq. (8) | Structure-borne noise through the wing and the engine mounts |
 | A circular cylinder with a flat floor, stiffened by stringers and frames, with or without a sidewall lining | Windows, non-circular sections, a rectangular cabin (`ROADMAP.md`, "Decided not to do") |
-| The high-frequency forms of Eqs. (18)–(24) above the changeover band | Refraction by the boundary layer and scattering by the fuselage beyond Eq. (43): assumed, not checked (`METHODOLOGY.md` §10–11) |
-| The space-average level per tone, the point levels of Eq. (9), and the dB(A) and speech interference level of the tones | Tuned vibration absorbers, synchrophasing, active noise control |
+| The band noise reduction: Eq. (18) below the changeover band, Eqs. (19)–(23) at and above it, Eq. (24) the band average | Refraction by the boundary layer and scattering by the fuselage beyond Eq. (43): assumed, not checked (`METHODOLOGY.md` §10–11) |
+| The space-average level per tone, the point levels of Eq. (9), and the tones' dB(A) | Tuned vibration absorbers, synchrophasing, active noise control |
 | NASA's measured loss-factor and insulation cards as inputs | A maker's proprietary propeller geometry (`ROADMAP.md`) |
 
 ## 4. Input ranges
 
 For each key input: the range a case with a verdict has run, the range the code accepts, and what a run does outside
 it. "Not checked" means the code has no guard: the run goes ahead and its result is outside what any case covers.
-Filling the "not checked" rows with an error or a listed warning is the work of GitHub #8 (no silent fallbacks), which
-this table comes before.
+Filling the "not checked" rows, and the errors that name no input, with an error naming the field or a listed warning
+is the work of GitHub #8 (no silent fallbacks), which this table comes before. The outcomes outside the range are from
+project runs with one value changed (2026-12-25).
 
 | Input | Tested with a verdict | Accepted by the code | Outside the accepted range |
 |---|---|---|---|
-| Cabin radius a | NASA's test article (0.508 m); the Merlin IVC (CR-172428 run 10); the two aircraft of CR-172428 App. C | any positive value | not checked |
-| Floor angle θ₀ | 56.6° (test article), 62.6° and 73.7° (CR-172428 App. C) | a floor width in (0, 2a] or height in (0, 2a), when given that way | error naming the input |
+| Cabin radius a | 0.508 m (NASA's test article) and 0.84 m (the Merlin IVC: run 10 and its mode and loss-factor cases); cabin modes only at 1.145 m and 1.875 m (CR-172428 App. C, not met); TP-1964's bare cylinder | any value | not checked: a = −0.5 m runs and reports −300 dB; a = 0 stops with a LAPACK error that names no input |
+| Floor angle θ₀ | 56.6° (test article) and 50° (Merlin IVC run 10); cabin modes only at 62.6° (whose frequencies miss) and 73.7° (CR-172428 App. C); 0°, no floor (TP-1964) | given as θ₀ (the usual way): any value; given as a floor width or height: width in (0, 2a], height in (0, 2a) | θ₀ not checked: −20° runs and reports −300 dB (an App. D warning only); 0° and 180° stop with errors that name no input; 120° and 200° stop at "no solvable App. C grid". Width or height: error naming the input |
 | CYL2D grid NY | NASA's rule NY = 7(1 + cos θ₀) | any; a grid with no solution is replaced by the next of up to 10 finer grids | warning naming the grid used; error when none solves |
 | Rotation sense | the printed runs' values | ±1 | error naming the input |
 | Floor term sign | +1 (shipped; CR-172428 App. A item 2) | ±1 | error naming the input |
 | Bands | NASA's 21 bands, 50 Hz–5 kHz | 1 to 26 standard 1/3-octave centres, strictly ascending (User Manual cards 3–6) | error naming the band |
 | Loss factors per band (η_r, η_n) | CR-172428's printed cards | non-negative, at standard band centres | error naming the band |
-| Insulation table | NASA's PF-105 deck (CR-172428 App. D) | rows of five numbers, at least two increasing frequencies, positive values | error naming the line |
+| Insulation table | NASA's PF-105 deck (CR-172428 App. D) | project file: rows of five numbers, at least two increasing frequencies, one row per band; the window also requires positive values | the window: error naming the line; a project file with a negative \|W\| or wavelength stops with a log10 error that names no input |
 | MRP card values | the Merlin IVC's printed cards | all eight or none | error listing the eight |
-| Propeller: blades, rpm, tip and hub radius, station arrays | Report 996's static propeller and Pereira's propeller in forward flight (source cases); the Merlin IVC's printed field (cabin cases) | any; the station arrays must have equal lengths | not checked (lengths: error) |
+| Propeller: blades, rpm, tip and hub radius, station arrays | Report 996's static propeller (tip radius 0.6096 m); Pereira's (2 blades, 8000 rpm, tip radius 0.15 m). The Merlin IVC's run starts from NASA's printed field, so it does not test the source | any | not checked: blades = 0, rpm ≤ 0 and hub > tip stop with errors that name no input; one chord or twist too many is ignored, one too few stops with an error that names no input; with no blade arrays a fallback blade is used with no warning |
 | Tip Mach number | Report 996 Fig. 14(a), up to tip Mach 0.9 (its two misses are there) | any | not checked |
-| Flight speed | static (Report 996) and Pereira's wind tunnel | any; below 1 m/s it is replaced by 20 m/s (static guard) | a warning names the replacement |
-| Blade section angle | within the built-in polar's ±20° clamp in the checked cruise rows | any | each station past the clamp, or solved off the propeller branch, is listed in a warning with its share of the thrust |
-| Skin grid extent | User Manual grid (16 × 10 at πa/18) and the built-in project's 40 × 19 | any | a warning when the skin outside the grid could add 0.5 dB or more to a tone; "Grow the grid until covered" grows it |
-| Tone frequency | cabin tones against measurement below about 2 kHz (CR-172428 Figs. E-9 and E-10 end there); noise reduction to the 5 kHz band (TP-1964) | any | not checked |
+| Flight speed | static (Report 996) and 16 m/s (Pereira's wind tunnel) | any; below 1 m/s, or negative, it is replaced by 20 m/s (static guard) | the replacement gives a warning, shown once per session; a missing speed becomes 20 m/s with no warning |
+| Blade section angle with the built-in polar | none: the source cases with a verdict use XFOIL polars | any | each station past the clamp, or solved off the propeller branch, is listed in a warning with its share of the thrust |
+| Skin grid extent | the User Manual grid (16 × 10 at πa/18) | any | a warning when the skin outside the grid could add 0.5 dB or more to a tone; "Grow the grid until covered" grows it |
+| Tone frequency | cabin tones to 750 Hz (test article, 3 blades at 5000 rpm, H3) and about 523 Hz (Merlin IVC, H5); band noise reduction to the 5 kHz band (TP-1964) | any | not checked |
 
 ## 5. Requirements
 
@@ -88,12 +91,12 @@ met" are the recorded verdicts of `VALIDATION.md` (run of 2026-12-23); a test is
 | R4 | Each wall and cabin mode's loss factor follows Eqs. 77–83, with the lining's part over the lined area | CR-3813 Eqs. 77–83 | `CR172428_MERLIN_WALL_ETA_VS_PAIN`, `CR172428_P85_CABIN_ETA_ETAT2_BAND_RULE_VS_PAIN`, `CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN`; `Unit tests: trim_loss` | 3 met |
 | R5 | The lining's transmission follows the App. A layer model, with NASA's insulation deck unless a project gives its own | CR-3813 App. A; CR-172428 App. D | `Unit tests: trim_loss` | tests pass; not checked against laboratory coupons (`LIMITATIONS.md`) |
 | R6 | Each tone's space-average cabin level is Eq. (8)'s sum over every wall-mode and cabin-mode pair | CR-3813 Eq. 8 | `CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN`, `CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN`; `CR172428_LEVELS_VS_MEAS` | 2 met against NASA's program; 1 not met against measurement, where NASA's printout misses the same way |
-| R7 | The level at a point in the cabin sums the cabin modes in mean square | CR-3813 Eq. 9 | `CR3813_EQ8_POINT_FORM_CHECK`, `LOUDEST_PT`; `Unit tests: hf_tones_loudest_freefield` | a derived output with no case against measurement: the point-form check is met (2026-10-29), `LOUDEST_PT` (a) is not met with interior nodes only (`METHODOLOGY.md` §9) |
-| R8 | Above the changeover band the high-frequency forms are used | CR-3813 Eqs. 18–24 | `TP1964_NR_CHANGEOVER_VS_MEAS`; `Unit tests: noise_reduction` | not met (Eq. 18 gives a negative noise reduction in some bands; the Eq. 19 bands agree within 2.5 dB) |
-| R9 | The tones' dB(A) and speech interference level are computed from the tone levels | ANSI A-weighting; CR-172428's printed dB(A) | `Metrics dBA / SIL` | tests pass |
+| R7 | The level at a point in the cabin sums the cabin modes in mean square | CR-3813 Eq. 9 | `CR3813_EQ8_POINT_FORM_CHECK` (a check, no verdict); `Unit tests: hf_tones_loudest_freefield` | no case with a verdict (`CR178004_C695A_SEAT_TONES_VS_MEAS` is information only); the check's all-node average equals Eq. (8) at H1–H3 (1.0, 1.0, 1.0; rerun 2026-12-25 with Eq. 9) |
+| R8 | The band noise reduction uses Eq. (18) below the changeover band and Eqs. (19)–(23) at and above it | CR-3813 Eqs. 18–24; User Manual PAIN card 10 | `TP1964_NR_CHANGEOVER_VS_MEAS`; `Unit tests: noise_reduction` | not met (Eq. 18 gives a negative noise reduction in some bands; the Eq. 19 bands agree within 2.5 dB) |
+| R9 | The tones' dB(A) is computed from the tone levels | IEC 61672-1 A-weighting; CR-172428's printed dB(A) | `Metrics dBA / SIL` | tests pass |
 | R10 | The bands, the per-band loss factors and the insulation deck are read as NASA's cards are | User Manual cards 3–6, 22–33 | `Card inputs 38f-2 (bands, η_r/η_n per band)` | tests pass |
 | R11 | A missing physical input is an error that names the field; a documented default for an optional setting is used only if the run lists it in its warnings and provenance | the author's rule of 2026-12-22 (CLAUDE.md) | GitHub #8 and #9 (lint) | open: fallbacks remain, for example the fallback blade when a project gives no blade arrays (`INPUTS_AND_SETTINGS.md`, "Fixed, with the reason") |
-| R12 | Every verdict comes from the code as it ships; a case that runs another form carries no verdict | the author's rule of 2026-12-23 | `Unit tests: method_options` (every verdict case run under the method log) | tests pass |
+| R12 | Every verdict comes from the code as it ships; a case that runs another form carries no verdict, or gives its recorded reason (`VERDICT_METHOD_EXCEPTIONS`: the Merlin's information rows, TP-1964's measured loss factors) | the author's rule of 2026-12-23 | `Unit tests: method_options` (every verdict case run under the method log) | tests pass |
 | R13 | The source of each default is stated, and a run that uses NASA's test-article values for an aircraft says so | this recreation (provenance) | `Unit tests: aircraft_provenance` | tests pass |
 
 ## 6. Additions and differences from NASA
@@ -106,10 +109,13 @@ met" are the recorded verdicts of `VALIDATION.md` (run of 2026-12-23); a test is
 | The built-in polar for blade sections with no airfoil data (lift 2π·α, drag 0.01 + 0.15·α², held past ±20°) | A project run needs section data; XFOIL is not needed for cruise tones | `LIMITATIONS.md`, "Airfoil data" |
 | The static guard (below 1 m/s, 20 m/s is used) | this recreation's choice for a standing propeller (plan 25a) | `INPUTS_AND_SETTINGS.md` |
 | The loudest point and its dB(A) | A passenger hears the worst seat; Eq. (9) gives the point values | `METHODOLOGY.md` §7 |
+| The speech interference level of the tones (ANSI S3.14) | A measure of the cabin besides dB(A); not found in NASA's three reports | `METHODOLOGY.md` §7 |
+| The coherent point form (an option; the shipped form is Eq. 9) | This tool's form before 2026-12-22, kept for comparison | `loudest_point.jl` |
+| Sound bridges in Eq. (23) (an option) | Sharp's bridge model, an extension beyond CR-3813 | `sharp_bridges.jl` |
 | The skin-grid coverage check, and "Grow the grid until covered" (off by default) | NASA's fixed patch may miss skin that matters on a full-size cabin | `LIMITATIONS.md`, "Real aircraft" |
 | Warnings for blade stations off the propeller branch or past the polar's clamp | Such a station's loads are not a real solution | ISSUE-062 |
-| The rule for the axial cabin modes, ⌈2ω_H L_c/(π c)⌉ per tone | NASA's program takes the count as an input | `INPUTS_AND_SETTINGS.md` |
-| Options off by default: q = 0 cabin modes coupled, floor cross terms, trim at the band centre, an η_r cap, the Ritz solver, the surrogate path, scaling to ANOPP Table 8 | To reproduce or study a form other than the shipped one; none carries a verdict | `INPUTS_AND_SETTINGS.md`, "Settings" |
+| The rule for the axial cabin modes, ⌈2ω_H L_c/(π c)⌉ per tone | This recreation's rule, held by the convergence rule of `VALIDATION_GUIDELINE.md` register d | `INPUTS_AND_SETTINGS.md` |
+| Options off by default: q = 0 cabin modes coupled, floor cross terms, trim at the band centre, the Ritz estimate of the wall modes (`mrp.jl`), the surrogate path, scaling to ANOPP Table 8, the high-frequency tone form of Eqs. (15)–(16) (tone model auto) | To reproduce or study a form other than the shipped one; none carries a verdict | `INPUTS_AND_SETTINGS.md`, "Settings" |
 | The uncertainty band | Spread of a result over the assumed inputs | `METHODOLOGY.md` §8.1 (Phase 31) |
 | The program window, the 3D mode animation, the website and the validation report | Using and showing the tool | `guide/` |
 
@@ -120,6 +126,9 @@ met" are the recorded verdicts of `VALIDATION.md` (run of 2026-12-23); a test is
 | A cabin mode's lining loss factor per mode, worked out at its band centre | calibrated: the rule was read from CR-172428 App. B; its held-out check is `CR172428_TABLE12_ETAT2_LEVELS_VS_PAIN` |
 | The floor term sign +1 (CR-172428 App. A item 2), where run 10's printout follows −1 | this project's inference that the printout uses −1 (Phase 108); the −1 rows are information only |
 | The 2-D part of the cabin-mode frequencies at 341 m/s | CYL2D's own value (CR-3813 Table C-1) |
+| The tones stay on Eq. (8) at every frequency (tone model eq8), where the User Manual (§3 item 8, PAIN card 10) switches them to the high-frequency form at an estimated band when the card is 0 | this recreation's choice; the switch is the auto option |
+| On NASA's own CYL2D grid, eigenvalues that come out nearly real are taken as real, and when a grid has no solution up to 10 finer grids are tried | this recreation's choice (ISSUE-033, Q60); each is named in a warning |
+| An η_r cap (0 = none) is an option, off; NASA used 0.15 for CR-3813 Figs. E-18 and E-21 | off by default: this recreation's choice |
 
 ## 7. Definition of done for the release
 
