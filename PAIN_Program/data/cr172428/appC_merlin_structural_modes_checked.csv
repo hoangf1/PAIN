@@ -10,7 +10,7 @@
 # without the code's output or either file in view, then compared cell by cell with both files. It agrees with this
 # file in every cell but one: mode 41's total reads 1802.69, not 1002.69 (both earlier passes). Settled at 600 dpi
 # against the page: the second digit is the print's filled 8, unlike the open 0 beside it
-# (docs/validation_reports/figures/phase142_mode41_cell.png). CR172428_MERLIN_STRUCT_MODES_VS_PAIN runs on this file since that date.
+# (docs/validation/results/figures/phase142_mode41_cell.png). CR172428_MERLIN_STRUCT_MODES_VS_PAIN runs on this file since that date.
 mode,f_Hz,type,M,NS,CMNS,NP,CMNP,M_total_kg,shell_W_kg,plate_W_kg
 1,39.60,S,1,1,.7309,0,.8908,137.89,32.072,72.202
 2,56.82,A,1,2,.6761,1,.4457,59.66,34.632,8.319

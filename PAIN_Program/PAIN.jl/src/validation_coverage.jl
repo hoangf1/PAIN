@@ -255,7 +255,7 @@ Black outline: a published prediction (PAIN's printout or a higher-fidelity " *
 end
 
 """Folder of the coverage figures referenced from §0 and `NO_VERDICT_CASES.md`."""
-coverage_figure_dir() = normpath(joinpath(@__DIR__, "..", "..", "docs", "validation_reports", "figures", "coverage"))
+coverage_figure_dir() = normpath(joinpath(@__DIR__, "..", "..", "docs", "validation", "results", "figures", "coverage"))
 
 """
     coverage_markdown(; rec=recorded_case_errors()) -> String
@@ -297,7 +297,7 @@ function coverage_markdown(; rec::AbstractDict = recorded_case_errors())
         " families group the cases that share one run or one printout (Phase 145d; GUI Coverage tab, ",
         "\"Order by source figure\").\n",
     )
-    println(io, "![Chain coverage](validation_reports/figures/coverage/chain_coverage_verdict.png)\n")
+    println(io, "![Chain coverage](validation/results/figures/coverage/chain_coverage_verdict.png)\n")
     println(io, "| Chain span | Compared with | Case | Verdict | Points |\n|---|---|---|---|---|")
     for r in rows
         println(

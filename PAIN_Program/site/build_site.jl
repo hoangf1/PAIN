@@ -9,7 +9,7 @@
 #   methodology.html      the pipeline stage by stage (docs/METHODOLOGY.md, flowchart.md, stage diagrams), with
 #                         WALKTHROUGH.md part 1's run on NASA's test article under the stages it shows
 #   validation.html       the cases with a verdict, split into against NASA's PAIN and against measurement; the
-#                         three-way view (docs/validation_reports/three_way_comparison.csv); docs/VALIDATION.md
+#                         three-way view (docs/validation/results/three_way_comparison.csv); docs/VALIDATION.md
 #   case_<short>.html     one page per case with a verdict (2026-12-22): site/content/validation_cases.toml (the
 #                         words), the Methodology's equations, docs/figures/sources (the report's pages), the record
 #   roadmap.html          docs/ROADMAP.md
@@ -1819,7 +1819,7 @@ const TOL_NASA = 3.0   # the ±3 dB of CR172428_APPB_LEVELS_PRINTED_FORM_VS_PAIN
 const TOL_MEAS = 4.0   # the ±4 dB of CR172428_LEVELS_VS_MEAS (fixed 2026-10-23)
 
 function three_way_html(state)
-    p = joinpath(DOCS, "validation_reports", "three_way_comparison.csv")
+    p = joinpath(DOCS, "validation", "results", "three_way_comparison.csv")
     isfile(p) || (@warn "three_way_comparison.csv missing; run scripts/run/write_three_way.jl"; return "")
     lines = [l for l in readlines(p) if !startswith(l, "#") && !isempty(strip(l))]
     hdr = csv_fields(lines[1])
@@ -1962,7 +1962,7 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
         ),
     )
 
-    cov = asset!(state, joinpath(DOCS, "validation_reports", "figures", "coverage", "chain_coverage_verdict.png"))
+    cov = asset!(state, joinpath(DOCS, "validation", "results", "figures", "coverage", "chain_coverage_verdict.png"))
     push!(
         secs,
         section(

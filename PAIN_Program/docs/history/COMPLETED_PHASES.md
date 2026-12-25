@@ -4362,3 +4362,15 @@ The author asked how to make the GUI start faster. With warm caches, the time to
 - [x] **The walkthrough** regenerated (open in 8eh): H2 79.9 → 79.8 dB, H3 78.8 → 78.9 dB, the REPRO table by up to
   0.1 dB, all still met; `interior_tones.png` redrawn.
 - [x] **8ef's wording** (PR #14's review): the Commander numbers were added "after the reviewer reported it".
+
+## 8ek. One validation folder (2026-12-25; not a phase of the plan)
+
+- [x] **`docs/validation_reports/` moved into `docs/validation/results/`** (the user's request: two folders named for
+  validation had no reason to be apart). The folder kept the case figures and the recorded results
+  (`case_error_summary.csv`, `three_way_comparison.csv`) after the dated reports left it for `history/reports/`
+  (ISSUE-058); the 2026-12-23 reorganisation (8eh) made `docs/validation/` for the documents and left it beside.
+- [x] **Paths updated** in the code that reads and writes them (`validation_cases.jl`, `validation_plots.jl`,
+  `validation_coverage.jl`, `gui_model.jl`, the scripts, `build_site.jl`), the tests, the current documents, the
+  top-level README and CLAUDE.md lines 17 and 37 (the user approved). Two data notes that still named reports moved to
+  `history/reports/` in December now point there. Dated history keeps the old path in its text; only three dated
+  reports' image links (phase139b, phase142, phase144) point to the new folder, so the figures still show.

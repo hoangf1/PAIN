@@ -28,6 +28,7 @@ What each file and folder here is for. The website (`site/build_site.jl`) is bui
 | [CASE_RECORDS.md](validation/CASE_RECORDS.md) | One record per case: what it tests, its source, its criterion, its recorded outcome (the program reads it) |
 | [NO_VERDICT_CASES.md](validation/NO_VERDICT_CASES.md) | The cases without a verdict, and why (generated) |
 | [CASE_ID_GLOSSARY.md](validation/CASE_ID_GLOSSARY.md) | How a case ID is built, and every case's short name |
+| `validation/results/` | Each case's figure and the recorded results (`case_error_summary.csv`, `three_way_comparison.csv`), written by the case runs |
 
 ## developer/: working on the code
 
@@ -42,7 +43,6 @@ What each file and folder here is for. The website (`site/build_site.jl`) is bui
 
 | Folder | What is in it |
 |---|---|
-| `validation_reports/` | Each case's figure and the recorded results (`case_error_summary.csv`, `three_way_comparison.csv`), written by the case runs |
 | `figures/` | The pictures the documents and the website show: the window (`gui/`), the walkthrough, and the source reports' pages (`sources/`) |
 | `history/` | The project's record: the plan, the completed phases, the issues, the validation history, the task specs and the dated reports. Kept as written |
 | `extracted/` | Machine-read (OCR) text of the three NASA reports, for searching; the reports themselves are the authority |

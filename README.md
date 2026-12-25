@@ -32,7 +32,7 @@ compared with is labelled **calibrated** and never counts as a pass ([criteria](
 | Folder | What is in it |
 |---|---|
 | `PAIN_Program/PAIN.jl/` | The Julia package: `src/`, `test/`, `gui/` (the window), `examples/` (project files; the ATR 72-500, Dash 8 Q400, Merlin IVC and Dornier Do728 example pages), `scripts/` ([what each does](PAIN_Program/docs/developer/SCRIPTS.md)) |
-| `PAIN_Program/docs/` | The current documents (below; [what each file and folder is for](PAIN_Program/docs/README.md)), the notes on the [scripts](PAIN_Program/docs/developer/SCRIPTS.md), [tests](PAIN_Program/docs/developer/TESTS.md) and [website](PAIN_Program/docs/developer/WEBSITE.md), `figures/`, `validation_reports/` (each case's figure and the recorded results, `case_error_summary.csv`) |
+| `PAIN_Program/docs/` | The current documents (below; [what each file and folder is for](PAIN_Program/docs/README.md)), the notes on the [scripts](PAIN_Program/docs/developer/SCRIPTS.md), [tests](PAIN_Program/docs/developer/TESTS.md) and [website](PAIN_Program/docs/developer/WEBSITE.md), `figures/`, `validation/results/` (each case's figure and the recorded results, `case_error_summary.csv`) |
 | `PAIN_Program/docs/history/` | The project's record: the plan, the completed phases, the issues, the validation history, the task specs and the dated reports |
 | `PAIN_Program/data/` | NASA's digitized and transcribed data, one folder per report, each with a `SOURCE.md` saying where it came from ([index](PAIN_Program/data/SOURCES.md)) |
 | `PAIN_Program/references/` | The source reports ([where each came from](PAIN_Program/references/SOURCES.md)) |

@@ -2886,9 +2886,9 @@ _run_if("Validation map errors (V-UNIT)") do
     end
 
     # Running a case must not write the snapshot (or any tracked report file).
-    # the snapshot and figures (docs/validation_reports) and the reports (docs/history/reports since 2026-12-17)
+    # the snapshot and figures (docs/validation/results) and the reports (docs/history/reports since 2026-12-17)
     rep_dir = [
-        abspath(joinpath(@__DIR__, "..", "..", "docs", "validation_reports")),
+        abspath(joinpath(@__DIR__, "..", "..", "docs", "validation", "results")),
         abspath(joinpath(@__DIR__, "..", "..", "docs", "history", "reports")),
     ]
     function _report_mtimes(dirs)
@@ -3256,7 +3256,7 @@ _run_if("Git porcelain docs/data parse helper") do
 R  PAIN_Program/docs/old.md -> PAIN_Program/docs/renamed.md
  M "PAIN_Program/docs/quoted name.md"
  M PAIN_Program/PAIN.jl/src/not_docs.jl
- M PAIN_Program/docs/validation_reports/figures/x.png
+ M PAIN_Program/docs/validation/results/figures/x.png
  M PAIN_Program/data/foo.csv
  M rea-work/docs/old_prefix.md
  M Cabin_Noise/docs/other_project.md
@@ -3266,7 +3266,7 @@ R  PAIN_Program/docs/old.md -> PAIN_Program/docs/renamed.md
         "PAIN_Program/docs/flowchart.md",
         "PAIN_Program/docs/renamed.md",
         "PAIN_Program/docs/quoted name.md",
-        "PAIN_Program/docs/validation_reports/figures/x.png",
+        "PAIN_Program/docs/validation/results/figures/x.png",
         "PAIN_Program/data/foo.csv",
     ]
 end

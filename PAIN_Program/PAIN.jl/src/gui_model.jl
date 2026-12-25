@@ -301,7 +301,7 @@ end
 
 Run one registered case, write its PNG, and push results into Validation-tab Observables.
 Long cases may be called from a `@async` wrapper by the QML side. `figure_dir` (tests) writes the
-PNG there instead of `docs/validation_reports/figures`.
+PNG there instead of `docs/validation/results/figures`.
 """
 function run_validation_gui!(
     obs::AbstractDict,
