@@ -1,8 +1,7 @@
 # PAIN specification
 
-**Draft (2026-12-25; GitHub #7).** The author approves §1 (scope) before this document merges. Until then the scope
-in force is the author's decision of 2026-12-22: *recreate NASA's PAIN for propeller tones; anything beyond it is
-listed as an addition.*
+**Approved 2026-12-26 (GitHub #7).** The author approved §1 (scope) on 2026-12-26. It restates the author's decision
+of 2026-12-22: *recreate NASA's PAIN for propeller tones; anything beyond it is listed as an addition.*
 
 This page sets the tool's boundary. The details stay where they are: the method in `METHODOLOGY.md`, every input and
 default in `guide/INPUTS_AND_SETTINGS.md`, the verdicts in `VALIDATION.md`, what is not shown in `LIMITATIONS.md`, and
