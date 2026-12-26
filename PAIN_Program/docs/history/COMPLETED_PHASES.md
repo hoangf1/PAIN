@@ -4465,6 +4465,8 @@ changes.
 - [x] **No expected value or tolerance changed.** Before (lint-check f400d75) and after: the same 77 testset titles in
   the same order, 1021 `@test` macros in each, the same count in each of the 13 changed unit files. The 25 testsets
   that use a fixture and the 13 changed unit files (38 testsets) pass with the same counts on both.
-- [ ] **The full `Pkg.test()` pair** (the plan approved 2026-12-22, §3): run by the reviewer once main, with #8 and
-  #9, is merged in.
+- [x] **The full `Pkg.test()` pair** (the plan approved 2026-12-22, §3), run by the reviewer side by side: main
+  6485641 before, test-fixtures 29aa7c3 after. In each, 113 top-level testsets ran with the same titles in the same
+  order and none skipped; 9681 tests passed in each with no failure, error or broken test, the same count in every
+  testset; the warnings printed are the same.
 - [x] `developer/TESTS.md` describes the layout.
