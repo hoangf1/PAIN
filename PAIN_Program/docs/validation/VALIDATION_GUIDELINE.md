@@ -28,7 +28,7 @@ Everything **downstream** of the free-field grid (blocking, structural/acoustic 
 
 ## 1. Validity classes (use these labels everywhere)
 
-*§0 above is generated (Q62, 2026-10-29) by `write_validation_scoreboard` from §2.13 and `docs/validation_reports/case_error_summary.csv`; it changes no criterion or verdict.*
+*§0 above is generated (Q62, 2026-10-29) by `write_validation_scoreboard` from §2.13 and `docs/validation/results/case_error_summary.csv`; it changes no criterion or verdict.*
 
 | Class | Meaning | Allowed claim |
 |-------|---------|---------------|
@@ -52,7 +52,7 @@ Everything **downstream** of the free-field grid (blocking, structural/acoustic 
 
 ### 1.1 External reference sources: why each one, and what it can test
 
-Each external source is used for one part of the chain. This table says why it is in the project, which coverage it meets, and what it cannot test. A source does not give a verdict on the whole chain. The verdicts are on the cases in §2.13; the "Cases" column lists the ones that use the source. Verdicts and the class (V-EXP, V-CODE, …) are as recorded in §2.13 and `docs/validation_reports/case_error_summary.csv`.
+Each external source is used for one part of the chain. This table says why it is in the project, which coverage it meets, and what it cannot test. A source does not give a verdict on the whole chain. The verdicts are on the cases in §2.13; the "Cases" column lists the ones that use the source. Verdicts and the class (V-EXP, V-CODE, …) are as recorded in §2.13 and `docs/validation/results/case_error_summary.csv`.
 
 | Source (data folder) | What it gives | Why it is used | Coverage it meets (chain stages) | Cases that use it | What it cannot test |
 |---|---|---|---|---|---|
@@ -378,7 +378,7 @@ A-weighting, band sum → dB(A), SIL. Class: **X-EXTRAP** when driven by CCBlade
 Per-case GUI text (titles, explanations) lives in **§2.13** — single source of truth; the Validation and Coverage tabs parse it (`valInfo`; the Validation map tab that also read it was retired in Phase 147, 2026-11-10).
 
 **GUI registry (phases 34–35).** Each row below that has a registry ID can be run from the GUI **Validation** tab (and from
-`run_validation_case(id)` / scripts). Plots go to `docs/validation_reports/figures/<block folder>/<id>.png`, one folder per validation-map block (`F1A_amplitude/`, `CCBlade_BEMT/`, `Forward_flight/`, …; table `VALIDATION_FIGURE_DIRS` in `validation_plots.jl`; moved 2026-10-27, files only, no result changed), with error panel since 2026-10-21. A no-verdict case (no criterion) draws grey error points under the title "error per point (no criterion)" with no tolerance band, in either panel (2026-10-28). Information rows ("(info" in the quantity or group) are grey in every error panel, with a legend entry "information (no criterion)", since they carry no tolerance (2026-10-29, Phase 81).
+`run_validation_case(id)` / scripts). Plots go to `docs/validation/results/figures/<block folder>/<id>.png`, one folder per validation-map block (`F1A_amplitude/`, `CCBlade_BEMT/`, `Forward_flight/`, …; table `VALIDATION_FIGURE_DIRS` in `validation_plots.jl`; moved 2026-10-27, files only, no result changed), with error panel since 2026-10-21. A no-verdict case (no criterion) draws grey error points under the title "error per point (no criterion)" with no tolerance band, in either panel (2026-10-28). Information rows ("(info" in the quantity or group) are grey in every error panel, with a legend entry "information (no criterion)", since they carry no tolerance (2026-10-29, Phase 81).
 Cases are read-only. Third tab **"Validation map"** (`src/validation_map.jl`): single horizontal map `total` (aircraft + e11 + cabin + checks);
 stage frames from each group's own blocks only (disjoint layout in §2.13); clickable case chips; Validation-tab list ordered by map and block. **Greyed (Run disabled):** none (`R996_FIG8` removed
 I-20; `CR3813_FIGE21_E22_NR_VS_PAIN_AND_MEAS` runnable since 38a). **In-process runnable:** `CR3813_CABIN_MODES_VS_TABLEC1`, `CR3813_TABLED1_TRANSCRIPTION`, `MRP_RITZ`, `CR3813_APPD_SOLVER_VS_TABLED1`, `CR172428_P68_BLOCKING_VS_PRINTED`,

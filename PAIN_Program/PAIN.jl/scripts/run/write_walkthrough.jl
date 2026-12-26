@@ -273,7 +273,7 @@ criterion.
 $(case_rows)
 
 The same case's recorded figure, and every other case's, is on the **Validation** page of the website
-(`site/build_site.jl`), and on disk under `docs/validation_reports/figures/`.
+(`site/build_site.jl`), and on disk under `docs/validation/results/figures/`.
 
 ### 2.3 A diagnostic
 

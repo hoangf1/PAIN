@@ -196,10 +196,10 @@ end
 
 # --- helpers ------------------------------------------------------------------------
 
-# Reports (Markdown) are in docs/history/reports since 2026-12-17; the figures and the recorded snapshot stay in
-# docs/validation_reports (ISSUE-058).
+# Reports (Markdown) are in docs/history/reports since 2026-12-17; the figures and the recorded snapshot are in
+# docs/validation/results (ISSUE-058; moved there from docs/validation_reports on 2026-12-25).
 const _VAL_REPORT_DIR = joinpath(@__DIR__, "..", "..", "docs", "history", "reports")
-const _VAL_FIG_DIR = joinpath(@__DIR__, "..", "..", "docs", "validation_reports", "figures")
+const _VAL_FIG_DIR = joinpath(@__DIR__, "..", "..", "docs", "validation", "results", "figures")
 
 function _data_path(parts...)
     return abspath(joinpath(@__DIR__, "..", "..", "data", parts...))

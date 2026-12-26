@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-# Writes docs/validation_reports/three_way_comparison.csv: for each run where NASA printed both its PAIN prediction and
+# Writes docs/validation/results/three_way_comparison.csv: for each run where NASA printed both its PAIN prediction and
 # the measurement at the same points, the measured level, NASA's PAIN and this code as it ships, side by side
 # (2026-12-10; the methodology website's Validation page reads it).
 #
@@ -11,7 +11,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 using PAIN, Dates, Printf
 
-const OUT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "validation_reports", "three_way_comparison.csv"))
+const OUT = normpath(joinpath(@__DIR__, "..", "..", "..", "docs", "validation", "results", "three_way_comparison.csv"))
 
 # Runs whose case prints all three at the same points, with the code as it ships. `note` says what the
 # tool-to-NASA gap of that run may be read as.

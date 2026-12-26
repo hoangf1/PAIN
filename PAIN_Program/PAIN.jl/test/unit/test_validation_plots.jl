@@ -158,7 +158,7 @@ end
     @test PAIN._case_error_json_fields("Z").error == ""
     @test endswith(
         replace(PAIN.case_error_summary_path(), '\\' => '/'),
-        "docs/validation_reports/case_error_summary.csv",
+        "docs/validation/results/case_error_summary.csv",
     )
     @test endswith(
         replace(PAIN.validation_figure_path("CR172428_LEVELS_VS_MEAS"), '\\' => '/'),
@@ -170,7 +170,7 @@ end
     )
     @test endswith(replace(PAIN.validation_figure_path("NO_SUCH_CASE"), '\\' => '/'), "figures/NO_SUCH_CASE.png")
     froot = PAIN._validation_figures_root()
-    @test isabspath(froot) && isdir(froot) && endswith(replace(froot, '\\' => '/'), "docs/validation_reports/figures")
+    @test isabspath(froot) && isdir(froot) && endswith(replace(froot, '\\' => '/'), "docs/validation/results/figures")
     @test PAIN.validation_figure_dir("NO_SUCH_CASE") == froot                     # unregistered id: the root
     @test PAIN.validation_figure_dir("CR172428_LEVELS_VS_MEAS") == joinpath(froot, "vs_measurement")    # registered id: its block's folder
     @test isdir(PAIN.validation_figure_dir("NACA996_FIG14_HARMONICS_VS_MEAS"))
