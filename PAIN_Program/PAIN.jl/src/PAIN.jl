@@ -962,10 +962,10 @@ function _run_pain_pipeline(;
             input_rows = prov_inputs,
         )
         warn_nasa_defaults!(nasa_defs)
-        input_defs =
-            vcat(trim_defaults, propeller_input_defaults(_load_aircraft_json(aircraft_json)), chain_defaults)   # GitHub #8
+        input_defs = vcat(trim_defaults, propeller_input_defaults(_load_aircraft_json(aircraft_json)), chain_defaults)   # GitHub #8
         warn_input_defaults!(input_defs)
-        provenance = (; nasa_defaults = nasa_defs, inputs = prov_inputs, cabin_blocks = blocks, input_defaults = input_defs)
+        provenance =
+            (; nasa_defaults = nasa_defs, inputs = prov_inputs, cabin_blocks = blocks, input_defaults = input_defs)
     end
 
     # ISSUE-053 (option 2, 2026-12-16): what the skin grid covers, and a warning when the skin outside it could add

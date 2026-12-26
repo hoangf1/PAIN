@@ -513,7 +513,8 @@ function load_polar_set(
     if set === :bracket
         # the factors are data: read from the named tables.json, never from a constant (GitHub #8)
         cal = calibration
-        cal === nothing && error("bracket polar set $path: name the tables.json holding k_cl and k_cd (calibration = …)")
+        cal === nothing &&
+            error("bracket polar set $path: name the tables.json holding k_cl and k_cd (calibration = …)")
         isfile(cal) || error("bracket polar set $path: $cal, which holds its calibration factors, is missing")
         cb = get(JSON3.read(read(cal, String)), :calibration, nothing)
         cb === nothing && error("bracket polar set: $cal has no calibration block (k_cl, k_cd)")

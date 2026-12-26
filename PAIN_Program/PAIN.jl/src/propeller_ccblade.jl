@@ -726,14 +726,12 @@ const AIR_MU_PA_S = 1.78e-5
 
 """The optional propeller inputs and the default a run takes when one is missing; the run lists each one it takes in
 its warnings and provenance (`propeller_input_defaults`; CLAUDE.md, "No silent fallbacks to constants")."""
-const PROPELLER_INPUT_DEFAULTS = (
-    (
-        section = :operating_point,
-        key = :mu_Pa_s,
-        value = AIR_MU_PA_S,
-        source = "AIR_MU_PA_S, air at ρ = 1.225 kg/m³ with ν = 1.4529e-5 m²/s",
-    ),
-)
+const PROPELLER_INPUT_DEFAULTS = ((
+    section = :operating_point,
+    key = :mu_Pa_s,
+    value = AIR_MU_PA_S,
+    source = "AIR_MU_PA_S, air at ρ = 1.225 kg/m³ with ν = 1.4529e-5 m²/s",
+),)
 
 function _propeller_default(key::Symbol)
     i = findfirst(d -> d.key === key, PROPELLER_INPUT_DEFAULTS)
@@ -751,7 +749,8 @@ function propeller_input_defaults(cfg; allow_static::Bool = false)
     out = NamedTuple[]
     for d in PROPELLER_INPUT_DEFAULTS
         obj = d.section === :propeller ? cfg.propeller : cfg.operating_point
-        _get(obj, d.key, nothing) === nothing && push!(out, (name = "$(d.section).$(d.key)", value = d.value, source = d.source))
+        _get(obj, d.key, nothing) === nothing &&
+            push!(out, (name = "$(d.section).$(d.key)", value = d.value, source = d.source))
     end
     st = pain_settings()
     V = Float64(_required(cfg.operating_point, :forward_speed_mps, "operating_point"))

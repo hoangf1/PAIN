@@ -346,13 +346,13 @@ function apply_aircraft_cabin_json(cfg, kw)
     )
     # the outside and the cabin air come in pairs: one value without the other is an error; with neither, the side
     # takes the single air ρ0, c0 (PAIN card 2) and the run lists it (GitHub #8)
-    for (side, ρs, cs, ρv, cv) in (
-        ("outside", "rho_ext_kg_m3", "c_ext_mps", ρ_ext, c_ext),
-        ("cabin", "rho_int_kg_m3", "c_int_mps", ρ_int, c_int),
-    )
+    for (side, ρs, cs, ρv, cv) in
+        (("outside", "rho_ext_kg_m3", "c_ext_mps", ρ_ext, c_ext), ("cabin", "rho_int_kg_m3", "c_int_mps", ρ_int, c_int))
         if (ρv === nothing) != (cv === nothing)
-            error("cabin.$ρs and cabin.$cs go together: the project gives $(ρv === nothing ? cs : ρs) without " *
-                  "$(ρv === nothing ? ρs : cs)")
+            error(
+                "cabin.$ρs and cabin.$cs go together: the project gives $(ρv === nothing ? cs : ρs) without " *
+                "$(ρv === nothing ? ρs : cs)",
+            )
         elseif ρv === nothing
             src = "the $side air takes the single air (PAIN card 2: rho_kg_m3, c0_mps)"
             push!(input_defaults, (name = "cabin.$ρs", value = float(ρ0), source = src))

@@ -16,7 +16,10 @@ const LINT_ALLOW = Dict{Tuple{String,String},String}(
     ("cases_core.jl", "pair") => "the figure panel of a table row; 0 = the row is not drawn",
     ("loudest_point.jl", "fc") => "the tones' energy in a band; a band with no tone holds none",
     ("noise_reduction.jl", "i") => "the band's index in the band list; 0 = not in the list (a label, not an input)",
-    ("pain_core.jl", "fc") => "a measured per-band η: a band the table does not give returns nothing, and the model η is used",
+    (
+        "pain_core.jl",
+        "fc",
+    ) => "a measured per-band η: a band the table does not give returns nothing, and the model η is used",
     ("validation_plots.jl", "min_half") => "a figure's smallest half-width; none asked = no floor (drawing only)",
 )
 

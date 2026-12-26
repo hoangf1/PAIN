@@ -42,7 +42,8 @@ outside one, announced in a warning (once per place), so it is never taken in si
 function _note_default!(name::AbstractString, value, source::AbstractString)
     log = _defaults_log()
     if log === nothing
-        name in _DEFAULTS_ANNOUNCED || (push!(_DEFAULTS_ANNOUNCED, String(name)); @warn "Run uses input default: $name = $value ($source)")
+        name in _DEFAULTS_ANNOUNCED ||
+            (push!(_DEFAULTS_ANNOUNCED, String(name)); @warn "Run uses input default: $name = $value ($source)")
         return nothing
     end
     any(r -> r.name == name, log) && return nothing

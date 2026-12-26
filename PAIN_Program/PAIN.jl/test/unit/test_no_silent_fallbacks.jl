@@ -42,7 +42,7 @@ _nsf_err(f) =
     end
     # the invented 12-station blade is gone, and stations must agree in number
     d = deepcopy(base)
-    d["propeller"]["chord_m"] = d["propeller"]["chord_m"][1:end-1]
+    d["propeller"]["chord_m"] = d["propeller"]["chord_m"][1:(end-1)]
     @test occursin("one per station", _nsf_err(() -> PAIN._ccblade_setup(PAIN._load_aircraft_json(_nsf_write(d)))))
 end
 
@@ -57,7 +57,11 @@ end
     @test PAIN._mech_listed!(defs, Dict("h" => 0.002), (:h,), 0.001, "x") == 0.002 && isempty(defs)
     @test PAIN._mech_listed!(defs, Dict(), (:h,), 0.001, "x") == 0.001 && defs[1].name == "trim_stack.mechanical.h"
     @test PAIN.warn_input_defaults!(NamedTuple[]) === nothing
-    @test_logs (:warn, r"Run uses input defaults: a = 1") PAIN.warn_input_defaults!([(name = "a", value = 1, source = "s")])
+    @test_logs (:warn, r"Run uses input defaults: a = 1") PAIN.warn_input_defaults!([(
+        name = "a",
+        value = 1,
+        source = "s",
+    )])
 end
 
 @testset "propeller: a listed default is listed" begin
@@ -75,14 +79,20 @@ end
     # the static guard's substitution is listed; with allow_static it is not taken
     d["operating_point"]["forward_speed_mps"] = 0.0
     cfg3 = PAIN._load_aircraft_json(_nsf_write(d))
-    @test any(r -> r.name == "operating_point.forward_speed_mps" && occursin("static guard", r.source), PAIN.propeller_input_defaults(cfg3))
+    @test any(
+        r -> r.name == "operating_point.forward_speed_mps" && occursin("static guard", r.source),
+        PAIN.propeller_input_defaults(cfg3),
+    )
     @test isempty(PAIN.propeller_input_defaults(cfg3; allow_static = true))
     @test PAIN._ccblade_setup(cfg3).vinf_substituted
 end
 
 @testset "trim stack: listed defaults and required mechanical inputs" begin
     mat_free(obj) = PAIN.parse_aircraft_trim_json(obj; cabin_a = 0.254, cabin_L = 1.83, cabin_theta0_deg = 0.0)
-    sw = Dict("elements" => [Dict("type" => "insulation", "thickness_m" => 0.05), Dict("type" => "limp_mass", "m_kg_m2" => 0.1)])
+    sw = Dict(
+        "elements" =>
+            [Dict("type" => "insulation", "thickness_m" => 0.05), Dict("type" => "limp_mass", "m_kg_m2" => 0.1)],
+    )
     r = mat_free(Dict("sidewall" => sw))
     names = Set(d.name for d in r.defaults)
     @test "trim_stack.endplates" in names                       # no end plates: one 13 mm layer, listed

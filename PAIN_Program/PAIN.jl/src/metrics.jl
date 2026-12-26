@@ -14,7 +14,8 @@ naming it, not a level (it was −100 dB until GitHub #8)."""
 function sil_dB(octave_band_SPL::AbstractDict)
     bands = (500.0, 1000.0, 2000.0, 4000.0)
     missing_bands = [b for b in bands if !haskey(octave_band_SPL, b)]
-    isempty(missing_bands) || error("SIL needs the 500, 1000, 2000 and 4000 Hz octave bands; missing: $(missing_bands) Hz")
+    isempty(missing_bands) ||
+        error("SIL needs the 500, 1000, 2000 and 4000 Hz octave bands; missing: $(missing_bands) Hz")
     return sum(octave_band_SPL[b] for b in bands) / 4
 end
 
