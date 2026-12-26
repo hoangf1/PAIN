@@ -4386,3 +4386,12 @@ The author asked how to make the GUI start faster. With warm caches, the time to
   inputs, verdicts, limitations and criteria documents rather than repeating them. `docs/README.md` lists it.
 - [x] **Reviewed** on the facts against the code and the documents (16 corrections, then the TP-1964 0° note).
 - [x] **§1 approved by the author on 2026-12-26**; it is unchanged from the reviewed text.
+
+## 8em. The validation report on the website (2026-12-26; not a phase of the plan)
+
+- [x] **The Validation page** links to `docs/validation/VALIDATION_REPORT.pdf` under "Where it stands" (its GitHub
+  copy, like the page's other file links).
+- [x] **`developer/SCRIPTS.md`** lists `write_validation_report.jl`.
+- [x] **METHODOLOGY's `CR3813_EQ8_POINT_FORM_CHECK` row** gives the values with the point form of Eq. (9), rerun on
+  the shipped code 2026-12-26: all-node 1.0 / 1.0 / 1.0, interior nodes 0.995 / 0.9711 / 0.9562 (no verdict,
+  information; the 2026-10-29 values stay as the dated result).
