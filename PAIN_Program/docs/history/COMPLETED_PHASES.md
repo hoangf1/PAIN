@@ -4442,3 +4442,15 @@ changes.
   default; the polar loader, SIL and provenance testsets gain the same checks.
 - [ ] **Left for the author**: whether the cabin inputs that take NASA's test-article value (listed, with a warning)
   should become errors (ISSUE-065, GitHub #22).
+
+## 8eo. A permanent lint check (2026-12-26; plan part 4, GitHub #9)
+
+- [x] **`scripts/lint/lint.jl`**, one command, parses every file of `src/` and reports a read with a numeric or
+  named-constant fallback (`get`, `_get`, `_dict_get`, `get!`, `something`), and the same fallback written as a test
+  (`x === nothing && (x = d)`, `x === nothing ? d : x`, `haskey(o, k) ? o[k] : d`; the reviewer's addition, as the
+  limp-mass η of #8 was written so). A counter (`get(d, k, 0) + 1`) is exempt, and `LINT_ALLOW` holds eleven
+  sentinel or drawing reads with their reasons. A file that does not parse is an error. Plain Julia, no new
+  dependency; about a second.
+- [x] **"Unit tests: lint"** (`test/unit/test_lint.jl`) runs it with the unit tests, so CI runs it on every pull
+  request; it also fails on an allow-list entry that no longer matches a read, and checks the rule on planted reads.
+- [x] Documented in `developer/SCRIPTS.md` and `developer/TESTS.md`.

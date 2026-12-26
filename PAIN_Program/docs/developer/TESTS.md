@@ -82,7 +82,7 @@ the same files run as the `Unit tests: <module>` testsets of the filter above.
 |-----|------|------------|
 | PAIN.jl | `Pkg.instantiate()` from the Manifest, `Pkg.precompile()`, `using PAIN` (under xvfb, Qt offscreen) | the package does not install, precompile or load |
 | PAIN.jl | Aqua.jl (`.github/ci/aqua.jl`): method ambiguities, unbound type parameters, undefined exports, stale dependencies, compat bounds, type piracy | any check fails. CairoMakie and GLMakie are not counted as stale (loaded on the first plot and in the 3-D viewer's own process); the persistent-tasks check is not run (it precompiles a throw-away package) |
-| PAIN.jl | the unit tests, as above | any unit test fails or errors |
+| PAIN.jl | the unit tests, as above | any unit test fails or errors; among them "Unit tests: lint" (`test/unit/test_lint.jl`), which fails on a read in `src/` that turns a missing input into a constant (`scripts/lint/lint_rules.jl`, GitHub #9) or on an allow-list entry that no longer matches a read |
 | Lint | JuliaFormatter 2 with `.JuliaFormatter.toml` (`.github/ci/format_check.jl`) | a `.jl` file changed by the pull request or push is not formatted. Files not formatted that the change did not touch are listed only (18 on 2026-12-22, edited since the 2026-12-17 format) |
 | Lint | actionlint on `.github/workflows` | a workflow has an error |
 | Lint | lychee, offline: relative links in `README.md`, `CHANGELOG.md` and `PAIN_Program/docs/**/*.md` | a link points at a file that does not exist (web links are not fetched) |

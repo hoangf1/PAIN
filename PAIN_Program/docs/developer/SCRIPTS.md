@@ -29,6 +29,11 @@ Run every script from `PAIN.jl` with `julia --project=.`. The program window: `j
 - `setup/`: environment helpers (package and Poppler installs).
 - `smoke/`: `smoke_gui_model.jl`, `smoke_qml_load.jl`, the window checks run after a change to the GUI code (offscreen).
 - `devtools/`: an optional persistent Julia for faster test runs (notes in `TESTS.md`).
+- `lint/`: `lint.jl` checks all of `src/` for a read that turns a missing input into a constant (`get`, `_get`,
+  `_dict_get`, `get!` or `something` with a number or an all-capitals constant as its fallback, or the same written
+  as `x === nothing ? 0.05 : x`, `x === nothing && (x = 0.05)` or `haskey(o, k) ? o[k] : 0.05`); `lint_rules.jl`
+  holds the rule and the allow-list, each entry with its reason. The unit testset "Unit tests: lint" runs the same
+  check, so CI runs it (GitHub #9).
 
 One-off diagnostic runners are removed once their question is answered; the report stays (CLAUDE.md). Those of
 `checks/` were removed on 2026-12-17 (ISSUE-058). They are in git history: `git show 23a856d:PAIN_Program/PAIN.jl/scripts/checks/<name>`.
