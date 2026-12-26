@@ -63,9 +63,10 @@ _lint_has_error(ex) = ex isa Expr && (ex.head in (:error, :incomplete) || any(_l
 """
     lint_numeric_defaults(src_dir) -> Vector{NamedTuple}
 
-Every NUMERIC_DEFAULT read in `src_dir` (all `.jl` files below it) not in `LINT_ALLOW`: (file, line, f, key, fallback).
+Every NUMERIC_DEFAULT read in `src_dir` (all `.jl` files below it) not in `allow` (`LINT_ALLOW`): (file, line, f, key,
+fallback). With `allow = Dict()` every read is returned, as the test of a stale allow-list entry needs.
 """
-function lint_numeric_defaults(src_dir::AbstractString)
+function lint_numeric_defaults(src_dir::AbstractString; allow::AbstractDict = LINT_ALLOW)
     out = NamedTuple[]
     for (root, _, files) in walkdir(src_dir), fn in sort(files)
         endswith(fn, ".jl") || continue
@@ -75,7 +76,7 @@ function lint_numeric_defaults(src_dir::AbstractString)
         _lint_has_error(ast) && error("lint: $rel does not parse, so it cannot be checked")
         _lint_walk!(out, ast, rel, 0, nothing)
     end
-    return filter(h -> !haskey(LINT_ALLOW, (h.file, h.key)) && !haskey(LINT_ALLOW, (h.file, "*")), out)
+    return filter(h -> !haskey(allow, (h.file, h.key)) && !haskey(allow, (h.file, "*")), out)
 end
 
 lint_report(hits) = join(("$(h.file):$(h.line): $(h.f)(…, $(h.key), $(h.fallback))" for h in hits), "\n")
