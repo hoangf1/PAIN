@@ -1,6 +1,6 @@
 #!/usr/bin/env julia
 # Display-only error snapshot of every case (coverage chart, §0). Runs every registered case and writes
-# docs/validation_reports/case_error_summary.csv, then the status page docs/VALIDATION.md (Phase 148c)
+# docs/validation/results/case_error_summary.csv, then the status page docs/VALIDATION.md (Phase 148c)
 # and docs/validation/NO_VERDICT_CASES.md from it. Does not change criteria or verdicts.
 # Never open a GUI window.
 ENV["QT_QPA_PLATFORM"] = get(ENV, "QT_QPA_PLATFORM", "offscreen")
