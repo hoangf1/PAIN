@@ -720,6 +720,30 @@ function collect_nasa_defaults_used(;
     return out
 end
 
+"""
+    _check_cabin_values(; L, a, theta0_deg, ρ0, c0, ρ_ext, c_ext, ρ_int, c_int)
+
+An error naming the field when the cabin's length, radius, floor angle or an air value is not physical: L and a above
+0, θ₀ between 0° and 180° (the project path needs a floor; TP-1964's bare cylinder has its own routine), every air
+density and sound speed above 0 (GitHub #8).
+"""
+function _check_cabin_values(; L, a, theta0_deg, ρ0, c0, ρ_ext = nothing, c_ext = nothing, ρ_int = nothing, c_int = nothing)
+    L > 0 || error("cabin.L_m must be more than 0 (given $(L))")
+    a > 0 || error("cabin.a_m must be more than 0 (given $(a))")
+    0 < theta0_deg < 180 || error("cabin.theta0_deg must be between 0 and 180 degrees (given $(theta0_deg))")
+    for (name, v) in (
+        ("rho_kg_m3", ρ0),
+        ("c0_mps", c0),
+        ("rho_ext_kg_m3", ρ_ext),
+        ("c_ext_mps", c_ext),
+        ("rho_int_kg_m3", ρ_int),
+        ("c_int_mps", c_int),
+    )
+        v === nothing || v > 0 || error("cabin.$name must be more than 0 (given $(v))")
+    end
+    return nothing
+end
+
 """The fields a project gives under `fuselage` or `propeller_placement` that the aircraft run does not read: it takes
 the cabin geometry and the propeller's position from `cabin` only (GitHub #8)."""
 function ignored_project_fields(cfg)
@@ -895,6 +919,12 @@ function _resolve_insulation_table(raw; default_table = nothing)
                 error("aircraft JSON trim: insulation_table rows need five numbers (f, λ, α, φ, |W|)")
             length(r) ≥ 2 && issorted(first.(r); lt = <=) ||
                 error("aircraft JSON trim: insulation_table rows need at least two increasing frequencies")
+            # the window already asks for positive values; a project file's negative |W| or wavelength stopped with a
+            # log10 error naming no input (GitHub #8)
+            for (j, col) in ((1, "frequency"), (2, "wavelength λ"), (5, "|W|"))
+                i = findfirst(x -> !(x[j] > 0), r)
+                i === nothing || error("aircraft JSON trim: insulation_table row $i: the $col must be more than 0")
+            end
             nm = n === nothing ? name : String(n)
             tbl = InsulationTable(
                 nm,
@@ -1009,6 +1039,18 @@ function parse_aircraft_trim_json(obj; cabin_a::Real, cabin_L::Real, cabin_theta
     mat_raw === nothing && (mat_raw = _dict_get(obj, :insulation, nothing))
     material, mat_tag, mat_rows = _resolve_insulation_table(mat_raw)
     append!(input_rows, mat_rows)
+    # table rows without a density take NASA's PF-105 deck's, listed by the run (GitHub #8)
+    if mat_raw !== nothing && !(mat_raw isa AbstractString) && _dict_get(mat_raw, :rows, nothing) !== nothing &&
+       _dict_get(mat_raw, :density, nothing) === nothing && _dict_get(mat_raw, :density_kg_m3, nothing) === nothing
+        push!(
+            defaults,
+            (
+                name = "trim_stack.insulation_table.density_kg_m3",
+                value = material.density,
+                source = "NASA's PF-105 deck (CR-172428 App. D)",
+            ),
+        )
+    end
 
     sw_obj = _dict_get(obj, :sidewall, nothing)
     if sw_obj === nothing && _dict_get(obj, :elements, nothing) !== nothing

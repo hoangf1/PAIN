@@ -4420,6 +4420,12 @@ changes.
   reviewer's finding: the ATR 72-500 without `r_p_m` took NASA's 0.965 m inside its 1.285 m cabin and gave 191 dB). Not
   an error: the BBN Aero Commander tips and the eight Report 996 examples put a full-size propeller on NASA's test
   fuselage this way, and an error would stop them; that is the author's decision (ISSUE-065, GitHub #22).
+- [x] **Values outside the physical range** (the issue's second list, rerun by the reviewer on the first commit): an
+  error naming the field for blades not a whole number ≥ 1, rpm ≤ 0, a hub not below the tip, empty station arrays,
+  air density or sound speed ≤ 0 (propeller and cabin), cabin length or radius ≤ 0, θ₀ outside (0°, 180°), and an
+  insulation-table row with a frequency, wavelength or |W| ≤ 0; a missing `propeller` or `operating_point` section
+  names it. A helical tip Mach number above 1 is a warning (refusing it is a scope choice). Until then these ran to
+  −300 dB or stopped with an error naming no input. The insulation table's default density (NASA's deck) is listed.
 - [x] **Mechanical path**: `m_t`, `h_t`, `c_t`, `eta_t`, `N_points`, `n_lines` are required (the window writes all six).
 - [x] **Bracket polar set**: `k_cl`, `k_cd` are read from the `calibration` block of `tables.json`; the code had read
   the top level, missed them and used constants of the same value. A missing file or factor is an error.
