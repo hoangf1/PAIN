@@ -4462,6 +4462,9 @@ changes.
 - [x] **`test/runtests.jl`** (4,475 lines) keeps its helpers and includes twelve files of `test/suite/`, one per
   subject, in the old order; the testsets were moved unchanged, titles included, so the filters work as before. A
   rebuild of the old file from the pieces matches it line for line, apart from the fixture names.
-- [x] **No expected value or tolerance changed.** One full `Pkg.test()` before and one after: the same testsets, the
-  same test counts, all passing (the counts are in the PR).
+- [x] **No expected value or tolerance changed.** Before (lint-check f400d75) and after: the same 77 testset titles in
+  the same order, 1021 `@test` macros in each, the same count in each of the 13 changed unit files. The 25 testsets
+  that use a fixture and the 13 changed unit files (38 testsets) pass with the same counts on both.
+- [ ] **The full `Pkg.test()` pair** (the plan approved 2026-12-22, §3): run by the reviewer once main, with #8 and
+  #9, is merged in.
 - [x] `developer/TESTS.md` describes the layout.
