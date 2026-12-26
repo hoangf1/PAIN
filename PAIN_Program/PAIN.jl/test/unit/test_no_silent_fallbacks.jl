@@ -48,6 +48,8 @@ end
 
 @testset "the helpers" begin
     @test PAIN._required((; a = 1), :a, "s") == 1
+    @test PAIN._section((; propeller = (; rpm = 1)), :propeller).rpm == 1
+    @test occursin("no operating_point section", _nsf_err(() -> PAIN._section((; propeller = 1), :operating_point)))
     @test occursin("s.b is missing", _nsf_err(() -> PAIN._required((; a = 1), :b, "s")))
     @test PAIN._propeller_default(:mu_Pa_s) == PAIN.AIR_MU_PA_S
     @test_throws ErrorException PAIN._propeller_default(:rpm)   # required inputs have no default
@@ -62,6 +64,72 @@ end
         value = 1,
         source = "s",
     )])
+end
+
+@testset "a value outside the physical range is an error naming the field" begin
+    base = _nsf_project("commander695a_cr178004.json")
+    for (sec, key, v, msg) in (
+        ("propeller", "num_blades", 0, "propeller.num_blades must be a whole number"),
+        ("propeller", "num_blades", 2.5, "propeller.num_blades must be a whole number"),
+        ("propeller", "rpm", 0.0, "propeller.rpm must be more than 0"),
+        ("propeller", "rpm", -3000.0, "propeller.rpm must be more than 0"),
+        ("propeller", "hub_radius_m", 5.0, "propeller.hub_radius_m"),
+        ("operating_point", "c0_mps", -1.0, "operating_point.c0_mps must be more than 0"),
+        ("operating_point", "rho_kg_m3", 0.0, "operating_point.rho_kg_m3 must be more than 0"),
+    )
+        d = deepcopy(base)
+        d[sec][key] = v
+        @test occursin(msg, _nsf_err(() -> PAIN._ccblade_setup(PAIN._load_aircraft_json(_nsf_write(d)))))
+    end
+    d = deepcopy(base)
+    for k in ("radii_m", "chord_m", "twist_deg")
+        d["propeller"][k] = Float64[]
+    end
+    @test occursin("are empty", _nsf_err(() -> PAIN._ccblade_setup(PAIN._load_aircraft_json(_nsf_write(d)))))
+    for sec in ("propeller", "operating_point")
+        d = deepcopy(base)
+        delete!(d, sec)
+        @test occursin("no $sec section", _nsf_err(() -> PAIN._ccblade_setup(PAIN._load_aircraft_json(_nsf_write(d)))))
+    end
+    # a supersonic tip is warned, not refused
+    d = deepcopy(base)
+    d["propeller"]["rpm"] = 1.2 * d["operating_point"]["c0_mps"] / d["propeller"]["tip_radius_m"] * 60 / (2π)
+    @test_logs (:warn, r"tip Mach number .* above 1") match_mode = :any PAIN._ccblade_setup(
+        PAIN._load_aircraft_json(_nsf_write(d)),
+    )
+    # the cabin
+    ok = (; L = 3.0, a = 0.5, theta0_deg = 56.6, ρ0 = 1.2, c0 = 340.0)
+    @test PAIN._check_cabin_values(; ok...) === nothing
+    for (k, v, msg) in (
+        (:L, -1.0, "cabin.L_m"),
+        (:a, 0.0, "cabin.a_m"),
+        (:a, -0.5, "cabin.a_m"),
+        (:theta0_deg, 0.0, "cabin.theta0_deg"),
+        (:theta0_deg, -20.0, "cabin.theta0_deg"),
+        (:theta0_deg, 180.0, "cabin.theta0_deg"),
+        (:ρ0, 0.0, "cabin.rho_kg_m3"),
+        (:c_ext, -1.0, "cabin.c_ext_mps"),
+    )
+        @test occursin(msg, _nsf_err(() -> PAIN._check_cabin_values(; ok..., (k => v,)...)))
+    end
+    # the insulation table of a project file
+    sw = Dict("elements" => [Dict("type" => "insulation", "thickness_m" => 0.05)])
+    rows = [[100.0, 1.0, 1.0, 10.0, 400.0], [125.0, 0.8, 2.0, 10.0, -400.0]]   # two adjacent 1/3-octave bands
+    obj = Dict("sidewall" => sw, "insulation_table" => Dict("rows" => rows, "density_kg_m3" => 9.6))
+    err = _nsf_err(() -> PAIN.parse_aircraft_trim_json(obj; cabin_a = 0.5, cabin_L = 2.0, cabin_theta0_deg = 60.0))
+    @test occursin("row 2: the |W| must be more than 0", err)
+    rows[2][5] = 400.0
+    noden = Dict("sidewall" => sw, "insulation_table" => Dict("rows" => rows))   # no density: NASA's, listed
+    pj = PAIN.parse_aircraft_trim_json(noden; cabin_a = 0.5, cabin_L = 2.0, cabin_theta0_deg = 60.0)
+    @test any(r -> r.name == "trim_stack.insulation_table.density_kg_m3" && r.value == 9.6, pj.defaults)
+    @test !any(r -> occursin("density", r.name), pj.input_rows)   # not recorded as given
+    # in a run, before anything is computed
+    d = _nsf_project("aircraft_scale_hartzell_cabin_full.json")
+    d["cabin"]["a_m"] = -0.5
+    @test occursin(
+        "cabin.a_m must be more than 0",
+        _nsf_err(() -> run_pain_pipeline(; source = :aircraft, aircraft_json = _nsf_write(d), n_harmonics = 1)),
+    )
 end
 
 @testset "propeller: a listed default is listed" begin

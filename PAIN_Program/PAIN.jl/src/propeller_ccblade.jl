@@ -174,6 +174,13 @@ function _get(obj, key::Symbol, default)
     end
 end
 
+"""A section of the project (`propeller`, `operating_point`) a propeller run needs: an error naming it when missing."""
+function _section(cfg, key::Symbol)
+    v = _get(cfg, key, nothing)
+    v === nothing && error("the project has no $key section: the propeller run needs it")
+    return v
+end
+
 """A propeller input a run cannot do without: a missing one is an error naming the field, never a constant
 (author 2026-12-22, "No silent fallbacks to constants"; GitHub #8)."""
 function _required(obj, key::Symbol, section::AbstractString)
@@ -311,12 +318,18 @@ function _ccblade_setup(
     warn_static::Bool = false,
 )
     use_tip_correction == PainSettings().tip_correction || _note_method!(:tip_correction, use_tip_correction)
-    p = cfg.propeller
-    op = cfg.operating_point
-    B = Int(_required(p, :num_blades, "propeller"))
+    p = _section(cfg, :propeller)
+    op = _section(cfg, :operating_point)
+    Bv = _required(p, :num_blades, "propeller")
+    (Bv isa Real && isinteger(Bv) && Bv >= 1) ||
+        error("propeller.num_blades must be a whole number of at least 1 (given $(Bv))")
+    B = Int(Bv)
     Rtip = Float64(_required(p, :tip_radius_m, "propeller"))
     Rhub = Float64(_required(p, :hub_radius_m, "propeller"))
+    0 <= Rhub < Rtip ||
+        error("propeller.hub_radius_m ($(Rhub) m) must be at least 0 and less than propeller.tip_radius_m ($(Rtip) m)")
     rpm = Float64(_required(p, :rpm, "propeller"))
+    rpm > 0 || error("propeller.rpm must be more than 0 (given $(rpm))")
     Ω = rpm * 2π / 60
     Vinf = Float64(_required(op, :forward_speed_mps, "operating_point"))
     vinf_substituted = false
@@ -329,12 +342,20 @@ function _ccblade_setup(
     end
     ρ = Float64(_required(op, :rho_kg_m3, "operating_point"))
     c0 = Float64(_required(op, :c0_mps, "operating_point"))
+    ρ > 0 || error("operating_point.rho_kg_m3 must be more than 0 (given $(ρ))")
+    c0 > 0 || error("operating_point.c0_mps must be more than 0 (given $(c0))")
+    # a supersonic tip is outside what any case covers (Report 996 runs to tip Mach 0.9): warned, not refused, since
+    # refusing it is a scope choice (GitHub #8)
+    M_tip = hypot(Ω * Rtip, Vinf) / c0
+    M_tip > 1 && @warn "helical tip Mach number $(round(M_tip; digits = 3)) is above 1: outside every case with a " *
+          "verdict (to tip Mach 0.9), and the blade-element and F1A source are not checked there"
     t_over_c = Float64(_required(p, :thickness_over_chord, "propeller"))
     pitch_off = Float64(_required(p, :pitch_offset_deg, "propeller"))
     # the blade is an input: a missing one is an error, not an invented 12-station blade (GitHub #8)
     r = Float64.(collect(_required(p, :radii_m, "propeller")))
     chord = Float64.(collect(_required(p, :chord_m, "propeller")))
     theta = Float64.(collect(_required(p, :twist_deg, "propeller"))) .* (π / 180) .+ deg2rad(pitch_off)
+    isempty(r) && error("propeller.radii_m, chord_m and twist_deg are empty: the blade needs at least one station")
     length(r) == length(chord) == length(theta) || error(
         "propeller.radii_m, chord_m and twist_deg have $(length(r)), $(length(chord)) and $(length(theta)) " *
         "values: one per station is needed",

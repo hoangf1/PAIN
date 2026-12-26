@@ -791,6 +791,11 @@ function _run_pain_pipeline(;
         # printed_outputs / noise_reduction separately; interior_spl default is nothing).
     end
 
+    if src === :aircraft
+        # the cabin's geometry and air must be physical: a value outside gave −300 dB or an error naming no input
+        # (GitHub #8)
+        _check_cabin_values(; L, a, theta0_deg, ρ0, c0, ρ_ext, c_ext, ρ_int, c_int)
+    end
     fuse = FuselageGeometry(L, a, theta0_deg)
     prop = PropellerPlacement(r_p, phi_p_deg, z_p, rotation_direction)
     if src === :aircraft
