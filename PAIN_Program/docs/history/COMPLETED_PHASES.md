@@ -4377,3 +4377,12 @@ The author asked how to make the GUI start faster. With warm caches, the time to
 - [x] **The validation report PDF** (PR #15, merged meanwhile) moved from `docs/` to `docs/validation/` (the user's
   choice), and its builder reads `docs/validation/results` and writes there. Rebuilt with the new paths, its text is
   the same as the committed PDF's, so the PDF itself is moved unchanged; `docs/README.md` lists it.
+
+## 8em. The validation report on the website (2026-12-26; not a phase of the plan)
+
+- [x] **The Validation page** links to `docs/validation/VALIDATION_REPORT.pdf` under "Where it stands" (its GitHub
+  copy, like the page's other file links).
+- [x] **`developer/SCRIPTS.md`** lists `write_validation_report.jl`.
+- [x] **METHODOLOGY's `CR3813_EQ8_POINT_FORM_CHECK` row** gives the values with the point form of Eq. (9), rerun on
+  the shipped code 2026-12-26: all-node 1.0 / 1.0 / 1.0, interior nodes 0.995 / 0.9711 / 0.9562 (no verdict,
+  information; the 2026-10-29 values stay as the dated result).
