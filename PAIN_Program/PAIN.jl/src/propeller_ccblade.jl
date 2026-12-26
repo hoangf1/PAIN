@@ -115,7 +115,7 @@ function propeller_freefield_grid(
     cfg = _load_aircraft_json(aircraft_json_path)
     # Observer velocity matches the static-guard substitution inside evaluate_propeller_source
     st = pain_settings()
-    Vinf_use = Float64(_get(cfg.operating_point, :forward_speed_mps, 20.0))
+    Vinf_use = Float64(_required(_section(cfg, :operating_point), :forward_speed_mps, "operating_point"))
     Vinf_use < st.static_v_min_mps && (Vinf_use = st.static_v_sub_mps)
     observers, pts = grid_observers(fuse, prop, spec; Vinf = Vinf_use)
     src = evaluate_propeller_source(cfg, observers; n_harmonics, num_src_times, loads = :ccblade)
@@ -172,6 +172,21 @@ function _get(obj, key::Symbol, default)
     catch
         return default
     end
+end
+
+"""A section of the project (`propeller`, `operating_point`) a propeller run needs: an error naming it when missing."""
+function _section(cfg, key::Symbol)
+    v = _get(cfg, key, nothing)
+    v === nothing && error("the project has no $key section: the propeller run needs it")
+    return v
+end
+
+"""A propeller input a run cannot do without: a missing one is an error naming the field, never a constant
+(author 2026-12-22, "No silent fallbacks to constants"; GitHub #8)."""
+function _required(obj, key::Symbol, section::AbstractString)
+    v = _get(obj, key, nothing)
+    v === nothing && error("$section.$key is missing: the propeller run needs it, and no value is assumed")
+    return v
 end
 
 """
@@ -287,7 +302,13 @@ end
 
 The CCBlade rotor, sections, operating points and solved section loads for a propeller config (shared by
 `evaluate_propeller_source`, `ccblade_section_operating_points` and the Phase 66 checks; factored out 2026-10-24,
-behaviour unchanged). Vinf < 1 m/s is replaced by 20 m/s unless `allow_static` (plan 25a).
+behaviour unchanged). Vinf < 1 m/s is replaced by 20 m/s unless `allow_static` (plan 25a); a run lists the
+substitution (`propeller_input_defaults`).
+
+Required, an error naming the field when missing (GitHub #8): `operating_point.forward_speed_mps`, `rho_kg_m3`,
+`c0_mps`; `propeller.num_blades`, `tip_radius_m`, `hub_radius_m`, `rpm`, `thickness_over_chord`, `pitch_offset_deg`,
+`radii_m`, `chord_m`, `twist_deg`. Optional with a listed default (`PROPELLER_INPUT_DEFAULTS`):
+`operating_point.mu_Pa_s`.
 """
 function _ccblade_setup(
     cfg;
@@ -297,14 +318,20 @@ function _ccblade_setup(
     warn_static::Bool = false,
 )
     use_tip_correction == PainSettings().tip_correction || _note_method!(:tip_correction, use_tip_correction)
-    p = cfg.propeller
-    op = cfg.operating_point
-    B = Int(p.num_blades)
-    Rtip = Float64(p.tip_radius_m)
-    Rhub = Float64(p.hub_radius_m)
-    rpm = Float64(p.rpm)
+    p = _section(cfg, :propeller)
+    op = _section(cfg, :operating_point)
+    Bv = _required(p, :num_blades, "propeller")
+    (Bv isa Real && isinteger(Bv) && Bv >= 1) ||
+        error("propeller.num_blades must be a whole number of at least 1 (given $(Bv))")
+    B = Int(Bv)
+    Rtip = Float64(_required(p, :tip_radius_m, "propeller"))
+    Rhub = Float64(_required(p, :hub_radius_m, "propeller"))
+    0 <= Rhub < Rtip ||
+        error("propeller.hub_radius_m ($(Rhub) m) must be at least 0 and less than propeller.tip_radius_m ($(Rtip) m)")
+    rpm = Float64(_required(p, :rpm, "propeller"))
+    rpm > 0 || error("propeller.rpm must be more than 0 (given $(rpm))")
     Ω = rpm * 2π / 60
-    Vinf = Float64(_get(op, :forward_speed_mps, 20.0))
+    Vinf = Float64(_required(op, :forward_speed_mps, "operating_point"))
     vinf_substituted = false
     st = pain_settings()   # Phase 127: static guard (defaults 1 and 20 m/s)
     if Vinf < st.static_v_min_mps && !allow_static
@@ -313,26 +340,32 @@ function _ccblade_setup(
         Vinf = st.static_v_sub_mps
         vinf_substituted = true
     end
-    ρ = Float64(_get(op, :rho_kg_m3, 1.225))
-    c0 = Float64(_get(op, :c0_mps, 340.0))
-    t_over_c = Float64(_get(p, :thickness_over_chord, 0.0))
-    pitch_off = Float64(_get(p, :pitch_offset_deg, 0.0))
-    if _get(p, :radii_m, nothing) !== nothing
-        r = Float64.(collect(p.radii_m))
-        chord = Float64.(collect(p.chord_m))
-        theta = Float64.(collect(p.twist_deg)) .* (π / 180) .+ deg2rad(pitch_off)
-    else
-        nsec = 12
-        r = collect(range(Rhub + 1e-3, Rtip - 1e-3; length = nsec))
-        chord = fill(0.08 * Rtip, nsec)
-        theta = collect(range(40.0, 10.0; length = nsec)) .* (π / 180) .+ deg2rad(pitch_off)
-    end
+    ρ = Float64(_required(op, :rho_kg_m3, "operating_point"))
+    c0 = Float64(_required(op, :c0_mps, "operating_point"))
+    ρ > 0 || error("operating_point.rho_kg_m3 must be more than 0 (given $(ρ))")
+    c0 > 0 || error("operating_point.c0_mps must be more than 0 (given $(c0))")
+    # a supersonic tip is outside what any case covers (Report 996 runs to tip Mach 0.9): warned, not refused, since
+    # refusing it is a scope choice (GitHub #8)
+    M_tip = hypot(Ω * Rtip, Vinf) / c0
+    M_tip > 1 && @warn "helical tip Mach number $(round(M_tip; digits = 3)) is above 1: outside every case with a " *
+          "verdict (to tip Mach 0.9), and the blade-element and F1A source are not checked there"
+    t_over_c = Float64(_required(p, :thickness_over_chord, "propeller"))
+    pitch_off = Float64(_required(p, :pitch_offset_deg, "propeller"))
+    # the blade is an input: a missing one is an error, not an invented 12-station blade (GitHub #8)
+    r = Float64.(collect(_required(p, :radii_m, "propeller")))
+    chord = Float64.(collect(_required(p, :chord_m, "propeller")))
+    theta = Float64.(collect(_required(p, :twist_deg, "propeller"))) .* (π / 180) .+ deg2rad(pitch_off)
+    isempty(r) && error("propeller.radii_m, chord_m and twist_deg are empty: the blade needs at least one station")
+    length(r) == length(chord) == length(theta) || error(
+        "propeller.radii_m, chord_m and twist_deg have $(length(r)), $(length(chord)) and $(length(theta)) " *
+        "values: one per station is needed",
+    )
     afs = _station_afs(af, p, length(r))
     # Default Rotor uses PrandtlTipHub(); use_tip_correction=false → tip=nothing (F=1).
     rotor = use_tip_correction ? CCBlade.Rotor(Rhub, Rtip, B) : CCBlade.Rotor(Rhub, Rtip, B; tip = nothing)
     sections = [CCBlade.Section(r[i], chord[i], theta[i], afs[i]) for i in eachindex(r)]
     # μ must be passed: CCBlade's default μ = 1 makes the Re given to the polars ~10⁵ too low (Phase 69 defect 5).
-    μ = Float64(_get(op, :mu_Pa_s, AIR_MU_PA_S))
+    μ = Float64(_get(op, :mu_Pa_s, _propeller_default(:mu_Pa_s)))
     ops = [CCBlade.OperatingPoint(Vinf, Ω * r[i], ρ; mu = μ, asound = c0) for i in eachindex(r)]
     outs = CCBlade.solve.(Ref(rotor), sections, ops)
     return (;
@@ -711,6 +744,49 @@ end
 """Dynamic viscosity of air (Pa·s) passed to every CCBlade `OperatingPoint` (= ρν with ν = 1.4529e-5 m²/s,
 ρ = 1.225 kg/m³). Override per run with `operating_point.mu_Pa_s`."""
 const AIR_MU_PA_S = 1.78e-5
+
+"""The optional propeller inputs and the default a run takes when one is missing; the run lists each one it takes in
+its warnings and provenance (`propeller_input_defaults`; CLAUDE.md, "No silent fallbacks to constants")."""
+const PROPELLER_INPUT_DEFAULTS = ((
+    section = :operating_point,
+    key = :mu_Pa_s,
+    value = AIR_MU_PA_S,
+    source = "AIR_MU_PA_S, air at ρ = 1.225 kg/m³ with ν = 1.4529e-5 m²/s",
+),)
+
+function _propeller_default(key::Symbol)
+    i = findfirst(d -> d.key === key, PROPELLER_INPUT_DEFAULTS)
+    i === nothing && error("no listed default for propeller input $key")
+    return PROPELLER_INPUT_DEFAULTS[i].value
+end
+
+"""
+    propeller_input_defaults(cfg; allow_static=false) -> Vector{NamedTuple}
+
+Every default a propeller run on `cfg` takes: each optional input of `PROPELLER_INPUT_DEFAULTS` that `cfg` leaves out,
+and the static guard's forward speed when it applies. Rows are (name, value, source), as in the run's provenance.
+"""
+function propeller_input_defaults(cfg; allow_static::Bool = false)
+    out = NamedTuple[]
+    for d in PROPELLER_INPUT_DEFAULTS
+        obj = _section(cfg, d.section)
+        _get(obj, d.key, nothing) === nothing &&
+            push!(out, (name = "$(d.section).$(d.key)", value = d.value, source = d.source))
+    end
+    st = pain_settings()
+    V = Float64(_required(_section(cfg, :operating_point), :forward_speed_mps, "operating_point"))
+    if V < st.static_v_min_mps && !allow_static
+        push!(
+            out,
+            (
+                name = "operating_point.forward_speed_mps",
+                value = st.static_v_sub_mps,
+                source = "static guard: $(V) m/s is below $(st.static_v_min_mps) m/s (settings static_v_min_mps, static_v_sub_mps)",
+            ),
+        )
+    end
+    return out
+end
 
 """
     ccblade_section_operating_points(cfg; af=nothing, allow_static=false)

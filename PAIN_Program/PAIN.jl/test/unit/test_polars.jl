@@ -29,7 +29,7 @@ end
     @test st.nearest_polar ≥ 1                                                     # M = 0.5 has no table: nearest
     # Phase 69 defect 2: bilinear in log Re (the old loader returned the nearest table, 0.25 or 0.30)
     @test af(deg2rad(2.5), sqrt(1e5 * 1e6), 0.2)[1] ≈ 0.275
-    afb, _ = PAIN.load_polar_set(p; set = :bracket)
+    afb, _ = PAIN.load_polar_set(p; set = :bracket, calibration = PAIN.R996_BRACKET_CALIBRATION)
     @test afb(deg2rad(2.5), 1e5, 0.2)[1] ≈ 0.92264 * 0.25 && afb(deg2rad(2.5), 1e5, 0.2)[2] ≈ 1.81815 * 0.010
     @test_throws ErrorException PAIN.load_polar_set(p; set = :other)
     t = PAIN._polar_tables(p)

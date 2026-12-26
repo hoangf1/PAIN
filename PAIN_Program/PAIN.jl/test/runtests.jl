@@ -1414,10 +1414,21 @@ _run_if("Polar loader (25i, V-CODE)") do
     @test isfinite(cl) && isfinite(cd)
     # thin and thick sections differ (the old loader gave every station 16-101)
     @test section_polar(ps, 0.13)(deg2rad(2.0), 1e6, 0.4)[1] != section_polar(ps, 0.05)(deg2rad(2.0), 1e6, 0.4)[1]
-    psb, stb = load_polar_set(path; set = :bracket)
+    psb, stb = load_polar_set(path; set = :bracket, calibration = PAIN.R996_BRACKET_CALIBRATION)
     clb, cdb = section_polar(psb, 0.07)(0.0, 5e5, 0.2)
-    # bracket multiplies primary cl by k_cl from tables.json (default 0.92264); same (α,Re,M) knot
+    # bracket multiplies primary cl by k_cl from the calibration block of tables.json (0.92264); same (α,Re,M) knot
     @test clb / cl ≈ 0.92264 rtol=1e-9
+    # GitHub #8: the factors come from a named tables.json; without one, or without a factor, the set is refused
+    @test_throws ErrorException load_polar_set(path; set = :bracket)
+    cal = joinpath(TEST_OUT, "tables_no_kcd.json")
+    write(cal, """{"calibration": {"k_cl": 0.9}}""")
+    err = try
+        load_polar_set(path; set = :bracket, calibration = cal)
+        ""
+    catch e
+        sprint(showerror, e)
+    end
+    @test occursin("k_cd", err)
     @test stb.clamped_Re >= 0
     # a Report 996 run without station thicknesses is refused
     cfg = PAIN._r996_cfg(; beta75 = 15.0, Mt = 0.6, B = 2)
@@ -2339,6 +2350,9 @@ _run_if("Aircraft provenance 29b/29c (V-UNIT)") do
         @test must in names
     end
     @test isempty(r_bare.provenance.inputs)  # no cabin.* tags supplied
+    # GitHub #8: the propeller's listed defaults are in the provenance too (this project gives no air viscosity)
+    @test any(r -> r.name == "operating_point.mu_Pa_s", r_bare.provenance.input_defaults)
+    @test occursin("operating_point.mu_Pa_s", provenance_header_labels(r_bare.provenance).input_defaults)
 
     # 1b. Parametric default (no cabin) → App. D MRP_* listed; no absorption / bb_j2_scale
     r_bare_p = @test_logs (:warn, r"NASA test-article defaults") match_mode=:any begin
@@ -4072,7 +4086,10 @@ _run_if("Open items (phases 53, 56, 57)") do
                 Dict("type" => "limp_mass", "m_kg_m2" => 1.5, "eta" => 0.2),
             ],
         ),
-        "mechanical" => Dict("N_points" => 9, "n_lines" => 2),
+        # every panel and connection input given: a missing one is an error since GitHub #8 (these four were the code's
+        # placeholders until then)
+        "mechanical" =>
+            Dict("m_t" => 0.1, "h_t" => 0.00079, "c_t" => 3200.0, "eta_t" => 0.05, "N_points" => 9, "n_lines" => 2),
     )
     t = PAIN.parse_aircraft_trim_json(obj; cabin_a = 0.8, cabin_L = 4.0, cabin_theta0_deg = 50.0)
     ref = PAIN.TrimStack(

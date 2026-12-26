@@ -10,6 +10,7 @@ Two lists, newest first in each. **Not assigned to a phase**: issues to act on o
 
 | Issue | Subject | Kind | State |
 |---|---|---|---|
+| 065 | A cabin input a project leaves out takes NASA's test-article value (listed, with a warning): should it be an error? | Code, decision | open 2026-12-26: waits for the author (GitHub #22) |
 | 064 | CR-172428 page numbers: some figure references point at the wrong PDF page, and some labels give the PDF page as the printed one | Docs, code | closed 2026-12-22: all made consistent (labels printed, links PDF) |
 | 063 | Dash 8 Q400: the first tone is about 18 dB above the measured band and about 7 dB above the estimate with the suppression off, whose added-back reduction already includes its vibration absorbers | Docs, diagnostic | closed 2026-12-21: diagnosed from the study rows and five structural runs (at most 2.4 dB each), cause not established; the pages no longer put the rest down to absorbers and synchrophasing |
 | 062 | Q400 example: the blade-element solution at the stand-in blade's root station is not physical (no through-flow, angle of attack about 95 deg) | Code, diagnostic | closed 2026-12-21: the Prandtl hub loss next to the hub leaves no propeller-branch root; every aircraft run now flags such stations (`blade_station_check`); results unchanged |
@@ -397,6 +398,30 @@ Was: open, not assigned to a phase. Recorded 2026-11-10. Labels. No verdict chan
 - PEREIRA_FIG8_DIRECTIVITY_VS_MEAS: the CFD misses are taken from the case text; the rule of step 3 needs them computed from the digitized file and set against the same ±1.7 dB and ±3 dB gates.
 
 **Not done yet.** Nothing changed.
+
+---
+
+## ISSUE-065: A cabin input left out takes NASA's test-article value
+
+**Status:** open 2026-12-26, found in the no-silent-fallbacks work (GitHub #8, `COMPLETED_PHASES.md` §8en); the
+question is GitHub #22. Not assigned to a phase.
+
+**What happens.** A project that leaves out a cabin input (radius, length, propeller distance, skin and structure, cabin
+damping, air) takes NASA's test-article value; the run warns and lists it in `provenance.nasa_defaults`. It is not
+silent, so #8 leaves it, but the effect can be large: the Commander 695A without `cabin.r_p_m` gives 153.5 / 161.4 dB
+for H1 / H2 instead of 92.7 / 96.4 dB (the reviewer's runs, 2 harmonics). The ATR 72-500 without it put the propeller
+inside its fuselage and gave 191.0 / 180.9 dB; such a geometry now gives a warning (#8). It is not an error, because
+ten examples have it: the BBN Aero Commander tips (tip radius 1.18 m) and the eight Report 996 files (0.61 m) sit at
+NASA's r_p = 0.965 m on its 0.508 m fuselage.
+
+**Evidence.** 14 of the 16 example projects rely on at least one such default: the twelve propeller-only examples
+(Hartzell, the BBN Aero Commander tips, Pereira, Report 996) on all 31, the ATR 72-500 and the Q400 on six (theta0_deg,
+eta_n_bare, C_struc, NY, d_m, structural_solver). Only `aircraft_scale_hartzell_cabin_full.json` and
+`commander695a_cr178004.json` rely on none.
+
+**Options.** (1) Keep it: listed, with a warning. (2) An error for a real aircraft, with a project that means NASA's
+test fuselage saying so in one key; the twelve propeller-only examples gain that key, the ATR and Q400 their six values.
+(3) An error for every field, each example writing out every value.
 
 ---
 

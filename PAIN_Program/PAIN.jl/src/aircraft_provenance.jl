@@ -238,6 +238,7 @@ function apply_aircraft_cabin_json(cfg, kw)
     appd_overrides = Dict{Symbol,Float64}()
 
     inputs = NamedTuple[]
+    input_defaults = NamedTuple[]   # the documented defaults this project's trim takes (GitHub #8)
     supplied = Set{String}()
 
     function take!(name::String, parsed, apply!)
@@ -263,6 +264,11 @@ function apply_aircraft_cabin_json(cfg, kw)
     take!("r_p_m", _get_tagged(cabin, (:r_p_m, :r_p); name = "r_p_m"), v -> (r_p = v))
     take!("phi_p_deg", _get_tagged(cabin, (:phi_p_deg,); name = "phi_p_deg"), v -> (phi_p_deg = v))
     take!("z_p_m", _get_tagged(cabin, (:z_p_m, :z_p); name = "z_p_m"), v -> (z_p = v))
+    # a value given where the run does not read it is named, never passed over in silence (GitHub #8); the run keeps
+    # reading only `cabin.*`, so no result changes
+    ignored = ignored_project_fields(cfg)
+    isempty(ignored) || @warn "Project gives $(join(ignored, ", ")), which the run does not read: the cabin geometry " *
+          "and the propeller's position come from cabin.* (or are listed as NASA defaults)"
 
     # Prefer first non-nothing parse (Julia `something` errors when all are nothing).
     _first(xs...) = (for x in xs
@@ -338,6 +344,21 @@ function apply_aircraft_cabin_json(cfg, kw)
         ),
         v -> (c_int = v),
     )
+    # the outside and the cabin air come in pairs: one value without the other is an error; with neither, the side
+    # takes the single air ρ0, c0 (PAIN card 2) and the run lists it (GitHub #8)
+    for (side, ρs, cs, ρv, cv) in
+        (("outside", "rho_ext_kg_m3", "c_ext_mps", ρ_ext, c_ext), ("cabin", "rho_int_kg_m3", "c_int_mps", ρ_int, c_int))
+        if (ρv === nothing) != (cv === nothing)
+            error(
+                "cabin.$ρs and cabin.$cs go together: the project gives $(ρv === nothing ? cs : ρs) without " *
+                "$(ρv === nothing ? ρs : cs)",
+            )
+        elseif ρv === nothing
+            src = "the $side air takes the single air (PAIN card 2: rho_kg_m3, c0_mps)"
+            push!(input_defaults, (name = "cabin.$ρs", value = float(ρ0), source = src))
+            push!(input_defaults, (name = "cabin.$cs", value = float(c0), source = src))
+        end
+    end
 
     take!("eta_n_bare", _get_tagged(cabin, (:eta_n_bare, :η_n_bare); name = "eta_n_bare"), v -> (η_n_bare = v))
     take!("C_struc", _get_tagged(cabin, (:C_struc, :C); name = "C_struc"), v -> (C_struc = v))
@@ -409,6 +430,7 @@ function apply_aircraft_cabin_json(cfg, kw)
             push!(inputs, row)
             push!(supplied, row.name)
         end
+        append!(input_defaults, parsed_trim.defaults)
     elseif _looks_like_trim_stack(trim_stack_raw)
         parsed_trim = parse_aircraft_trim_json(trim_stack_raw; cabin_a = a, cabin_L = L, cabin_theta0_deg = theta0_deg)
         sidewall_trim_stack = parsed_trim.sidewall
@@ -421,6 +443,7 @@ function apply_aircraft_cabin_json(cfg, kw)
             push!(inputs, row)
             push!(supplied, row.name)
         end
+        append!(input_defaults, parsed_trim.defaults)
     else
         tr = _get_tagged_symbol(cabin, (:trim,); name = "trim", allowed = (:auto, :bare, :phase3))
         if tr !== nothing
@@ -520,7 +543,7 @@ function apply_aircraft_cabin_json(cfg, kw)
         mech,
         appd_overrides,
     )
-    return (; kwargs = new_kw, provenance_inputs = inputs, supplied_names = supplied)
+    return (; kwargs = new_kw, provenance_inputs = inputs, supplied_names = supplied, input_defaults)
 end
 
 function _nasa_ref_for(name::AbstractString)
@@ -697,6 +720,57 @@ function collect_nasa_defaults_used(;
     return out
 end
 
+"""
+    _check_cabin_values(; L, a, theta0_deg, ρ0, c0, ρ_ext, c_ext, ρ_int, c_int)
+
+An error naming the field when the cabin's length, radius, floor angle or an air value is not physical: L and a above
+0, θ₀ between 0° and 180° (the project path needs a floor; TP-1964's bare cylinder has its own routine), every air
+density and sound speed above 0 (GitHub #8).
+"""
+function _check_cabin_values(;
+    L,
+    a,
+    theta0_deg,
+    ρ0,
+    c0,
+    ρ_ext = nothing,
+    c_ext = nothing,
+    ρ_int = nothing,
+    c_int = nothing,
+)
+    L > 0 || error("cabin.L_m must be more than 0 (given $(L))")
+    a > 0 || error("cabin.a_m must be more than 0 (given $(a))")
+    0 < theta0_deg < 180 || error("cabin.theta0_deg must be between 0 and 180 degrees (given $(theta0_deg))")
+    for (name, v) in (
+        ("rho_kg_m3", ρ0),
+        ("c0_mps", c0),
+        ("rho_ext_kg_m3", ρ_ext),
+        ("c_ext_mps", c_ext),
+        ("rho_int_kg_m3", ρ_int),
+        ("c_int_mps", c_int),
+    )
+        v === nothing || v > 0 || error("cabin.$name must be more than 0 (given $(v))")
+    end
+    return nothing
+end
+
+"""The fields a project gives under `fuselage` or `propeller_placement` that the aircraft run does not read: it takes
+the cabin geometry and the propeller's position from `cabin` only (GitHub #8)."""
+function ignored_project_fields(cfg)
+    out = String[]
+    for (sec, keys) in (
+        (:fuselage, (:L_m, :L, :a_m, :a, :theta0_deg)),
+        (:propeller_placement, (:r_p_m, :r_p, :phi_p_deg, :z_p_m, :z_p)),
+    )
+        obj = _dict_get(cfg, sec, nothing)
+        obj === nothing && continue
+        for k in keys
+            _dict_get(obj, k, nothing) === nothing || push!(out, "$sec.$k")
+        end
+    end
+    return out
+end
+
 """Warn once listing every NASA default used on this aircraft run."""
 function warn_nasa_defaults!(nasa_defaults::Vector{<:NamedTuple})
     isempty(nasa_defaults) && return nothing
@@ -713,10 +787,20 @@ function provenance_header_labels(prov)
     tagged_nasa = [String(r.name) for r in inputs if r.tag == "nasa_default"]
     names = unique(vcat(tagged_nasa, [String(r.name) for r in nasa]))
     article = isempty(names) ? "" : "NASA test article inputs used for: " * join(names, ", ") * ", not the aircraft"
-    return (; uses_defaults = uses, nasa_article = article)
+    # the propeller's listed defaults (`propeller_input_defaults`, GitHub #8)
+    defs = hasproperty(prov, :input_defaults) ? prov.input_defaults : NamedTuple[]
+    listed = isempty(defs) ? "" : "uses input defaults: " * join(("$(r.name) = $(r.value)" for r in defs), ", ")
+    return (; uses_defaults = uses, nasa_article = article, input_defaults = listed)
 end
 
-empty_provenance() = (; nasa_defaults = NamedTuple[], inputs = NamedTuple[])
+"""Warn once listing every input default a run took (`propeller_input_defaults`; GitHub #8)."""
+function warn_input_defaults!(defs::Vector{<:NamedTuple})
+    isempty(defs) && return nothing
+    @warn "Run uses input defaults: " * join(("$(r.name) = $(r.value) ($(r.source))" for r in defs), "; ")
+    return nothing
+end
+
+empty_provenance() = (; nasa_defaults = NamedTuple[], inputs = NamedTuple[], input_defaults = NamedTuple[])
 
 # =============================================================================
 # Phase 30 — trim stack JSON (30a) and App. D geometry overrides (30c)
@@ -845,6 +929,12 @@ function _resolve_insulation_table(raw; default_table = nothing)
                 error("aircraft JSON trim: insulation_table rows need five numbers (f, λ, α, φ, |W|)")
             length(r) ≥ 2 && issorted(first.(r); lt = <=) ||
                 error("aircraft JSON trim: insulation_table rows need at least two increasing frequencies")
+            # the window already asks for positive values; a project file's negative |W| or wavelength stopped with a
+            # log10 error naming no input (GitHub #8)
+            for (j, col) in ((1, "frequency"), (2, "wavelength λ"), (5, "|W|"))
+                i = findfirst(x -> !(x[j] > 0), r)
+                i === nothing || error("aircraft JSON trim: insulation_table row $i: the $col must be more than 0")
+            end
             nm = n === nothing ? name : String(n)
             tbl = InsulationTable(
                 nm,
@@ -887,7 +977,15 @@ function _resolve_insulation_table(raw; default_table = nothing)
     return tbl, tag, rows
 end
 
-function _parse_trim_element(el, material::InsulationTable)
+"""The loss factor a limp-mass trim element takes when the project gives none (INPUTS_AND_SETTINGS.md: "loss factor
+0.05 assumed"); the run lists it (GitHub #8)."""
+const LIMP_MASS_ETA_DEFAULT = 0.05
+
+"""End plates when a project gives none: one 13 mm insulation layer, after CR-3813 App. E p. E-8 (INPUTS_AND_SETTINGS.md);
+the run lists it (GitHub #8)."""
+const END_PLATE_DEFAULT_LAYER_M = 0.013
+
+function _parse_trim_element(el, material::InsulationTable; defaults = nothing, where::AbstractString = "")
     typ = _dict_get(el, :type, nothing)
     typ === nothing && (typ = _dict_get(el, :kind, nothing))
     typ === nothing && error("trim element needs type: insulation | limp_mass")
@@ -903,21 +1001,31 @@ function _parse_trim_element(el, material::InsulationTable)
         m === nothing && error("limp_mass element needs m_kg_m2")
         η = _dict_get(el, :eta, nothing)
         η === nothing && (η = _dict_get(el, :η, nothing))
-        η === nothing && (η = 0.05)
         lab = _dict_get(el, :label, nothing)
         lab = lab === nothing ? "limp mass" : String(lab)
+        if η === nothing
+            η = LIMP_MASS_ETA_DEFAULT
+            defaults === nothing || push!(
+                defaults,
+                (
+                    name = "trim_stack.$where limp_mass eta",
+                    value = η,
+                    source = "LIMP_MASS_ETA_DEFAULT, assumed (no report prints one)",
+                ),
+            )
+        end
         return LimpMass(float(m), float(η), lab)
     else
         error("unknown trim element type \"$t\" (use insulation | limp_mass)")
     end
 end
 
-function _parse_stack_elements(stack_obj, material::InsulationTable; name::AbstractString = "")
+function _parse_stack_elements(stack_obj, material::InsulationTable; name::AbstractString = "", defaults = nothing)
     els_raw = _dict_get(stack_obj, :elements, nothing)
     els_raw === nothing && error("trim stack $name needs elements[]")
     els = TrimElement[]
     for el in els_raw
-        push!(els, _parse_trim_element(el, material))
+        push!(els, _parse_trim_element(el, material; defaults, where = name))
     end
     label = _dict_get(stack_obj, :name, nothing)
     label = label === nothing ? String(name) : String(label)
@@ -935,26 +1043,49 @@ function parse_aircraft_trim_json(obj; cabin_a::Real, cabin_L::Real, cabin_theta
     t0 = _dict_get(obj, :tag, nothing)
     t0 !== nothing && (tag = lowercase(String(t0)))
     input_rows = NamedTuple[]
+    defaults = NamedTuple[]   # documented defaults taken, listed by the run (GitHub #8)
 
     mat_raw = _dict_get(obj, :insulation_table, nothing)
     mat_raw === nothing && (mat_raw = _dict_get(obj, :insulation, nothing))
     material, mat_tag, mat_rows = _resolve_insulation_table(mat_raw)
     append!(input_rows, mat_rows)
+    # table rows without a density take NASA's PF-105 deck's, listed by the run (GitHub #8)
+    if mat_raw !== nothing &&
+       !(mat_raw isa AbstractString) &&
+       _dict_get(mat_raw, :rows, nothing) !== nothing &&
+       _dict_get(mat_raw, :density, nothing) === nothing &&
+       _dict_get(mat_raw, :density_kg_m3, nothing) === nothing
+        push!(
+            defaults,
+            (
+                name = "trim_stack.insulation_table.density_kg_m3",
+                value = material.density,
+                source = "NASA's PF-105 deck (CR-172428 App. D)",
+            ),
+        )
+    end
 
     sw_obj = _dict_get(obj, :sidewall, nothing)
     if sw_obj === nothing && _dict_get(obj, :elements, nothing) !== nothing
         sw_obj = obj
     end
     sw_obj === nothing && error("aircraft trim JSON: need sidewall or elements")
-    sidewall = _parse_stack_elements(sw_obj, material; name = "sidewall")
+    sidewall = _parse_stack_elements(sw_obj, material; name = "sidewall", defaults)
 
     end_obj = _dict_get(obj, :endplates, nothing)
     end_obj === nothing && (end_obj = _dict_get(obj, :ends, nothing))
     ends = if end_obj === nothing
-        # Single insulation + facing copy of first limp mass if any, else empty insulation
-        TrimStack(TrimElement[InsulationLayer(0.013, material)], "end plate (default layer)")
+        push!(
+            defaults,
+            (
+                name = "trim_stack.endplates",
+                value = "insulation $(END_PLATE_DEFAULT_LAYER_M) m",
+                source = "END_PLATE_DEFAULT_LAYER_M, one layer after CR-3813 App. E p. E-8",
+            ),
+        )
+        TrimStack(TrimElement[InsulationLayer(END_PLATE_DEFAULT_LAYER_M, material)], "end plate (default layer)")
     else
-        _parse_stack_elements(end_obj, material; name = "endplates")
+        _parse_stack_elements(end_obj, material; name = "endplates", defaults)
     end
 
     mech = nothing
@@ -963,17 +1094,25 @@ function parse_aircraft_trim_json(obj; cabin_a::Real, cabin_L::Real, cabin_theta
     if mech_obj !== nothing
         θ0 = deg2rad(float(cabin_theta0_deg))
         A_curved = 2 * float(cabin_a) * (π - θ0) * float(cabin_L)
-        m_t = float(_dict_get(mech_obj, :m_t, _dict_get(mech_obj, :m_t_kg_m2, 0.1)))
-        A_t = float(_dict_get(mech_obj, :A_t, A_curved))
-        h_t = float(_dict_get(mech_obj, :h_t, 0.00079))
-        c_t = float(_dict_get(mech_obj, :c_t, 3200.0))
-        η_t = float(_dict_get(mech_obj, :eta_t, _dict_get(mech_obj, :η_t, 0.05)))
-        m_w = float(_dict_get(mech_obj, :m, _dict_get(mech_obj, :m_wall, nasa_default_m_wall())))
+        # the trim panel and its connections are inputs: a missing one is an error naming it (GitHub #8)
+        m_t = float(_mech_required(mech_obj, (:m_t, :m_t_kg_m2)))
+        A_t = float(_dict_get(mech_obj, :A_t, A_curved))   # the curved trim area unless given
+        h_t = float(_mech_required(mech_obj, (:h_t,)))
+        c_t = float(_mech_required(mech_obj, (:c_t,)))
+        η_t = float(_mech_required(mech_obj, (:eta_t, :η_t)))
+        N_pts = Int(round(float(_mech_required(mech_obj, (:N_points,)))))
+        n_lines = float(_mech_required(mech_obj, (:n_lines,)))
+        # the wall the connections drive: NASA's test-article skin unless given, listed by the run
+        m_w = _mech_listed!(defaults, mech_obj, (:m, :m_wall), nasa_default_m_wall(), "the test article's wall mass")
         A_w = float(_dict_get(mech_obj, :A, A_curved))
-        h = float(_dict_get(mech_obj, :h, MRP_T_SKIN))
-        c_l = float(_dict_get(mech_obj, :c_l, sqrt(MRP_E_2024 / (MRP_RHO_2024 * (1 - MRP_NU_2024^2)))))
-        N_pts = Int(round(float(_dict_get(mech_obj, :N_points, 0))))
-        n_lines = float(_dict_get(mech_obj, :n_lines, 0))
+        h = _mech_listed!(defaults, mech_obj, (:h,), MRP_T_SKIN, "MRP_T_SKIN, the test article's skin")
+        c_l = _mech_listed!(
+            defaults,
+            mech_obj,
+            (:c_l,),
+            sqrt(MRP_E_2024 / (MRP_RHO_2024 * (1 - MRP_NU_2024^2))),
+            "the plate wave speed of 2024 aluminium (MRP_E_2024, MRP_RHO_2024, MRP_NU_2024)",
+        )
         line_len = float(_dict_get(mech_obj, :line_length, n_lines * float(cabin_L)))
         mech = MechanicalPath(
             m_t = m_t,
@@ -992,5 +1131,22 @@ function parse_aircraft_trim_json(obj; cabin_a::Real, cabin_L::Real, cabin_theta
     end
 
     push!(input_rows, _input_row("trim_stack", sidewall.name, tag))
-    return (; sidewall, ends, mech, tag, material, input_rows)
+    return (; sidewall, ends, mech, tag, material, input_rows, defaults)
+end
+
+function _mech_required(obj, keys::Tuple)
+    for k in keys
+        v = _dict_get(obj, k, nothing)
+        v === nothing || return v
+    end
+    error("trim_stack.mechanical.$(first(keys)) is missing: the mechanical path needs it, and no value is assumed")
+end
+
+function _mech_listed!(defaults, obj, keys::Tuple, value, source::AbstractString)
+    for k in keys
+        v = _dict_get(obj, k, nothing)
+        v === nothing || return float(v)
+    end
+    push!(defaults, (name = "trim_stack.mechanical.$(first(keys))", value = float(value), source = source))
+    return float(value)
 end

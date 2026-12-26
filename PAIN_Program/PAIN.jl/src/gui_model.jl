@@ -417,9 +417,12 @@ function run_printed_outputs_gui!(obs::AbstractDict)
             "Done. modes=$(length(out.modes_per_band)) bands; " *
             "top5=$(length(out.top5)); coupling=$(length(out.coupling)); " *
             "surface_upper=$(length(out.surface_upper))."
+        isempty(out.input_defaults) ||
+            (po_st *= " — uses input defaults: " * join(("$(r.name) = $(r.value)" for r in out.input_defaults), ", "))
         if hasproperty(result, :provenance)
             labels = provenance_header_labels(result.provenance)
             !isempty(labels.uses_defaults) && (po_st *= " — " * labels.uses_defaults)
+            !isempty(labels.input_defaults) && (po_st *= " — " * labels.input_defaults)
         end
         gx !== nothing &&
             gx.steps > 0 &&
@@ -586,6 +589,7 @@ function run_pain_gui!(obs::AbstractDict)
             labels = provenance_header_labels(result.provenance)
             !isempty(labels.uses_defaults) && (st *= " — " * labels.uses_defaults)
             !isempty(labels.nasa_article) && (st *= " — " * labels.nasa_article)
+            !isempty(labels.input_defaults) && (st *= " — " * labels.input_defaults)
         end
         obs["status"][] = st
         gui_run_end!(obs, "run", t0; note = "interior spectrum ready ($tag)")

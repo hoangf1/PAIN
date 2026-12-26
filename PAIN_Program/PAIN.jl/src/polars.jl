@@ -447,6 +447,11 @@ end
 """One polar per blade station (`section_polar` at each station thickness)."""
 station_polars(ps::PolarSet, t_over_c::AbstractVector{<:Real}) = [section_polar(ps, t) for t in t_over_c]
 
+"""The Report 996 propeller's polar calibration (k_cl, k_cd fitted to RM L9G06a; `VALIDATION_GUIDELINE.md`), the
+`calibration` of its bracket polar set."""
+const R996_BRACKET_CALIBRATION =
+    normpath(joinpath(@__DIR__, "..", "..", "data", "report996", "naca_4-5-08-03", "analytical", "tables.json"))
+
 """
     load_polar_set(path; set=:primary, cr75=nothing) -> (ps::PolarSet, stats)
 
@@ -456,9 +461,16 @@ lookup is bilinear in (log Re, M) with Re and M clamped to the grid range, as re
 its converged α span by the registered Viterna rule (`_viterna_extension_curve`, CCBlade `viterna`);
 tables with fewer than 3 points, or whose extension is not finite, are not used and the nearest usable
 (Re, M) table of the same section takes their place (defect 3). Without `cr75` the end value is held.
-`:primary` uses k_cl = k_cd = 1; `:bracket` applies the `tables.json` factors (default 0.92264, 1.81815).
+`:primary` uses k_cl = k_cd = 1; `:bracket` applies the factors of the `calibration` block of the `tables.json` named
+by `calibration` (`R996_BRACKET_CALIBRATION` for Report 996's blade: 0.92264, 1.81815). Without it, or with a file
+missing a factor, the bracket set is an error (GitHub #8: until then a missing factor became a constant in the code).
 """
-function load_polar_set(path::AbstractString; set::Symbol = :primary, cr75::Union{Nothing,Real} = nothing)
+function load_polar_set(
+    path::AbstractString;
+    set::Symbol = :primary,
+    cr75::Union{Nothing,Real} = nothing,
+    calibration::Union{Nothing,AbstractString} = nothing,
+)
     raw = JSON3.read(read(path, String))
     stats = PolarStats()
     Res = sort!(Float64.(collect(raw.Res)))
@@ -499,14 +511,18 @@ function load_polar_set(path::AbstractString; set::Symbol = :primary, cr75::Unio
     k_cl = 1.0
     k_cd = 1.0
     if set === :bracket
-        cal = joinpath(dirname(path), "tables.json")
-        if isfile(cal)
-            cj = JSON3.read(read(cal, String))
-            k_cl = Float64(get(cj, :k_cl, get(cj, :kCl, 0.92264)))
-            k_cd = Float64(get(cj, :k_cd, get(cj, :kCd, 1.81815)))
-        else
-            k_cl, k_cd = 0.92264, 1.81815
+        # the factors are data: read from the named tables.json, never from a constant (GitHub #8)
+        cal = calibration
+        cal === nothing &&
+            error("bracket polar set $path: name the tables.json holding k_cl and k_cd (calibration = …)")
+        isfile(cal) || error("bracket polar set $path: $cal, which holds its calibration factors, is missing")
+        cb = get(JSON3.read(read(cal, String)), :calibration, nothing)
+        cb === nothing && error("bracket polar set: $cal has no calibration block (k_cl, k_cd)")
+        for k in (:k_cl, :k_cd)
+            haskey(cb, k) || error("bracket polar set: the calibration block of $cal has no $k")
         end
+        k_cl = Float64(cb.k_cl)
+        k_cd = Float64(cb.k_cd)
     elseif set !== :primary
         error("set must be :primary or :bracket")
     end

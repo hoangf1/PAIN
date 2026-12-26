@@ -162,7 +162,7 @@ end
 
 function main()
     af_p, _ = load_polar_set(POLAR; set = :primary, cr75 = 0.1251)
-    af_b, _ = load_polar_set(POLAR; set = :bracket, cr75 = 0.1251)
+    af_b, _ = load_polar_set(POLAR; set = :bracket, cr75 = 0.1251, calibration = PAIN.R996_BRACKET_CALIBRATION)
     ρ, a_sound = 1.225, 340.3
     dig = load_digitized()
     results = []

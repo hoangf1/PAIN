@@ -231,6 +231,33 @@ Keys some example files carry that the code does not read are named when the fil
 `acoustic_analogies`, `fuselage.L_m/a_m/theta0_deg`, `propeller_placement.r_p_m/phi_p_deg/z_p_m`,
 `propeller.diameter_m`, `propeller.airfoil_polar_files` (the aircraft path uses the default polar; a measured polar set
 is a Validation-tab option), `operating_point.altitude_m/pitch_deg`. Their run-path counterparts are the fields above.
+A run also warns, naming each one, when a project gives `fuselage.L_m/a_m/theta0_deg` or
+`propeller_placement.r_p_m/phi_p_deg/z_p_m`: the run takes these from `cabin.*` only.
+
+**An input a project file leaves out (GitHub #8; CLAUDE.md, "No silent fallbacks to constants").** The window fills
+every field before a run; a project file run on its own does not, and then:
+
+- **An error naming the field:** `propeller.num_blades`, `rpm`, `tip_radius_m`, `hub_radius_m`, `pitch_offset_deg`,
+  `thickness_over_chord`, `radii_m`, `chord_m`, `twist_deg` (the 12-station blade once invented for a project without
+  stations is gone), and `operating_point.forward_speed_mps`, `rho_kg_m3`, `c0_mps`. In a mechanical path
+  (`trim_stack.mechanical`): `m_t`, `h_t`, `c_t`, `eta_t`, `N_points`, `n_lines`. The bracket polar set's `k_cl` and
+  `k_cd`, read from the `calibration` block of the `tables.json` the caller names. One air value of a pair without
+  the other (`cabin.rho_ext_kg_m3` and `c_ext_mps`; `rho_int_kg_m3` and `c_int_mps`).
+- **An error naming the field for a value outside the physical range:** `propeller.num_blades` (a whole number ≥ 1),
+  `rpm` (> 0), `hub_radius_m` (≥ 0 and below `tip_radius_m`), empty station arrays, `operating_point.rho_kg_m3` and
+  `c0_mps` (> 0); `cabin.L_m` and `a_m` (> 0), `theta0_deg` (between 0° and 180°), every cabin air density and sound
+  speed (> 0). A project without a `propeller` or `operating_point` section is an error naming the section.
+- **A warning:** a helical tip Mach number above 1 (no case covers it).
+- **A warning naming the fields:** a propeller disk that reaches the fuselage (`cabin.r_p_m` minus
+  `propeller.tip_radius_m` not more than `cabin.a_m`). Ten propeller-only examples put a full-size propeller on NASA's
+  test fuselage this way; whether it becomes an error is open (GitHub #22).
+- **A default the run lists** in its warnings and in `provenance.input_defaults` (shown with the run's status and in
+  the printed outputs): `operating_point.mu_Pa_s` (1.78e-5 Pa·s); the end plates (one 13 mm insulation layer) and a
+  limp-mass element's loss factor (0.05); the mechanical path's wall `m`, `h`, `c_l` (NASA's test-article skin); the
+  static guard's speed when it replaces a speed below the limit; the outside or cabin air, when a project gives neither
+  value of its pair, as the single air (PAIN card 2); the `j2_fallback` setting when a band has no
+  structural modes. The cabin inputs that take NASA's test-article value are listed as before
+  (`provenance.nasa_defaults`).
 
 ## Settings (GUI groups "Numerics: …", project `"settings"`)
 
@@ -265,7 +292,6 @@ covers and warns when the skin outside it could add 0.5 dB or more to a tone (IS
 | p_ref = 20 µPa, the A-weighting curve, the nominal and exact 1/3-octave centres | Definitions of the scale: changing them relabels the result, not the physics. |
 | NASA's printed tables (Table D-1, Table C-1, the PF-105 tables of CR-172428 App. D and CR-3813 Fig. A-2, ANOPP Table 8) | Data from the reports; they are selected by the solver, trim and Table 8 fields; the insulation deck's rows can be typed over in the stack's table. |
 | The Phase III trim description (`phase3_trim`) | The printed CR-3813 test-article treatment, used only with trim = phase3; any other treatment is a stack. |
-| The fallback blade (12 sections, chord 0.08 R, twist 40°→10°) | Used only when a project gives no blade arrays; the GUI always gives them. |
 | Numerical guards (1e-30 in log10, 1e-12 and 1e-9 divisors, the ±1e-8 eigenvalue snap) | Keep a log or a division finite; they do not set a result. |
 | Validation-case inputs and criteria | Fixed and dated before each comparison (CLAUDE.md); the Validation tab is read-only. |
 
