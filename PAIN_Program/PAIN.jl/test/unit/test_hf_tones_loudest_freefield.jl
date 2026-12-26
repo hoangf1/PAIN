@@ -152,7 +152,7 @@ end
     rm(pb)
     p = PAIN.default_e11_paths()
     @test all(isfile, (p.A, p.B, p.phases, p.anopp_spl))
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     prop = PAIN.PropellerPlacement(0.965, 90.0, 0.662)
     ff = PAIN.freefield_from_e11_csv(p.A, p.phases, fuse, prop)
     m = PAIN._read_csv_numeric(p.A)

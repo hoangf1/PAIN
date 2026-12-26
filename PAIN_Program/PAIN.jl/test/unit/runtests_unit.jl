@@ -4,6 +4,8 @@
 using Test, PAIN, LinearAlgebra, Random
 using JSON3, Statistics   # as test/runtests.jl, which the files are also run from (test_pain_settings.jl uses JSON3)
 const _UNIT_DIR = @__DIR__
+# the shared setups (GitHub #10); runtests.jl has included them already
+isdefined(Main, :TEST_CYLINDER) || include(joinpath(@__DIR__, "..", "fixtures", "fixtures.jl"))
 # every file a unit test writes goes here (the suite's temp output dir when run from runtests.jl)
 const UNIT_OUT = isdefined(Main, :TEST_OUT) ? Main.TEST_OUT : mktempdir()
 const _UNIT_FILES = sort(filter(n -> startswith(n, "test_") && endswith(n, ".jl"), readdir(_UNIT_DIR)))

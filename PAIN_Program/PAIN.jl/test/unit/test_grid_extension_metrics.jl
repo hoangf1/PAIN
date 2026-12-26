@@ -1,6 +1,6 @@
 # Unit tests: src/grid_extension.jl and src/metrics.jl (Phase 64).
 @testset "extend_line_to_grid" begin
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     pts = PAIN.grid_points(fuse, PAIN.PropellerPlacement(0.965, 90.0, 0.662))
     la = [Float64(k) for k = 1:16, H = 1:2]
     lp = fill(0.3, 16, 2)

@@ -17,7 +17,7 @@ end
     @test_throws ErrorException PAIN.PropellerPlacement(1.0, 90.0, 0.5, 2)
 end
 @testset "grid_points" begin
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     prop = PAIN.PropellerPlacement(0.965, 90.0, 0.662)
     pts = PAIN.grid_points(fuse, prop, PAIN.GridSpec())
     @test length(pts) == 160
@@ -42,7 +42,7 @@ end
     @test pm[2].x2 ≈ 0.508 * sind(10) atol = 1e-12
 end
 @testset "incidence_angle_deg" begin
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     prop = PAIN.PropellerPlacement(0.965, 90.0, 0.662)
     @test PAIN.incidence_angle_deg(fuse, prop, 90.0, 0.662) ≈ 0 atol = 1e-6          # normal incidence below the hub
     # axial offset d on ℓ = 1: tan γ = d / (r_p − a)
@@ -69,7 +69,7 @@ end
 end
 @testset "grid coverage check (ISSUE-053, option 2)" begin
     # NASA's test article: 16 × 10 grid at πa/18 and 10°, k_p = 8, z_p = 0.662 m
-    fuse = FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     prop = PropellerPlacement(0.965, 90.0, 0.662)
     spec = GridSpec(16, 10, 8, 10.0)
     dz = π * 0.508 / 18
@@ -107,7 +107,7 @@ end
 @testset "grid growth, opt-in (ISSUE-053, option 1)" begin
     # one step on NASA's test article: the aft end and the last line are open; 4 stations aft (5.2 steps of room),
     # 3 lines (to 120°), none forward (the first cell reaches the cabin's front); the propeller keeps station 8
-    fuse = FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     prop = PropellerPlacement(0.965, 90.0, 0.662)
     s1 = grid_growth_step(PainSettings(), grid_coverage(fuse, prop, GridSpec(16, 10, 8, 10.0), ones(16, 10, 1)), fuse, prop)
     @test (s1.grid_k_max, s1.grid_k_p, s1.grid_ell_max) == (20, 8, 13) && s1.grid_step_deg == 10.0 && !s1.grid_auto_grow

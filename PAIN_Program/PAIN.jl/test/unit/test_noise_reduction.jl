@@ -29,7 +29,7 @@ end
     end
 end
 @testset "areas and mass-law factor" begin
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     θ0 = deg2rad(56.6)
     @test PAIN.coupling_area(fuse) ≈ 1.83 * (2 * 0.508 * sin(θ0) + 2 * 0.508 * (π - θ0)) rtol = 1e-12
     @test PAIN.cylinder_surface_area(0.508, 1.83) ≈ 2π * 0.508 * 1.83

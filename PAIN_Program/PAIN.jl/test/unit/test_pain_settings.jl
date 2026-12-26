@@ -37,7 +37,7 @@ end
     g = with_pain_settings(GridSpec, PainSettings(grid_k_max = 4, grid_ell_max = 3, grid_k_p = 2, grid_step_deg = 5.0))
     @test (g.k_max, g.ell_max, g.k_p, g.step_deg) == (4, 3, 2, 5.0) && PAIN.grid_divisor(g) == 36.0
     @test PAIN.grid_divisor(GridSpec()) == 18.0 && GridSpec(16, 10, 8).step_deg == 10.0
-    fuse = FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     prop = PropellerPlacement(0.965, 90.0, 0.662)
     pts = grid_points(fuse, prop, g)
     @test length(pts) == 12 && maximum(p.alpha_deg for p in pts) ≈ 10.0                   # lines at 0°, 5°, 10°
@@ -336,7 +336,7 @@ end
           isapprox(parse(Float64, F["m_wall_kg_m2"]["text"]), PAIN.nasa_default_m_wall(); rtol = 1e-4)
     v2 = copy(vals)
     v2["t_skin_m"] = "0.002"                                  # a thicker skin: the wall mass follows
-    m2 = PAIN.wall_mass_used(NaN, :bare, FuselageGeometry(1.83, 0.508, 56.6), Dict(:t_skin_m => 0.002), :appd).m
+    m2 = PAIN.wall_mass_used(NaN, :bare, TEST_CYLINDER, Dict(:t_skin_m => 0.002), :appd).m
     @test isapprox(parse(Float64, PAIN.gui_input_state(base, v2)["fields"]["m_wall_kg_m2"]["text"]), m2; rtol = 1e-4) &&
           m2 > PAIN.nasa_default_m_wall()
     # NASA's values and the fields the other choices do not use

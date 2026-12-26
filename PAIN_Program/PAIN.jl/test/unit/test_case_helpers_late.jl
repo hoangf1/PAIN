@@ -1,7 +1,7 @@
 # Unit tests: helpers of the isolation and closing cases (src/cases_tp1964.jl … iso62.jl) (Phase 64).
 @testset "iso43: loss-factor inputs, T1 gates, TP-1964 setup" begin
     @test isfile(PAIN._iso43_data("cr3813", "t1_interior_targets.csv"))
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     e13 = PAIN._iso43_eta_n_from_e13(fuse)
     c = PAIN._read_csv_numeric(PAIN._iso43_data("cr3813", "e13_absorption_targets.csv"))
     f1, α1 = c[:f_Hz][1], c[:alpha_meas][1]

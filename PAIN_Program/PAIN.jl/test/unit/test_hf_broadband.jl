@@ -1,6 +1,6 @@
 # Unit tests: src/hf_broadband.jl (Phase 64). CR-3813 Eqs. (19)–(24).
 @testset "hf_absorbing_areas / hf_trim_areas" begin
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     ar = PAIN.hf_absorbing_areas(fuse)
     θ0 = deg2rad(56.6)
     @test ar.S_side ≈ 2 * 0.508 * (π - θ0) * 1.83 rtol = 1e-12
