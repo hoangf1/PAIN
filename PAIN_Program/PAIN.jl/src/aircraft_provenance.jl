@@ -727,7 +727,17 @@ An error naming the field when the cabin's length, radius, floor angle or an air
 0, θ₀ between 0° and 180° (the project path needs a floor; TP-1964's bare cylinder has its own routine), every air
 density and sound speed above 0 (GitHub #8).
 """
-function _check_cabin_values(; L, a, theta0_deg, ρ0, c0, ρ_ext = nothing, c_ext = nothing, ρ_int = nothing, c_int = nothing)
+function _check_cabin_values(;
+    L,
+    a,
+    theta0_deg,
+    ρ0,
+    c0,
+    ρ_ext = nothing,
+    c_ext = nothing,
+    ρ_int = nothing,
+    c_int = nothing,
+)
     L > 0 || error("cabin.L_m must be more than 0 (given $(L))")
     a > 0 || error("cabin.a_m must be more than 0 (given $(a))")
     0 < theta0_deg < 180 || error("cabin.theta0_deg must be between 0 and 180 degrees (given $(theta0_deg))")
@@ -1040,8 +1050,11 @@ function parse_aircraft_trim_json(obj; cabin_a::Real, cabin_L::Real, cabin_theta
     material, mat_tag, mat_rows = _resolve_insulation_table(mat_raw)
     append!(input_rows, mat_rows)
     # table rows without a density take NASA's PF-105 deck's, listed by the run (GitHub #8)
-    if mat_raw !== nothing && !(mat_raw isa AbstractString) && _dict_get(mat_raw, :rows, nothing) !== nothing &&
-       _dict_get(mat_raw, :density, nothing) === nothing && _dict_get(mat_raw, :density_kg_m3, nothing) === nothing
+    if mat_raw !== nothing &&
+       !(mat_raw isa AbstractString) &&
+       _dict_get(mat_raw, :rows, nothing) !== nothing &&
+       _dict_get(mat_raw, :density, nothing) === nothing &&
+       _dict_get(mat_raw, :density_kg_m3, nothing) === nothing
         push!(
             defaults,
             (

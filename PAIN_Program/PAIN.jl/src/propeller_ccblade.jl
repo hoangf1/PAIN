@@ -326,9 +326,8 @@ function _ccblade_setup(
     B = Int(Bv)
     Rtip = Float64(_required(p, :tip_radius_m, "propeller"))
     Rhub = Float64(_required(p, :hub_radius_m, "propeller"))
-    0 <= Rhub < Rtip || error(
-        "propeller.hub_radius_m ($(Rhub) m) must be at least 0 and less than propeller.tip_radius_m ($(Rtip) m)",
-    )
+    0 <= Rhub < Rtip ||
+        error("propeller.hub_radius_m ($(Rhub) m) must be at least 0 and less than propeller.tip_radius_m ($(Rtip) m)")
     rpm = Float64(_required(p, :rpm, "propeller"))
     rpm > 0 || error("propeller.rpm must be more than 0 (given $(rpm))")
     Ω = rpm * 2π / 60
