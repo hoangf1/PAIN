@@ -9,7 +9,8 @@
 #   methodology.html      the pipeline stage by stage (docs/METHODOLOGY.md, flowchart.md, stage diagrams), with
 #                         WALKTHROUGH.md part 1's run on NASA's test article under the stages it shows
 #   validation.html       the cases with a verdict, split into against NASA's PAIN and against measurement; the
-#                         three-way view (docs/validation/results/three_way_comparison.csv); docs/VALIDATION.md
+#                         three-way view (docs/validation/results/three_way_comparison.csv); docs/VALIDATION.md; a
+#                         link to the validation report (docs/validation/VALIDATION_REPORT.pdf)
 #   case_<short>.html     one page per case with a verdict (2026-12-22): site/content/validation_cases.toml (the
 #                         words), the Methodology's equations, docs/figures/sources (the report's pages), the record
 #   roadmap.html          docs/ROADMAP.md
@@ -1976,6 +1977,8 @@ results</b>. Definitions are in the <a href="getting-started.html#glossary">glos
 </div>
 <p>Each bar spans the part of the program a case runs, coloured by what it is compared with.</p>
 $(isempty(cov) ? "" : "<figure class=\"case-fig wide\"><img loading=\"lazy\" src=\"$(esc(cov))\" alt=\"chain coverage of the cases with a verdict\"><figcaption>The coverage chart: the $(sc.n) cases with a verdict.</figcaption></figure>")
+<p>The same results as one document to read or print, in plain words with one or two pages per case:
+$(doc_link(state, "docs/validation/VALIDATION_REPORT.pdf", "the validation report (PDF)")).</p>
 """,
         ),
     )

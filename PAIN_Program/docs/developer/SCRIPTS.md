@@ -10,6 +10,7 @@ Run every script from `PAIN.jl` with `julia --project=.`. The program window: `j
 | `write_case_error_summary.jl` | Runs every case: the full snapshot, the status page, the no-verdict list and the coverage figures (slow). |
 | `write_three_way.jl` | `three_way_comparison.csv`: this tool, NASA's PAIN and the measurement, where NASA printed both. |
 | `write_walkthrough.jl` | `docs/guide/WALKTHROUGH.md` and its figures. |
+| `write_validation_report.jl [--out FILE.pdf]` | `docs/validation/VALIDATION_REPORT.pdf`: the validation results for a reader who does not know the program, from the recorded files (it runs no case; printed by the installed Chrome or Edge). |
 | `capture_gui_guide.jl` | The pictures of the program window for the website's user guide (offscreen, a few minutes). |
 | `cabin_mode_window.jl` | One cabin mode, animated in a window of its own. |
 | `run_pain.jl`, `run_pain_reproduction.jl` | The end-to-end run on NASA's test article; the reproduction of NASA's Fig. E-16 predictions. |
