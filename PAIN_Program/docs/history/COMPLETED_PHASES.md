@@ -4377,3 +4377,12 @@ The author asked how to make the GUI start faster. With warm caches, the time to
 - [x] **The validation report PDF** (PR #15, merged meanwhile) moved from `docs/` to `docs/validation/` (the user's
   choice), and its builder reads `docs/validation/results` and writes there. Rebuilt with the new paths, its text is
   the same as the committed PDF's, so the PDF itself is moved unchanged; `docs/README.md` lists it.
+
+## 8el. Specification (2026-12-26; plan part 3, GitHub #7)
+
+- [x] **`docs/SPECIFICATION.md`** sets the tool's boundary: scope (§1), purpose and users, what is in and out of
+  scope, input ranges (tested with a verdict / accepted / outside), requirements R1–R13 each with its source and its
+  case or test, the additions to and differences from NASA's PAIN, and the definition of done. It points to the method,
+  inputs, verdicts, limitations and criteria documents rather than repeating them. `docs/README.md` lists it.
+- [x] **Reviewed** on the facts against the code and the documents (16 corrections, then the TP-1964 0° note).
+- [x] **§1 approved by the author on 2026-12-26**; it is unchanged from the reviewed text.
