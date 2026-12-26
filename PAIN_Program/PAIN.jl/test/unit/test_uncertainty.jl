@@ -45,6 +45,14 @@ end
     st2 = PAIN._scale_structural(cache.structural0, 1.05)
     @test st2.modes[3].f_Hz ≈ 1.05 * cache.structural0.modes[3].f_Hz
     @test PAIN._scale_structural(cache.structural0, 1.0) === cache.structural0
+    # ΔA = Δ² (CR-3813 p. 27) on the free field's own grid: πa/18 at 10°, and the 5° grid's step at 5° (the 10° area
+    # was used for every grid before, scaling each generalized force by (step/10)⁴)
+    dz(c) = (z = sort(unique(round.([p.z for p in c.ff.pts]; digits = 12))); z[2] - z[1])
+    @test cache.ΔA ≈ (π * cache.fuse.a / 18)^2 && sqrt(cache.ΔA) ≈ dz(cache)
+    c5 = PAIN.with_pain_settings(PAIN.PainSettings(; grid_step_deg = 5.0)) do
+        PAIN.build_testarticle_cache()
+    end
+    @test c5.ΔA ≈ (π * c5.fuse.a / 36)^2 && sqrt(c5.ΔA) ≈ dz(c5)
     b = PAIN.uncertainty_budget(:testarticle)
     nom = PAIN.nominal_sample(b)
     ev = PAIN.evaluate_uncertainty_sample(cache, nom)

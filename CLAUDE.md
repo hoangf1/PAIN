@@ -8,11 +8,13 @@ No calibration that makes a test pass by construction: never fit, scale, tune, s
 
 Add a test or a validation case only if it helps (author 2026-11-10): it must answer a question that no existing test or case answers, and it must fail if the behaviour were wrong. A validation case, in addition, runs the code as shipped, has every input printed or measured, can carry a verdict under its project's rule, has an outcome that cannot be told in advance from the existing cases, and rests on data whose own scatter or reading error is clearly smaller than the tolerance. A variant or a sum of an existing case is a row of that case, not a new case. A diagnostic that answers one question is a script whose result goes in a report: it is not registered as a case and gets no test that asserts its outcome, and once the question is answered its runner is removed and the report kept. Do not add a file, document section or figure that repeats what another already holds.
 
+No silent fallbacks to constants (author 2026-12-22): a missing physical input (flight speed, air properties, blade shape or thickness, structure, lining) must never be replaced by a constant without saying so. A required input that is missing is an error naming the field. A documented default for an optional or numerical setting is allowed only if the run lists it in its warnings and provenance. A new or changed default gets a test that removes the input and checks for the error or the listed default.
+
 Before a code change is accepted or built on, whoever made it (any agent or session):
 1. Diff: review every changed file; revert any edit outside the files the task names.
 2. Rules: confirm no criterion, tolerance, reference/digitized data file, recorded result or fitted parameter changed unless the task named it, and that any re-stated check carries a dated label from the rule above (calibrated, fixed using its own data, or criteria set after results).
 3. Run: run the affected checks (listed below) and read the output.
-4. Numbers: spot-check reported numbers against the recorded results (PAIN_Program\docs\validation_reports\case_error_summary.csv and the reports in PAIN_Program\docs\history\reports).
+4. Numbers: spot-check reported numbers against the recorded results (PAIN_Program\docs\validation\results\case_error_summary.csv and the reports in PAIN_Program\docs\history\reports).
 5. Docs: confirm the project's documents listed here were updated for the change.
 6. Substance: for every new or changed test, confirm it would fail if the behaviour were wrong (no test that compares a function with itself or passes by construction); for physics changes, confirm the change has the intended physical effect.
 7. Labels: check that every user-facing label, unit and verdict text says what the number is (criterion vs no criterion, units from the case's own definition).
@@ -29,14 +31,14 @@ Compact the context after every phase or issue: close it, update the documents, 
 
 For every PAIN code change update all documents:
 README.md (the repository's front page; the only README since 2026-12-18)
-PAIN_Program\docs\flowchart.md
+PAIN_Program\docs\guide\flowchart.md
 PAIN_Program\docs\history\IMPLEMENTATION_PLAN.md
 Once task is completed mark as done and move the completed phase to the bottom of PAIN_Program\docs\history\COMPLETED_PHASES.md with the rest of the other phases (its queue row to that file's §3); IMPLEMENTATION_PLAN.md keeps only the rules, the open queue and the references.
-Issue tickets: PAIN_Program\docs\history\ISSUES.md. Dated reports: PAIN_Program\docs\history\reports (the figures and the recorded snapshot stay in PAIN_Program\docs\validation_reports). docs\ holds the current documents, docs\history\ the project's record (ISSUE-058, 2026-12-17).
+Issue tickets: PAIN_Program\docs\history\ISSUES.md. Dated reports: PAIN_Program\docs\history\reports (the figures and the recorded snapshot are in PAIN_Program\docs\validation\results). docs\ holds the current documents, docs\history\ the project's record (ISSUE-058, 2026-12-17).
 PAIN_Program\docs\METHODOLOGY.md
-PAIN_Program\docs\VALIDATION_GUIDELINE.md (the criteria)
-PAIN_Program\docs\CASE_RECORDS.md (one record per case; split from the guideline 2026-11-11, Phase 148)
-Cases without a verdict (information, verification, diagnostic re-runs, displays) stay off the validation map; PAIN_Program\docs\NO_VERDICT_CASES.md lists them and is regenerated with the status page PAIN_Program\docs\VALIDATION.md (scripts\run\write_case_error_summary.jl or regenerate_case_figures.jl).
+PAIN_Program\docs\validation\VALIDATION_GUIDELINE.md (the criteria)
+PAIN_Program\docs\validation\CASE_RECORDS.md (one record per case; split from the guideline 2026-11-11, Phase 148)
+Cases without a verdict (information, verification, diagnostic re-runs, displays) stay off the validation map; PAIN_Program\docs\validation\NO_VERDICT_CASES.md lists them and is regenerated with the status page PAIN_Program\docs\VALIDATION.md (scripts\run\write_case_error_summary.jl or regenerate_case_figures.jl).
 
 A PAIN validation case is meaningful, and may carry a met / not-met verdict, only if it (E) compares with experimental data, or (P) checks that the code works exactly like PAIN: given PAIN's own inputs (from PAIN's sources: CR-3813, the User Manual, CR-172428 and the reports they cite for their data) or experimental inputs, it reproduces what PAIN printed. A check against anything else (an analytic limit, a law, a different method or report, a property of a printed table, internal consistency) is verification: it may stay as an information case (no verdict) or a unit test, never a verdict on the validation map (rule 2026-10-29, Phase 82; list in PAIN.jl\src\validation_cases.jl INFORMATION_ONLY_CASES). A case that runs a program form or option that is not what the tool ships (for example CR-3813's printed form) has no verdict and stays off the coverage map, whatever its result (author 2026-11-09; wording approved 2026-11-10, Phase 136c; list in DIAGNOSTIC_CASES).
 

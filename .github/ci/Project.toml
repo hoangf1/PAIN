@@ -1,0 +1,9 @@
+# Tools for the CI workflow (.github/workflows/ci.yml): not a dependency of PAIN. Resolved fresh on each run.
+[deps]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+JuliaFormatter = "98e50ef6-434e-11e9-1051-2b60c6c9e899"
+
+[compat]
+Aqua = "0.8"
+# the repository was formatted with JuliaFormatter 2 (aac0092, 2026-12-17); version 1 lays out 26 more files differently
+JuliaFormatter = "2"

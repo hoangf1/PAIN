@@ -68,6 +68,7 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;fo
 #navlist li.pg{margin:.1rem 0}
 #content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
 #content img{max-width:100%;height:auto}
+#content code{overflow-wrap:anywhere}
 .prose img{cursor:zoom-in;border-radius:6px}
 #themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
   border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
@@ -124,7 +125,8 @@ a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6
 .diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
 .diagram pre.mermaid{background:none;padding:0;text-align:center}
 
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:1rem;margin:1.5rem 0 0}
+.card{min-width:0}
 .card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
   scroll-margin-top:calc(var(--bar) + 1rem)}
 .card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -135,6 +137,11 @@ a.details{margin-left:auto;font-size:.8rem;font-weight:600}
 ul.crit{margin:.1rem 0 .25rem 1.1rem;padding:0} ul.crit li{margin:0}
 .case-id-long{color:var(--dim);font-size:.72rem;margin:.4rem 0 0}
 .src-fig{text-align:center} .src-fig img{max-width:min(100%,720px)}
+.src-head{margin:.6rem 0 .3rem;font-size:.75rem;font-weight:700;color:var(--dim)}
+.src-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem}
+.src-strip figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.3rem;cursor:zoom-in}
+#content .src-strip img{display:block;width:100%;height:300px;object-fit:contain}
+.src-strip figcaption{font-size:.68rem;line-height:1.3;color:#3b4652;margin-top:.25rem}
 .case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
 .chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
 .chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
@@ -233,7 +240,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
            aria-label="Search all pages" aria-controls="findres" title="Search every page of the site (press / to come here)">
  <div id="findres" role="listbox" aria-label="Places found" hidden></div>
  </div>
- 
+ <div class="spacer"></div>
  <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
 </header>
 <div id="shell">
@@ -256,7 +263,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
  <div class="prose wide"><ul>
 <li><p><strong>Against NASA's PAIN:</strong> 9 of the 10 cases that compare with what NASA's program printed are met. The one not met is the cabin modes of two more aircraft (<code>CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN</code>): every frequency is 0.30–0.31 % low, one common factor that an input NASA did not print would give.</p>
 </li>
-<li><p><strong>Against measurement:</strong> 5 of the 9 cases that compare with measured data are met. Of the 4 not met, two are misses that PAIN's own printed prediction (or a higher-fidelity method) makes too, one is a property of PAIN's noise-reduction equation, and one (propeller loads) comes partly from the blade-section drag this recreation computes (about half the torque gap).</p>
+<li><p><strong>Against measurement:</strong> 4 of the 8 cases that compare with measured data are met. Of the 4 not met, two are misses that PAIN's own printed prediction (or a higher-fidelity method) makes too, one is a property of PAIN's noise-reduction equation, and one (propeller loads) comes partly from the blade-section drag this recreation computes (about half the torque gap).</p>
 </li>
 <li><p><strong>Real aircraft:</strong> the Commander 695A, the ATR 72-500 and the Dash 8 Q400 run end to end, with no verdict, because inputs such as the blade shape and the fuselage structure are not published. On both turboprop airliners the first tone is predicted well above the measurement, and a realistic lining does not close the gap (report <code>history/reports/aircraft_comparisons_2026-12-20.md</code>). Diagnostics (<code>history/reports/issue060_first_tone_2026-12-21.md</code>): not the assumed blade; mainly the cabin damping, which with a lining comes from the lining alone (a quarter to a seventh of what an assumed airliner-cabin reverberation time of 0.2-0.3 s implies near 100 Hz, and it matters in large cabins with many modes near the tone); the rest of the size of the absorbers and synchrophasing not modelled (later found not to hold on either). Applied the same day: both examples take the cabin damping DLR measured in a Dornier Do728 regional-airliner cabin (ATR 96.9 to 89.3 dB(A), Q400 90.0 to 84.7 dB(A)). A Class 1 measurement of an ATR 72 then showed its first tone still about 23 dB high. Diagnosed one input at a time: power, structure, floor angle and cabin length move it by at most 4.1 dB each; cause not established, inputs not found. The Q400's remaining 7 dB, against an estimate with its suppression off, was then found to count its vibration absorbers twice: the quoted reduction already includes them. It is about 18 dB above the measured band; cause not established. The same day every aircraft run began to flag blade stations solved off the propeller branch or past the built-in polar's clamp (the Q400 stand-in blade's station next to the hub).</p>
 </li>
@@ -274,7 +281,9 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 
 <section class="stage" id="next-and-why">
  <header class="stage-head"><h2 class="stage-title">Next, and why</h2></header>
- <div class="prose wide"><p>Nothing is queued. The last two items were done (above): growing the skin grid, and the three-way view of every run for which NASA printed its prediction, the measurement and the inputs to run it. A new item comes from a new source, a new issue or the author.</p>
+ <div class="prose wide"><p>Three milestones, in this order, each part on its own branch and merged only with the author's OK; no dates. They are tracked on GitHub as milestones with one issue or PR per item.</p>
+<table><tr><th align="right">Milestone</th><th align="right">Items</th><th align="right">Why</th></tr><tr><td align="right"><strong>M1 Trustworthy inputs</strong></td><td align="right">The code review fixes (PR #3, merged); point levels by CR-3813 Eq. (9) (#6); a program specification (#7); no silent fallbacks to constants (#8); a permanent lint check for numeric-default reads (#9); automatic checks on GitHub with Aqua and the unit tests, and the CYL2D grid check fix (PR #5, #4)</td><td align="right">Every input either given or a default the run lists, the point form NASA prints, and a written boundary for what the tool is for</td></tr><tr><td align="right"><strong>M2 Maintainable tests</strong></td><td align="right">Shared test setups and a suite split by subject (#10)</td><td align="right">The same tests, values and tolerances, easier to change</td></tr><tr><td align="right"><strong>M3 Stakeholder release</strong></td><td align="right">A validation report (PDF) for managers (#11)</td><td align="right">One document from the recorded results; starts only when M1 and M2 are met</td></tr></table>
+<p>Ongoing, not blocking the release: why the ATR 72 and Q400 first tones lie about 23 and 18 dB above their measurements. It needs data that is not published, so it cannot hold the release.</p>
 </div>
 </section>
 
@@ -661,7 +670,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
   document.getElementById("lb-close").addEventListener("click",closeLb);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
   document.addEventListener("click",function(e){
-    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img, .src-strip img");
     if(img){
       var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
       var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";

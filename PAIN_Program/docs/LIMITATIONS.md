@@ -21,13 +21,13 @@ the Validation page (`VALIDATION.md`); what the method claims and does not claim
 
 ## How far it has been shown right
 
-- **19 cases carry a verdict: 14 met, 5 not met.** Against NASA's PAIN printouts 9 of 10 are met; against measurement 5
-  of 9 (`VALIDATION.md`, run of 2026-12-17). Of the 4 misses against measurement, two are made by PAIN's own printed
+- **18 cases carry a verdict: 13 met, 5 not met.** Against NASA's PAIN printouts 9 of 10 are met; against measurement 4
+  of 8 (`VALIDATION.md`, run of 2026-12-23; every verdict runs the code as it ships since 2026-12-23). Of the 4 misses against measurement, two are made by PAIN's own printed
   prediction or a higher-fidelity method too; one is a property of PAIN's noise-reduction equation (Eq. 18 gives a
   negative noise reduction in some bands); one, the propeller's torque, comes about half from XFOIL's section drag, about
   25 % below the measured drag.
 - **Being close to PAIN is not being right.** On NASA's test article the tool reproduces PAIN's printed cabin levels
-  (9/9 within 1.2 dB; calibrated, since the cabin loss-factor rule was read from NASA's printout), and both miss the same measured levels (5/9 within 4 dB). A faithful recreation inherits PAIN's
+  (9/9 within 2.0 dB; calibrated, since the cabin loss-factor rule was read from NASA's printout), and both miss the same measured levels (5/9 within 4 dB). A faithful recreation inherits PAIN's
   misses.
 - **The structure model is not checked against measured modes.** The App. D solver reproduces NASA's printed mode list
   for the Merlin IVC (200 of 221 within the criterion), but neither NASA's model nor this one was compared with a
@@ -50,8 +50,12 @@ the Validation page (`VALIDATION.md`); what the method claims and does not claim
   turboprop in flight, take it from measurement if there is one.
 - **The wall's effect has no case for the rule the predictions use.** The rise in level as the skin reflects the sound
   (blocking) is predicted with R2, 0.8 times Eq. (43) (CR-172428 §5.3.2), which no measurement checks. Eq. (43) itself (R1)
-  meets the measurement at a flat wall (Report 996 Fig. 10); at a curved wall the measured rise is 0.7–4.9 dB, shown as
-  information with no criterion (ISSUE-006, `history/reports/phase144_blocking_r2.md`).
+  agrees with the measurement at a flat wall (Report 996 Fig. 10, 5 of 5 within 1.5 dB); R1 is not the shipped form, so
+  that comparison carries no verdict since 2026-12-23, and R2, a fuselage form, would not meet it there (1 of 5). At a
+  curved wall the measured rise is 0.7–4.9 dB, shown as information with no criterion (ISSUE-006,
+  `history/reports/phase144_blocking_r2.md`).
+
+  ![Eq. (43) R1 and R2 against the measured rise at a flat wall, Report 996 Fig. 10: measured 4.56–7.30 dB, R1 5.97–6.00 dB, R2 4.03–4.06 dB](validation/results/figures/Blocking_Eq43/NACA996_FIG10_BLOCKING_FLAT_VS_MEAS.png)
 
 ## Real aircraft
 

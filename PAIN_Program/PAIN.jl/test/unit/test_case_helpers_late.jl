@@ -122,9 +122,13 @@ end
     ) / ωn^2
     st = inp.structural.modes[6]
     a19 = PAIN._acmode_by_I(inp, 4)                     # App. B pair 19 (Q2, I4) × 6
-    a = PAIN._eta_r_pp_pair(inp, a19, 2, st, 250.0)
-    b = PAIN._eta_r_pp_pair(inp, a19, 2, st, 400.0)
-    @test a > 0 && b > 0 && a != b                                                    # N taken at the tone frequency
+    key = (2, a19.index, st.index)
+    a = PAIN._eta_r_pp_shipped(inp, 1, 250.0)
+    b = PAIN._eta_r_pp_shipped(inp, 2, 400.0)
+    @test a[key] > 0 && a[key] == b[key]   # N per mode (the shipped default): one η_r″ at both tones, as NASA prints
+    terms = NamedTuple[]
+    PAIN.tone_mean_square_pressure(inp, 1, 2π * 250.0; terms)
+    @test a == Dict((t.q, t.i, t.r) => t.η_r_pp for t in terms)                        # the case and the program cannot differ
 end
 @testset "iso90: Report 996 Fig. 10 helpers (phase 90)" begin
     d = PAIN._r996_fig10()
@@ -192,9 +196,12 @@ end
     inp = PAIN.r172428_flight10_inputs()
     @test (inp.fuse.L, inp.fuse.a, inp.fuse.theta0_deg, inp.m_wall, inp.L_c) == (9.27, 0.84, 50.0, 4.54, 7.89)
     @test (inp.ρ_ext, inp.c_ext, inp.ρ_int, inp.c_int) == (1.1012, 334.08, 1.204, 343.0)
-    @test inp.floor_sign == -1.0 && !inp.trim_band_centre && length(inp.acoustic.modes) == 20
-    k = PAIN.r172428_flight10_inputs(; trim_band_centre = true, floor_sign = 1.0)
-    @test k.trim_band_centre && k.floor_sign == 1.0
+    @test inp.floor_sign == 1.0 && !inp.trim_band_centre && length(inp.acoustic.modes) == 20   # shipped +1 since 2026-12-23
+    k = PAIN.r172428_flight10_inputs(; trim_band_centre = true, floor_sign = -1.0)
+    @test k.trim_band_centre && k.floor_sign == -1.0
+    # the default grid is NASA's printed Merlin grid: the same modes as the NY = 11, node rule 0.45h set by hand until 2026-12-23
+    hand = PAIN.cyl2d_modes(50.0; n_modes = 20, NY = 11, c0 = 343.0, node_tol = 0.45)
+    @test [m.f_Hz_unit for m in inp.acoustic.modes] == [m.f_Hz_unit for m in hand.modes] && [m.eps_n for m in inp.acoustic.modes] == [m.eps_n for m in hand.modes]
     s = PAIN._printed_2d_list("appC_smalldia_acoustic_modes.csv")
     @test s.Δ ≈ 14.91 rtol = 0.01                                                     # (1, 0) printed at 14.91 Hz
     @test s.eps00 == 0.96858 && s.eps00_printed                                       # ε(0, 0) printed

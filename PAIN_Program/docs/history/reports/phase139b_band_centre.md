@@ -64,7 +64,7 @@ Hypothesis fixed 2026-11-09 (at least 24 of 32 modes within ±25 %): **not suppo
 
 ## 139a: the ratio curves (2026-11-10)
 
-![this code / NASA](../../validation_reports/figures/phase139a_trim_loss_ratio.png)
+![this code / NASA](../../validation/results/figures/phase139a_trim_loss_ratio.png)
 
 | Mode | Frequency (Hz) | this code / NASA, η_r′ | shell-bending share |
 |---|---|---|---|

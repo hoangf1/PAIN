@@ -3,7 +3,7 @@
 
 Julia recreation of NASA Propeller Aircraft Interior Noise (PAIN).
 Propeller free-field source: CCBlade.jl + AcousticAnalogies.jl (replaces ANOPP).
-See `docs/VALIDATION_GUIDELINE.md` and `docs/flowchart.md`.
+See `docs/validation/VALIDATION_GUIDELINE.md` and `docs/guide/flowchart.md`.
 """
 module PAIN
 
@@ -40,6 +40,7 @@ end
 _with_cairomakie(f, args...; kw...) = (load_plotting!(); Base.invokelatest(f, args...; kw...))
 
 include("pain_settings.jl")          # phase 127 run-path constants as settings
+include("method_options.jl")         # which options a run sets away from the shipped default (2026-12-23)
 include("geometry.jl")
 include("blocking.jl")
 include("grid_extension.jl")
@@ -568,7 +569,14 @@ The grid settings one step larger at the same spacing, on each open edge of the 
 lines round toward 180°. Stations stay on the cabin (0 ≤ z ≤ L), as the User Manual (p. 9) asks, and the last line at
 180° at most. `nothing` when no open edge can grow (an end less than one step beyond the grid stays open).
 """
-function grid_growth_step(s::PainSettings, cov, fuse::FuselageGeometry, prop::PropellerPlacement; n_k::Int = 4, n_ell::Int = 3)
+function grid_growth_step(
+    s::PainSettings,
+    cov,
+    fuse::FuselageGeometry,
+    prop::PropellerPlacement;
+    n_k::Int = 4,
+    n_ell::Int = 3,
+)
     spec = GridSpec(s.grid_k_max, s.grid_ell_max, s.grid_k_p, s.grid_step_deg)
     dz = π * fuse.a / grid_divisor(spec)
     z1 = prop.z_p - dz * (spec.k_p - 1)               # the first station
@@ -580,7 +588,8 @@ function grid_growth_step(s::PainSettings, cov, fuse::FuselageGeometry, prop::Pr
     lines = open_edge("last line") ? clamp(ell_cap - spec.ell_max, 0, n_ell) : 0
     fwd + aft + lines == 0 && return nothing
     nt = (; (f => getfield(s, f) for f in fieldnames(PainSettings))...)
-    grown = (; grid_k_max = s.grid_k_max + fwd + aft, grid_k_p = s.grid_k_p + fwd, grid_ell_max = s.grid_ell_max + lines)
+    grown =
+        (; grid_k_max = s.grid_k_max + fwd + aft, grid_k_p = s.grid_k_p + fwd, grid_ell_max = s.grid_ell_max + lines)
     return PainSettings(; merge(nt, grown)...)
 end
 
@@ -599,7 +608,8 @@ function _grow_grid(r, s::PainSettings, kw; on_grid_step = nothing)
         on_grid_step === nothing || on_grid_step(steps, s)
         r = with_pain_settings(() -> _run_pain_pipeline(; kw...), s)
     end
-    state = !r.grid_coverage.warn ? "the coverage check passes" :
+    state =
+        !r.grid_coverage.warn ? "the coverage check passes" :
         steps == GRID_GROW_MAX_STEPS ? "the check still warns after the most steps a run makes" :
         "the check still warns, and no open edge can grow"
     msg =
@@ -666,6 +676,11 @@ function _run_pain_pipeline(;
 )
     st = pain_settings()
     trim in (:auto, :bare, :phase3, :custom) || error("trim must be :auto, :bare, :phase3 or :custom")
+    # method options away from the shipped default (`with_method_log`; blocking is noted in `blocking_factor`)
+    tone_model === PainSettings().tone_model || _note_method!(:tone_model, tone_model)
+    grid_fill === :gext || _note_method!(:grid_fill, grid_fill)
+    broadband_model === :surrogate || _note_method!(:broadband_model, broadband_model)
+    cabin_blocks === :auto || _note_method!(:cabin_blocks, cabin_blocks)
 
     # Resolve source. User path is :aircraft. :e11 / :synthetic stay for validation scripts and tests
     # (phase 33g); the GUI does not offer them.

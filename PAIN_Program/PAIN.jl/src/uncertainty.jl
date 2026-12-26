@@ -462,12 +462,13 @@ function build_testarticle_cache(; n_harmonics::Int = 3, bpf_Hz::Float64 = 200.0
     prop = PropellerPlacement(0.965, 90.0, 0.662)
     paths = default_e11_paths()
     nH = min(n_harmonics, 3)
+    spec = GridSpec()   # one grid for the free field and the cell area ΔA below
     ff = freefield_from_e11_csv(
         paths.A,
         paths.phases,
         fuse,
         prop,
-        GridSpec();
+        spec;
         bpf_Hz = bpf_Hz,
         n_harmonics = nH,
         anopp_spl_csv = paths.anopp_spl,
@@ -486,7 +487,7 @@ function build_testarticle_cache(; n_harmonics::Int = 3, bpf_Hz::Float64 = 200.0
         acoustic_by_tol[Float64(t)] =
             cyl2d_modes(56.6; n_modes = 20, NY = 10, c0 = 340.0, node_tol = Float64(t), rule = :threshold)   # the inferred rule's window (13a a); the printed rule has no node choice (Phase 140)
     end
-    ΔA = (π * fuse.a / 18)^2
+    ΔA = (π * fuse.a / grid_divisor(spec))^2   # CR-3813 p. 27: ΔA = Δ², Δ the grid spacing (User Manual p. 8: πa/18, the 10° grid)
     # Blade count for the e11 / CR-3813 path: 3-bladed Hartzell (data/cr3813/e11_freefield_measured_A.csv
     # header "3-blade @ 4000 rpm"; anopp_table8_phases_deg.csv "3-bladed Hartzell @ 4000 rpm").
     B = 3
@@ -525,7 +526,7 @@ function build_aircraft_cache(aircraft_json::AbstractString; n_harmonics::Int = 
             rule = :threshold,
         )
     end
-    ΔA = (π * fuse.a / 18)^2
+    ΔA = (π * fuse.a / grid_divisor(r0.grid_spec))^2   # the grid the free field was built on
     return UncertaintyChainCache(
         fuse,
         prop,

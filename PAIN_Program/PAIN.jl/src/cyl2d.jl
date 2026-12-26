@@ -401,8 +401,13 @@ function cyl2d_modes(
     c0::Float64 = 340.0,
     node_tol::Float64 = pain_settings().cyl2d_node_tol,
     rule::Symbol = pain_settings().cyl2d_grid_rule,
+    _note_NY::Bool = true,   # false from `cyl2d_modes_solvable`, whose stepping past the default grid is the shipped search
 )
     θ0 = deg2rad(float(theta0_deg))
+    ship = PainSettings()
+    rule === ship.cyl2d_grid_rule || _note_method!(:cyl2d_grid_rule, rule)
+    _note_NY && NY > 0 && NY != _cyl2d_default_NY(theta0_deg, rule) && _note_method!(:cyl2d_NY, NY)
+    rule === :threshold && node_tol != ship.cyl2d_node_tol && _note_method!(:cyl2d_node_tol, node_tol)
     NY = NY > 0 ? NY : _cyl2d_default_NY(theta0_deg, rule)   # 0: the printed NK (Phase 140)
     g = _build_grid(θ0, NY; node_tol = node_tol, rule = rule)
     nasa_grid = rule === :printed && NY == cyl2d_printed_NK(theta0_deg)   # ISSUE-033: NASA's own grid for this floor angle
@@ -544,7 +549,12 @@ function cyl2d_modes_search(theta0_deg::Real; NY0::Int = 10, NY_max::Int = 40, m
     end
     length(valid) == 2 || error("CYL2D: fewer than two valid grids for θ0=$(theta0_deg)° with NY in $NY0:$NY_max")
     (NY1, r1), (NY2, r2) = valid
-    ch = maximum(abs(a.f_Hz_unit - b.f_Hz_unit) / b.f_Hz_unit for (a, b) in zip(r1.modes, r2.modes) if b.f_Hz_unit > 0)
+    # Non-zero frequencies only: the rigid-body mode's eigenvalue is round-off (λ ≈ 1e-13, f ≈ 1e-5 Hz, its value set by
+    # the BLAS), so it is left out by the 1e-8 tolerance `cyl2d_modes` uses for zero (GitHub issue #4, 2026-12-22: the
+    # ratio of two such round-off values, 7.38 %, failed the check on Julia 1.13 while the real modes differ by 2.64 %).
+    pairs = [(a, b) for (a, b) in zip(r1.modes, r2.modes) if a.lambda_unit > 1e-8 && b.lambda_unit > 1e-8]
+    isempty(pairs) && error("CYL2D: no non-zero mode to compare between NY=$NY1 and NY=$NY2 (n_modes too small)")
+    ch = maximum(abs(a.f_Hz_unit - b.f_Hz_unit) / b.f_Hz_unit for (a, b) in pairs)
     ch <= max_change || error(
         "CYL2D: first valid grid NY=$NY1 and next valid NY=$NY2 differ by $(round(100ch; digits=2)) % (> $(100max_change) %); not accepted",
     )
@@ -559,11 +569,13 @@ is solvable, otherwise on the next larger NY that is (B_E non-singular, kept mod
 used is `result.NY`. For θ0 = 56.6° this is NY = 10 unchanged; NY = 10 has no solution at e.g. θ0 = 40° or 45.3°.
 """
 function cyl2d_modes_solvable(theta0_deg::Real; NY::Int = 0, NY_max::Int = 0, kw...)
-    NY = NY > 0 ? NY : _cyl2d_default_NY(theta0_deg, get(kw, :rule, pain_settings().cyl2d_grid_rule))   # Phase 140
+    rule0 = get(kw, :rule, pain_settings().cyl2d_grid_rule)
+    NY > 0 && NY != _cyl2d_default_NY(theta0_deg, rule0) && _note_method!(:cyl2d_NY, NY)   # a caller's own grid only
+    NY = NY > 0 ? NY : _cyl2d_default_NY(theta0_deg, rule0)   # Phase 140
     NY_max = NY_max > 0 ? NY_max : NY + pain_settings().cyl2d_ny_extra
     for ny = NY:NY_max
         try
-            r = cyl2d_modes(theta0_deg; NY = ny, kw...)
+            r = cyl2d_modes(theta0_deg; NY = ny, _note_NY = false, kw...)
             ny == NY ||
                 @warn "CYL2D: NY = $NY has no App. C solution for θ0 = $(theta0_deg)°; using NY = $ny (next solvable grid)"
             return r

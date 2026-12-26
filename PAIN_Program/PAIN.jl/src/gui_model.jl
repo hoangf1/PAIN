@@ -301,7 +301,7 @@ end
 
 Run one registered case, write its PNG, and push results into Validation-tab Observables.
 Long cases may be called from a `@async` wrapper by the QML side. `figure_dir` (tests) writes the
-PNG there instead of `docs/validation_reports/figures`.
+PNG there instead of `docs/validation/results/figures`.
 """
 function run_validation_gui!(
     obs::AbstractDict,
@@ -361,11 +361,14 @@ function run_all_validation_gui!(obs::AbstractDict; figure_dir::Union{Nothing,Ab
     t0 = gui_run_begin!(obs, "val", "Run all: $(length(runnable)) runnable cases, one after another")
     n = 0
     for c in runnable
+        _GUI_CLOSED[] && break   # the window was closed: stop after the case that was running
         n += 1
         gui_log!(obs, "val", "($n/$(length(runnable))) $(c.id)")
         run_validation_gui!(obs, c.id; figure_dir, track = false)
     end
-    obs["val_status"][] = "Run all finished ($n runnable cases)."
+    obs["val_status"][] =
+        n < length(runnable) ? "Run all stopped after $n cases (window closed)." :
+        "Run all finished ($n runnable cases)."
     gui_run_end!(obs, "val", t0; note = "ran $n cases")
     return true
 end
@@ -387,11 +390,12 @@ function run_printed_outputs_gui!(obs::AbstractDict)
             "po",
             "running the pipeline (blocking $(args.kwargs.blocking), $(args.kwargs.n_harmonics) harmonics)",
         )
-        on_step = (i, s) -> begin   # ISSUE-053 option 1: each grid growth step repeats the run
-            line = "grid growth step $i: running again on $(s.grid_k_max) × $(s.grid_ell_max) (propeller at station $(s.grid_k_p))"
-            gui_log!(obs, "po", line)
-            obs["po_status"][] = "Running printed outputs… " * line
-        end
+        on_step =
+            (i, s) -> begin   # ISSUE-053 option 1: each grid growth step repeats the run
+                line = "grid growth step $i: running again on $(s.grid_k_max) × $(s.grid_ell_max) (propeller at station $(s.grid_k_p))"
+                gui_log!(obs, "po", line)
+                obs["po_status"][] = "Running printed outputs… " * line
+            end
         result = try
             run_pain_pipeline(; args.kwargs..., on_grid_step = on_step)
         finally
@@ -417,8 +421,11 @@ function run_printed_outputs_gui!(obs::AbstractDict)
             labels = provenance_header_labels(result.provenance)
             !isempty(labels.uses_defaults) && (po_st *= " — " * labels.uses_defaults)
         end
-        gx !== nothing && gx.steps > 0 &&
-            (po_st *= " Grid grown to $(gx.settings.grid_k_max) × $(gx.settings.grid_ell_max) (propeller at station $(gx.settings.grid_k_p)).")
+        gx !== nothing &&
+            gx.steps > 0 &&
+            (
+                po_st *= " Grid grown to $(gx.settings.grid_k_max) × $(gx.settings.grid_ell_max) (propeller at station $(gx.settings.grid_k_p))."
+            )
         obs["po_status"][] = po_st
         gui_run_end!(obs, "po", t0; note = "printed outputs built")
         return out
@@ -535,11 +542,12 @@ function run_pain_gui!(obs::AbstractDict)
         nset > 0 && gui_log!(obs, "run", "$nset numerics setting(s) differ from the defaults")
         gui_log!(obs, "run", "BEMT → F1A → grid → blocking → modes → Eq. (8) — this is the slow part")
         # ISSUE-053 option 1: each grid growth step repeats the run; say so as it happens
-        on_step = (i, s) -> begin
-            line = "grid growth step $i: running again on $(s.grid_k_max) × $(s.grid_ell_max) (propeller at station $(s.grid_k_p))"
-            gui_log!(obs, "run", line)
-            obs["status"][] = "Running… " * line
-        end
+        on_step =
+            (i, s) -> begin
+                line = "grid growth step $i: running again on $(s.grid_k_max) × $(s.grid_ell_max) (propeller at station $(s.grid_k_p))"
+                gui_log!(obs, "run", line)
+                obs["status"][] = "Running… " * line
+            end
         result = try
             run_pain_pipeline(; kw..., on_grid_step = on_step)
         finally

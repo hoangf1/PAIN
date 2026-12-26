@@ -20,27 +20,45 @@ const INPUT_ROWS = [
         "Printed",
         [1],
     ),
-    ("Propeller", "Hub position", "2.35 m from the axis, 75° from the bottom, 1.12 m into the cabin (card 36)", "Printed", [1]),
+    (
+        "Propeller",
+        "Hub position",
+        "2.35 m from the axis, 75° from the bottom, 1.12 m into the cabin (card 36)",
+        "Printed",
+        [1],
+    ),
     ("Flight", "Outside air", "1.1012 kg/m³, 334.08 m/s", "Printed", [1]),
     ("Cabin", "Fuselage", "radius 0.84 m, length 9.27 m; cabin length 7.89 m", "Printed", [1]),
     ("Cabin", "Floor angle", "50°", "Printed", [1]),
     ("Cabin", "Cabin air", "1.204 kg/m³, 343.0 m/s", "Printed", [1]),
     ("Structure", "Skin, stringers, frames, floor", "NASA's Merlin structure deck (table below)", "Printed", [1]),
-    ("Structure", "Sidewall trim", "0.055 m PF-105 fibreglass + 1.95 kg/m² panel (loss factor 2.0); no end-cap trim", "Printed", [1]),
+    (
+        "Structure",
+        "Sidewall trim",
+        "0.055 m PF-105 fibreglass + 1.95 kg/m² panel (loss factor 2.0); no end-cap trim",
+        "Printed",
+        [1],
+    ),
     ("Structure", "Bare-wall damping", "η = 2/f per 1/3-octave band", "Printed", [1]),
-    ("Modes", "Structural modes", "the lowest 400 of NASA's deck (NASA kept 20 per axial order and symmetry)", "Tool setting", Int[]),
+    (
+        "Modes",
+        "Structural modes",
+        "the lowest 400 of NASA's deck (NASA kept 20 per axial order and symmetry)",
+        "Tool setting",
+        Int[],
+    ),
     (
         "Modes",
         "Cabin modes",
-        "20 two-dimensional modes on NASA's printed Merlin grid (NY = 11, node rule 0.45h), which reproduces App. C p. 212",
-        "Fixed using its own data",
+        "20 two-dimensional modes on the default grid, which at this floor angle is NASA's printed Merlin grid (NY = 11) and reproduces App. C p. 212",
+        "Tool setting",
         [1],
     ),
     (
         "Modes",
         "Floor term sign",
-        "the sign before CR-172428 App. A item 2: run 10's printed loss factors follow it (checked on held-out tones)",
-        "Fixed using its own data",
+        "+1, the sign of NASA's corrected program (CR-172428 App. A item 2), as the tool ships. Run 10's printed loss factors follow the older sign −1 more closely, from which this project infers that NASA ran this flight before the correction; the levels with −1 are shown below as information",
+        "Tool setting",
         [1],
     ),
 ]
@@ -78,12 +96,27 @@ function tone_rows_chart(f, code, pain, meas, title)
     end
     for k = 1:n
         y = top + rowh * (k - 0.5)
-        print(io, "<text class=\"rowlabel\" x=\"$(left - 12)\" y=\"$(y + 4)\" text-anchor=\"end\">tone $k, $(fmt(f[k]; d=0)) Hz</text>")
-        print(io, "<rect class=\"meas\" x=\"$(x(meas[k]) - 2)\" y=\"$(y - 10)\" width=\"4\" height=\"20\"><title>measured: $(fmt(meas[k])) dB</title></rect>")
-        print(io, "<circle class=\"dot-ext\" cx=\"$(x(pain[k]))\" cy=\"$y\" r=\"5\"><title>NASA's PAIN: $(fmt(pain[k])) dB</title></circle>")
-        print(io, "<circle class=\"dot\" cx=\"$(x(code[k]))\" cy=\"$y\" r=\"5\"><title>this code: $(fmt(code[k])) dB</title></circle>")
+        print(
+            io,
+            "<text class=\"rowlabel\" x=\"$(left - 12)\" y=\"$(y + 4)\" text-anchor=\"end\">tone $k, $(fmt(f[k]; d=0)) Hz</text>",
+        )
+        print(
+            io,
+            "<rect class=\"meas\" x=\"$(x(meas[k]) - 2)\" y=\"$(y - 10)\" width=\"4\" height=\"20\"><title>measured: $(fmt(meas[k])) dB</title></rect>",
+        )
+        print(
+            io,
+            "<circle class=\"dot-ext\" cx=\"$(x(pain[k]))\" cy=\"$y\" r=\"5\"><title>NASA's PAIN: $(fmt(pain[k])) dB</title></circle>",
+        )
+        print(
+            io,
+            "<circle class=\"dot\" cx=\"$(x(code[k]))\" cy=\"$y\" r=\"5\"><title>this code: $(fmt(code[k])) dB</title></circle>",
+        )
     end
-    print(io, "<text class=\"tick\" x=\"$((left + W - right) / 2)\" y=\"$(H - 6)\" text-anchor=\"middle\">cabin space-average level, dB re 20 µPa</text>")
+    print(
+        io,
+        "<text class=\"tick\" x=\"$((left + W - right) / 2)\" y=\"$(H - 6)\" text-anchor=\"middle\">cabin space-average level, dB re 20 µPa</text>",
+    )
     print(io, "</svg></figure>")
     return String(take!(io))
 end
@@ -96,27 +129,34 @@ function write_page(results_path, out_path)
     meas = collect(Float64, R.measured)
     d_pain = c.both .- p.both
     d_meas = c.both .- meas
+    d_nasa_meas = p.both .- meas
+    m1 = R.code_floor_sign_minus1
+    d_m1 = m1.both .- p.both
+    lst(v) = join([(x > 0 ? "+" : "") * fmt(x) for x in v], ", ")
     verdict = R.verdict == "met" ? "Met" : R.verdict == "not_met" ? "Not met" : "No verdict"
     every = all(abs(x) <= 3 for x in vcat(c.downsweep .- p.downsweep, c.upsweep .- p.upsweep, d_pain))
     counts = join(["$k $(R.within_counts[k])/5" for k in ("downsweep", "upsweep", "both sides")], ", ")
+    ks = unique(Int(R.within_counts[k]) for k in ("downsweep", "upsweep", "both sides"))
+    where =
+        every ? "at every tone, on both sides and their sum" :
+        length(ks) == 1 ? "at $(only(ks)) of 5 tones on each side and for both together" : "in $(counts) tones"
 
     io = IOBuffer()
     print(
         io,
-        example_page_head("Merlin IVC Flight Run 10") *
-        """<h1>Merlin IVC in flight: NASA's flight run 10</h1>
-<p class="lead">A twin turboprop in flight, both propellers, run through this tool from NASA's own printed inputs, and set beside NASA's printed prediction and the cabin levels NASA measured in flight.</p>
-<div class="note"><strong>A validation case, against NASA's PAIN.</strong> Unlike the ATR 72-500 and Dash 8 Q400 examples, every input here is printed by NASA <a href="#src1">[1]</a>: the structure, the trim, the cabin and the propeller's pressure on the fuselage, which NASA computed with its ANOPP program. So this checks the cabin half of the tool (from the pressure on the skin to the sound in the cabin), not the propeller half. The verdict is against NASA's printed prediction: $(esc(R.criterion)) (fixed $(esc(R.criterion_fixed)), before the held-out rows were run). The measured flight levels are information only: NASA's own confidence limits on them are too wide to carry a verdict. Written $(esc(R.written)).</div>
-<div class="tiles">
-<div class="tile"><div class="k">Against NASA's PAIN</div><div class="v">$(verdict)</div><div class="k">$(esc(counts)) within ±3 dB</div></div>
-<div class="tile"><div class="k">This code − PAIN, both propellers</div><div class="v">$(fmt(minimum(d_pain)))…$(fmt(maximum(d_pain))) dB</div></div>
-<div class="tile"><div class="k">This code − measured</div><div class="v">$(fmt(minimum(d_meas)))…$(fmt(maximum(d_meas))) dB</div></div>
-<div class="tile"><div class="k">Blade passing frequency</div><div class="v">$(fmt(R.bpf_Hz)) Hz</div></div>
-</div>
+        example_page_head("Merlin IVC Flight Run 10") * """<h1>Merlin IVC in flight: NASA's flight run 10</h1>
+                                                <p class="lead">A twin turboprop in flight, both propellers, run through this tool from NASA's own printed inputs, and set beside NASA's printed prediction and the cabin levels NASA measured in flight.</p>
+                                                <div class="note"><strong>A validation case, against NASA's PAIN.</strong> Unlike the ATR 72-500 and Dash 8 Q400 examples, every input here is printed by NASA <a href="#src1">[1]</a>: the structure, the trim, the cabin and the propeller's pressure on the fuselage, which NASA computed with its ANOPP program. So this checks the cabin half of the tool (from the pressure on the skin to the sound in the cabin), not the propeller half. The verdict is against NASA's printed prediction: $(esc(R.criterion)) (fixed $(esc(R.criterion_fixed)), before the held-out rows were run). The measured flight levels are information only: NASA's own confidence limits on them are too wide to carry a verdict. Written $(esc(R.written)).</div>
+                                                <div class="tiles">
+                                                <div class="tile"><div class="k">Against NASA's PAIN</div><div class="v">$(verdict)</div><div class="k">$(esc(counts)) within ±3 dB</div></div>
+                                                <div class="tile"><div class="k">This code − PAIN, both propellers</div><div class="v">$(fmt(minimum(d_pain)))…$(fmt(maximum(d_pain))) dB</div></div>
+                                                <div class="tile"><div class="k">This code − measured</div><div class="v">$(fmt(minimum(d_meas)))…$(fmt(maximum(d_meas))) dB</div></div>
+                                                <div class="tile"><div class="k">Blade passing frequency</div><div class="v">$(fmt(R.bpf_Hz)) Hz</div></div>
+                                                </div>
 
-<h2>Inputs</h2>
-<p>What each input is and where it comes from. <strong>Printed</strong>: printed by NASA for this flight. <strong>Fixed using its own data</strong>: a choice made by matching another part of NASA's printout for this aircraft, then checked on values not used to make it. <strong>Tool setting</strong>: a setting of this tool. The inputs are built by <code>r172428_flight10_inputs</code> in <code>src/cases_flight_run10.jl</code>; the data files are in <code>data/cr172428</code>.</p>
-""",
+                                                <h2>Inputs</h2>
+                                                <p>What each input is and where it comes from. <strong>Printed</strong>: printed by NASA for this flight. <strong>Fixed using its own data</strong>: a choice made by matching another part of NASA's printout for this aircraft, then checked on values not used to make it. <strong>Tool setting</strong>: a setting of this tool. The inputs are built by <code>r172428_flight10_inputs</code> in <code>src/cases_flight_run10.jl</code>; the data files are in <code>data/cr172428</code>.</p>
+                                                """,
     )
     inputs_table(io, INPUT_ROWS)
     print(
@@ -124,7 +164,10 @@ function write_page(results_path, out_path)
         "<h3>NASA's structure deck for the Merlin IVC</h3><p>CR-172428 App. C pp. 204–205 (card numbers of PAIN's structure program). The shell's thickness and mass include the stiffeners smeared over the skin; D′ is a stiffener's bending stiffness over its spacing.</p><div class=\"scroll\"><table><thead><tr><th>Part</th><th>Quantity</th><th class=\"num\">Value</th><th>Unit</th><th class=\"num\">Card</th></tr></thead><tbody>\n",
     )
     for d in R.deck
-        print(io, "<tr><td>$(esc(d.part))</td><td>$(esc(d.quantity))</td><td class=\"num\">$(esc(d.value))</td><td>$(esc(d.unit))</td><td class=\"num\">$(esc(d.card))</td></tr>\n")
+        print(
+            io,
+            "<tr><td>$(esc(d.part))</td><td>$(esc(d.quantity))</td><td class=\"num\">$(esc(d.value))</td><td>$(esc(d.unit))</td><td class=\"num\">$(esc(d.card))</td></tr>\n",
+        )
     end
     print(io, "</tbody></table></div>\n")
 
@@ -155,7 +198,7 @@ function write_page(results_path, out_path)
     print(io, "</tbody></table></div>\n")
     print(
         io,
-        """<div class="note"><strong>What the numbers show.</strong> From NASA's printed inputs, the tool reproduces NASA's printed prediction within 3 dB $(every ? "at every tone, on both sides and their sum" : "at $(counts) tones"). It lies about 2 dB below NASA's levels at every tone; the cause is not known, and nothing was adjusted for it. Against the measurement it is within about 1 dB at tones 1, 3 and 5; it is high at tone 2 and about 8 dB high at tone 4, as NASA's own prediction was (9.5 dB). Being closer to the measurement than NASA was is not evidence that it is more accurate: the measured levels are uncertain by several dB, and this code sits closer only because of the unexplained 2 dB offset.</div>
+        """<div class="note"><strong>What the numbers show.</strong> From NASA's printed inputs, with the tool as it ships, the tool reproduces NASA's printed prediction within 3 dB $(where). Both propellers, tones 1–5, this code − PAIN: $(lst(d_pain)) dB. Against the measurement, this code − measured: $(lst(d_meas)) dB, beside NASA's own prediction − measured: $(lst(d_nasa_meas)) dB. The measured levels are uncertain by several dB, so neither difference is evidence of accuracy. With the floor-term sign −1, the older sign this project infers NASA used for this flight (information; the verdict's form until 2026-12-23), this code − PAIN is $(lst(d_m1)) dB; nothing was adjusted to bring either form closer.</div>
 <h2>Why this one carries a verdict</h2>
 <p>Every input is printed for this flight, including the pressure on the fuselage, and NASA printed what PAIN predicted from them. So the tool can be checked against NASA's program on the same inputs, which is what the verdict is. Its limit: the propeller half (the blade and its tones outside) is NASA's printed field, not computed by this tool, so this case does not check that half on a turboprop.</p>
 """,
@@ -163,7 +206,7 @@ function write_page(results_path, out_path)
     sources_list(io, SOURCES)
     print(
         io,
-        """<p>Rerun: <code>julia --project=../.. run_merlin_example.jl</code> from this folder (runs the case as it ships and writes <code>results.json</code> and this page). The case's record is <code>$(esc(R.case))</code> in <code>docs/CASE_RECORDS.md</code>.</p>
+        """<p>Rerun: <code>julia --project=../.. run_merlin_example.jl</code> from this folder (runs the case as it ships and writes <code>results.json</code> and this page). The case's record is <code>$(esc(R.case))</code> in <code>docs/validation/CASE_RECORDS.md</code>.</p>
 </main></body></html>
 """,
     )

@@ -1070,11 +1070,26 @@ function gui_build_project(base::AbstractDict, values::AbstractDict)
     specs = gui_input_specs()
     errs = String[]
     parsed = Dict{String,Any}()
+    stack = get(values, "trim", "") == "stack"
+    mech = stack && get(values, "trim_mech", "false") == "true"
+    # grey fields whose text the run does not read: set to `nothing` below while their switch is off
+    measured_off(k) =
+        k in ("eta_r_band", "eta_n_band") &&
+        get(values, k == "eta_r_band" ? "eta_r_measured" : "eta_n_measured", "false") != "true"
     for spec in specs
         try
             parsed[spec.key] = _parse_field(spec, get(values, spec.key, spec.default))
         catch e
-            push!(errs, sprint(showerror, e))
+            # a grey field the run does not read (`gui_input_state`: mode "unused", or a per-band η while its
+            # measured switch is off) is not checked there, so its text must not stop a run: nothing stands in for the
+            # η (set to `nothing` below anyway), the code default for a trim or mechanical field (not written unused)
+            if measured_off(spec.key)
+                parsed[spec.key] = nothing
+            elseif (startswith(spec.key, "trim_") && !stack) || (startswith(spec.key, "mech_") && !mech)
+                parsed[spec.key] = isempty(spec.default) ? nothing : _parse_field(spec, spec.default)
+            else
+                push!(errs, sprint(showerror, e))
+            end
         end
     end
     isempty(errs) || error("Input errors:\n" * join(errs, "\n"))
@@ -1206,13 +1221,13 @@ const GUI_GUIDE_URL = "https://hoangf1.github.io/PAIN/user-guide.html"
 gui_input_anchor(key::AbstractString) = "in-" * strip(replace(lowercase(key), r"[^a-z0-9]+" => "-"), '-')
 
 """
-The *Source of the default* column of `docs/INPUTS_AND_SETTINGS.md`, keyed by field key: the one place the sources are
+The *Source of the default* column of `docs/guide/INPUTS_AND_SETTINGS.md`, keyed by field key: the one place the sources are
 written, so the window's source line and the documents cannot drift (a field without a row gets ""). Read each time
 (not cached: a cache would be filled when the window's start-up state is precompiled, with the document as it was then).
 """
 function gui_input_sources()
     out = Dict{String,String}()
-    path = normpath(joinpath(@__DIR__, "..", "..", "docs", "INPUTS_AND_SETTINGS.md"))
+    path = normpath(joinpath(@__DIR__, "..", "..", "docs", "guide", "INPUTS_AND_SETTINGS.md"))
     byrow = Dict{String,String}()
     if isfile(path)
         for l in eachline(path)

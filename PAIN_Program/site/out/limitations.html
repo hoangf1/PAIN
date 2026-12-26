@@ -68,6 +68,7 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;fo
 #navlist li.pg{margin:.1rem 0}
 #content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
 #content img{max-width:100%;height:auto}
+#content code{overflow-wrap:anywhere}
 .prose img{cursor:zoom-in;border-radius:6px}
 #themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
   border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
@@ -124,7 +125,8 @@ a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6
 .diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
 .diagram pre.mermaid{background:none;padding:0;text-align:center}
 
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:1rem;margin:1.5rem 0 0}
+.card{min-width:0}
 .card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
   scroll-margin-top:calc(var(--bar) + 1rem)}
 .card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -135,6 +137,11 @@ a.details{margin-left:auto;font-size:.8rem;font-weight:600}
 ul.crit{margin:.1rem 0 .25rem 1.1rem;padding:0} ul.crit li{margin:0}
 .case-id-long{color:var(--dim);font-size:.72rem;margin:.4rem 0 0}
 .src-fig{text-align:center} .src-fig img{max-width:min(100%,720px)}
+.src-head{margin:.6rem 0 .3rem;font-size:.75rem;font-weight:700;color:var(--dim)}
+.src-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem}
+.src-strip figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.3rem;cursor:zoom-in}
+#content .src-strip img{display:block;width:100%;height:300px;object-fit:contain}
+.src-strip figcaption{font-size:.68rem;line-height:1.3;color:#3b4652;margin-top:.25rem}
 .case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
 .chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
 .chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
@@ -233,7 +240,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
            aria-label="Search all pages" aria-controls="findres" title="Search every page of the site (press / to come here)">
  <div id="findres" role="listbox" aria-label="Places found" hidden></div>
  </div>
- 
+ <div class="spacer"></div>
  <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
 </header>
 <div id="shell">
@@ -271,9 +278,9 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 <section class="stage" id="how-far-it-has-been-shown-right">
  <header class="stage-head"><h2 class="stage-title">How far it has been shown right</h2></header>
  <div class="prose wide"><ul>
-<li><p><strong>19 cases carry a verdict: 14 met, 5 not met.</strong> Against NASA's PAIN printouts 9 of 10 are met; against measurement 5 of 9 (<code>VALIDATION.md</code>). Of the 4 misses against measurement, two are made by PAIN's own printed prediction or a higher-fidelity method too; one is a property of PAIN's noise-reduction equation (Eq. 18 gives a negative noise reduction in some bands); one, the propeller's torque, comes about half from XFOIL's section drag, about 25 % below the measured drag.</p>
+<li><p><strong>18 cases carry a verdict: 13 met, 5 not met.</strong> Against NASA's PAIN printouts 9 of 10 are met; against measurement 4 of 8 (<code>VALIDATION.md</code>, every verdict runs the code as it ships). Of the 4 misses against measurement, two are made by PAIN's own printed prediction or a higher-fidelity method too; one is a property of PAIN's noise-reduction equation (Eq. 18 gives a negative noise reduction in some bands); one, the propeller's torque, comes about half from XFOIL's section drag, about 25 % below the measured drag.</p>
 </li>
-<li><p><strong>Being close to PAIN is not being right.</strong> On NASA's test article the tool reproduces PAIN's printed cabin levels (9/9 within 1.2 dB; calibrated, since the cabin loss-factor rule was read from NASA's printout), and both miss the same measured levels (5/9 within 4 dB). A faithful recreation inherits PAIN's misses.</p>
+<li><p><strong>Being close to PAIN is not being right.</strong> On NASA's test article the tool reproduces PAIN's printed cabin levels (9/9 within 2.0 dB; calibrated, since the cabin loss-factor rule was read from NASA's printout), and both miss the same measured levels (5/9 within 4 dB). A faithful recreation inherits PAIN's misses.</p>
 </li>
 <li><p><strong>The structure model is not checked against measured modes.</strong> The App. D solver reproduces NASA's printed mode list for the Merlin IVC (200 of 221 within the criterion), but neither NASA's model nor this one was compared with a measured fuselage; this is accepted as PAIN's level of fidelity.</p>
 </li>
@@ -294,9 +301,10 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
 </li>
 <li><p><strong>High in flight near the blade tips.</strong> On NACA Report 1377's 3.40 m propellers in flight, the only near-field forward-flight data found with the blade printed at turboprop size, the code is a median 6 dB above the measured levels at a boom microphone 0.53 m from the tips; 43 of 179 levels are within ±3 dB. On the ground the same blades are a median 1.8 dB high (flight <code>history/reports/phase156_r1377_flight.md</code>, ground <code>history/reports/issue048_r1377_ground.md</code>). Where the outside level matters for a turboprop in flight, take it from measurement if there is one.</p>
 </li>
-<li><p><strong>The wall's effect has no case for the rule the predictions use.</strong> The rise in level as the skin reflects the sound (blocking) is predicted with R2, 0.8 times Eq. (43) (CR-172428 §5.3.2), which no measurement checks. Eq. (43) itself (R1) meets the measurement at a flat wall (Report 996 Fig. 10); at a curved wall the measured rise is 0.7–4.9 dB, shown as information with no criterion (<code>history/reports/phase144_blocking_r2.md</code>).</p>
+<li><p><strong>The wall's effect has no case for the rule the predictions use.</strong> The rise in level as the skin reflects the sound (blocking) is predicted with R2, 0.8 times Eq. (43) (CR-172428 §5.3.2), which no measurement checks. Eq. (43) itself (R1) agrees with the measurement at a flat wall (Report 996 Fig. 10, 5 of 5 within 1.5 dB); R1 is not the shipped form, so that comparison carries no verdict, and R2, a fuselage form, would not meet it there (1 of 5). At a curved wall the measured rise is 0.7–4.9 dB, shown as information with no criterion (<code>history/reports/phase144_blocking_r2.md</code>).</p>
 </li>
 </ul>
+<p><img loading="lazy" src="assets/img/docs_validation_results_figures_Blocking_Eq43_NACA996_FIG10_BLOCKING_FLAT_VS_MEAS.png" alt="Eq. &#40;43&#41; R1 and R2 against the measured rise at a flat wall, Report 996 Fig. 10: measured 4.56–7.30 dB, R1 5.97–6.00 dB, R2 4.03–4.06 dB" /></p>
 </div>
 </section>
 
@@ -683,7 +691,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
   document.getElementById("lb-close").addEventListener("click",closeLb);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
   document.addEventListener("click",function(e){
-    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img, .src-strip img");
     if(img){
       var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
       var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";

@@ -73,6 +73,14 @@ end
     @test PAIN._error_chip_text(; text = "no criterion", n_within = 0, n_rows = 0, max_abs = NaN, unit = "") ==
           "no criterion"
     @test PAIN._error_chip_text(; text = "x", n_within = 2, n_rows = 3, max_abs = NaN, unit = "") == "2/3"
+    # a count-only case rebuilt from the snapshot: the chip drops the snapshot's " · count only" (as the live chip has it)
+    @test PAIN._error_chip_text(;
+        text = "3/4 within criterion (needs ≥ 3 of 4) · count only",
+        n_within = 3,
+        n_rows = 4,
+        max_abs = NaN,
+        unit = "",
+    ) == "3/4 within criterion (needs ≥ 3 of 4)"
     @test PAIN._is_info_row(PAIN.ValidationTableRow("x (info)", 1, 1, 1, 0, true)) && !PAIN._is_info_row(rows[1])
     # Phase 79a: a failing information row stays out of the count and the error statistics
     info = vcat(
@@ -150,7 +158,7 @@ end
     @test PAIN._case_error_json_fields("Z").error == ""
     @test endswith(
         replace(PAIN.case_error_summary_path(), '\\' => '/'),
-        "docs/validation_reports/case_error_summary.csv",
+        "docs/validation/results/case_error_summary.csv",
     )
     @test endswith(
         replace(PAIN.validation_figure_path("CR172428_LEVELS_VS_MEAS"), '\\' => '/'),
@@ -162,7 +170,7 @@ end
     )
     @test endswith(replace(PAIN.validation_figure_path("NO_SUCH_CASE"), '\\' => '/'), "figures/NO_SUCH_CASE.png")
     froot = PAIN._validation_figures_root()
-    @test isabspath(froot) && isdir(froot) && endswith(replace(froot, '\\' => '/'), "docs/validation_reports/figures")
+    @test isabspath(froot) && isdir(froot) && endswith(replace(froot, '\\' => '/'), "docs/validation/results/figures")
     @test PAIN.validation_figure_dir("NO_SUCH_CASE") == froot                     # unregistered id: the root
     @test PAIN.validation_figure_dir("CR172428_LEVELS_VS_MEAS") == joinpath(froot, "vs_measurement")    # registered id: its block's folder
     @test isdir(PAIN.validation_figure_dir("NACA996_FIG14_HARMONICS_VS_MEAS"))
@@ -316,7 +324,7 @@ end
         PAIN._no_verdict_kind("CR172428_APPB_WALL_ETA_VS_PAIN", nothing)[1],
         "Fixed using their own data, or calibrated (independence rule, 2026-11-09",
     )
-    @test endswith(PAIN.no_verdict_cases_path(), joinpath("docs", "NO_VERDICT_CASES.md"))
+    @test endswith(PAIN.no_verdict_cases_path(), joinpath("docs", "validation", "NO_VERDICT_CASES.md"))
     pn = joinpath(UNIT_OUT, "no_verdict.md")
     PAIN.write_no_verdict_cases(pn; rec)
     sn = read(pn, String)

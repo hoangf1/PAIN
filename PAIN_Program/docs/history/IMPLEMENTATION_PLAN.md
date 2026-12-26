@@ -265,6 +265,7 @@ or the other documents points there. When a phase is done, mark it done and move
 | Q | Item | Kind | Prerequisite | Output |
 |---|------|------|--------------|--------|
 | — | Phases 90–134 are done (2026-11-05; 118f: unit-test gaps; 112–116 merged from branch `heart`, numbered 100–104 there). Q113–Q129 were planned on 2026-11-09 from `ISSUES.md`; all are done (`COMPLETED_PHASES.md` §3; status corrected 2026-11-22). Author decisions of 2026-11-09 are in the steps; order confirmed: Q113, then Q114–Q122 (not-met cases), then Q123–Q129 | — | — | — |
+| M1–M3 | The three milestones of 2026-12-22, in order (`ROADMAP.md`, "Next, and why"): M1 trustworthy inputs (GitHub #4, #6–#9, PR #5), M2 maintainable tests (#10), M3 stakeholder release (#11, only when M1 and M2 are met). One branch and one PR per item, merged with the author's OK | Code, docs | M2 after M1; M3 after both | One PR per item; its record in `COMPLETED_PHASES.md` |
 
 If a queue item is blocked on data, skip to the next unblocked item and say which data item blocks it.
 
@@ -280,6 +281,10 @@ julia --project=. scripts/run/capture_gui_guide.jl
 ```
 
 `capture_gui_guide.jl` takes the website's pictures of the window (offscreen, a few minutes; ISSUE-055).
+
+GitHub Actions (`.github/workflows/ci.yml`, 2026-12-22; `COMPLETED_PHASES.md` §8eg) runs the load and precompile check,
+Aqua.jl, the unit tests and the lint checks on every pull request and push to `main`; the full `Pkg.test()` above stays
+a local run (`docs/TESTS.md`, Continuous integration).
 
 The methodology website is built from the repository root, not from `PAIN.jl` (it reads every document):
 ```powershell

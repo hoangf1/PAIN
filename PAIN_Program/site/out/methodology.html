@@ -68,6 +68,7 @@ pre{background:var(--code);padding:.8rem 1rem;border-radius:8px;overflow:auto;fo
 #navlist li.pg{margin:.1rem 0}
 #content h3{scroll-margin-top:calc(var(--bar) + 1rem)}
 #content img{max-width:100%;height:auto}
+#content code{overflow-wrap:anywhere}
 .prose img{cursor:zoom-in;border-radius:6px}
 #themebtn{padding:.4rem .7rem;font-size:.85rem;font-weight:600;border:1px solid var(--line);white-space:nowrap;
   border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;font-family:inherit}
@@ -124,7 +125,8 @@ a.filelink::after{content:"\2197";font-size:.7em;vertical-align:super;opacity:.6
 .diagram figcaption{color:var(--dim);font-size:.74rem;margin-top:.5rem}
 .diagram pre.mermaid{background:none;padding:0;text-align:center}
 
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem;margin:1.5rem 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:1rem;margin:1.5rem 0 0}
+.card{min-width:0}
 .card{border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;background:var(--soft);
   scroll-margin-top:calc(var(--bar) + 1rem)}
 .card-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -135,6 +137,11 @@ a.details{margin-left:auto;font-size:.8rem;font-weight:600}
 ul.crit{margin:.1rem 0 .25rem 1.1rem;padding:0} ul.crit li{margin:0}
 .case-id-long{color:var(--dim);font-size:.72rem;margin:.4rem 0 0}
 .src-fig{text-align:center} .src-fig img{max-width:min(100%,720px)}
+.src-head{margin:.6rem 0 .3rem;font-size:.75rem;font-weight:700;color:var(--dim)}
+.src-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem}
+.src-strip figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.3rem;cursor:zoom-in}
+#content .src-strip img{display:block;width:100%;height:300px;object-fit:contain}
+.src-strip figcaption{font-size:.68rem;line-height:1.3;color:#3b4652;margin-top:.25rem}
 .case-title{font-size:.95rem;margin:.45rem 0 .5rem;line-height:1.45;font-weight:600}
 .chip{font-size:.7rem;font-weight:650;padding:.1rem .5rem;border-radius:999px;border:1px solid currentColor}
 .chip-met{color:var(--met)} .chip-not_met{color:var(--miss)} .chip-no_verdict{color:var(--dim)}
@@ -233,7 +240,7 @@ mjx-container[display="true"]{margin:.8rem 0 !important;overflow-x:auto;overflow
            aria-label="Search all pages" aria-controls="findres" title="Search every page of the site (press / to come here)">
  <div id="findres" role="listbox" aria-label="Places found" hidden></div>
  </div>
- 
+ <div class="spacer"></div>
  <button id="themebtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
 </header>
 <div id="shell">
@@ -449,8 +456,7 @@ res  &#61; run_pain_pipeline&#40;; source &#61; :e11, e11_amp_csv &#61; PAIN.def
 </section>
 
 <section class="stage" id="blocking">
- <header class="stage-head"><h2 class="stage-title">Stage 2 — Blocking, Eq. (43)</h2><p class="stage-lead">The fuselage reflects the incoming sound, so the skin pressure is above the free field.<p class="scoreline"><b>1</b> case with a verdict ·
-<span class="ok">1 met</span> · <span class="miss">0 not met</span></p></p></header>
+ <header class="stage-head"><h2 class="stage-title">Stage 2 — Blocking, Eq. (43)</h2><p class="stage-lead">The fuselage reflects the incoming sound, so the skin pressure is above the free field.</p></header>
  <div class="prose"><p><strong>Validation chunk: Blocking (Eq. 43)</strong> (map group <em>Grid and blocking</em>, blocks <em>Blocking Eq. 43</em> and <em>Blocked pressures</em>). The source is a written equation plus NASA's own predicted curve, so the chunk is checked against the printed values and the equation's bounds; the measured circles are shown without a pass mark.</p>
 <p><strong>What it does.</strong></p>
 <ul>
@@ -506,7 +512,9 @@ F_{R1} = \max(F_{min},\, F), \qquad F_{R2} = \max(F_{min},\, 0.8\,F), \qquad F_{
 <p><img loading="lazy" src="assets/img/docs_figures_walkthrough_blocking_eq43.png" alt="Eq. &#40;43&#41; and the grid&#39;s incidence angles" /></p>
 <h3 id="blocking-on-nasas-test-article-blocked-pressure-on-the-grid">On NASA's test article: Blocked pressure on the grid</h3><p>What PAIN hands to the cabin chain: the free field times F(γ), in dB re 20 μPa (rms). One panel per harmonic; rows are axial stations, columns circumferential lines.</p>
 <p><img loading="lazy" src="assets/img/docs_figures_walkthrough_blocked_pressure.png" alt="Blocked pressure per harmonic" /></p>
-</div><div class="note"><p class="evidence-head">The cases with a verdict on this stage</p><p class="evidence"><b>Against measurement:</b> <a class="chip chip-met chiplink" href="case_NACA996_BLOCK_MEAS.html" title="Level increase at a flat wall beside a propeller against measurement (Report 996, Fig. 10)">NACA996_BLOCK_MEAS</a></p><p class="dim">Each opens its card, criterion and figure on the Validation page.</p></div>
+</div><p class="note">No case ending at this stage carries a verdict. The checks here compare with another method,
+an identity or a property of a printed table, so they are verification, not validation. The evidence for this
+stage is in the cases that run through it to a later stage.</p>
 </section>
 
 <section class="stage" id="cyl2d">
@@ -753,7 +761,7 @@ D_y = D(t_{eq,f}) + \frac{E I_b}{\ell_r}, \qquad H = D(t_{eq,f}), \qquad m_f = \
 <div class="claim"><p class="claim-lead">Claim today:</p><div class="claim-body"><p> V-UNIT for every helper above; the sums are not validated against measurement here.</p></div></div>
 <h3 id="painmain-on-nasas-test-article-tones-inside-the-cabin-eq-8">On NASA's test article: Tones inside the cabin, Eq. (8)</h3><p>Eq. (8) sums, over every structural mode r and cabin mode n, the power the skin's mode r feeds into the cabin's mode n: the generalized force of the blocked pressure on mode r (Eq. 42), the coupling f′(n, r) between the two shapes (Eq. 52), and both modes' resonance and damping. The result is the space-averaged mean-square pressure in the cabin.</p>
 <p><img loading="lazy" src="assets/img/docs_figures_walkthrough_interior_tones.png" alt="Interior tones" /></p>
-<p>Interior tones from this run: H1 88.6 dB, H2 79.9 dB, H3 78.8 dB. NASA's printed prediction for the same case (Fig. E-16) is 79.0, 75.5, 68.0 dB. The difference carries no verdict: away from the one line NASA measured, the field of that run is not printed (the grid extension fills it), so the case that compared the two, <code>REPRO_18b</code>, was unregistered. The test article's comparisons with a verdict are CR-172428's runs; the user guide reads one (<a href="user-guide.html#reading-a-case">Reading a validation case</a>).</p>
+<p>Interior tones from this run: H1 88.6 dB, H2 79.8 dB, H3 78.9 dB. NASA's printed prediction for the same case (Fig. E-16) is 79.0, 75.5, 68.0 dB. The difference carries no verdict: away from the one line NASA measured, the field of that run is not printed (the grid extension fills it), so the case that compared the two, <code>REPRO_18b</code>, was unregistered. The test article's comparisons with a verdict are CR-172428's runs; the user guide reads one (<a href="user-guide.html#reading-a-case">Reading a validation case</a>).</p>
 </div><p class="note">No case ending at this stage carries a verdict. The checks here compare with another method,
 an identity or a property of a printed table, so they are verification, not validation. The evidence for this
 stage is in the cases that run through it to a later stage.</p>
@@ -801,7 +809,7 @@ stage is in the cases that run through it to a later stage.</p>
 <ul>
 <li><p>Turns the tone levels (and the band levels, when broadband is on) into the cabin's A-weighted overall level and its speech interference level, the numbers the window shows at the top of the results.</p>
 </li>
-<li><p>The point form of Eq. (8) gives the loudest interior point (a derived output); the aircraft example reports its interior band spectrum and overall dB(A).</p>
+<li><p>The point form of Eq. (8) gives the loudest interior point (a derived output); the aircraft example reports its interior band spectrum and overall dB(A). Its dB(A) sums what the space-average dB(A) sums: a tone above or below the reported bands, which no band level holds, is left out of both (it is still listed at the point). The point values are CR-3813's Eq. (9) (p. 16), the cabin modes summed in mean square, ⟨p_i²⟩ = Σ_n ε_n ⟨p_n²⟩ φ_n²(x_i). Before, this code added them coherently within each structural mode, a form of its own kept as the option <code>point_form &#61; :coherent</code>: the same volume average (Eq. (8)), different values point by point.</p>
 </li>
 </ul>
 <p><strong>Knowns and unknowns.</strong> What goes in, what each step computes, and what comes out.</p>
@@ -1210,7 +1218,7 @@ stage is in the cases that run through it to a later stage.</p>
   document.getElementById("lb-close").addEventListener("click",closeLb);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden) closeLb();});
   document.addEventListener("click",function(e){
-    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img");
+    var img=e.target.closest&&e.target.closest(".case-fig img, .prose img, .src-strip img");
     if(img){
       var c=img.closest("figure"), t=c&&c.querySelector("figcaption");
       var big=new Image(); big.src=img.currentSrc||img.src; big.alt=img.alt||"";

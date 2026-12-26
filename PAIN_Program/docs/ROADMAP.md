@@ -9,7 +9,7 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 - **Against NASA's PAIN:** 9 of the 10 cases that compare with what NASA's program printed are met. The one not met is
   the cabin modes of two more aircraft (`CR172428_CABIN_MODES_3_AIRCRAFT_VS_PAIN`): every frequency is 0.30–0.31 % low, one common factor that an
   input NASA did not print would give.
-- **Against measurement:** 5 of the 9 cases that compare with measured data are met. Of the 4 not met, two are misses
+- **Against measurement:** 4 of the 8 cases that compare with measured data are met. Of the 4 not met, two are misses
   that PAIN's own printed prediction (or a higher-fidelity method) makes too, one is a property of PAIN's
   noise-reduction equation, and one (propeller loads) comes partly from the blade-section drag this recreation computes (about half the torque gap).
 - **Real aircraft:** the Commander 695A, the ATR 72-500 and the Dash 8 Q400 run end to end, with no verdict, because
@@ -45,9 +45,17 @@ The work queue that agents follow is `IMPLEMENTATION_PLAN.md` §3, and the recor
 
 ## Next, and why
 
-Nothing is queued. The last two items were done on 2026-12-21 (above): growing the skin grid, and the three-way view
-of every run for which NASA printed its prediction, the measurement and the inputs to run it. A new item comes from
-a new source, a new issue or the author.
+Three milestones (author 2026-12-22), in this order, each part on its own branch and merged only with the author's
+OK; no dates. They are tracked on GitHub as milestones with one issue or PR per item.
+
+| Milestone | Items | Why |
+|---|---|---|
+| **M1 Trustworthy inputs** | The code review fixes (PR #3, merged 2026-12-22); point levels by CR-3813 Eq. (9) (#6); a program specification (#7); no silent fallbacks to constants (#8); a permanent lint check for numeric-default reads (#9); automatic checks on GitHub with Aqua and the unit tests, and the CYL2D grid check fix (PR #5, #4) | Every input either given or a default the run lists, the point form NASA prints, and a written boundary for what the tool is for |
+| **M2 Maintainable tests** | Shared test setups and a suite split by subject (#10) | The same tests, values and tolerances, easier to change |
+| **M3 Stakeholder release** | A validation report (PDF) for managers (#11) | One document from the recorded results; starts only when M1 and M2 are met |
+
+Ongoing, not blocking the release: why the ATR 72 and Q400 first tones lie about 23 and 18 dB above their
+measurements (ISSUE-061, ISSUE-063). It needs data that is not published, so it cannot hold the release.
 
 ## Open questions for the author
 

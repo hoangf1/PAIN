@@ -2,7 +2,7 @@
 
 Read by `site/build_site.jl` for the website's user guide. Each `###` step gets the window's
 pictures and its inputs' table (what it is, unit, default, source) from `build_site.jl` (`GUIDE_STEPS`); the pictures are made by
-`PAIN.jl/scripts/run/capture_gui_guide.jl`, the table rows come from `docs/INPUTS_AND_SETTINGS.md`.
+`PAIN.jl/scripts/run/capture_gui_guide.jl`, the table rows come from `docs/guide/INPUTS_AND_SETTINGS.md`.
 
 ## Open the window
 

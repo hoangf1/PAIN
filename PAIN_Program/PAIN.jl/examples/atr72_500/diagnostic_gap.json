@@ -17,7 +17,7 @@
     "panel_2p7_dB": [1.9, 3.3, 6.1, 12.2, 12.2, 0.4, -5.3, -10.2, -12.9, -16.8],
     "panel_8p1_dB": [6.6, 15.4, 8.0, -0.7, -7.3, -12.6, -16.5, -20.3, -22.7, -26.2]
   },
-  "c695a_reference": {"exterior_H1": 130.0, "cabin_H1": 106.6, "loss_H1": 23.4, "source": "NASA CR-178004 flight 3, condition 1, port propeller, bare cabin (docs/validation_reports/phase123_c695a_exterior.md)"},
+  "c695a_reference": {"exterior_H1": 130.0, "cabin_H1": 106.6, "loss_H1": 23.4, "source": "NASA CR-178004 flight 3, condition 1, port propeller, bare cabin (docs/history/reports/phase123_c695a_exterior.md)"},
   "findings": [
     "Outside the fuselage the first tone is 129.7 dB at the propeller plane, close to the 130.0 dB NASA measured on the Commander 695A. The outside level is still uncertain (the blade and airfoils alone can move it by about 10 dB), but it is not where most of the excess is.",
     "The wall is. The predicted loss through the wall at the first tone (98 Hz) is only 19.3 dB, less than the 23.4 dB the bare 695A wall gave in NASA's measurement. With both propellers, the cabin would stay under the measured 89.7 dB only if the wall cut about 43 dB or more.",

@@ -17,15 +17,16 @@ res.id == CASE || error("unexpected case $(res.id)")
 e = res.inputs_echo
 t23 = sort([r for r in PAIN.r172428_table23() if r.run == 10]; by = r -> r.H)
 # Table 23's second measured estimate (column measured_alt_dB; "-" where not printed)
-alt = let rows = [split(l, ",") for l in eachline(PAIN._r172428_csv("table23_flight_levels.csv")) if !startswith(l, "#")]
-    hdr = rows[1]
-    ia, ir, ih = findfirst(==("measured_alt_dB"), hdr), findfirst(==("run"), hdr), findfirst(==("H"), hdr)
-    r10 = sort([r for r in rows[2:end] if r[ir] == "10"]; by = r -> parse(Int, r[ih]))
-    [r[ia] == "-" ? nothing : parse(Float64, r[ia]) for r in r10]
-end
+alt =
+    let rows = [split(l, ",") for l in eachline(PAIN._r172428_csv("table23_flight_levels.csv")) if !startswith(l, "#")]
+        hdr = rows[1]
+        ia, ir, ih = findfirst(==("measured_alt_dB"), hdr), findfirst(==("run"), hdr), findfirst(==("H"), hdr)
+        r10 = sort([r for r in rows[2:end] if r[ir] == "10"]; by = r -> parse(Int, r[ih]))
+        [r[ia] == "-" ? nothing : parse(Float64, r[ia]) for r in r10]
+    end
 deck = [
-    (; part = String(f[1]), quantity = String(f[2]), value = String(f[3]), unit = String(f[4]), card = String(f[5])) for
-    f in [split(l, ",") for l in eachline(PAIN._r172428_csv("appC_merlin_mrp_deck.csv")) if !startswith(l, "#")][2:end]
+    (; part = String(f[1]), quantity = String(f[2]), value = String(f[3]), unit = String(f[4]), card = String(f[5])) for f in
+    [split(l, ",") for l in eachline(PAIN._r172428_csv("appC_merlin_mrp_deck.csv")) if !startswith(l, "#")][2:end]
 ]
 out = Dict(
     "written" => string(Dates.today()),
@@ -36,7 +37,13 @@ out = Dict(
     "criterion_fixed" => e.date,
     "within_counts" => e.counts,   # rows within ±3 dB of PAIN, of 5, per form
     "bpf_Hz" => round(PAIN.FLIGHT10_BPF_Hz; digits = 2),
-    "code" => Dict("downsweep" => e.down, "upsweep" => e.up, "both" => e.both),
+    "code" => Dict("downsweep" => e.down, "upsweep" => e.up, "both" => e.both),   # the code as it ships (floor sign +1)
+    # information: the floor sign −1 run 10's printout follows (the verdict's form until 2026-12-23)
+    "code_floor_sign_minus1" => Dict(
+        "downsweep" => e.floor_sign_minus1.down,
+        "upsweep" => e.floor_sign_minus1.up,
+        "both" => e.floor_sign_minus1.both,
+    ),
     "pain" => Dict(
         "downsweep" => PAIN.FLIGHT10_PAIN_dB,
         "upsweep" => [r.up for r in t23],

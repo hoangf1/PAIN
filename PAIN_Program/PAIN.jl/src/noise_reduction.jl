@@ -184,7 +184,7 @@ end
 
 """Apply the optional NASA η_r' cap (E-18/E-21: 0.15); `nothing` = no cap."""
 apply_η_r_cap(η_r′::Real, η_r_cap::Union{Nothing,Float64}) =
-    η_r_cap === nothing ? float(η_r′) : min(float(η_r′), η_r_cap)
+    η_r_cap === nothing ? float(η_r′) : (_note_method!(:η_r_cap, η_r_cap); min(float(η_r′), η_r_cap))   # none ships
 
 """
     w_in_reverberant(inp, fc; ⟨p_bl²⟩=1, η_r_cap=nothing, c_ω=…) -> (; W_in, contributions)

@@ -591,8 +591,8 @@ end
 # ---------------------------------------------------------------------------------------------------------------------
 # Phase 125 (author 2026-11-04: "Yes, add it") — the like-for-like quantity at the microphones. CR-178004 Table 7: mics 3
 # and 6 are in the propeller plane (station 117 in, 56.5 in = 1.435 m aft of the cabin front at station 60.5) at the ear
-# height of a seated passenger. PAIN's Eq. (8) point form (`point_tone_p2`, Phase 42) gives each engine's H1–H3 at the
-# interior node nearest that seat. Seat fixed 2026-11-04 before this case's first run: z = 1.435 m, |X| = 0.45 m,
+# height of a seated passenger. PAIN's point form (`point_tone_p2`: CR-3813 Eq. (9) since 2026-12-22, this tool's
+# coherent form before) gives each engine's H1–H3 at the interior node nearest that seat. Seat fixed 2026-11-04 before this case's first run: z = 1.435 m, |X| = 0.45 m,
 # 1.0 m above PAIN's floor (the values of the cond-1 diagnostics of 2026-11-03/04, chosen before any seat level was
 # seen). PAIN's point field is left–right symmetric (each structural mode drives cabin modes of one symmetry), so mics
 # 3 and 6 get the same PAIN level. Information (Phase 118); recorded against CR178004_C695A_CABIN_TONES_VS_MEAS' form (±4 dB at ≥ 68 %).
@@ -602,8 +602,8 @@ const _P125_SEAT = (; z = 1.435, x = 0.45, h_ear = 1.0)
 """
     c695a_seat_dB(inp, bpf_Hz; nH=3, seat=_P125_SEAT) -> Vector{Float64}
 
-H1…nH (dB re 20 µPa) of the Eq. (8) point form at the interior node nearest the seat (axial `z`, lateral `x`, `h_ear`
-above PAIN's floor).
+H1…nH (dB re 20 µPa) of the point form (CR-3813 Eq. (9), `point_tone_p2`) at the interior node nearest the seat (axial
+`z`, lateral `x`, `h_ear` above PAIN's floor).
 """
 function c695a_seat_dB(inp::PainInputs, bpf_Hz::Real; nH::Int = 3, seat = _P125_SEAT)
     p0 = cabin_interior_points(inp)

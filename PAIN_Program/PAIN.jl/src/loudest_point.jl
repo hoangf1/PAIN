@@ -83,11 +83,18 @@ function _phi_node_full(ac::AcousticMode, m::Int, n::Int)
 end
 
 """
-    point_tone_p2(inp, H, ωH; pts=cabin_interior_points(inp)) -> Matrix (node × z) of ⟨p²⟩ [Pa²]
+    point_tone_p2(inp, H, ωH; pts=cabin_interior_points(inp), form=:eq9) -> Matrix (node × z) of ⟨p²⟩ [Pa²]
 
-Eq. (8) at interior points. With A_nr = ε_n √(pref Ψ_r) f̄′/(M_r (ω_n² − ω_H² + iN_n)(ω_r² − ω_H² +
-i(η_r′ + η_r″)ω_r²)) and φ_n = cos(qπz/L_c) φ_i(node), the point value is Σ_r |Σ_n A_nr φ_n|²; since
-∫ φ_n φ_m dV = δ_nm V/ε_n, its volume average is Σ_r Σ_n |A_nr|²/ε_n = Eq. (8) term by term.
+The tone's mean square pressure at interior points. With A_nr = ε_n √(pref Ψ_r) f̄′/(M_r (ω_n² − ω_H² + iN_n)(ω_r² −
+ω_H² + i(η_r′ + η_r″)ω_r²)), the term of cabin mode n and structural mode r in Eq. (8), and φ_n = cos(qπz/L_c) φ_i(node):
+
+- `form = :eq9` (default): CR-3813 Eq. (9), p. 16, ⟨p²(x)⟩ = Σ_n ε_n ⟨p_n²⟩_{s,t} φ_n²(x), the cabin modes summed in
+  mean square; with ⟨p_n²⟩_{s,t} = Σ_r |A_nr|²/ε_n (the n-th term of Eq. (8)) the point value is Σ_n Σ_r |A_nr|² φ_n².
+- `form = :coherent`: this tool's form before 2026-12-22, not NASA's: the cabin modes added coherently within each
+  structural mode, Σ_r |Σ_n A_nr φ_n|².
+
+Since ∫ φ_n φ_m dV = δ_nm V/ε_n, both have the volume average Σ_r Σ_n |A_nr|²/ε_n = Eq. (8), term by term for
+`:eq9`; they differ point by point.
 """
 function point_tone_p2(
     inp::PainInputs,
@@ -96,7 +103,9 @@ function point_tone_p2(
     pts = cabin_interior_points(inp),
     q_max::Union{Nothing,Int} = nothing,
     η_r_cap::Union{Nothing,Float64} = nothing,
+    form::Symbol = :eq9,
 )
+    form in (:eq9, :coherent) || error("point_tone_p2: form must be :eq9 or :coherent (got $form)")
     fuse = inp.fuse
     a, L = fuse.a, fuse.L
     L_c = inp.L_c
@@ -109,10 +118,11 @@ function point_tone_p2(
     qtop = something(q_max, inp.q_max, axial_truncation(ωH, L_c, c_int))
     trimmed = has_trim(inp)
     τ_t = sidewall_tau(inp, ωH)
+    ω_tr = _trim_ω(inp, ωH)   # as `tone_mean_square_pressure` (trim_band_centre option)
     ξ =
-        trimmed ? trim_conductance(inp.sidewall, ωH, inp.m_wall; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) :
+        trimmed ? trim_conductance(inp.sidewall, ω_tr, inp.m_wall; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) :
         0.0
-    ξe = trimmed ? trim_conductance(inp.endplates, ωH, Inf; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) : 0.0
+    ξe = trimmed ? trim_conductance(inp.endplates, ω_tr, Inf; ρ0 = ρ_int, c0 = c_int, allow_extrapolation = ext) : 0.0
     pref = (c_int / V)^2 * (inp.ρ_ext * inp.c_ext * A)^2 * ωH^4
     fH = ωH / 2π
     nst = length(inp.structural.modes)
@@ -122,7 +132,8 @@ function point_tone_p2(
     ωr = [2π * st.f_Hz for st in inp.structural.modes]
     ηrp = [structural_η_r_prime(inp, st, ωr[j]; η_r_cap) for (j, st) in enumerate(inp.structural.modes)]
     nn, nz = length(pts.nodes), length(pts.z)
-    field = [zeros(ComplexF64, nn, nz) for _ = 1:nst]
+    field = [zeros(ComplexF64, nn, form === :coherent ? nz : 0) for _ = 1:nst]
+    p2_eq9 = zeros(nn, nz)
     φnode = zeros(nn)
     for q = 0:qtop, ac in inp.acoustic.modes
         ωn = 2π * cabin_frequency_3d(ac, a, L_c, q; c0 = c_int, c2d = inp.c_cyl2d)
@@ -140,9 +151,14 @@ function point_tone_p2(
             Anr =
                 εn * sqrt(pref * Ψ[j]) * f /
                 (st.M_r * complex(ωn^2 - ωH^2, N) * complex(ωr[j]^2 - ωH^2, (ηrp[j] + ηrpp) * ωr[j]^2))
-            field[j] .+= Anr .* (φnode * transpose(cz))
+            if form === :eq9
+                p2_eq9 .+= abs2(Anr) .* (abs2.(φnode) * transpose(abs2.(cz)))
+            else
+                field[j] .+= Anr .* (φnode * transpose(cz))
+            end
         end
     end
+    form === :eq9 && return p2_eq9
     p2 = zeros(nn, nz)
     for F in field
         p2 .+= abs2.(F)
@@ -158,10 +174,13 @@ point_volume_average(p2::AbstractMatrix, pts) =
 """
     loudest_point(inp; bpf_Hz, n_harmonics, spectrum=interior_spl(...)) -> NamedTuple
 
-Overall dB(A) at every interior point: each tone at its point level (Eq. (8) at the point when the
-tone used Eq. (8); its space-average value when it used Eqs. (15)–(16)); broadband bands at their
-space-average level (diffuse). Returns the space-average dB(A) (`overall_dBA`), the loudest-point
-dB(A), its position and the tone levels there.
+Overall dB(A) at every interior point: each tone at its point level (`point_tone_p2`, CR-3813 Eq. (9) by default,
+`point_form = :coherent` for this tool's earlier form, when the tone used Eq. (8); its space-average value when it used
+Eqs. (15)–(16)); broadband bands at their
+space-average level (diffuse). A tone in no reported band level (above or below the band list, or in a band
+`interior_spl` left without a value) is in neither dB(A), as `overall_dBA` sums the band levels; its point levels are
+still returned. Returns the space-average dB(A) (`overall_dBA`), the loudest-point dB(A), its position and the tone
+levels there.
 """
 function loudest_point(
     inp::PainInputs;
@@ -169,6 +188,7 @@ function loudest_point(
     n_harmonics::Int = 3,
     spectrum::Union{Nothing,InteriorSpectrum} = nothing,
     n_axial::Int = 21,
+    point_form::Symbol = :eq9,
     kw...,
 )
     sp = spectrum === nothing ? interior_spl(inp; bpf_Hz, n_harmonics, kw...) : spectrum
@@ -176,11 +196,22 @@ function loudest_point(
     pref2 = (20e-6)^2
     nH = length(sp.harmonic_SPL_dB)
     bands = sp.third_octave_SPL_dB
+    # each tone's band as `interior_spl` folded it: picked from the band list it folded into (`resolve_bands`), not from
+    # the spectrum's keys, since `interior_spl` deletes a band beyond the insulation table after folding; `nothing` for a
+    # tone outside every band or in a deleted band, which no band level and so no dB(A) holds (`overall_dBA`)
+    rb = resolve_bands(inp)
+    lo_all, hi_all = third_octave_band_edges(first(rb)).lo, third_octave_band_edges(last(rb)).hi
+    band_of = map(1:nH) do H
+        f = H * bpf_Hz
+        lo_all ≤ f ≤ hi_all || return nothing
+        b = nearest_third_octave(f, rb)
+        return haskey(bands, b) ? b : nothing
+    end
     # broadband (bands minus the tones folded into them), A-weighted, same at every point
     tone_band = Dict{Float64,Float64}()
-    bkeys = collect(keys(bands))
     for H = 1:nH
-        b = nearest_third_octave(H * bpf_Hz, bkeys)
+        b = band_of[H]
+        b === nothing && continue
         tone_band[b] = get(tone_band, b, 0.0) + pref2 * 10^(sp.harmonic_SPL_dB[H] / 10)
     end
     bb_A = 0.0
@@ -194,12 +225,15 @@ function loudest_point(
     xover = sp.crossover_Hz
     for H = 1:nH
         f = H * bpf_Hz
-        b = nearest_third_octave(f, bkeys)
+        b = band_of[H]
         p2avg = pref2 * 10^(sp.harmonic_SPL_dB[H] / 10)
         use_eq8 = sp.tone_model === :eq8 || (sp.tone_model === :auto && !(isfinite(xover) && f ≥ xover))
-        p2 = use_eq8 ? point_tone_p2(inp, H, 2π * f; pts) : fill(p2avg, length(pts.nodes), length(pts.z))
+        p2 =
+            use_eq8 ? point_tone_p2(inp, H, 2π * f; pts, form = point_form) :
+            fill(p2avg, length(pts.nodes), length(pts.z))
         push!(tone_pts, p2)
-        total .+= p2 .* 10^(a_weight_dB(b) / 10)
+        # a tone in no band level is reported at its points but left out of the dB(A), as the space average leaves it out
+        b === nothing || (total .+= p2 .* 10^(a_weight_dB(b) / 10))
     end
     idx = argmax(total)
     i, k = Tuple(idx)
@@ -220,9 +254,10 @@ function loudest_point(
     )
 end
 
-"""Copy of `inp` with the named fields replaced (Phase 42 single-mode check)."""
+"""Copy of `inp` with the named fields replaced (Phase 42 single-mode check); its method options are noted like the
+keyword constructor's (`_note_input_options`)."""
 _with_fields(inp::PainInputs; kw...) =
-    PainInputs((haskey(kw, f) ? kw[f] : getfield(inp, f) for f in fieldnames(PainInputs))...)
+    _note_input_options(PainInputs((haskey(kw, f) ? kw[f] : getfield(inp, f) for f in fieldnames(PainInputs))...))
 
 """Tone sum as CR-3813 prints it (Eq. (57) q = 0 coupling, η_n at the tone); other choices of `inp` kept (Phase 93)."""
 _cr3813_tone_form(inp::PainInputs) = _with_fields(inp; q0_coupled = true, η_n_per_mode = false)

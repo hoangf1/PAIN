@@ -2886,9 +2886,9 @@ _run_if("Validation map errors (V-UNIT)") do
     end
 
     # Running a case must not write the snapshot (or any tracked report file).
-    # the snapshot and figures (docs/validation_reports) and the reports (docs/history/reports since 2026-12-17)
+    # the snapshot and figures (docs/validation/results) and the reports (docs/history/reports since 2026-12-17)
     rep_dir = [
-        abspath(joinpath(@__DIR__, "..", "..", "docs", "validation_reports")),
+        abspath(joinpath(@__DIR__, "..", "..", "docs", "validation", "results")),
         abspath(joinpath(@__DIR__, "..", "..", "docs", "history", "reports")),
     ]
     function _report_mtimes(dirs)
@@ -3256,7 +3256,7 @@ _run_if("Git porcelain docs/data parse helper") do
 R  PAIN_Program/docs/old.md -> PAIN_Program/docs/renamed.md
  M "PAIN_Program/docs/quoted name.md"
  M PAIN_Program/PAIN.jl/src/not_docs.jl
- M PAIN_Program/docs/validation_reports/figures/x.png
+ M PAIN_Program/docs/validation/results/figures/x.png
  M PAIN_Program/data/foo.csv
  M rea-work/docs/old_prefix.md
  M Cabin_Noise/docs/other_project.md
@@ -3266,7 +3266,7 @@ R  PAIN_Program/docs/old.md -> PAIN_Program/docs/renamed.md
         "PAIN_Program/docs/flowchart.md",
         "PAIN_Program/docs/renamed.md",
         "PAIN_Program/docs/quoted name.md",
-        "PAIN_Program/docs/validation_reports/figures/x.png",
+        "PAIN_Program/docs/validation/results/figures/x.png",
         "PAIN_Program/data/foo.csv",
     ]
 end
@@ -3624,11 +3624,14 @@ _run_if("NASA's App. B per-mode values, the q = 0 hypothesis, η_n per mode (pha
     hi = [r for r in h.table if r.x ≥ 25]                                                           # modes ≥ 465 Hz
     @test all(r -> abs(r.computed / r.reference - 1) ≤ 0.10, hi)
     p = run_validation_case("CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN")
-    @test p.verdict === :met && p.inputs_echo.n_ok == 16 && p.inputs_echo.n == 19   # 8 with Fig. A-2, 12 with the deck table (not met); 16 after Phase 106 (post-hoc)
-    # NASA prints one η_r″ for cabin mode 19 × structural mode 6 at 400 and 250 Hz; the tone-frequency N does not
+    # 8 with Fig. A-2, 12 with the deck table (not met); 16 after Phase 106 (post-hoc); 19 since 2026-12-23, when the case
+    # took η_r″ from the shipped tone sum (N per mode) in place of its own N at the tone (after the results were known)
+    @test p.verdict === :met && p.inputs_echo.n_ok == 19 && p.inputs_echo.n == 19
+    # NASA prints one η_r″ for cabin mode 19 × structural mode 6 at 400 and 250 Hz; the shipped N per mode gives one too
+    # (until 2026-12-23 the case's N at the tone gave 9.5× apart)
     i4 = findfirst(r -> occursin("4000 rpm H2: cabin mode 19 × structural mode 6", r.quantity), p.table)
     i5 = findfirst(r -> occursin("5000 rpm H1: cabin mode 19 × structural mode 6", r.quantity), p.table)
-    @test p.table[i4].reference == p.table[i5].reference && p.table[i5].computed > 5 * p.table[i4].computed
+    @test p.table[i4].reference == p.table[i5].reference && p.table[i5].computed == p.table[i4].computed
     # Phase 150e (2026-11-11): Q0_REPRO_18b, Q0_E18, Q0_E21, R172428_CODE_ETAN retired (refuted, Phases 88-89)
     for id in
         ("CR172428_APPB_CABIN_EPS_VS_PAIN", "CR172428_APPB_CABIN_ETA_VS_PAIN", "CR172428_APPB_WALL_ETA_PAIRS_VS_PAIN")
@@ -3640,7 +3643,12 @@ end
 _run_if("Eq. (43) blocking against Report 996 Fig. 10 (phase 90)") do
     # Criterion fixed 2026-10-29 (plan §8ag) before digitizing. Recorded first-run results.
     r = run_validation_case("NACA996_FIG10_BLOCKING_FLAT_VS_MEAS")
-    @test r.verdict === :met && r.inputs_echo.n_ok == 5 && r.inputs_echo.n == 5
+    # 2026-12-23: no verdict (R1 is not the shipped form; NOT_SHIPPED_FORM_CASES); the recorded R1 outcome is kept
+    @test r.verdict === :no_verdict &&
+          PAIN.underlying_verdict(r) === :met &&
+          r.inputs_echo.n_ok == 5 &&
+          r.inputs_echo.n == 5
+    @test r.inputs_echo.n_ok_R2 == 1                                          # the shipped R2 would not meet ≥ 4 of 5
     @test all(4.0 .< r.inputs_echo.measured_dB .< 7.5)                       # about the doubling (6.02 dB)
     @test maximum(abs.(r.inputs_echo.R1_dB .- r.inputs_echo.measured_dB)) < 1.5
     @test all(r.inputs_echo.R2_dB .< r.inputs_echo.R1_dB .- 1.9)            # R2 is 0.8 F: about 2 dB under R1
@@ -3818,7 +3826,9 @@ _run_if("Run 10's floor-term sign on the printed H1/H5 pairs (phase 108)") do
     # Plan §8ax; test fixed 2026-10-30 before any H1/H5 pair was computed. Recorded first run: H_pre supported (8 vs 5).
     # Phase 150e (2026-11-11): FLIGHT10_FLOOR_SIGN retired (answered); report phase108_run10_floor_sign.md kept. Its result is
     # the run 10 input checked here.
-    @test PAIN.r172428_flight10_inputs().floor_sign == -1.0 && PAIN.r172428_inputs(4000).floor_sign == 1.0   # run 10 only
+    # 2026-12-23: the run 10 inputs ship +1 like every other run; −1, the sign run 10's printout follows, is an option
+    @test PAIN.r172428_flight10_inputs().floor_sign == 1.0 && PAIN.r172428_inputs(4000).floor_sign == 1.0
+    @test PAIN.r172428_flight10_inputs(; floor_sign = -1.0).floor_sign == -1.0
 end
 
 _run_if("Cabin-mode frequency: CYL2D's 2-D part at 341 m/s (phase 106)") do
@@ -3942,15 +3952,22 @@ _run_if("Merlin flight run 10, H1–H5, both propellers, against PAIN (phase 155
     @test_throws Exception PAIN.r172428_flight10_field(; sweep = 0)
     @test d.amps[:, 1:9, :] == d.amps[:, 19:-1:11, :]                       # the printed field is mirror-symmetric in amplitude
     r = run_validation_case("CR172428_MERLIN_FLIGHT10_LEVELS_VS_PAIN")
-    @test r.verdict === :met && r.inputs_echo.counts == Dict("downsweep" => 5, "upsweep" => 5, "both sides" => 5)
-    # first run 2026-11-15: down 97.14, 94.21, 86.29, 82.64, 68.64; up 97.21, 93.08, 87.82, 82.61, 66.96. Re-recorded
-    # 2026-12-17 after ISSUE-057 (NASA's deck read one row per band, author 2026-12-16); still 15/15
-    @test r.inputs_echo.down ≈ [97.16, 94.52, 86.35, 82.61, 68.68] atol = 0.01
-    @test r.inputs_echo.up ≈ [97.24, 93.29, 87.88, 82.57, 67.01] atol = 0.01
+    # 2026-12-23 (author: every verdict comes from the code as it ships): the verdict rows run the shipped floor sign +1,
+    # 4/5 in each form (H5 outside); recorded after the results were known
+    @test r.verdict === :met && r.inputs_echo.counts == Dict("downsweep" => 4, "upsweep" => 4, "both sides" => 4)
+    @test r.inputs_echo.down ≈ [101.47, 97.07, 88.11, 81.26, 67.68] atol = 0.01
+    @test r.inputs_echo.up ≈ [101.39, 98.37, 89.31, 80.63, 64.49] atol = 0.01
     @test r.inputs_echo.both ≈ PAIN._dB_sum.(r.inputs_echo.down, r.inputs_echo.up) atol = 0.01
+    # the floor sign −1 rows (information; the verdict's form until 2026-12-23, 15/15). First run 2026-11-15: down 97.14,
+    # 94.21, 86.29, 82.64, 68.64; up 97.21, 93.08, 87.82, 82.61, 66.96. Re-recorded 2026-12-17 after ISSUE-057
+    m1 = r.inputs_echo.floor_sign_minus1
+    @test m1.down ≈ [97.16, 94.52, 86.35, 82.61, 68.68] atol = 0.01
+    @test m1.up ≈ [97.24, 93.29, 87.88, 82.57, 67.01] atol = 0.01
+    @test count(x -> !x.in_verdict, r.table) == 15 && count(x -> x.in_verdict, r.table) == 15
     t23 = sort([x for x in PAIN.r172428_table23() if x.run == 10]; by = x -> x.H)
-    # the upsweep follows PAIN's printed change from downsweep (Table 23); a magnitude-only swap would give zero change
-    @test all(abs((r.inputs_echo.up[H] - r.inputs_echo.down[H]) - (t23[H].up - t23[H].down)) < 0.5 for H = 1:5)
+    # the upsweep follows PAIN's printed change from downsweep (Table 23) in the form run 10's printout follows; a
+    # magnitude-only swap would give zero change
+    @test all(abs((m1.up[H] - m1.down[H]) - (t23[H].up - t23[H].down)) < 0.5 for H = 1:5)
     @test all(abs(PAIN._dB_sum(x.down, x.up) - x.both) ≤ 0.051 for x in PAIN.r172428_table23())   # Table 23 as transcribed
     png = plot_case(
         r,

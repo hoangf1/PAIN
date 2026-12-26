@@ -14,21 +14,43 @@ struct CircularAcousticMode
     cos_family::Bool       # cos(mθ) vs sin(mθ); m=0 → cos only
 end
 
-"""Bessel J_n via series (same recurrence as CR3813_CYL2D_VS_EXACT_CIRCLE / phase 40)."""
+"""Bessel J_n: the power series for |x| ≤ 12 (same recurrence as CR3813_CYL2D_VS_EXACT_CIRCLE / phase 40); beyond,
+Miller's backward recurrence normalised by J₀ + 2 Σ_{k≥1} J₂ₖ = 1, since the alternating series loses every digit
+there (its terms reach 10¹⁷ at x = 50, against a result of order 0.1)."""
 function _cav_besselj(n::Int, x::Float64)
     n < 0 && return _cav_besselj(-n, x) * (isodd(-n) ? -1.0 : 1.0)
     x == 0 && return n == 0 ? 1.0 : 0.0
     ax = abs(x)
-    term = 1.0
-    for k = 1:n
-        term *= (ax / 2) / k
+    if ax ≤ 12.0
+        term = 1.0
+        for k = 1:n
+            term *= (ax / 2) / k
+        end
+        s = term
+        for k = 1:80
+            term *= -(ax / 2)^2 / (k * (k + n))
+            s += term
+            abs(term) < 1e-16 * max(abs(s), 1.0) && break
+        end
+        return (x < 0 && isodd(n)) ? -s : s
     end
-    s = term
-    for k = 1:80
-        term *= -(ax / 2)^2 / (k * (k + n))
-        s += term
-        abs(term) < 1e-16 * max(abs(s), 1.0) && break
+    M = 2 * ((n + ceil(Int, 1.5 * ax) + 60) ÷ 2)   # even start order, well above max(n, x)
+    jp1, jk = 0.0, 1.0                              # J_{k+1}, J_k (unnormalised), k = M
+    jn = 0.0                                        # J_n, unnormalised
+    sum_even = 0.0                                  # Σ J_k over even k ≥ 2, unnormalised
+    for k = M:-1:1
+        jm1 = (2k / ax) * jk - jp1                  # J_{k-1} = (2k/x) J_k − J_{k+1}
+        jp1, jk = jk, jm1
+        if abs(jk) > 1e100
+            jk *= 1e-100
+            jp1 *= 1e-100
+            jn *= 1e-100
+            sum_even *= 1e-100
+        end
+        k - 1 == n && (jn = jk)
+        (k - 1 ≥ 2 && iseven(k - 1)) && (sum_even += jk)
     end
+    s = jn / (jk + 2 * sum_even)                    # jk is J₀ here
     return (x < 0 && isodd(n)) ? -s : s
 end
 

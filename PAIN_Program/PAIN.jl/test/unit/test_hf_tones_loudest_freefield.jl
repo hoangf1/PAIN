@@ -65,16 +65,68 @@ end
     @test_throws ErrorException PAIN._phi_node_full(inp.acoustic.modes[1], 999, 0)
     @test PAIN.point_volume_average([1.0 3.0; 5.0 7.0], (; wz = [0.5, 0.5])) ≈ 4.0
     @test PAIN.point_volume_average([1.0 3.0; 5.0 7.0], (; wz = [0.5, 0.5], wnode = [0.25, 0.75])) ≈ 0.25 * 2 + 0.75 * 6
-    # one acoustic mode, q = 0: the Φ_G-weighted average of |A φ_i|² is |A|²/ε_n, i.e. Eq. (8) exactly
-    # (the multi-mode average carries discrete cross terms; its 1 % criterion is case LOUDEST_PT)
+    # one acoustic mode and one axial order: the Φ_G-weighted average of |A φ_i|² is |A|²/ε_n, i.e. Eq. (8) exactly
+    # (the multi-mode average carries discrete cross terms; its 1 % criterion is case LOUDEST_PT). q_max = 1, since the
+    # q = 0 cabin modes are uncoupled by default (Phase 93): with q_max = 0 both sides were 0
     one = PAIN.Cyl2DResult(
         (f === :modes ? [inp.acoustic.modes[3]] : getfield(inp.acoustic, f) for f in fieldnames(PAIN.Cyl2DResult))...,
     )
-    i1 = PAIN._with_fields(inp; acoustic = one, q_max = 0)
+    i1 = PAIN._with_fields(inp; acoustic = one, q_max = 1)
     qp1 = PAIN.cabin_quadrature_points(i1; n_axial = 5)
+    @test PAIN.tone_mean_square_pressure(i1, 1, 2π * 200.0) > 0
     @test PAIN.point_volume_average(PAIN.point_tone_p2(i1, 1, 2π * 200.0; pts = qp1), qp1) ≈
           PAIN.tone_mean_square_pressure(i1, 1, 2π * 200.0) rtol = 1e-9
+    # trim_band_centre on with η_n at the tone (η_n_per_mode off, where the tone's trim conductance enters): the point
+    # field takes the trim at the band centre as Eq. (8) does, so the one-mode average is still Eq. (8) for a tone off
+    # its band centre (215 Hz in the 200 Hz band; the point field took 215 Hz before, 18 % low)
+    it = PAIN._with_fields(i1; η_n_per_mode = false)
+    ib = PAIN._with_fields(it; trim_band_centre = true)
+    @test PAIN.has_trim(ib)
+    @test PAIN.point_volume_average(PAIN.point_tone_p2(ib, 1, 2π * 215.0; pts = qp1), qp1) ≈
+          PAIN.tone_mean_square_pressure(ib, 1, 2π * 215.0) rtol = 1e-9
+    @test !isapprox(
+        PAIN.tone_mean_square_pressure(ib, 1, 2π * 215.0),
+        PAIN.tone_mean_square_pressure(it, 1, 2π * 215.0);
+        rtol = 1e-2,
+    )   # the option is seen
+    # every tone at its space average (Eqs. (15)–(16)): the point dB(A) is the same everywhere and is overall_dBA, also
+    # when a tone (400 Hz) lies above the band list and so in no band level: it is neither subtracted from the 200 Hz
+    # band's broadband nor added at the points (both before)
+    for bands in (nothing, [100.0, 125.0, 160.0, 200.0])
+        ik = PAIN._with_fields(inp; bands)
+        sk = PAIN.interior_spl(ik; bpf_Hz = 200.0, n_harmonics = 2, tone_model = :eq15_16)
+        lk = PAIN.loudest_point(ik; bpf_Hz = 200.0, n_harmonics = 2, n_axial = 5, spectrum = sk)
+        @test lk.dBA_max ≈ lk.dBA_avg atol = 1e-9
+        @test length(lk.tone_SPL_at_max) == 2   # the 400 Hz tone is still reported at the point
+    end
+    # CR-3813 Eq. (9) (p. 16), the default: the cabin modes add in mean square, so two modes' point field is the sum of
+    # each mode's alone, at every point (the coherent form, this tool's before 2026-12-22, carries their cross term)
+    two(ms) = PAIN._with_fields(
+        inp;
+        q_max = 1,
+        acoustic = PAIN.Cyl2DResult(
+            (f === :modes ? ms : getfield(inp.acoustic, f) for f in fieldnames(PAIN.Cyl2DResult))...,
+        ),
+    )
+    ma, mb = inp.acoustic.modes[3],
+    first(m for m in inp.acoustic.modes[4:end] if m.symmetric == inp.acoustic.modes[3].symmetric)
+    pab = PAIN.point_tone_p2(two([ma, mb]), 1, 2π * 200.0; pts = qp1)
+    @test pab ≈
+          PAIN.point_tone_p2(two([ma]), 1, 2π * 200.0; pts = qp1) .+
+          PAIN.point_tone_p2(two([mb]), 1, 2π * 200.0; pts = qp1) rtol = 1e-12
+    pco = PAIN.point_tone_p2(two([ma, mb]), 1, 2π * 200.0; pts = qp1, form = :coherent)
+    @test maximum(abs.(pco ./ pab .- 1)) > 1e-3                                 # the cross term is seen
+    @test PAIN.point_volume_average(pco, qp1) ≈ PAIN.point_volume_average(pab, qp1) rtol = 0.05   # same average, roughly
+    @test_throws ErrorException PAIN.point_tone_p2(i1, 1, 2π * 200.0; pts = qp1, form = :bad)
+    # with every cabin mode and the all-node Φ_G weights, the Eq. (9) point field averages to Eq. (8) without the
+    # discrete cross terms of the coherent form (0.8 % at H1 here before)
+    qpa = PAIN.cabin_quadrature_points(inp; n_axial = 9)
+    @test PAIN.point_volume_average(PAIN.point_tone_p2(inp, 1, 2π * 200.0; pts = qpa), qpa) ≈
+          PAIN.tone_mean_square_pressure(inp, 1, 2π * 200.0) rtol = 1e-3
     lp = PAIN.loudest_point(inp; bpf_Hz = 200.0, n_harmonics = 2, n_axial = 9, broadband = false)
+    lc =
+        PAIN.loudest_point(inp; bpf_Hz = 200.0, n_harmonics = 2, n_axial = 9, broadband = false, point_form = :coherent)
+    @test lc.dBA_avg == lp.dBA_avg && lc.dBA_max != lp.dBA_max             # the form moves the points, not the average
     @test lp.dBA_max ≥ lp.dBA_avg - 1e-9
     @test lp.dBA_max ≈ 10log10(maximum(lp.total_A) / 4e-10)
     w = PAIN._with_fields(inp; η_n_bare = 0.123)
@@ -115,6 +167,32 @@ end
     @test fm.phases[k1, 1, 2] ≈ -ff.phases[k1, 1, 2]
     @test_throws ErrorException PAIN.freefield_from_e11_csv(p.A, p.phases, fuse, prop; grid_fill = :bad)
     @test_throws ErrorException PAIN.freefield_from_e11_csv(p.A, p.phases, fuse, prop; grid_fill = :f1a_relative)
+    # :f1a_relative on a grid of other than 10 lines: the arrays follow ell_max (10 fixed before: a BoundsError past 10,
+    # the wrong shape below); a flat pattern copies line 1 to every line
+    for ell in (8, 12)
+        gs = PAIN.GridSpec(16, ell, PAIN.GridSpec().k_p, 10.0)
+        fr = PAIN.freefield_from_e11_csv(
+            p.A,
+            p.phases,
+            fuse,
+            prop,
+            gs;
+            grid_fill = :f1a_relative,
+            f1a_pattern_amps = ones(16, ell, 3),
+            f1a_pattern_phases = zeros(16, ell, 3),
+        )
+        @test size(fr.amplitudes) == (16, ell, 3) && fr.amplitudes[k1, ell, 1] ≈ fr.amplitudes[k1, 1, 1]
+    end
+    @test_throws ErrorException PAIN.freefield_from_e11_csv(
+        p.A,
+        p.phases,
+        fuse,
+        prop,
+        PAIN.GridSpec(16, 12, PAIN.GridSpec().k_p, 10.0);
+        grid_fill = :f1a_relative,
+        f1a_pattern_amps = ones(16, 10, 3),
+        f1a_pattern_phases = zeros(16, 10, 3),
+    )
 end
 @testset "CR-3813 tone form and the pre-correction program (Phases 93, 99)" begin
     inp = PAIN._with_fields(

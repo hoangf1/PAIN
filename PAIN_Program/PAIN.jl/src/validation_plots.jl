@@ -137,7 +137,8 @@ _case_count_rule(id::AbstractString) =
 """Short chip label from a full error summary (fits ~130 px with a date line below)."""
 function _error_chip_text(; text::AbstractString, n_within::Int, n_rows::Int, max_abs::Float64, unit::AbstractString)
     t = String(text)
-    (t == "no criterion" || occursin("within criterion", t)) && return t
+    t == "no criterion" && return t
+    occursin("within criterion", t) && return replace(t, " · count only" => "")   # the snapshot's suffix, not the chip's
     if startswith(t, "no verdict")
         isfinite(max_abs) || return "no verdict"
         u = isempty(unit) ? "" : " $(unit)"
@@ -230,7 +231,7 @@ function case_error_summary(result::ValidationCaseResult, spec::PlotSpec)
 end
 
 """Default path for the case-error snapshot CSV (not written by run / Pkg.test)."""
-case_error_summary_path() = joinpath(@__DIR__, "..", "..", "docs", "validation_reports", "case_error_summary.csv")
+case_error_summary_path() = joinpath(@__DIR__, "..", "..", "docs", "validation", "results", "case_error_summary.csv")
 
 """Cache: (abspath, mtime, dict). Re-read only when the file mtime changes."""
 const _RECORDED_ERRORS_CACHE = Ref{Union{Nothing,Tuple{String,Float64,Dict{String,NamedTuple}}}}(nothing)
@@ -315,7 +316,7 @@ _md_cell(s) = replace(String(s), "|" => "\\|")
 The at-a-glance section at the top of `VALIDATION_GUIDELINE.md`: the chain coverage chart of the cases with a verdict,
 why each not-met case is not met, the not-met cases (fewest points first) with their chain span and what they are
 compared with, and the independence records of the verdicts reached after a change. Since Phase 147 (2026-11-10) the
-block map is no longer drawn here (ISSUE-015). Cases without a verdict are listed in `docs/NO_VERDICT_CASES.md`.
+block map is no longer drawn here (ISSUE-015). Cases without a verdict are listed in `docs/validation/NO_VERDICT_CASES.md`.
 Built from §2.13 and the recorded snapshot `case_error_summary.csv`. Display only: no criterion or verdict is computed.
 """
 function validation_scoreboard_markdown(; map_id::AbstractString = "total", rec::AbstractDict = recorded_case_errors())
@@ -329,7 +330,7 @@ function validation_scoreboard_markdown(; map_id::AbstractString = "total", rec:
     println(io, "## 0. Validation status at a glance\n")
     println(
         io,
-        "Snapshot of the recorded case results (`docs/validation_reports/case_error_summary.csv`, latest run ",
+        "Snapshot of the recorded case results (`docs/validation/results/case_error_summary.csv`, latest run ",
         snap,
         "). ",
         length(rows),
@@ -383,6 +384,17 @@ function validation_scoreboard_markdown(; map_id::AbstractString = "total", rec:
         "change rests on and whether the compared data was used to choose it (author 2026-11-09: \"this needs to be ",
         "proven that its not circular\"): `history/reports/phase145_independence_records.md` (Phase 145c).\n",
     )
+    if !isempty(VERDICT_FORM_CHANGES)
+        println(
+            io,
+            "Changed after their results were known, so that every verdict comes from the code as it ships (author ",
+            "2026-12-23); no criterion or tolerance changed:\n",
+        )
+        for c in VERDICT_FORM_CHANGES
+            println(io, "- `", c.id, "` (", c.date, "): ", c.what, ". Before: ", c.before, "; after: ", c.after, ".")
+        end
+        println(io)
+    end
     print(io, _SCOREBOARD_END)
     return String(take!(io))
 end
@@ -402,11 +414,13 @@ const _NO_VERDICT_KIND_ORDER = (
     "No criterion (displays and records)",
     "Not in the snapshot",
     "Fixed using their own data, or calibrated (independence rule, 2026-11-09; labels 2026-12-01)",
+    "Not the code as it ships (2026-12-23 rule)",
 )
 
 """Why a case is off the map, as (kind, reason): the diagnostic and information lists first, then the snapshot."""
 function _no_verdict_kind(id::AbstractString, r)
     haskey(DIAGNOSTIC_CASES, id) && return (_NO_VERDICT_KIND_ORDER[1], DIAGNOSTIC_CASES[id])
+    haskey(NOT_SHIPPED_FORM_CASES, id) && return (_NO_VERDICT_KIND_ORDER[7], NOT_SHIPPED_FORM_CASES[id])
     haskey(INFORMATION_ONLY_CASES, id) && return (
         _NO_VERDICT_KIND_ORDER[input_incomplete(id) ? 3 : independence_rule(id) ? 6 : 2],
         INFORMATION_ONLY_CASES[id],
@@ -418,7 +432,7 @@ end
 """
     no_verdict_cases_markdown(; map_id="total", rec=recorded_case_errors()) -> String
 
-`docs/NO_VERDICT_CASES.md`: every case kept off the coverage chart because it carries no verdict, grouped by why
+`docs/validation/NO_VERDICT_CASES.md`: every case kept off the coverage chart because it carries no verdict, grouped by why
 (diagnostic re-run, information under the meaningfulness rule, inputs not printed or measured, no criterion, not in
 the snapshot), with its chain span, the reason and the recorded result. Display only, from the same snapshot as §0.
 """
@@ -441,7 +455,7 @@ function no_verdict_cases_markdown(; map_id::AbstractString = "total", rec::Abst
     println(
         io,
         "Generated by `scripts/run/write_case_error_summary.jl` from the snapshot ",
-        "`validation_reports/case_error_summary.csv` (latest run ",
+        "`results/case_error_summary.csv` (latest run ",
         snap,
         "); do not edit by hand. The coverage chart ",
         "(`VALIDATION.md` and the GUI's Coverage tab) shows only the cases with a verdict (author ",
@@ -451,7 +465,7 @@ function no_verdict_cases_markdown(; map_id::AbstractString = "total", rec::Abst
     println(
         io,
         "Every case, with and without a verdict, on the program chain (pale dashed bars: no verdict; Phase 134):\n\n",
-        "![Chain coverage, every case](validation_reports/figures/coverage/chain_coverage_all.png)\n",
+        "![Chain coverage, every case](results/figures/coverage/chain_coverage_all.png)\n",
     )
     for kind in _NO_VERDICT_KIND_ORDER
         isempty(rows[kind]) && continue
@@ -479,7 +493,7 @@ function no_verdict_cases_markdown(; map_id::AbstractString = "total", rec::Abst
 end
 
 """Default path of the generated list of cases without a verdict."""
-no_verdict_cases_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "NO_VERDICT_CASES.md"))
+no_verdict_cases_path() = normpath(joinpath(@__DIR__, "..", "..", "docs", "validation", "NO_VERDICT_CASES.md"))
 
 """
     write_no_verdict_cases(path=no_verdict_cases_path(); kw...) -> String
@@ -679,12 +693,12 @@ function _percentile(v::Vector{Float64}, p::Float64)
     return s[i] * (1 - f) + s[i+1] * f
 end
 
-function _error_ylims(errs::Vector{Float64}, tol::Union{Nothing,Float64})
+function _error_ylims(errs::Vector{Float64}, tol::Union{Nothing,Float64}; min_half::Union{Nothing,Float64} = nothing)
     finite = filter(isfinite, errs)
     isempty(finite) && return nothing, false
     abs_e = abs.(finite)
     p99 = _percentile(abs_e, 0.99)
-    floor_half = tol === nothing ? 0.0 : 2 * tol
+    floor_half = max(tol === nothing ? 0.0 : 2 * tol, something(min_half, 0.0))
     half = max(floor_half, p99, 1e-12)
     # "clipped" when at least one point lies outside the p99-based window.
     clipped = maximum(abs_e) > half + 1e-12
@@ -719,7 +733,7 @@ end
     plot_case(result, spec; path=nothing) -> String
 
 Render `result.series` to PNG (and PDF) at `validation_figure_path(id)`
-(`docs/validation_reports/figures/<block folder>/<id>.png`) unless `path` is given. Returns the PNG path. Empty series writes a placeholder image.
+(`docs/validation/results/figures/<block folder>/<id>.png`) unless `path` is given. Returns the PNG path. Empty series writes a placeholder image.
 """
 plot_case(result::ValidationCaseResult, spec::PlotSpec; kw...) = _with_cairomakie(_plot_case_makie, result, spec; kw...)
 function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Union{Nothing,AbstractString} = nothing)
@@ -938,7 +952,7 @@ function _plot_case_makie(result::ValidationCaseResult, spec::PlotSpec; path::Un
             e = _row_error(row, spec.error_mode)
             isfinite(e) && isfinite(row.x) && push!(errs, e)
         end
-        ylim_e, clipped = _error_ylims(errs, spec.error_tol)
+        ylim_e, clipped = _error_ylims(errs, spec.error_tol; min_half = spec.error_halfwidth)
         # no criterion (no_verdict): grey points, no within/outside legend (2026-10-28 label fix)
         crit_e = has_crit
         title_e = crit_e ? "error per point (green = within criterion)" : "error per point (no criterion)"
@@ -1070,7 +1084,7 @@ const VALIDATION_FIGURE_DIRS = Dict{String,String}(
     "P_MEAS" => "vs_measurement",
 )
 
-_validation_figures_root() = abspath(joinpath(@__DIR__, "..", "..", "docs", "validation_reports", "figures"))
+_validation_figures_root() = abspath(joinpath(@__DIR__, "..", "..", "docs", "validation", "results", "figures"))
 
 """Folder of a case's figures: the folder of its map block; the figures root for an unregistered id."""
 function validation_figure_dir(id::AbstractString)
