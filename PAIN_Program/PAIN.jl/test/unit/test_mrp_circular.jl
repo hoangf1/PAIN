@@ -50,7 +50,7 @@ end
         "",
     )
     @test PAIN.match_ritz_to_table_d1(shifted)[1] == 0
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     r = PAIN.structural_modes(fuse)
     @test length(r.modes) ≤ 48 && issorted([m.f_Hz for m in r.modes]) && all(m.f_Hz > 0 for m in r.modes)
     # the fitter returns a grid point and the npass that point gives (it is a legacy fit, not used by PAIN)

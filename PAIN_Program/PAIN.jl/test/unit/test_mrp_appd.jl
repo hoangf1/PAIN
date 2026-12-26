@@ -15,7 +15,7 @@
     @test fp.Lp ≈ 2 * 0.508 * sind(56.6) && fp.mf ≈ g.ρ * fp.t_eq_f
 end
 @testset "shell harmonic: Donnell–Mushtari closed form (Soedel / Leissa SP-288)" begin
-    f = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    f = TEST_CYLINDER
     g = PAIN.AppDGeometry(f; A_stringer = 0.0, I_stringer = 0.0, A_frame = 0.0, I_frame = 0.0)   # bare shell
     for (m, n) in ((1, 0), (2, 1), (1, 2), (1, 4), (2, 6), (3, 8))
         dm = PAIN.donnell_mushtari_frequency_Hz(m, n, g.L, g.a, g.t_skin, g.E, g.ν, g.ρ)

@@ -37,7 +37,7 @@ end
     g = with_pain_settings(GridSpec, PainSettings(grid_k_max = 4, grid_ell_max = 3, grid_k_p = 2, grid_step_deg = 5.0))
     @test (g.k_max, g.ell_max, g.k_p, g.step_deg) == (4, 3, 2, 5.0) && PAIN.grid_divisor(g) == 36.0
     @test PAIN.grid_divisor(GridSpec()) == 18.0 && GridSpec(16, 10, 8).step_deg == 10.0
-    fuse = FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     prop = PropellerPlacement(0.965, 90.0, 0.662)
     pts = grid_points(fuse, prop, g)
     @test length(pts) == 12 && maximum(p.alpha_deg for p in pts) ≈ 10.0                   # lines at 0°, 5°, 10°
@@ -336,7 +336,7 @@ end
           isapprox(parse(Float64, F["m_wall_kg_m2"]["text"]), PAIN.nasa_default_m_wall(); rtol = 1e-4)
     v2 = copy(vals)
     v2["t_skin_m"] = "0.002"                                  # a thicker skin: the wall mass follows
-    m2 = PAIN.wall_mass_used(NaN, :bare, FuselageGeometry(1.83, 0.508, 56.6), Dict(:t_skin_m => 0.002), :appd).m
+    m2 = PAIN.wall_mass_used(NaN, :bare, TEST_CYLINDER, Dict(:t_skin_m => 0.002), :appd).m
     @test isapprox(parse(Float64, PAIN.gui_input_state(base, v2)["fields"]["m_wall_kg_m2"]["text"]), m2; rtol = 1e-4) &&
           m2 > PAIN.nasa_default_m_wall()
     # NASA's values and the fields the other choices do not use
@@ -474,8 +474,11 @@ end
 
 # Release 1.0.0 (2026-12-17): the window's small helpers, each against what it must give
 @testset "window helpers: blanks, numbers, computed fields, files, JSON" begin
-    @test PAIN._blank(Dict("a" => "  "), "a") && PAIN._blank(Dict{String,String}(), "a") && !PAIN._blank(Dict("a" => "0"), "a")
-    @test PAIN._num(Dict("x" => " 2.5 "), "x") == 2.5 && PAIN._num(Dict("x" => "abc"), "x") === nothing &&
+    @test PAIN._blank(Dict("a" => "  "), "a") &&
+          PAIN._blank(Dict{String,String}(), "a") &&
+          !PAIN._blank(Dict("a" => "0"), "a")
+    @test PAIN._num(Dict("x" => " 2.5 "), "x") == 2.5 &&
+          PAIN._num(Dict("x" => "abc"), "x") === nothing &&
           PAIN._num(Dict{String,String}(), "x") === nothing
     # q_max per tone: ⌈2ω_H L_c/(π c_int)⌉ by hand, BPF = 2 blades × 6000 rpm / 60 = 200 Hz
     qv = Dict("num_blades" => "2", "rpm" => "6000", "L_c_m" => "1.83", "c_int_mps" => "340", "n_harmonics" => "3")
@@ -507,7 +510,8 @@ end
     # the state as JSON for the window: the same fields and the same list of missing inputs
     st = PAIN.gui_input_state(base, vals)
     js = JSON3.read(PAIN.gui_input_state_json(base, vals))
-    @test Set(String.(keys(js["fields"]))) == Set(keys(st["fields"])) && collect(js["missing_labels"]) == st["missing_labels"]
+    @test Set(String.(keys(js["fields"]))) == Set(keys(st["fields"])) &&
+          collect(js["missing_labels"]) == st["missing_labels"]
 end
 
 # Release 1.0.0 (2026-12-17): plotting runs in the newest world after CairoMakie is loaded

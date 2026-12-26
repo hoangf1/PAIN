@@ -4454,3 +4454,19 @@ changes.
 - [x] **"Unit tests: lint"** (`test/unit/test_lint.jl`) runs it with the unit tests, so CI runs it on every pull
   request; it also fails on an allow-list entry that no longer matches a read, and checks the rule on planted reads.
 - [x] Documented in `developer/SCRIPTS.md` and `developer/TESTS.md`.
+
+## 8ep. Test fixtures and a suite split by subject (2026-12-26; plan part 5, GitHub #10)
+
+- [x] **`test/fixtures/fixtures.jl`**: the test cylinder (typed out on 25 lines of the suite and the unit files), the
+  propeller position, the User Manual's Fig. 3 cylinder, and the example and data paths, defined once.
+- [x] **`test/runtests.jl`** (4,475 lines) keeps its helpers and includes twelve files of `test/suite/`, one per
+  subject, in the old order; the testsets were moved unchanged, titles included, so the filters work as before. A
+  rebuild of the old file from the pieces matches it line for line, apart from the fixture names.
+- [x] **No expected value or tolerance changed.** Before (lint-check f400d75) and after: the same 77 testset titles in
+  the same order, 1021 `@test` macros in each, the same count in each of the 13 changed unit files. The 25 testsets
+  that use a fixture and the 13 changed unit files (38 testsets) pass with the same counts on both.
+- [x] **The full `Pkg.test()` pair** (the plan approved 2026-12-22, §3), run by the reviewer side by side: main
+  6485641 before, test-fixtures 29aa7c3 after. In each, 113 top-level testsets ran with the same titles in the same
+  order and none skipped; 9681 tests passed in each with no failure, error or broken test, the same count in every
+  testset; the warnings printed are the same.
+- [x] `developer/TESTS.md` describes the layout.

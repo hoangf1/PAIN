@@ -40,7 +40,7 @@
     rm(d; recursive = true)
 end
 @testset "structural mode display and frames (Phase 63)" begin
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     st = PAIN.structural_modes_from_table_d1().modes[3]
     disp = PAIN.structural_mode_display(st, fuse; nz = 5, nθ = 7, nx = 3)
     @test disp.shell_ψ[4, 3] ≈ PAIN.structural_shell_psi(st, disp.z[3], disp.theta_deg[4], fuse.L)

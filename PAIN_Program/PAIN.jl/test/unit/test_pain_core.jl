@@ -100,7 +100,7 @@ end
     @test haskey(sb.third_octave_SPL_dB, 2000.0 * 2^(1 / 3) |> PAIN.snap_third_octave_center)
 end
 @testset "volume, rotation phases, trim switches" begin
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     θ0 = deg2rad(56.6)
     @test PAIN.cabin_volume(fuse) ≈ 0.508^2 * 1.83 * (π - θ0 + cos(θ0) * sin(θ0))
     # equals the circle area minus the segment below the floor, times L

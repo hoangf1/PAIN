@@ -2,6 +2,29 @@
 
 `runtests.jl` is the `Pkg.test()` entry point. Top-level testsets can be filtered; nested testsets always run with their parent.
 
+**Layout (GitHub #10, 2026-12-26).** `runtests.jl` holds the helpers (`_run_if`, the filter, the shared case results,
+the tree-clean guard), includes the testsets from `test/suite/` in a fixed order, then the unit tests. Each file in
+`suite/` is one subject; the testsets in it are as they were in `runtests.jl`, titles unchanged, so the filters work as
+before. `test/fixtures/fixtures.jl` holds the shared setups: `TEST_CYLINDER` (CR-3813's test cylinder, 1.83 m,
+0.508 m, 56.6°), `TEST_PROPELLER` (0.965 m, 90°, 0.90 m, +1), `MANUAL_FIG3_CYLINDER` (the User Manual's Fig. 3 grid
+example), and `example_path(...)`, `data_path(...)`, `TEST_DIR`, `EXAMPLES_DIR`, `DATA_DIR`. A new test uses these
+rather than typing them out.
+
+| `suite/` file | Subject |
+|---|---|
+| `source_grid_blocking.jl` | Eq. (43) blocking, the skin grid, the grid extension |
+| `cabin_modes.jl` | Fig. C-3, the three-dimensional cabin modes, Table D-1, the mode animation, CYL2D, the coupling |
+| `pipeline_e11.jl` | the Fig. E-11 path and the end-to-end pipeline |
+| `trim_loss_tone.jl` | trim, the loss factors, Ψ_G, Eq. (8), PainInputs, the frozen baselines, MRP |
+| `source_polars.jl` | dB(A) and SIL, the propeller source, BBN, the polars, Report 996 |
+| `noise_reduction_hf.jl` | Eqs. (17)–(23) and the E-15 structural loss |
+| `cards_outputs.jl` | the card inputs and the printed outputs |
+| `aircraft_path.jl` | provenance, the parametric blocks, the App. D solver, the uncertainty budget |
+| `validation_registry.jl` | the validation map, the case registry, the length override, the git-status helper |
+| `isolation.jl` | the isolated block checks of phases 40–46 |
+| `reproductions.jl` | the CR-3813 and CR-172428 reproductions of phases 61–155 |
+| `phases_late.jl` | phases 44–60 and ISSUE-041 |
+
 ## Filter
 
 ```powershell

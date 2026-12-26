@@ -1,12 +1,12 @@
 # Unit tests: src/propeller_ccblade.jl (Phase 64). BEMT/F1A wrapper: definitions, exact acoustic
 # properties (on-axis zero for steady loading, 1/r far field), guards, and the helper conversions.
-const _HARTZELL = joinpath(@__DIR__, "..", "..", "examples", "aircraft_scale_hartzell.json")
+const _HARTZELL = example_path("aircraft_scale_hartzell.json")
 
 @testset "helpers and conversions" begin
     @test PAIN._get((; a = 1, b = nothing), :a, 5) == 1
     @test PAIN._get((; a = 1, b = nothing), :b, 5) == 5 && PAIN._get((; a = 1), :zz, 7) == 7
     @test PAIN._observer_aa(
-        PAIN.FuselageGeometry(1.83, 0.508, 56.6),
+        TEST_CYLINDER,
         PAIN.PropellerPlacement(0.965, 90.0, 0.662),
         (; x1 = 1.0, x2 = 2.0, x3 = 3.0),
     ) == [3.0, 1.0, 2.0]
@@ -26,7 +26,7 @@ const _HARTZELL = joinpath(@__DIR__, "..", "..", "examples", "aircraft_scale_har
     @test_throws ErrorException PAIN._assert_reception_inside_elements(t[1:1], [0.5], "o")
 end
 @testset "observers, synthetic grid, blocking, Table 8 calibration" begin
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     prop = PAIN.PropellerPlacement(0.965, 90.0, 0.662)
     obs, pts = PAIN.grid_observers(fuse, prop, PAIN.GridSpec(); Vinf = 20.0)
     @test length(obs) == 160 && obs[5].x == [pts[5].x3, pts[5].x1, pts[5].x2] && obs[5].v == [20.0, 0, 0]
@@ -47,7 +47,7 @@ end
         variant = R2,
     )
     @test PAIN.apply_table8_calibration(sy, joinpath(UNIT_OUT, "no_such_table8.csv"))[2] == Float64[]
-    csv = joinpath(@__DIR__, "..", "..", "..", "data", "cr3813", "anopp_table8_spl_dB.csv")
+    csv = data_path("cr3813", "anopp_table8_spl_dB.csv")
     cal, sc = PAIN.apply_table8_calibration(sy, csv)
     an = PAIN._read_csv_numeric(csv)
     @test length(sc) == 2 && all(0.1 .≤ sc .≤ 10)
@@ -140,7 +140,7 @@ end
     @test g.ok && abs(g.delta_dB) ≤ 1.0
 end
 @testset "propeller_freefield_grid / blade_form_geometry / _scale_outputs" begin
-    fuse = PAIN.FuselageGeometry(1.83, 0.508, 56.6)
+    fuse = TEST_CYLINDER
     prop = PAIN.PropellerPlacement(0.965, 90.0, 0.662)
     ff = PAIN.propeller_freefield_grid(_HARTZELL, fuse, prop; n_harmonics = 2, num_src_times = 32)
     @test size(ff.amplitudes) == (16, 10, 2) && ff.source == :ccblade_f1a
@@ -151,27 +151,20 @@ end
     on = joinpath(UNIT_OUT, "hartzell_table8_on.json")
     write(on, replace(read(_HARTZELL, String), r"\}\s*$" => ",\n  \"anopp_table8_calibrate\": true\n}\n"))
     ffon = PAIN.propeller_freefield_grid(on, fuse, prop; n_harmonics = 2, num_src_times = 32)
-    _, sc = PAIN.apply_table8_calibration(
-        ff,
-        joinpath(@__DIR__, "..", "..", "..", "data", "cr3813", "anopp_table8_spl_dB.csv"),
-    )
+    _, sc = PAIN.apply_table8_calibration(ff, data_path("cr3813", "anopp_table8_spl_dB.csv"))
     @test occursin("Table8 peak-cal", ffon.notes) && length(sc) == 2 && all(s -> abs(s - 1) > 1e-3, sc)
     @test all(ffon.amplitudes[:, :, H] ≈ sc[H] .* ff.amplitudes[:, :, H] for H = 1:2)
     rm(on)
-    bf = PAIN.blade_form_geometry(
-        joinpath(@__DIR__, "..", "..", "..", "data", "report996", "naca_4-5-08-03", "blade_form.csv");
-        beta75_target_deg = 15.0,
-    )
+    bf = PAIN.blade_form_geometry(data_path("report996", "naca_4-5-08-03", "blade_form.csv"); beta75_target_deg = 15.0)
     @test maximum(bf.radii_m) ≤ 0.995 * bf.R + 1e-12
     @test bf.twist_deg .+ 42.64 .- 15.0 ≈ [
-        PAIN._read_csv_numeric(
-            joinpath(@__DIR__, "..", "..", "..", "data", "report996", "naca_4-5-08-03", "blade_form.csv"),
-        )[:beta_deg][i] for i = 1:length(bf.twist_deg)
+        PAIN._read_csv_numeric(data_path("report996", "naca_4-5-08-03", "blade_form.csv"))[:beta_deg][i] for
+        i = 1:length(bf.twist_deg)
     ] atol = 1e-9
     @test_throws Exception PAIN.blade_form_geometry(_HARTZELL)
     # Phase 154: the design β₇₅ is the file's own β at r/R 0.75 (the Fig. 3(c) file has 42.668°, not the table's 42.64°),
     # so the set blade angle lands exactly at 0.75 R; an explicit design angle still overrides it.
-    f3 = joinpath(@__DIR__, "..", "..", "..", "data", "report996", "naca_4-5-08-03", "blade_form_r996_fig3c.csv")
+    f3 = data_path("report996", "naca_4-5-08-03", "blade_form_r996_fig3c.csv")
     g3 = PAIN.blade_form_geometry(f3; beta75_target_deg = 20.0)
     i75 = findfirst(r -> abs(r / g3.R - 0.75) < 1e-9, g3.radii_m)
     @test isapprox(g3.twist_deg[i75], 20.0; atol = 1e-9)
@@ -221,7 +214,7 @@ end
     @test !ok.warn && isempty(ok.stations) && occursin("all on the propeller branch", ok.message)
     # the Q400 example at its solved cruise pitch (27.56 deg, 3,947 hp; run_q400_study.jl): the station next to the hub
     # has no propeller-branch root (hub loss F about 0.27, solidity 0.61) and is past the 20 deg clamp
-    d = PAIN.JSON3.read(read(joinpath(@__DIR__, "..", "..", "examples", "q400", "q400_cruise.json"), String), Dict{String,Any})
+    d = PAIN.JSON3.read(read(example_path("q400", "q400_cruise.json"), String), Dict{String,Any})
     d["propeller"]["pitch_offset_deg"] = 27.56
     path = joinpath(UNIT_OUT, "blade_check_q400.json")
     write(path, PAIN.JSON3.write(d))
@@ -233,7 +226,7 @@ end
     @test s.phi_deg < 0 && s.axial_induction < -0.9 && 5 < s.thrust_share_pct < 15
     @test occursin("r/R 0.191", q.message) && occursin("no propeller-branch solution", q.message)
     # a blade whose stations start at the hub and end at the tip: CCBlade's zero loads there are not flagged
-    c695 = PAIN._load_aircraft_json(joinpath(@__DIR__, "..", "..", "examples", "commander695a_cr178004.json"))
+    c695 = PAIN._load_aircraft_json(example_path("commander695a_cr178004.json"))
     sc = PAIN._ccblade_setup(c695)
     @test sc.r[1] ≈ sc.Rhub && sc.r[end] ≈ sc.Rtip
     @test all(st -> !(st.r_over_R ≈ sc.Rhub / sc.Rtip || st.r_over_R ≈ 1.0), PAIN.blade_station_check(sc).stations)
