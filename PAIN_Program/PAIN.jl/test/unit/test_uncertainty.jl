@@ -77,9 +77,6 @@ end
     write(p, "{\"propeller\": {\"rpm\": 4000}}")
     @test_throws ErrorException PAIN.build_aircraft_cache(p)
     rm(p)
-    ac = PAIN.build_aircraft_cache(
-        example_path("aircraft_scale_hartzell.json");
-        n_harmonics = 2,
-    )
+    ac = PAIN.build_aircraft_cache(example_path("aircraft_scale_hartzell.json"); n_harmonics = 2)
     @test ac.context == :aircraft && !ac.trimmed && ac.num_blades == 3 && ac.ff.source == :ccblade_f1a
 end

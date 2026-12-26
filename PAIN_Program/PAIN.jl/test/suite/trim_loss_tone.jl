@@ -577,8 +577,7 @@ end
 _run_if("Phase 17 regression baselines (17k, frozen 2026-10-20)") do
     base = PAIN._read_csv_numeric(data_path("baselines", "phase17_baselines.csv"))
     names = [
-        split(l, ",")[1] for
-        l in readlines(data_path("baselines", "phase17_baselines.csv")) if
+        split(l, ",")[1] for l in readlines(data_path("baselines", "phase17_baselines.csv")) if
         !startswith(l, "#") && !startswith(l, "name") && !isempty(strip(l))
     ]
     @test length(names) == length(base[:value])

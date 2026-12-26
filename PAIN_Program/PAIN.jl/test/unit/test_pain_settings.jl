@@ -474,8 +474,11 @@ end
 
 # Release 1.0.0 (2026-12-17): the window's small helpers, each against what it must give
 @testset "window helpers: blanks, numbers, computed fields, files, JSON" begin
-    @test PAIN._blank(Dict("a" => "  "), "a") && PAIN._blank(Dict{String,String}(), "a") && !PAIN._blank(Dict("a" => "0"), "a")
-    @test PAIN._num(Dict("x" => " 2.5 "), "x") == 2.5 && PAIN._num(Dict("x" => "abc"), "x") === nothing &&
+    @test PAIN._blank(Dict("a" => "  "), "a") &&
+          PAIN._blank(Dict{String,String}(), "a") &&
+          !PAIN._blank(Dict("a" => "0"), "a")
+    @test PAIN._num(Dict("x" => " 2.5 "), "x") == 2.5 &&
+          PAIN._num(Dict("x" => "abc"), "x") === nothing &&
           PAIN._num(Dict{String,String}(), "x") === nothing
     # q_max per tone: ⌈2ω_H L_c/(π c_int)⌉ by hand, BPF = 2 blades × 6000 rpm / 60 = 200 Hz
     qv = Dict("num_blades" => "2", "rpm" => "6000", "L_c_m" => "1.83", "c_int_mps" => "340", "n_harmonics" => "3")
@@ -507,7 +510,8 @@ end
     # the state as JSON for the window: the same fields and the same list of missing inputs
     st = PAIN.gui_input_state(base, vals)
     js = JSON3.read(PAIN.gui_input_state_json(base, vals))
-    @test Set(String.(keys(js["fields"]))) == Set(keys(st["fields"])) && collect(js["missing_labels"]) == st["missing_labels"]
+    @test Set(String.(keys(js["fields"]))) == Set(keys(st["fields"])) &&
+          collect(js["missing_labels"]) == st["missing_labels"]
 end
 
 # Release 1.0.0 (2026-12-17): plotting runs in the newest world after CairoMakie is loaded

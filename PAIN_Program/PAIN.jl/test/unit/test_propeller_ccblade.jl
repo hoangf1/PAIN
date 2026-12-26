@@ -151,22 +151,15 @@ end
     on = joinpath(UNIT_OUT, "hartzell_table8_on.json")
     write(on, replace(read(_HARTZELL, String), r"\}\s*$" => ",\n  \"anopp_table8_calibrate\": true\n}\n"))
     ffon = PAIN.propeller_freefield_grid(on, fuse, prop; n_harmonics = 2, num_src_times = 32)
-    _, sc = PAIN.apply_table8_calibration(
-        ff,
-        data_path("cr3813", "anopp_table8_spl_dB.csv"),
-    )
+    _, sc = PAIN.apply_table8_calibration(ff, data_path("cr3813", "anopp_table8_spl_dB.csv"))
     @test occursin("Table8 peak-cal", ffon.notes) && length(sc) == 2 && all(s -> abs(s - 1) > 1e-3, sc)
     @test all(ffon.amplitudes[:, :, H] ≈ sc[H] .* ff.amplitudes[:, :, H] for H = 1:2)
     rm(on)
-    bf = PAIN.blade_form_geometry(
-        data_path("report996", "naca_4-5-08-03", "blade_form.csv");
-        beta75_target_deg = 15.0,
-    )
+    bf = PAIN.blade_form_geometry(data_path("report996", "naca_4-5-08-03", "blade_form.csv"); beta75_target_deg = 15.0)
     @test maximum(bf.radii_m) ≤ 0.995 * bf.R + 1e-12
     @test bf.twist_deg .+ 42.64 .- 15.0 ≈ [
-        PAIN._read_csv_numeric(
-            data_path("report996", "naca_4-5-08-03", "blade_form.csv"),
-        )[:beta_deg][i] for i = 1:length(bf.twist_deg)
+        PAIN._read_csv_numeric(data_path("report996", "naca_4-5-08-03", "blade_form.csv"))[:beta_deg][i] for
+        i = 1:length(bf.twist_deg)
     ] atol = 1e-9
     @test_throws Exception PAIN.blade_form_geometry(_HARTZELL)
     # Phase 154: the design β₇₅ is the file's own β at r/R 0.75 (the Fig. 3(c) file has 42.668°, not the table's 42.64°),
