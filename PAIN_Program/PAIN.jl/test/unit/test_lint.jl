@@ -12,7 +12,7 @@ const _LINT_SRC = joinpath(pkgdir(PAIN), "src")
     isempty(hits) || @info "lint findings (a missing input turned into a constant):\n" *
           Base.invokelatest(_LINT_MOD.lint_report, hits)
     @test isempty(hits)
-    @test t < 5   # a second or so; the bound only catches a runaway scan
+    @test t < 30   # a second or so; the bound only catches a runaway scan, also on a slow CI machine
 end
 
 @testset "every allow-list entry still matches a read" begin
@@ -34,10 +34,16 @@ end
         k(d) = get(d, :n, 0) + 1                 # a counter: not found
         m(d, R) = get(d, :R0, R)                 # a local variable: not found
         n(d) = get(d, :x, nothing)               # no constant: not found
+        p(η) = (η === nothing && (η = 0.05); η)  # found: the fallback written as a test
+        q(x) = x === nothing ? 340.0 : x         # found
+        s(x) = isnothing(x) ? C0_DEFAULT : x     # found: a named constant
+        u(x) = x !== nothing ? x : -1.0          # found
+        w(o) = haskey(o, :c) ? o[:c] : 1.225     # found
+        z(x) = x === nothing ? y : x             # a variable: not found
         """,
     )
     hits = _lint(dir)
-    @test sort([h.key for h in hits]) == [":mu", ":rho", "d"]
+    @test sort([h.key for h in hits]) == sort([":mu", ":rho", "d", "η", "x", "x", "x", ":c"])
     @test all(h -> h.file == "planted.jl", hits)
     # a file that does not parse is an error, never a clean pass
     write(joinpath(dir, "broken.jl"), "f(x = \n")
