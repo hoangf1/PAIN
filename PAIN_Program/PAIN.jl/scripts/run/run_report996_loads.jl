@@ -64,7 +64,7 @@ end
 
 function main()
     af_p, st_p = load_polar_set(POLAR; set = :primary, cr75 = 0.1251)
-    af_b, st_b = load_polar_set(POLAR; set = :bracket, cr75 = 0.1251)
+    af_b, st_b = load_polar_set(POLAR; set = :bracket, cr75 = 0.1251, calibration = PAIN.R996_BRACKET_CALIBRATION)
     rows = []
     for (beta75, Mt, B, CT_m, CP_m, source) in CASES
         for (pset, af) in ((:primary, af_p), (:bracket, af_b))

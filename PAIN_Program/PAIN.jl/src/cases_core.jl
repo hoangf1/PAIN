@@ -2495,7 +2495,7 @@ function _run_polar_r996()
     outer_Re = Float64[]
 
     for run in runs
-        af, st = load_polar_set(polar_path; set = run.polar_set, cr75 = _R996_CR75)
+        af, st = load_polar_set(polar_path; set = run.polar_set, cr75 = _R996_CR75, calibration = R996_BRACKET_CALIBRATION)
         cfg = _r996_cfg(; beta75 = run.beta75, Mt = run.Mt, B = run.B)
         ops = ccblade_section_operating_points(cfg; af = af, allow_static = true)
         n_sec = length(ops.Mach)

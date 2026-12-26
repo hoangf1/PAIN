@@ -4395,3 +4395,44 @@ The author asked how to make the GUI start faster. With warm caches, the time to
 - [x] **METHODOLOGY's `CR3813_EQ8_POINT_FORM_CHECK` row** gives the values with the point form of Eq. (9), rerun on
   the shipped code 2026-12-26: all-node 1.0 / 1.0 / 1.0, interior nodes 0.995 / 0.9711 / 0.9562 (no verdict,
   information; the 2026-10-29 values stay as the dated result).
+
+## 8en. No silent fallbacks to constants (2026-12-26; plan part 4, GitHub #8)
+
+The rule (CLAUDE.md, author 2026-12-22): a missing physical input is an error naming the field; a documented default
+for an optional setting is allowed only when the run lists it in its warnings and provenance. Found with the lint
+draft (`scripts/lint/lint.jl`, 39 reads on main) and the reviewer's runs with one project field removed at a time.
+Every example project and validation case gives the inputs now required, so no result changes and no project file
+changes.
+
+- [x] **Propeller, now an error naming the field** (`_ccblade_setup`): `operating_point.forward_speed_mps` (was
+  20 m/s), `rho_kg_m3` (1.225), `c0_mps` (340); `propeller.thickness_over_chord` (0), `pitch_offset_deg` (0),
+  `radii_m`, `chord_m`, `twist_deg` (an invented 12-station blade), and `num_blades`, `rpm`, `tip_radius_m`,
+  `hub_radius_m` (a bare KeyError). Station lists of different lengths are refused.
+- [x] **Listed defaults** (`provenance.input_defaults`, a warning, the GUI status and the printed outputs):
+  `operating_point.mu_Pa_s` (AIR_MU_PA_S; 14 example projects leave it out), the static guard's speed when it applies,
+  the end plates' 13 mm layer and a limp-mass loss factor of 0.05 (both example aircraft take these), the mechanical
+  path's wall `m`, `h`, `c_l` (the test article's skin), and `j2_fallback` when a band has no structural modes
+  (`with_defaults_taken`).
+- [x] **The outside and the cabin air** (`cabin.rho_ext_kg_m3` / `c_ext_mps`, `rho_int_kg_m3` / `c_int_mps`, the
+  reviewer's finding): one of a pair without the other is an error; with neither, the side takes the single air
+  (PAIN card 2) as before, now listed. No example project gives one without the other.
+- [x] **A propeller disk that reaches the fuselage** (r_p − tip radius ≤ a) gives a warning naming the three fields (the
+  reviewer's finding: the ATR 72-500 without `r_p_m` took NASA's 0.965 m inside its 1.285 m cabin and gave 191 dB). Not
+  an error: the BBN Aero Commander tips and the eight Report 996 examples put a full-size propeller on NASA's test
+  fuselage this way, and an error would stop them; that is the author's decision (ISSUE-065, GitHub #22).
+- [x] **Mechanical path**: `m_t`, `h_t`, `c_t`, `eta_t`, `N_points`, `n_lines` are required (the window writes all six).
+- [x] **Bracket polar set**: `k_cl`, `k_cd` are read from the `calibration` block of `tables.json`; the code had read
+  the top level, missed them and used constants of the same value. A missing file or factor is an error.
+- [x] **Uncertainty samples**: a key a sample leaves out takes the pre-registered budget's nominal (excluded rows too),
+  not a constant in the code; the values are the same.
+- [x] **SIL**: a missing octave band is an error, not −100 dB; a 1/3-octave spectrum with no band in an octave too.
+- [x] **The window**: a trim element's missing thickness or mass stays missing in its text (it showed 0), and the run's
+  harmonic count is the field's value, not a constant.
+- [x] **Fields given but not read** (`fuselage.L_m/a_m/theta0_deg`, `propeller_placement.r_p_m/phi_p_deg/z_p_m`): a
+  run names them in a warning; it still reads only `cabin.*`.
+- [x] **Lint**: a single capital letter is a local variable, not a constant; six sentinel reads are allowed with their
+  reasons. `scripts/lint/lint.jl` reports no finding.
+- [x] **Tests**: `test/unit/test_no_silent_fallbacks.jl` removes each input and expects the error or the listed
+  default; the polar loader, SIL and provenance testsets gain the same checks.
+- [ ] **Left for the author**: whether the cabin inputs that take NASA's test-article value (listed, with a warning)
+  should become errors (ISSUE-065, GitHub #22).

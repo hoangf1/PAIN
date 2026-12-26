@@ -136,7 +136,11 @@ function printed_outputs(
         end
     end
 
-    spec = interior_spl(inp; bpf_Hz, n_harmonics = nH, broadband, tone_model, broadband_model, η_r_cap)
+    # the defaults this chain takes (j2_fallback) are listed with the outputs and warned (GitHub #8)
+    spec, input_defaults = with_defaults_taken() do
+        interior_spl(inp; bpf_Hz, n_harmonics = nH, broadband, tone_model, broadband_model, η_r_cap)
+    end
+    warn_input_defaults!(input_defaults)
     third_rows =
         NamedTuple[(; fc_Hz = fc, SPL_dB = spl) for (fc, spl) in sort!(collect(spec.third_octave_SPL_dB); by = first)]
     harmonic_rows =
@@ -186,6 +190,7 @@ function printed_outputs(
         surface_upper,
         surface_lower_note,
         omissions,
+        input_defaults,
     )
 end
 
@@ -223,6 +228,10 @@ function write_printed_outputs_md(
             end
             if !isempty(labels.nasa_article)
                 println(io, "**$(labels.nasa_article)**")
+                println(io)
+            end
+            if !isempty(labels.input_defaults)
+                println(io, "**$(labels.input_defaults)**")
                 println(io)
             end
         end

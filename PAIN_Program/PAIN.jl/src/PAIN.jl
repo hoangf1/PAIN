@@ -687,6 +687,7 @@ function _run_pain_pipeline(;
     src = source
     cfg = nothing
     prov_inputs = NamedTuple[]
+    trim_defaults = NamedTuple[]
     supplied = Set{String}()
     if aircraft_json !== nothing
         src = :aircraft
@@ -771,6 +772,7 @@ function _run_pain_pipeline(;
         appd_overrides = kw.appd_overrides
         prov_inputs = applied.provenance_inputs
         supplied = applied.supplied_names
+        trim_defaults = applied.input_defaults
     elseif use_synthetic && source !== :e11
         src = :synthetic
     end
@@ -791,6 +793,17 @@ function _run_pain_pipeline(;
 
     fuse = FuselageGeometry(L, a, theta0_deg)
     prop = PropellerPlacement(r_p, phi_p_deg, z_p, rotation_direction)
+    if src === :aircraft
+        # the blade tip should clear the fuselage: a propeller whose disk reaches the skin is a wrong or missing input
+        # (with NASA's r_p on the ATR's cabin the run gave 191 dB). A warning, not an error: ten propeller-only examples
+        # put a full-size propeller on NASA's test fuselage; whether that becomes an error is the author's (GitHub #22)
+        R_tip = Float64(_required(_load_aircraft_json(aircraft_json).propeller, :tip_radius_m, "propeller"))
+        r_p - R_tip > a || @warn(
+            "the propeller disk reaches the fuselage: cabin.r_p_m ($(r_p) m) minus propeller.tip_radius_m ($(R_tip) m) " *
+            "is not more than cabin.a_m ($(a) m)" *
+            ("r_p_m" in supplied ? "" : "; r_p_m is not given, and NASA's test-article value was taken"),
+        )
+    end
     spec = GridSpec()
 
     paths = default_e11_paths()
@@ -899,18 +912,22 @@ function _run_pain_pipeline(;
         c_cyl2d = st.c_cyl2d_mps > 0 ? st.c_cyl2d_mps : nothing,
     )   # 0 = the cabin air (Phase 130)
     # Parametric HF path: Eqs. 19–23 (I-21 open readings → X-EXTRAP); η_r_cap=nothing
-    spec_out = interior_spl(
-        inp;
-        bpf_Hz = bl.bpf_Hz,
-        n_harmonics = min(n_harmonics, size(bl.amplitudes, 3)),
-        bb_j2_scale = bb_j2_scale,
-        bb_α = bb_α,
-        spbl_anchor_H = spbl_anchor_H,
-        broadband_model = broadband_model,
-        η_r_cap = st.eta_r_cap > 0 ? st.eta_r_cap : nothing,
-        tone_model = tone_model,
-        broadband = st.broadband,
-    )
+    # the documented defaults the chain takes where no input is read (j2_fallback), listed below (GitHub #8)
+    spec_out, chain_defaults = with_defaults_taken() do
+        interior_spl(
+            inp;
+            bpf_Hz = bl.bpf_Hz,
+            n_harmonics = min(n_harmonics, size(bl.amplitudes, 3)),
+            bb_j2_scale = bb_j2_scale,
+            bb_α = bb_α,
+            spbl_anchor_H = spbl_anchor_H,
+            broadband_model = broadband_model,
+            η_r_cap = st.eta_r_cap > 0 ? st.eta_r_cap : nothing,
+            tone_model = tone_model,
+            broadband = st.broadband,
+        )
+    end
+    src === :aircraft || warn_input_defaults!(chain_defaults)
 
     provenance = empty_provenance()
     if src === :aircraft
@@ -945,7 +962,10 @@ function _run_pain_pipeline(;
             input_rows = prov_inputs,
         )
         warn_nasa_defaults!(nasa_defs)
-        provenance = (; nasa_defaults = nasa_defs, inputs = prov_inputs, cabin_blocks = blocks)
+        input_defs =
+            vcat(trim_defaults, propeller_input_defaults(_load_aircraft_json(aircraft_json)), chain_defaults)   # GitHub #8
+        warn_input_defaults!(input_defs)
+        provenance = (; nasa_defaults = nasa_defs, inputs = prov_inputs, cabin_blocks = blocks, input_defaults = input_defs)
     end
 
     # ISSUE-053 (option 2, 2026-12-16): what the skin grid covers, and a warning when the skin outside it could add

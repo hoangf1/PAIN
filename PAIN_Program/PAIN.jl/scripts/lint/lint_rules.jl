@@ -11,9 +11,17 @@
 const LINT_FALLBACK_FUNCS = (:get, :_get, :_dict_get, :get!, :something)
 
 """Allowed reads: (file, the key argument as written) => reason. A key of "*" allows every read in that file."""
-const LINT_ALLOW = Dict{Tuple{String,String},String}()
+const LINT_ALLOW = Dict{Tuple{String,String},String}(
+    ("cases_core.jl", "φ") => "the figure panel of a table row; 0 = the row is not drawn",
+    ("cases_core.jl", "pair") => "the figure panel of a table row; 0 = the row is not drawn",
+    ("loudest_point.jl", "fc") => "the tones' energy in a band; a band with no tone holds none",
+    ("noise_reduction.jl", "i") => "the band's index in the band list; 0 = not in the list (a label, not an input)",
+    ("pain_core.jl", "fc") => "a measured per-band η: a band the table does not give returns nothing, and the model η is used",
+    ("validation_plots.jl", "min_half") => "a figure's smallest half-width; none asked = no floor (drawing only)",
+)
 
-_lint_isconst(x) = x isa Symbol && occursin(r"^[A-Z][A-Z0-9_]*$", String(x))
+# An all-capitals name of two or more characters (`AIR_MU_PA_S`); a single capital letter is a local variable (`R`).
+_lint_isconst(x) = x isa Symbol && occursin(r"^[A-Z][A-Z0-9_]+$", String(x))
 _lint_isnum(x) = x isa Number && !(x isa Bool)
 _lint_isnum(x::Expr) = x.head === :call && length(x.args) == 2 && x.args[1] === :- && x.args[2] isa Number
 _lint_fallback(x) = _lint_isnum(x) || _lint_isconst(x)

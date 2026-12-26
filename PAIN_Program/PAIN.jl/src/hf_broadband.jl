@@ -125,6 +125,11 @@ function hf_structural_band(inp::PainInputs, fc::Real; c_ω::Real = c_omega(), s
     all_j2 = Float64[structural_joint_acceptance(st, ω; a, L, c0 = c_ext) for st in inp.structural.modes]
     if isempty(all_j2)
         j2_mean = pain_settings().j2_fallback   # 2.5e-4 by default (Phase 127)
+        _note_default!(
+            "settings.j2_fallback",
+            j2_mean,
+            "a band with no structural modes: its joint acceptance takes the j2_fallback setting",
+        )   # listed by the run (GitHub #8)
         j2sq_mean = j2_mean^2
     else
         j2_mean = sum(all_j2) / length(all_j2)

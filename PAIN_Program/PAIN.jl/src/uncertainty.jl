@@ -551,6 +551,11 @@ function nominal_sample(budget::UncertaintyBudget)
     return d
 end
 
+"""Every budget row's nominal, the excluded rows' too (NaN where a row does not apply): what a sample's missing key
+takes. The test-article and aircraft budgets carry the same nominals for the parameters a sample reads."""
+_budget_nominals(trimmed::Bool) =
+    Dict{String,Float64}(r.name => r.nominal for r in uncertainty_budget(:testarticle; trimmed).rows)
+
 """Evaluate H1–H3 (and optional third-octave bands) for one sample. Returns NamedTuple."""
 function evaluate_uncertainty_sample(
     cache::UncertaintyChainCache,
@@ -558,17 +563,21 @@ function evaluate_uncertainty_sample(
     phases_override = nothing,
     want_bands::Bool = false,
 )
-    η_t = get(sample, "eta_t", 0.05)
-    C = get(sample, "C_struc", 3.0)
-    η_n = get(sample, "eta_n_bare", 0.05)
-    s_f = get(sample, "freq_scale", 1.0)
-    node_tol = get(sample, "cyl2d_node_tol", 0.40)
-    q_delta = get(sample, "q_max_delta", 0.0)
-    blk_code = get(sample, "blocking", 2.0)
-    facing = get(sample, "facing_side", 0.0)
-    mech_c = get(sample, "mech_conn", 0.0)
-    G10 = get(sample, "G10_wavespeed", 3200.0)
-    allow_ext = get(sample, "allow_extrapolation", 0.0) ≥ 0.5
+    # a parameter the sample leaves out takes its pre-registered nominal from the budget (excluded rows included),
+    # never a constant written here (GitHub #8)
+    full = merge(_budget_nominals(cache.trimmed), sample)
+    val(k) = haskey(full, k) ? full[k] : error("uncertainty sample: no value and no budget row for $k")
+    η_t = val("eta_t")
+    C = val("C_struc")
+    η_n = val("eta_n_bare")
+    s_f = val("freq_scale")
+    node_tol = val("cyl2d_node_tol")
+    q_delta = val("q_max_delta")
+    blk_code = val("blocking")
+    facing = val("facing_side")
+    mech_c = val("mech_conn")
+    G10 = val("G10_wavespeed")
+    allow_ext = val("allow_extrapolation") ≥ 0.5
 
     # Snap node_tol to a cached key (nearest)
     tols = collect(keys(cache.acoustic_by_tol))

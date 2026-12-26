@@ -817,12 +817,16 @@ function _elements_text(els)
     lines = String[]
     for el in els
         t = lowercase(String(get(el, "type", get(el, "kind", ""))))
+        # a value the project leaves out stays out of the text, so the field shows it is missing instead of 0
+        # (`_parse_elements` then asks for it; GitHub #8)
         if t in ("insulation", "insulation_layer", "layer")
-            push!(lines, "insulation " * _gstr(get(el, "thickness_m", get(el, "thickness", 0.0))))
+            th = get(el, "thickness_m", get(el, "thickness", nothing))
+            push!(lines, "insulation" * (th === nothing ? "" : " " * _gstr(th)))
         else
-            m = get(el, "m_kg_m2", get(el, "m", 0.0))
+            m = get(el, "m_kg_m2", get(el, "m", nothing))
             η = get(el, "eta", get(el, "η", nothing))
-            push!(lines, "limp_mass " * _gstr(m) * (η === nothing ? "" : " " * _gstr(η)))
+            # without its mass the line shows no number at all, so a loss factor is never read back as the mass
+            push!(lines, m === nothing ? "limp_mass" : "limp_mass " * _gstr(m) * (η === nothing ? "" : " " * _gstr(η)))
         end
     end
     return join(lines, "\n")
@@ -1453,7 +1457,10 @@ function gui_run_args(base::AbstractDict, values::AbstractDict)
     st["broadband"] = false                         # Phase 130: GUI runs are tones only (GUI_BROADBAND_SETTINGS)
     run = get(proj, "run", Dict{String,Any}())
     blk = uppercase(String(get(run, "blocking", "R2"))) == "R1" ? R1 : R2
-    nH = Int(get(run, "n_harmonics", 5))
+    # the Harmonics field as shown, not a constant: the project may leave run.n_harmonics out (GitHub #8)
+    nHf = _num(values, "n_harmonics")
+    (nHf === nothing || !isinteger(nHf) || nHf < 1) && error("Harmonics: a whole number of at least 1 is needed to run")
+    nH = Int(nHf)
     path, io = mktemp()
     write(io, JSON3.write(proj))
     close(io)

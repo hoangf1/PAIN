@@ -749,7 +749,14 @@ function band_joint_acceptance(inp::PainInputs, fc::Float64; H_anchor::Int = 3)
         Ψ = generalized_force_amplitude(st, H, inp.amplitudes, inp.phases, inp.pts, inp.fuse; ΔA = inp.ΔA)
         push!(js, joint_acceptance(Ψ, inp.amplitudes, H, inp.ΔA))
     end
-    isempty(js) && return s.j2_fallback   # diffuse-band fallback (educated, below unity; 2.5e-4)
+    if isempty(js)   # diffuse-band fallback (educated, below unity; 2.5e-4), listed by the run (GitHub #8)
+        _note_default!(
+            "settings.j2_fallback",
+            s.j2_fallback,
+            "a band with no structural modes near it: its joint acceptance takes the j2_fallback setting",
+        )
+        return s.j2_fallback
+    end
     return clamp(sum(js) / length(js), s.j2_min, 1.0)
 end
 

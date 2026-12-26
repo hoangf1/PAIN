@@ -167,7 +167,8 @@ end
     @test_logs (:warn, r"NASA test-article defaults") PAIN.warn_nasa_defaults!(used)
     lab = PAIN.provenance_header_labels((; nasa_defaults = used, inputs = rows))
     @test startswith(lab.uses_defaults, "uses NASA test-article defaults: ") && occursin("C_struc", lab.nasa_article)
-    @test PAIN.provenance_header_labels(PAIN.empty_provenance()) == (; uses_defaults = "", nasa_article = "")
+    @test PAIN.provenance_header_labels(PAIN.empty_provenance()) ==
+          (; uses_defaults = "", nasa_article = "", input_defaults = "")
 end
 @testset "cabin blocks, App. D geometry, trim JSON" begin
     @test PAIN.resolve_cabin_blocks(:auto, :aircraft) == :parametric &&
@@ -216,7 +217,15 @@ end
                     Dict("type" => "limp_mass", "m_kg_m2" => 0.5, "eta" => 0.3),
                 ],
             ),
-            "mechanical" => Dict("N_points" => 4),
+            # every panel and connection input given (a missing one is an error, GitHub #8)
+            "mechanical" => Dict(
+                "m_t" => 0.1,
+                "h_t" => 0.00079,
+                "c_t" => 3200.0,
+                "eta_t" => 0.05,
+                "N_points" => 4,
+                "n_lines" => 0,
+            ),
             "tag" => "measured",
         );
         cabin_a = 0.5,

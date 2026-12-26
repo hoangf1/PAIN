@@ -9,10 +9,13 @@ function a_weight_dB(f_Hz::Real)
     return 20 * log10(Ra) + 2.0
 end
 
-"""Speech Interference Level: arithmetic mean of 500, 1000, 2000, 4000 Hz octave bands."""
+"""Speech Interference Level: arithmetic mean of 500, 1000, 2000, 4000 Hz octave bands. A missing band is an error
+naming it, not a level (it was −100 dB until GitHub #8)."""
 function sil_dB(octave_band_SPL::AbstractDict)
     bands = (500.0, 1000.0, 2000.0, 4000.0)
-    return sum(get(octave_band_SPL, b, -100.0) for b in bands) / 4
+    missing_bands = [b for b in bands if !haskey(octave_band_SPL, b)]
+    isempty(missing_bands) || error("SIL needs the 500, 1000, 2000 and 4000 Hz octave bands; missing: $(missing_bands) Hz")
+    return sum(octave_band_SPL[b] for b in bands) / 4
 end
 
 """
@@ -53,11 +56,14 @@ function sil_from_third_octave(third::AbstractDict{Float64,Float64})
     for oc in (500.0, 1000.0, 2000.0, 4000.0)
         # Energy sum of 1/3-oct bands whose center is within √2 of octave
         p2 = 0.0
+        n = 0
         for (fc, spl) in third
             if abs(log(fc / oc) / log(2)) ≤ 0.5 / 3 + 0.2
                 p2 += 10^(spl / 10)
+                n += 1
             end
         end
+        n > 0 || error("SIL: the spectrum has no 1/3-octave band in the $(oc) Hz octave")   # GitHub #8
         oct[oc] = 10 * log10(p2 + 1e-30)
     end
     return sil_dB(oct)

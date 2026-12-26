@@ -34,6 +34,15 @@ end
         f => 50.0 for f in (397.0, 500.0, 630.0, 794.0, 1000.0, 1260.0, 1587.0, 2000.0, 2520.0, 3175.0, 4000.0, 5040.0)
     )
     @test PAIN.sil_from_third_octave(third) ≈ 50 + 10log10(3) atol = 1e-9
+    # GitHub #8: a missing band is an error naming it, not −100 dB
+    err = try
+        PAIN.sil_dB(Dict(500.0 => 60.0, 1000.0 => 62.0, 2000.0 => 58.0))
+        ""
+    catch e
+        sprint(showerror, e)
+    end
+    @test occursin("4000", err)
+    @test_throws ErrorException PAIN.sil_from_third_octave(Dict(f => 50.0 for f in (397.0, 500.0, 630.0, 1000.0)))
 end
 @testset "overall_dBA" begin
     sp = PAIN.InteriorSpectrum(200.0, [80.0, 70.0], Dict{Float64,Float64}(), "t")
