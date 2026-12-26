@@ -4086,7 +4086,10 @@ _run_if("Open items (phases 53, 56, 57)") do
                 Dict("type" => "limp_mass", "m_kg_m2" => 1.5, "eta" => 0.2),
             ],
         ),
-        "mechanical" => Dict("N_points" => 9, "n_lines" => 2),
+        # every panel and connection input given: a missing one is an error since GitHub #8 (these four were the code's
+        # placeholders until then)
+        "mechanical" =>
+            Dict("m_t" => 0.1, "h_t" => 0.00079, "c_t" => 3200.0, "eta_t" => 0.05, "N_points" => 9, "n_lines" => 2),
     )
     t = PAIN.parse_aircraft_trim_json(obj; cabin_a = 0.8, cabin_L = 4.0, cabin_theta0_deg = 50.0)
     ref = PAIN.TrimStack(
