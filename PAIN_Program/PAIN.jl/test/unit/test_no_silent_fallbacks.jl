@@ -123,6 +123,15 @@ end
     pj = PAIN.parse_aircraft_trim_json(noden; cabin_a = 0.5, cabin_L = 2.0, cabin_theta0_deg = 60.0)
     @test any(r -> r.name == "trim_stack.insulation_table.density_kg_m3" && r.value == 9.6, pj.defaults)
     @test !any(r -> occursin("density", r.name), pj.input_rows)   # not recorded as given
+    # a missing section in a run (the reviewer's finding: read before the setup, it was a bare KeyError)
+    for sec in ("propeller", "operating_point")
+        d = _nsf_project("aircraft_scale_hartzell_cabin_full.json")
+        delete!(d, sec)
+        @test occursin(
+            "no $sec section",
+            _nsf_err(() -> run_pain_pipeline(; source = :aircraft, aircraft_json = _nsf_write(d), n_harmonics = 1)),
+        )
+    end
     # in a run, before anything is computed
     d = _nsf_project("aircraft_scale_hartzell_cabin_full.json")
     d["cabin"]["a_m"] = -0.5

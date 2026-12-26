@@ -802,7 +802,7 @@ function _run_pain_pipeline(;
         # the blade tip should clear the fuselage: a propeller whose disk reaches the skin is a wrong or missing input
         # (with NASA's r_p on the ATR's cabin the run gave 191 dB). A warning, not an error: ten propeller-only examples
         # put a full-size propeller on NASA's test fuselage; whether that becomes an error is the author's (GitHub #22)
-        R_tip = Float64(_required(_load_aircraft_json(aircraft_json).propeller, :tip_radius_m, "propeller"))
+        R_tip = Float64(_required(_section(_load_aircraft_json(aircraft_json), :propeller), :tip_radius_m, "propeller"))
         r_p - R_tip > a || @warn(
             "the propeller disk reaches the fuselage: cabin.r_p_m ($(r_p) m) minus propeller.tip_radius_m ($(R_tip) m) " *
             "is not more than cabin.a_m ($(a) m)" *
