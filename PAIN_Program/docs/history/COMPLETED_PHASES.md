@@ -4454,3 +4454,14 @@ changes.
 - [x] **"Unit tests: lint"** (`test/unit/test_lint.jl`) runs it with the unit tests, so CI runs it on every pull
   request; it also fails on an allow-list entry that no longer matches a read, and checks the rule on planted reads.
 - [x] Documented in `developer/SCRIPTS.md` and `developer/TESTS.md`.
+
+## 8ep. Test fixtures and a suite split by subject (2026-12-26; plan part 5, GitHub #10)
+
+- [x] **`test/fixtures/fixtures.jl`**: the test cylinder (typed out on 25 lines of the suite and the unit files), the
+  propeller position, the User Manual's Fig. 3 cylinder, and the example and data paths, defined once.
+- [x] **`test/runtests.jl`** (4,475 lines) keeps its helpers and includes twelve files of `test/suite/`, one per
+  subject, in the old order; the testsets were moved unchanged, titles included, so the filters work as before. A
+  rebuild of the old file from the pieces matches it line for line, apart from the fixture names.
+- [x] **No expected value or tolerance changed.** One full `Pkg.test()` before and one after: the same testsets, the
+  same test counts, all passing (the counts are in the PR).
+- [x] `developer/TESTS.md` describes the layout.
