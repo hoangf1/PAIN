@@ -115,7 +115,7 @@ function propeller_freefield_grid(
     cfg = _load_aircraft_json(aircraft_json_path)
     # Observer velocity matches the static-guard substitution inside evaluate_propeller_source
     st = pain_settings()
-    Vinf_use = Float64(_required(cfg.operating_point, :forward_speed_mps, "operating_point"))
+    Vinf_use = Float64(_required(_section(cfg, :operating_point), :forward_speed_mps, "operating_point"))
     Vinf_use < st.static_v_min_mps && (Vinf_use = st.static_v_sub_mps)
     observers, pts = grid_observers(fuse, prop, spec; Vinf = Vinf_use)
     src = evaluate_propeller_source(cfg, observers; n_harmonics, num_src_times, loads = :ccblade)
@@ -769,12 +769,12 @@ and the static guard's forward speed when it applies. Rows are (name, value, sou
 function propeller_input_defaults(cfg; allow_static::Bool = false)
     out = NamedTuple[]
     for d in PROPELLER_INPUT_DEFAULTS
-        obj = d.section === :propeller ? cfg.propeller : cfg.operating_point
+        obj = _section(cfg, d.section)
         _get(obj, d.key, nothing) === nothing &&
             push!(out, (name = "$(d.section).$(d.key)", value = d.value, source = d.source))
     end
     st = pain_settings()
-    V = Float64(_required(cfg.operating_point, :forward_speed_mps, "operating_point"))
+    V = Float64(_required(_section(cfg, :operating_point), :forward_speed_mps, "operating_point"))
     if V < st.static_v_min_mps && !allow_static
         push!(
             out,
